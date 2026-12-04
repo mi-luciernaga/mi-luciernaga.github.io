@@ -7961,6 +7961,33 @@ NWDOM.watch('sC1',run);run();
 #v34-right .rp .am-rb b{font-size:34px;line-height:1;font-weight:900;color:var(--ink)}
 #v34-right .rp .am-rb small{font-size:13px;color:var(--mute)}
 </style>
+<style id="nw-sD1">
+/* ===== Fase D · tanda 1 ===== */
+/* 1) Logros: misma escala de color que la tienda (Legendaria = dorado, no rosa mítico) */
+#v34-view .v77-ti.r-c{--rc:var(--rar-1)}
+#v34-view .v77-ti.r-r{--rc:var(--rar-4)}
+#v34-view .v77-ti.r-e{--rc:var(--rar-5)}
+#v34-view#v34-view .v77-ti.r-l{--rc:var(--rar-6)}
+#v34-view .v77-ti:not(.lk){--tc:var(--rc)}
+#v34-view .v77-ti.ok:is(.r-r,.r-e,.r-l),#v34-view .v77-ti.on:is(.r-r,.r-e,.r-l){border-color:color-mix(in srgb,var(--rc) 55%,var(--line))!important}
+#v34-view .v77-ti.lk{--tc:var(--rc)}
+/* "Equipar título" deja de ser amarillo: es una acción secundaria */
+#v34-view#v34-view.nw-luci .v77-ti.ok small{background:transparent!important;border:1px solid color-mix(in srgb,var(--rc) 45%,var(--line));color:var(--ink)!important}
+
+/* 2) Juegos: ilustraciones sobre el fondo oscuro de la app, con un halo del color de cada juego */
+#v34-view .v34-gc .art{--hc:var(--bgc);--hc:oklch(from var(--bgc) .66 calc(c * 4) h);background:radial-gradient(58% 70% at 50% 60%,color-mix(in srgb,var(--hc) 52%,transparent),color-mix(in srgb,var(--hc) 16%,transparent) 55%,transparent 86%),var(--surface-2,#172630)!important;border-right:1px solid color-mix(in srgb,var(--bgc) 22%,transparent)}
+
+/* 3) Amarillo solo para la acción principal: lo que habla de puntos ◆ va en celeste */
+.v82-legend.v82-legend{border-color:color-mix(in srgb,var(--cielo) 32%,transparent);background:color-mix(in srgb,var(--cielo) 7%,transparent)}
+.v82-legend.v82-legend b{color:var(--cielo)}
+.v82-legend.v82-legend span{color:var(--ink-2,#cfd8dc)}
+.v82-pts.v82-pts{color:color-mix(in srgb,var(--cielo) 80%,#fff);background:color-mix(in srgb,var(--cielo) 10%,transparent);border-color:color-mix(in srgb,var(--cielo) 38%,transparent)}
+/* Enlaces "Ver" de la columna derecha: secundarios, sin amarillo */
+#v34-right .rh .v34-lnk.v34-lnk{color:var(--ink-2,#cfd8dc);text-decoration:underline;text-underline-offset:3px;text-decoration-color:color-mix(in srgb,currentColor 40%,transparent)}
+/* Tienda: los "◆ N · Comprar" de la grilla son secundarios (el principal está en el detalle) */
+html body #nw-pshop .v76-i.buy>button:not(.nwgift):not(.nw-ri-art){background:color-mix(in srgb,var(--cielo) 13%,var(--surface-2,#172630))!important;color:color-mix(in srgb,var(--cielo) 72%,#fff)!important;border:1px solid color-mix(in srgb,var(--cielo) 42%,transparent)!important;border-bottom-width:1px!important;box-shadow:none!important}
+html body #nw-pshop .v76-i.buy>button:not(.nwgift):not(.nw-ri-art):hover{background:color-mix(in srgb,var(--cielo) 22%,var(--surface-2,#172630))!important}
+</style>
 </body>
 </html>
 
@@ -10534,7 +10561,7 @@ var TT=[
   {id:'g1',r:'e',g:1,t:'Duelista Resplandeciente',c:'#ff6b6b',h:'duelo',d:'Duelo de verbos al 100%'},
   {id:'t100',r:'e',k:'all',v:60,t:'Luz del Bosque',c:'#c8ff4d',h:'trofeo',d:'Avance general del 60%'},
   {id:'leg',r:'l',k:'all',v:100,t:'Leyenda de Nico\u2019s Weg',c:'#ff9a6b',h:'trofeo',d:'Avance general del 100%'}];
-var RAR={c:'Común',r:'Raro',e:'Épico',l:'Legendario'},PC=null,PT=0;
+var RAR={c:'Común',r:'Rara',e:'Épica',l:'Legendaria'},PC=null,PT=0;
 function calc(){var lv=0,acc={};
   try{UL.forEach(function(u){for(var l=1;l<=u.lv;l++)if(passed(u,l))lv++});for(var i=0;i<CCL.length;i++)if(ccBest(i)>=THR)lv++;var m=llD().m;for(i=0;i<LLV.length;i++)if((+m[i]||0)>=100)lv++}catch(e){}
   [1,2,6,7].forEach(function(g){try{var o=0,e=0;inG(g).forEach(function(u){var c=cnt(u);o+=c[0];e+=c[1]});acc[g]=(o+e)>=20?Math.round(o/(o+e)*100):null}catch(x){acc[g]=null}});
