@@ -7306,7 +7306,8 @@ function curScr(){try{return typeof cur!=='undefined'?cur:''}catch(e){return''}}
 function show(g){if(document.getElementById('nw-uff'))return;var acc=!!(window.NWACC&&NWACC.me&&NWACC.me()),sent=false;
  var me='';try{me=NW_firefly(140,{mood:'frustrated',shirt:(window.NW_SOCIAL&&NW_SOCIAL.base().av.r)||''})}catch(e){me=NW_firefly?NW_firefly(140,{mood:'frustrated'}):''}
  var d=document.createElement('div');d.id='nw-uff';d.setAttribute('role','dialog');d.setAttribute('aria-modal','true');d.setAttribute('aria-labelledby','nw-uff-t');d.setAttribute('data-nw-ov','1');
- d.innerHTML='<div class="nw-uff-scrim" data-nw-close></div><div class="nw-uff-sheet"><span class="nw-uff-grab"></span><div class="nw-uff-ff">'+me+'</div><h2 id="nw-uff-t">Uff, esta costó</h2><p class="nw-uff-p">Tres seguidas no salieron en '+g+'. Tu luciérnaga se frustró un poquito: es parte de aprender.</p>'+(acc?'<div class="nw-uff-card"><span class="nw-uff-ic"></span><div><b>Les avisamos a tus amigos</b><p>Van a ver que tu luciérnaga está frustrada, para mandarte un empujón. Tus respuestas no las ve nadie.</p></div></div>':'')+'<button type="button" class="nw-uff-go" data-u="go">Seguir intentando</button>'+(window.v38Review?'<button type="button" class="nw-uff-rv" data-u="rv">Repasar mis errores</button>':'')+(acc?'<button type="button" class="nw-uff-no" data-u="no">Esta vez no avisar</button>':'')+'</div>';
+ var tb='';try{if(curScr()==='duelo'&&typeof DU!=='undefined'&&typeof V!=='undefined'&&V[DU.verb]){var f=V[DU.verb].f,R=[['ich',f[0]],['du',f[1]],['er · sie · es',f[2]],['wir',f[5]],['ihr',f[6]],['sie · Sie',f[7]]];tb='<div class="nw-uff-tb"><b>'+DU.verb+' en 10 segundos</b><div>'+R.map(function(r){return'<span>'+r[0]+'<b>'+r[1]+'</b></span>'}).join('')+'</div></div>'}}catch(x){}
+ d.innerHTML='<div class="nw-uff-scrim" data-nw-close></div><div class="nw-uff-sheet"><span class="nw-uff-grab"></span><div class="nw-uff-hd"><div class="nw-uff-ff">'+me+'</div><div><h2 id="nw-uff-t">Uff, esta costó</h2><p class="nw-uff-p">Tres seguidas no salieron en '+g+'. A mí también me frustra un poquito: es parte de aprender.</p></div></div>'+tb+'<button type="button" class="nw-uff-go" data-u="go">Seguir intentando</button>'+(window.v38Review?'<button type="button" class="nw-uff-rv" data-u="rv">Repasar mis errores</button>':'')+(acc?'<p class="nw-uff-priv">Tus amigos van a ver que tu luciérnaga está frustrada, nunca tus respuestas. <button type="button" class="nw-uff-no" data-u="no">Esta vez no avisar</button></p>':'')+'</div>';
  function done(q){if(sent)return;sent=true;try{window.NW_MOOD_SET&&NW_MOOD_SET('frustrated',g,q||!acc)}catch(e){}}
  function close(q){done(q);d.remove();document.removeEventListener('keydown',k1,true)}
  function k1(e){if(e.key==='Escape'){e.preventDefault();e.stopImmediatePropagation();close(false)}}
@@ -7673,6 +7674,163 @@ window.NW_MF_ME=function(p){var n=(window.NW_NAME&&NW_NAME())||'',b=p.querySelec
  try{sh=(window.NW_SOCIAL&&NW_SOCIAL.base().av.r)||''}catch(e){}
  if(av&&window.NW_firefly&&av.dataset.sh!==sh+'|'){av.dataset.sh=sh+'|';av.innerHTML='<span class="v65-fig">'+NW_firefly(62,{mood:'wink',shirt:sh})+'</span>'}};
 NWDOM.watch('sA',focus);focus();
+})();
+</script>
+<style id="nw-sB">
+/* Fase B · tu luciérnaga te acompaña (maqueta «Fase B · Tu luciérnaga te acompaña») */
+/* plan de hoy (gana a los estilos viejos de .v71-plan) */
+#v34-view .v71-plan.nw-plan2>div{flex:none!important}
+#v34-view .nw-plan2 .nwp-list{width:100%!important;align-self:stretch!important;box-sizing:border-box;padding:0!important;margin:0!important}
+#v34-view .nw-plan2 .nwp-st{width:100%;box-sizing:border-box;max-width:none!important;margin:0!important}
+#v34-view .v71-plan.nw-plan2 b{display:inline;margin:0;font:inherit;color:inherit}
+#v34-view .v71-plan.nw-plan2>.nwp-go{margin:0!important;width:100%;border:0!important;border-radius:16px!important;background:var(--luz)!important;color:var(--luz-ink)!important;min-height:52px!important;font:800 17px/1.1 var(--font-text)!important;box-shadow:var(--shadow-glow)!important}
+
+.v71-plan.nw-plan2{display:flex!important;flex-direction:column!important;align-items:stretch!important;gap:16px!important;padding:18px!important;border-radius:24px!important;background:var(--surface-1)!important;border:1px solid var(--line)!important;box-shadow:none!important;text-align:left!important}
+.nw-plan2 .nwp-hd{display:flex;gap:12px;align-items:flex-start}
+.nw-plan2 .nwp-ff{all:unset;flex:none;width:76px;height:76px;margin-top:-6px;cursor:pointer;border-radius:50%}
+.nw-plan2 .nwp-ff:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
+.nw-plan2 .nwp-ff svg{width:76px!important;height:76px!important;display:block}
+.nw-plan2 .nwp-bub{flex:1;min-width:0;background:var(--surface-2);border-radius:4px 18px 18px 18px;padding:12px 14px}
+.nw-plan2 .nwp-bub h2{margin:0 0 4px;font:700 13px/1.2 var(--font-text);color:var(--luz-text);letter-spacing:0;text-transform:none}
+#v34-view .nw-plan2 .nwp-bub p{margin:0;font:500 16px/1.4 var(--font-text);color:var(--ink)}
+#v34-view .nw-plan2 .nwp-bub p b{font-weight:800}
+.nw-plan2 .nwp-list{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px}
+.nw-plan2 .nwp-st{display:flex;align-items:center;gap:12px;padding:12px 14px;border-radius:14px;background:var(--surface-2);border:1px solid transparent}
+.nw-plan2 .nwp-st.on{border-color:var(--luz)}
+.nw-plan2 .nwp-n{flex:none;width:28px;height:28px;box-sizing:border-box;border-radius:50%;border:2px solid var(--line-strong);color:var(--ink-2);display:grid;place-items:center;font:800 14px/1 var(--font-text)}
+.nw-plan2 .nwp-st.on .nwp-n{border:0;background:var(--luz);color:var(--luz-ink)}
+.nw-plan2 .nwp-st.done .nwp-n{border:0;background:var(--hoja-fill);color:#fff}
+#v34-view .nw-plan2 .nwp-st.done .nwp-tx b{color:var(--ink-2)}
+.nw-plan2 .nwp-tx{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+#v34-view .nw-plan2 .nwp-tx b{display:block;font:700 16px/1.25 var(--font-text);color:var(--ink)}
+.nw-plan2 .nwp-tx small{font:500 14px/1.3 var(--font-text);color:var(--ink-2)}
+.nw-plan2 .nwp-go{min-height:52px;border:0;border-radius:16px;background:var(--luz);color:var(--luz-ink);font:800 17px/1.1 var(--font-text);cursor:pointer;box-shadow:var(--shadow-glow);padding:0 16px}
+.nw-plan2 .nwp-go:focus-visible{outline:3px solid var(--focus);outline-offset:3px}
+.nw-plan2 ~ .nw-mis{display:none!important}
+/* acierto y error: tu luciérnaga ocupa el lugar del ✓/✕ del cartel */
+:is(#nw61,body) .nwfb[data-nwff]::before{display:none!important}
+:is(#nw61,body) .nwfb[data-nwff]{padding-left:74px!important;min-height:72px}
+.nwfb[data-nwff]>.nwff-av{position:absolute;left:6px;top:4px;width:62px;height:62px;pointer-events:none}
+.nwff-av svg{width:62px!important;height:62px!important;display:block}
+:is(#nw61,body) .nwfb .nwff-say{margin:0 0 4px!important;font:600 15px/1.4 var(--font-text)!important;color:inherit!important}
+/* tres seguidas */
+.nw-uff-hd{display:flex;align-items:center;gap:14px;text-align:left;margin:4px 0 12px}
+.nw-uff-hd .nw-uff-ff{flex:none;width:96px;margin:-4px 0 -4px -8px}
+.nw-uff-hd .nw-uff-ff svg{width:96px!important;height:96px!important}
+.nw-uff-hd h2{margin:0;font:800 26px/1.1 var(--font-display);color:var(--ink)}
+.nw-uff-hd .nw-uff-p{margin:4px 0 0!important}
+.nw-uff-tb{padding:12px;border-radius:18px;background:var(--bg);margin:0 0 12px;text-align:left}
+.nw-uff-tb>b{display:block;margin:0 0 8px;font:700 14px/1.2 var(--font-text);color:var(--luz-text)}
+.nw-uff-tb>div{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+.nw-uff-tb span{display:flex;justify-content:space-between;align-items:baseline;padding:6px 10px;border-radius:10px;background:var(--surface-1);font:500 14px/1.2 var(--font-text);color:var(--ink-2)}
+.nw-uff-tb span b{font:800 16px/1 var(--font-display);color:var(--ink)}
+.nw-uff-priv{margin:12px 0 0;font:500 13.5px/1.4 var(--font-text);color:var(--ink-3);text-align:center}
+.nw-uff-priv .nw-uff-no{display:inline;margin:0;min-height:0;padding:0;color:var(--ink-2);font:700 13.5px/1.4 var(--font-text);text-decoration:underline}
+/* fin de la ronda */
+#nw-fest{position:fixed;inset:0;z-index:100200;background:var(--bg);color:var(--ink);display:flex;justify-content:center;overflow:auto;animation:nwfIn .26s ease-out}
+.nwf-glow{position:absolute;left:50%;top:150px;width:420px;height:420px;translate:-50% -50%;border-radius:50%;background:radial-gradient(circle,#FFCB3D40 0,#FFCB3D14 40%,transparent 66%);pointer-events:none}
+.nwf-glow.lost{background:radial-gradient(circle,#6CCBFF30 0,#6CCBFF10 40%,transparent 66%)}
+.nwf-in{position:relative;width:min(420px,100%);box-sizing:border-box;min-height:100%;display:flex;flex-direction:column;align-items:center;gap:14px;padding:calc(env(safe-area-inset-top,0px) + 36px) 20px calc(env(safe-area-inset-bottom,0px) + 24px)}
+.nwf-ff svg{width:176px!important;height:176px!important;display:block}
+#nw-fest h2{margin:0;font:800 34px/1.1 var(--font-display);text-align:center}
+.nwf-sub{margin:-6px 0 0;font:500 17px/1.4 var(--font-text);color:var(--ink-2);text-align:center}
+.nwf-sts{display:flex;gap:8px;width:100%;margin-top:6px}
+.nwf-st{flex:1;padding:12px 8px;border-radius:16px;background:var(--surface-1);border:1px solid var(--line);text-align:center}
+.nwf-st b{display:block;font:800 24px/1.1 var(--font-display)}
+.nwf-st span{font:500 13.5px/1.3 var(--font-text);color:var(--ink-2)}
+.nwf-lv{width:100%;box-sizing:border-box;padding:14px 16px;border-radius:18px;background:var(--surface-1);border:1px solid var(--line)}
+.nwf-lvh{display:flex;justify-content:space-between;font:500 15px/1.2 var(--font-text);color:var(--ink-2)}.nwf-lvh b{color:var(--ink)}
+.nwf-bar{margin-top:10px;height:10px;border-radius:5px;background:var(--surface-2);overflow:hidden}.nwf-bar i{display:block;height:100%;border-radius:5px;background:var(--luz)}
+.nwf-lv small{display:block;margin-top:8px;font:500 14px/1.2 var(--font-text);color:var(--ink-3)}
+.nwf-good{width:100%;box-sizing:border-box;display:flex;align-items:center;gap:12px;padding:12px 16px;border-radius:18px;background:#132E23;border:1px solid var(--hoja-fill);color:var(--hoja)}
+.nwf-good p{margin:0;font:500 15px/1.4 var(--font-text);color:var(--ink)}
+.nwf-sp{flex:1;min-height:8px}
+.nwf-go{width:100%;min-height:54px;border:0;border-radius:16px;background:var(--luz);color:var(--luz-ink);font:800 18px/1 var(--font-text);cursor:pointer;box-shadow:var(--shadow-glow)}
+.nwf-go:focus-visible{outline:3px solid var(--focus);outline-offset:3px}
+@keyframes nwfIn{from{opacity:0}}
+/* lección lista */
+.nwf-lff{display:flex;justify-content:center}.nwf-lff svg{width:140px!important;height:140px!important}
+.nwf-lsay{margin:-4px 0 8px!important;color:var(--ink-2)!important}
+@media (prefers-reduced-motion:reduce){#nw-fest{animation:none}}
+</style>
+<script id="nw-sB-js">
+/* Fase B · tu luciérnaga te acompaña: plan de hoy, acierto/error, fin de la ronda y lección lista */
+(function(){'use strict';var D=document,H=D.documentElement;
+function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]})}
+function nm(){return(window.NW_NAME&&NW_NAME())||''}
+function shirt(){try{return(window.NW_SOCIAL&&NW_SOCIAL.base().av.r)||''}catch(e){return''}}
+function ff(px,mood){try{return NW_firefly(px,{mood:mood,shirt:shirt(),delay:0})}catch(e){return''}}
+function rnd(a){return a[Math.floor(Math.random()*a.length)]}
+function wal(){try{return walletGet()}catch(e){return 0}}
+
+/* ---------- 1 · Plan de hoy (Aprender) ---------- */
+var CHK='<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
+function nextLesson(){var L=D.querySelectorAll('#v34-view [data-v38-lesson]');for(var i=0;i<L.length;i++){var b=L[i];if(!b.classList.contains('v38-done')&&!b.classList.contains('v38-locked')){var t=(b.querySelector('b,strong')||b).textContent.replace(/\s+/g,' ').trim();return{n:+b.dataset.v38Lesson,t:t}}}return null}
+function planData(){var dn=0,mis=0,l={};try{l=JSON.parse(localStorage.getItem('a1:v26-learning')||'{}')||{}}catch(e){}
+ var t=new Date(),tk=t.getFullYear()+'-'+String(t.getMonth()+1).padStart(2,'0')+'-'+String(t.getDate()).padStart(2,'0'),now=Date.now();
+ if(Array.isArray(l.review))dn=l.review.filter(function(x){return(x&&x.due||0)<=now}).length;
+ if(l.dailyDate===tk&&Array.isArray(l.dailyDone))mis=Math.min(3,l.dailyDone.length);
+ return{due:dn,mis:mis,les:nextLesson()}}
+function plan(){var p=D.querySelector('#v34-view .v71-plan');if(!p)return;var d=planData(),n=nm(),st=[],sig;
+ if(d.due>0)st.push({k:'review',b:'Repasar tus errores',s:d.due+(d.due>1?' errores esperan':' error espera')+' · unos minutos',go:'Empezar a repasar'});
+ if(d.les)st.push({k:'lesson',b:'Lección '+d.les.n+' · '+d.les.t,s:'Seguís donde quedaste',go:'Seguir con '+d.les.t});
+ st.push({k:'daily',b:'Misión diaria',s:d.mis+' de 3 actividades · ◆ +15',go:'Hacer la misión',done:d.mis>=3});
+ var first=st.filter(function(x){return!x.done})[0]||st[st.length-1];
+ sig=[n,shirt(),d.due,d.mis,d.les?d.les.n:0].join('|');if(p.dataset.nwp===sig)return;p.dataset.nwp=sig;
+ var hi=d.due>0?'Tenés '+d.due+(d.due>1?' errores':' error')+' para repasar: arranquemos por ahí, es un ratito.':d.les?'Hoy seguimos con <b>'+esc(d.les.t)+'</b>'+(/[!?.]$/.test(d.les.t)?' ':'. ')+'Yo te acompaño.':'Hoy, una misión cortita y listo.';
+ var li=st.map(function(x,i){var on=x===first;return'<li class="nwp-st'+(on?' on':'')+(x.done?' done':'')+'"><span class="nwp-n" aria-hidden="true">'+(x.done?CHK:(i+1))+'</span><span class="nwp-tx"><b>'+esc(x.b)+'</b><small>'+esc(x.s)+'</small></span></li>'}).join('');
+ p.classList.add('nw-plan2');
+ p.innerHTML='<div class="nwp-hd"><button type="button" class="nwp-ff" onclick="aiPlan&&aiPlan()" aria-label="Consejos de '+esc(n||'tu luciérnaga')+'">'+ff(76,'wink')+'</button><div class="nwp-bub"><h2>Plan de hoy</h2><p>¡Hola! Soy '+esc(n||'tu luciérnaga')+'. '+hi+'</p></div></div><ol class="nwp-list">'+li+'</ol><button type="button" class="nwp-go" data-nwp-go="'+first.k+'">'+esc(first.done?'Ver la misión de mañana':first.go)+'</button>'}
+D.addEventListener('click',function(e){var b=e.target.closest('[data-nwp-go]');if(!b)return;var k=b.dataset.nwpGo;
+ if(k==='lesson'){try{v38Continue()}catch(x){}return}
+ var t=D.createElement('button');t.setAttribute('data-v26-action',k==='review'?'review':'daily');t.hidden=true;D.body.appendChild(t);t.click();t.remove()});
+
+/* ---------- 2 · Acierto y error: tu luciérnaga en el cartel ---------- */
+var run_=0,bad_=0;
+try{var o0=snd.ok,b0=snd.bad;snd.ok=function(){run_++;bad_=0;return o0.apply(this,arguments)};snd.bad=function(){run_=0;bad_++;return b0.apply(this,arguments)}}catch(e){}
+var SAY_BAD=['Tranqui, a mí también me pasaba.','Casi. La próxima sale.','Equivocarse es parte de aprender.','Vamos de nuevo: ya casi lo tenés.','No pasa nada, así se aprende.'];
+var SAY_OK=['¡Bien! Me hacés brillar.','¡Eso! Seguimos.','¡Muy bien!','¡Así se hace!'];
+function cards(){var L=D.querySelectorAll('.nwfb:not([data-nwff])');for(var i=0;i<L.length;i++){var h=L[i];
+  if(!h.closest('main:not([hidden]),#v38-course-modal'))continue;
+  var ok=h.classList.contains('nwfb-ok'),n=nm();h.setAttribute('data-nwff','1');
+  var say=ok?(run_>=3?run_+' seguidas. '+(n||'Tu luciérnaga')+' brilla más.':''):(bad_>=2?'Respiremos: '+rnd(SAY_BAD).toLowerCase():rnd(SAY_BAD));
+  var av=D.createElement('span');av.className='nwff-av';av.setAttribute('aria-hidden','true');av.innerHTML=ff(64,ok?'joy':'thinking');
+  if(say){var p=D.createElement('p');p.className='nwff-say';p.textContent=say;var t=h.querySelector(':scope > .nwfb-title');if(t)t.after(p);else h.insertBefore(p,h.firstChild)}
+  h.insertBefore(av,h.firstChild);
+  var tg=h.querySelector('.nwfb-tag');if(tg&&!ok)tg.textContent='Pista para la próxima'}}
+
+/* ---------- 3 · Fin de la ronda ---------- */
+var w0=null,lastF='0',lastE='',lastEt=0;
+function track(){var f=H.getAttribute('data-focus')||'0';if(f==='1'&&lastF!=='1'&&D.querySelector('main:not([hidden]) .hud'))w0=wal();lastF=f}
+var END=/^(Ronda completa|¡?Tablero (limpio|despejado)|¡Nivel \d+ superado|¡Ronda terminada|Te quedaste sin vidas|Práctica terminada|¡Completaste)/;
+function ends(){if(H.getAttribute('data-game')!=='1')return;var m=[].filter.call(D.querySelectorAll('main[id]'),function(x){return!x.hidden})[0];if(!m)return;
+ var h1=m.querySelector(':scope > h1');if(!h1||h1.dataset.nwf)return;var t=h1.textContent.replace(/\s+/g,' ').trim();if(!END.test(t))return;h1.dataset.nwf='1';if(t===lastE&&Date.now()-lastEt<20000)return;lastE=t;lastEt=Date.now();
+ var start=w0;w0=null;setTimeout(function(){fest(m,t,start)},850)}
+function stat(v,l,c){return'<div class="nwf-st"><b style="color:'+c+'">'+v+'</b><span>'+l+'</span></div>'}
+function fest(m,t,start){if(D.getElementById('nw-fest')||!m.isConnected)return;
+ var lost=/sin vidas/.test(t),txt=m.textContent.replace(/\s+/g,' '),n=nm()||'Tu luciérnaga',s='';
+ var acc=txt.match(/Acierto a la primera: (\d+)%/),pts=txt.match(/Puntaje (\d+)|Puntos: (\d+)/);
+ if(acc)s+=stat(acc[1]+'%','a la primera','var(--hoja)');else if(pts)s+=stat(pts[1]||pts[2],'de puntaje','var(--hoja)');
+ var dw=start==null?0:Math.max(0,wal()-start);if(dw>0)s+=stat('◆ +'+dw,'puntos','var(--cielo)');
+ var rk=(D.querySelector('#bar .nwtop .nwc.fl')||{}).textContent;rk=rk?parseInt(rk.replace(/\D/g,''),10):0;if(rk>0)s+=stat(rk+(rk>1?' días':' día'),'de racha','var(--luz-text)');
+ var lv='';try{var L=NW_LV();lv='<div class="nwf-lv"><div class="nwf-lvh"><b>Nivel '+L.lv+' · '+esc(L.tier)+'</b><span>'+L.cur+' / '+L.need+'</span></div><div class="nwf-bar"><i style="width:'+Math.max(3,L.p)+'%"></i></div><small>Te faltan '+(L.need-L.cur)+' para el nivel '+(L.lv+1)+'</small></div>'}catch(e){}
+ var perfect=!lost&&/Sin errores|¡Sin errores!/.test(txt),good=perfect?'<div class="nwf-good"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 16l5-5 4 4 7-8"/><path d="M15 7h5v5"/></svg><p><b>Ronda perfecta:</b> ni un error.</p></div>':'';
+ var title=lost?'Te quedaste sin vidas':(/^¡/.test(t)?t:'¡'+t.replace(/!?$/,'')+'!');
+ var sub=lost?'No pasa nada: '+esc(n)+' sigue con vos. Probemos de nuevo.':esc(n)+' está orgullosa de vos.';
+ var d=D.createElement('div');d.id='nw-fest';d.setAttribute('role','dialog');d.setAttribute('aria-modal','true');d.setAttribute('aria-labelledby','nwf-t');d.setAttribute('data-nw-ov','1');
+ d.innerHTML='<div class="nwf-glow'+(lost?' lost':'')+'" aria-hidden="true"></div><div class="nwf-in"><div class="nwf-ff">'+ff(176,lost?'determined':'proud')+'</div><h2 id="nwf-t">'+esc(title)+'</h2><p class="nwf-sub">'+sub+'</p>'+(s?'<div class="nwf-sts">'+s+'</div>':'')+lv+good+'<span class="nwf-sp"></span><button type="button" class="nwf-go" data-nwf="go">'+(lost?'Ver qué repasar':'Seguir')+'</button></div>';
+ function close(){d.remove();D.removeEventListener('keydown',k1,true)}
+ function k1(e){if(e.key==='Escape'){e.preventDefault();e.stopImmediatePropagation();close()}}
+ d.addEventListener('click',function(e){if(e.target.closest('[data-nwf]'))close()});D.addEventListener('keydown',k1,true);D.body.appendChild(d);
+ setTimeout(function(){var b=d.querySelector('.nwf-go');if(b)try{b.focus({preventScroll:true})}catch(x){}},60)}
+
+/* ---------- 4 · Lección lista ---------- */
+function lesson(){var c=D.querySelector('#v38-course-modal .v38-complete:not([data-nwf])');if(!c)return;c.setAttribute('data-nwf','1');
+ var cf=c.querySelector('.v38-confetti');var f=D.createElement('div');f.className='nwf-lff';f.setAttribute('aria-hidden','true');f.innerHTML=ff(140,'proud');if(cf)cf.replaceWith(f);else c.insertBefore(f,c.firstChild);
+ var h=c.querySelector('h3,h2');if(h){var p=D.createElement('p');p.className='nwf-lsay';p.textContent=(nm()||'Tu luciérnaga')+' está orgullosa de vos.';h.after(p)}}
+
+function run(){try{plan()}catch(e){}try{cards()}catch(e){}try{track()}catch(e){}try{ends()}catch(e){}try{lesson()}catch(e){}}
+NWDOM.watch('sB',run);run();
 })();
 </script>
 </body>
@@ -8287,7 +8445,7 @@ const bar=(p,t)=>`<div class="pbar"><i style="width:${Math.max(0,Math.min(100,p)
 const statsRow=()=>{const l=L(),s=streak();return `<div class="v34-stats"><div class="v34-st fl" title="Racha">${stk('flame',30)}${s}</div><div class="v34-st xp" title="Tus puntos ◆ para gastar en la tienda"><i class="nwdi">◆</i>${walletGet()}</div><div class="v34-st pc" title="Avance general">${stk('progreso',30)}${allPct()}%</div></div>`};
 function renderRight(s){const l=L(),pct=allPct(),next=TIERS.find(t=>l.xp<t[0]);
  const dailyDoneCount=()=>Math.min(3,L().done);
- const dailyPanel=()=>`<div class="rp v45-daily"><div class="rh"><b>Para hoy</b><span class="v45-today">DIARIO</span></div><div class="v45-daily-title"><span class="v45-daily-mark">✦</span><div><b>Misión diaria</b><small>${dailyDoneCount()}/3 actividades completadas</small></div></div><div class="v45-track"><i style="width:${dailyDoneCount()/3*100}%"></i></div><button class="rbtn v45-daily-btn" data-v26-action="daily">${dailyDoneCount()>=3?'Ver misión de mañana':'Continuar misión'} </button><div class="v45-review"><div><b>Errores para repasar</b><small>${typeof due==='function'?due().length:0} pendientes</small></div><button class="v45-review-btn" data-v26-action="review">Repasar</button></div></div>`;
+ const dailyPanel=()=>`<div class="rp v45-daily"><div class="rh"><b>Para hoy</b><span class="v45-today">DIARIO</span></div><div class="v45-daily-title"><span class="v45-daily-mark">✦</span><div><b>Misión diaria</b><small>${dailyDoneCount()}/3 actividades completadas</small></div></div><div class="v45-track"><i style="width:${dailyDoneCount()/3*100}%"></i></div><button class="rbtn v45-daily-btn" data-v26-action="daily">${dailyDoneCount()>=3?'Ver misión de mañana':'Continuar misión'} </button><div class="v45-review"><div><b>Errores para repasar</b><small>${(rd('a1:v26-learning',{}).review||[]).filter(x=>((x&&x.due)||0)<=Date.now()).length} pendientes</small></div><button class="v45-review-btn" data-v26-action="review">Repasar</button></div></div>`;
  if(s==='aprender'){
   right.innerHTML=statsRow()+dailyPanel()+`<div class="rp course-side"><div class="rh"><b>Tu curso A1</b></div><div class="course-side-count"><strong>12</strong><span>lecciones</span></div><p>Organizadas en tres unidades, siguiendo el orden de Nico’s Weg.</p><div class="course-side-units"><span>01 · Hallo!</span><span>02 · Kennenlernen</span><span>03 · Kontakte</span></div><button class="rbtn" onclick="v34OpenLesson(1)">Empezar por HALLO!</button></div><div class="rp"><div class="rh"><b>Práctica libre</b></div><p class="course-side-muted">Los juegos y desafíos siguen disponibles sin interrumpir el recorrido principal.</p><button class="rbtn" onclick="v34Go('juegos')">Explorar juegos</button></div>`;
   return;
