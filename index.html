@@ -7833,6 +7833,101 @@ function run(){try{plan()}catch(e){}try{cards()}catch(e){}try{track()}catch(e){}
 NWDOM.watch('sB',run);run();
 })();
 </script>
+<style id="nw-sC1">
+/* Fase C · Mi luciérnaga en pestañas y Armario */
+.nw-ltabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;padding:4px;margin:4px 0 18px;border-radius:16px;background:var(--surface-1);border:1px solid var(--line)}
+.nw-ltabs button{min-height:44px;border:0;border-radius:12px;background:transparent;color:var(--ink-2);font:700 15px/1 var(--font-text);cursor:pointer}
+.nw-ltabs button[aria-selected="true"]{background:var(--surface-3);color:var(--ink)}
+.nw-ltabs button:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
+#v34-view[data-lt="hoy"] [data-nwt]:not([data-nwt="hoy"]),#v34-view[data-lt="arm"] [data-nwt]:not([data-nwt="arm"]),#v34-view[data-lt="log"] [data-nwt]:not([data-nwt="log"]){display:none!important}
+#v34-view[data-lt] #nwh-tu{display:none!important}
+#v34-view#v34-view[data-lt] .nwshoplink.nwshoplink{display:none!important}
+#nw-arm{margin:0 0 16px}
+.nwa-col{display:flex;flex-direction:column;gap:6px;margin:0 0 14px}
+.nwa-col>div:first-child{display:flex;justify-content:space-between;font:500 15px/1.2 var(--font-text);color:var(--ink-2)}.nwa-col b{color:var(--ink)}
+.nwa-bar{height:8px;border-radius:4px;background:var(--surface-2);overflow:hidden}.nwa-bar i{display:block;height:100%;border-radius:4px;background:var(--hoja)}
+.nwa-chips{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;margin:0 -20px 10px;padding:0 20px}.nwa-chips::-webkit-scrollbar{display:none}
+.nwa-chips button{flex:none;min-height:40px;padding:0 14px;border-radius:999px;border:1px solid var(--line);background:transparent;color:var(--ink-2);font:700 14px/1 var(--font-text);cursor:pointer}
+.nwa-chips button span{opacity:.7;font-weight:600}
+.nwa-chips button[aria-selected="true"]{background:var(--ink);border-color:var(--ink);color:var(--bg)}
+.nwa-hint{margin:0 0 10px;font:500 14px/1.4 var(--font-text);color:var(--ink-3)}
+.nwa-g{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+@media (min-width:761px){.nwa-g{grid-template-columns:repeat(4,minmax(0,1fr))}}
+.nwa-it{position:relative;display:flex;flex-direction:column;align-items:center;gap:4px;padding:10px 6px;border-radius:18px;background:radial-gradient(circle at 50% 35%,color-mix(in srgb,var(--rc) 22%,transparent),transparent 65%),var(--surface-1);border:1px solid var(--line);color:var(--ink);cursor:pointer;font:inherit}
+.nwa-it.on{border:2px solid var(--luz)}
+.nwa-it:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
+.nwa-it .avw{display:block;width:84px;height:84px}
+.nwa-it b{font:700 13px/1.2 var(--font-text)!important;color:var(--ink)!important;text-align:center;min-height:32px}
+.nwa-on{position:absolute;top:6px;left:6px;z-index:2;padding:3px 8px;border-radius:999px;background:var(--luz);color:var(--luz-ink);font:800 11.5px/1 var(--font-text)}
+.nwa-vg{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.nwa-vt{position:relative;aspect-ratio:1;border-radius:14px;display:grid;place-items:center;background:var(--surface-1);border:1px solid var(--line)}
+.nwa-vt svg{width:70%;height:70%}
+.nwa-vt em{position:absolute;right:4px;bottom:4px;font:800 11px/1 var(--font-text);font-style:normal;padding:3px 6px;border-radius:999px;background:var(--bg);color:var(--ink)}
+.nwa-empty{padding:20px;border-radius:18px;border:1px dashed var(--line-strong);text-align:center}.nwa-empty b{font:700 16px/1.3 var(--font-text)}.nwa-empty p{margin:4px 0 0;color:var(--ink-2);font:500 14px/1.4 var(--font-text)}
+.nwl-more{display:none!important}
+.nwl-all{display:block;width:100%;min-height:48px;margin-top:10px;border:1px solid var(--line-strong);border-radius:16px;background:transparent;color:var(--ink);font:700 15px/1 var(--font-text);cursor:pointer}
+.nwa-shop{display:flex;align-items:center;justify-content:space-between;width:100%;min-height:52px;margin-top:14px;padding:0 16px;border-radius:16px;border:1px solid var(--line-strong);background:transparent;color:var(--ink);font:700 16px/1 var(--font-text);cursor:pointer}
+.nwa-shop span{color:var(--cielo)}
+/* en Armario y Logros el encabezado se achica para que se vea lo importante */
+#v34-view:is([data-lt="arm"],[data-lt="log"]) .v34-banner.v77 :is(.v79-strong,.v78-tw,.v77-title.none,.v79-ed){display:none!important}
+#v34-view:is([data-lt="arm"],[data-lt="log"]) .v34-banner.v77 .v77-stage>.v77-av{--s:104px!important;width:104px!important;height:104px!important}
+#v34-view:is([data-lt="arm"],[data-lt="log"]) .v34-banner.v77{padding-top:12px!important;padding-bottom:12px!important}
+</style>
+<script id="nw-sC1-js">
+/* Fase C · tanda 1: Mi luciérnaga en Hoy · Armario · Logros, y el Armario (colección, ponerse, vitrina) */
+(function(){'use strict';var D=document,KT='nw:ltab';
+function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]})}
+function tab(){try{return sessionStorage.getItem(KT)||'hoy'}catch(e){return'hoy'}}
+function setTab(t){try{sessionStorage.setItem(KT,t)}catch(e){}run()}
+function W(){try{return JSON.parse(localStorage.getItem('a1:v76:wardrobe')||'{}')||{}}catch(e){return{}}}
+var acat='r';
+var MAP=[['.nw-lvc','hoy'],['#nwh-rec','hoy'],['.v73-st','hoy'],['.v78-claim','hoy'],['.nw-mis','hoy'],['#nwh-acc','hoy'],['#nwacc-card','hoy'],['#nwh-log','log'],['#v77-titles','log'],['#nwh-tu','arm'],['.nwshoplink','arm'],['#nw-arm','arm']];
+function tabsH(t){return[['hoy','Hoy'],['arm','Armario'],['log','Logros']].map(function(x){return'<button type="button" role="tab" aria-selected="'+(x[0]===t)+'" data-ltab="'+x[0]+'">'+x[1]+'</button>'}).join('')}
+/* ----- Armario ----- */
+function rarOf(code){try{var f=NW_SOCIAL.find(code);return(f&&f.x&&f.x.q)||1}catch(e){return 1}}
+function tile(code,act,on,lab){var q=rarOf(code),pv='';try{pv=NW_SOCIAL.preview(code,84)}catch(e){}
+ return'<button type="button" class="nwa-it'+(on?' on':'')+'" style="--rc:var(--rar-'+q+')" '+act+' aria-pressed="'+on+'">'+(on?'<span class="nwa-on">Puesto</span>':'')+'<span class="avw">'+pv+'</span><b>'+esc(lab)+'</b></button>'}
+function gift(k,n){var g=window.NWART3&&NWART3.gift&&NWART3.gift[k],h='';if(g)h=g.split('§F§').join('nwv'+k);else if(k.indexOf(':')>0){try{h=NW_SOCIAL.preview(k,56)}catch(e){}}if(!h)return'';return'<div class="nwa-vt">'+h+(n>1?'<em>x'+n+'</em>':'')+'</div>'}
+function arm(){var v=D.getElementById('v34-view'),host=D.getElementById('nw-arm');if(!v||!window.NW_SOCIAL)return;
+ if(!host){var a=v.querySelector('#nwh-tu');if(!a)return;host=D.createElement('section');host.id='nw-arm';a.after(host)}
+ var w=W(),sig=JSON.stringify([w.ro,w.rp,w.own,w.eq,w.fo,w.fr,w.po,w.pe,acat,tab()]);if(host.dataset.sig===sig)return;host.dataset.sig=sig;
+ if(tab()!=='arm'){host.innerHTML='';return}
+ var cat={};try{cat=NW_SOCIAL.catalog()}catch(e){}
+ var ro=['alemania'].concat(w.ro||[]),oo=['apr'].concat((w.own||[]).filter(function(x){return x!=='apr'})),fo=['apr'].concat((w.fo||[]).filter(function(x){return x!=='apr'})),po=w.po||[],pe=w.pe||{},vit={};
+ try{vit=(window.NWACC&&NWACC.vit().c)||JSON.parse(localStorage.getItem('a1:v90:vit')||'{}').c||{}}catch(e){}
+ var vk=Object.keys(vit),own=ro.length+oo.length+fo.length+po.length,tot=(cat.r||[]).length+(cat.o||[]).length+(cat.f||[]).length+(cat.p||[]).length+3;
+ var C=[['r','Ropa',ro.length],['o','Accesorios',oo.length],['f','Marcos',fo.length],['p','Premium',po.length],['v','Vitrina',vk.length]];
+ var g='',hint='';
+ if(acat==='r'){hint='Tocá una prenda para ponérsela.';g=ro.map(function(id){var on=(w.rp||'alemania')===id||(!w.rp&&id==='alemania');return tile('r:'+id,'data-re="'+id+'"',on,NW_SOCIAL.label('r:'+id))}).join('')}
+ else if(acat==='o'){hint='Tocá un accesorio para ponérselo; tocalo otra vez para sacárselo.';g=oo.map(function(id){var on=w.eq===id;return tile('o:'+id,'data-w="eq" data-id="'+(on?'':id)+'"',on,NW_SOCIAL.label('o:'+id))}).join('')}
+ else if(acat==='f'){hint='Tocá un marco para ponérselo; tocalo otra vez para sacárselo.';g=fo.map(function(id){var on=w.fr===id;return tile('f:'+id,'data-fe="'+(on?'':id)+'"',on,NW_SOCIAL.label('f:'+id))}).join('')}
+ else if(acat==='p'){hint=po.length?'Podés usar uno en cada mano, un aura, un compañero y algo en la espalda.':'';g=po.map(function(id){var on=false;for(var k in pe)if(pe[k]===id)on=true;return tile('p:'+id,'data-pe="'+id+'"',on,NW_SOCIAL.label('p:'+id))}).join('')}
+ var body;
+ if(acat==='v'){var vg=vk.map(function(k){return gift(k,vit[k])}).join(''),miss=vk.length-(vg.match(/nwa-vt/g)||[]).length;
+  body=vk.length?'<p class="nwa-hint">Los regalos que te hicieron tus amigos.</p><div class="nwa-vg">'+vg+'</div>'+(miss>0?'<p class="nwa-hint">Y '+miss+' stickers más.</p>':''):'<div class="nwa-empty"><b>Tu vitrina está vacía</b><p>Cuando un amigo te regale algo, va a aparecer acá.</p></div>'}
+ else body=g?('<p class="nwa-hint">'+hint+'</p><div class="nwa-g">'+g+'</div>'):'<div class="nwa-empty"><b>Todavía no tenés nada acá</b><p>Lo que consigas en la Tienda aparece en tu armario.</p></div>';
+ host.innerHTML='<div class="nwa-col"><div><span>Tu colección</span><b>'+own+' de '+tot+'</b></div><div class="nwa-bar"><i style="width:'+Math.max(2,Math.round(own/tot*100))+'%"></i></div></div>'+
+  '<div class="nwa-chips" role="tablist">'+C.map(function(c){return'<button type="button" role="tab" aria-selected="'+(c[0]===acat)+'" data-acat="'+c[0]+'">'+c[1]+'<span> '+c[2]+'</span></button>'}).join('')+'</div>'+body+'<button type="button" class="nwa-shop" data-nwa-shop>Conseguir más en la Tienda<span aria-hidden="true">◆ ›</span></button>'}
+/* ----- Logros: los más cercanos primero, el resto plegado ----- */
+function logros(){var t=D.getElementById('v77-titles');if(!t)return;var g=t.querySelector('.v77-tg');if(!g)return;var lk=[].slice.call(g.querySelectorAll('.v78-ti.lk'));
+ var sig=lk.length+'|'+(t.dataset.open||'');if(g.dataset.nwl===sig)return;g.dataset.nwl=sig;
+ lk.sort(function(a,b){function p(e){var i=e.querySelector('.v78-bar i');return i?parseFloat(i.style.width)||0:0}return p(b)-p(a)});
+ lk.forEach(function(e,i){g.appendChild(e);e.classList.toggle('nwl-more',i>=3&&t.dataset.open!=='1')});
+ var b=t.querySelector('.nwl-all');if(lk.length>3&&t.dataset.open!=='1'){if(!b){b=D.createElement('button');b.type='button';b.className='nwl-all';t.appendChild(b)}b.textContent='Ver todos los logros ('+lk.length+' por desbloquear)'}else if(b)b.remove()}
+function run(){var v=D.getElementById('v34-view');if(!v||!v.classList.contains('nw-luci')){return}
+ var t=tab(),bn=v.querySelector('.v34-banner.v77'),tb=v.querySelector('.nw-ltabs');
+ if(bn){if(!tb){tb=D.createElement('div');tb.className='nw-ltabs';tb.setAttribute('role','tablist');tb.setAttribute('aria-label','Mi luciérnaga')}if(bn.nextElementSibling!==tb)bn.after(tb);if(tb.dataset.t!==t){tb.dataset.t=t;tb.innerHTML=tabsH(t)}}
+ if(v.dataset.lt!==t)v.dataset.lt=t;
+ MAP.forEach(function(m){var e=v.querySelector(m[0]);if(e&&e.getAttribute('data-nwt')!==m[1])e.setAttribute('data-nwt',m[1])});
+ try{arm()}catch(e){console.warn('arm',e)}try{logros()}catch(e){}}
+D.addEventListener('click',function(e){var b=e.target.closest('[data-ltab]');if(b){setTab(b.dataset.ltab);var v=D.getElementById('v34-view');if(v)try{v.querySelector('.nw-ltabs').scrollIntoView({block:'nearest'})}catch(x){}return}
+ var c=e.target.closest('[data-acat]');if(c){acat=c.dataset.acat;run();return}
+ var sh=e.target.closest('[data-nwa-shop]');if(sh){try{NWACC.shop('p')}catch(x){}return}
+ var a=e.target.closest('.nwl-all');if(a){var t=D.getElementById('v77-titles');if(t){t.dataset.open='1';run()}}});
+window.NW_LTAB=setTab;
+NWDOM.watch('sC1',run);run();
+})();
+</script>
 </body>
 </html>
 
