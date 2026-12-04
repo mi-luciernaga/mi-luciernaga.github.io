@@ -42,7 +42,7 @@ window.NWDOM={watch:watch,attr:attr,text:text,hidden:hidden,cls:cls,html:html,st
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#0E1A1F">
 <script>/* tema antes de pintar: evita el destello oscuro→claro */try{(function(){var t=localStorage.getItem('a1:theme');t=(t==='light'||t==='dark')?t:'auto';document.documentElement.setAttribute('data-theme','dark');document.documentElement.setAttribute('data-theme-mode','dark')})()}catch(e){}</script>
-<title>Alemán A1 · Nico’s Weg A1 · v54 · Premium alemán</title>
+<title>Mi Luciérnaga · Alemán A1 (Nicos Weg)</title>
 <style>
 :root{--bg:#f2f4fb;--panel:#fff;--ink:#14182b;--mute:#5f6685;--line:#d6dbee;--ok:#16a361;--bad:#d8344a;--warn:#c98a00;--accent:#2f5bff;
 box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
@@ -1358,7 +1358,7 @@ document.addEventListener('keydown',e=>{const t=e.target;if(t&&t.classList&&t.cl
    DUELO DE VERBOS · DU
    Nivel 1 opciones · Nivel 2 escritura · Nivel 3 frase/combinación (solo mix y pronombres)
    ===================================================================== */
-const DU={scr:'menu',tab:'l1',lec:2,verb:'haben',lvl:1,help:true,R:null,m1:'haben',m26:null,freePractice:false};
+const DU={scr:'menu',tab:'l1',lec:2,verb:'haben',lvl:1,help:false,R:null,m1:'haben',m26:null,freePractice:false};
 const inLec1=v=>isMP(v)||lecOf(v)===1;
 function duClamp(){const u=UM[DU.verb];DU.lvl=Math.min(DU.lvl,u.lv);while(DU.lvl>1&&!unlocked(u,DU.lvl))DU.lvl--}
 function duWide(on){const e=$('duelo');if(e)e.classList.toggle('duw',!!on)}
@@ -4012,7 +4012,7 @@ if(typeof originalV32Start==='function')window.v32Start=function(){if($('p53-pre
     b.type='button';b.className='v62-mbrand';b.setAttribute('aria-label','Ir al inicio');b.title='Ir al inicio';
     var ff=document.createElement('span');ff.className='v62-ff';ff.setAttribute('aria-hidden','true');
     try{ff.innerHTML=window.NW_firefly(44,{delay:0})}catch(e){return false}
-    var nm=document.createElement('span');nm.className='v62-name';nm.innerHTML='Nicos Weg<small>Deutsch A1</small>';
+    var nm=document.createElement('span');nm.className='v62-name';nm.innerHTML='Mi Luciérnaga<small>Alemán A1 · Nicos Weg</small>';
     b.append(ff,nm);
     var home=document.getElementById('homeb');
     if(home&&home.parentNode===bar)home.after(b);else bar.prepend(b);
@@ -4410,7 +4410,7 @@ function run(){
  var nv=document.getElementById('v34-nav'),ac=nv&&nv.querySelector('.v34-ni.on');if(ac&&innerWidth<=760&&nv.dataset.a!==ac.textContent){nv.dataset.a=ac.textContent;nv.scrollLeft=ac.offsetLeft-nv.clientWidth/2+ac.offsetWidth/2}
  var c=document.querySelector('.course-start');if(c&&!c.querySelector('.v70-class')&&c.firstElementChild){c.firstElementChild.outerHTML=room()}
  var p=document.getElementById('progreso'),h=p&&p.querySelector('h1');
- if(h&&!p.querySelector('.v70-pb')){h.insertAdjacentHTML('afterend','<div class="v70-pb">'+trio()+'<div><b>Tu bosque va creciendo</b><span class="t">Cada ronda enciende una luciérnaga. Mirá abajo qué te sale mejor y qué conviene repasar; la maestra te arma un plan a tu medida.</span></div><button type="button" onclick="aiPlan&&aiPlan()">Ver mi plan de estudio</button></div>')}
+ if(h&&!p.querySelector('.v70-pb')){h.insertAdjacentHTML('afterend','<div class="v70-pb">'+trio()+'<div><b>Tu bosque va creciendo</b><span class="t">Cada ronda enciende una luciérnaga. Mirá abajo qué te sale mejor y qué conviene repasar; tu luciérnaga te arma un plan a tu medida.</span></div><button type="button" onclick="aiPlan&&aiPlan()">Ver mi plan de estudio</button></div>')}
 }
 NWDOM.watch('v70',run);}
 (function w(){if(window.NW_V68&&window.NW_V65)start();else setTimeout(w,150)})();
@@ -5867,10 +5867,10 @@ function inboxOf(u){return fr.inbox.filter(function(f){return f.uid===u})[0]}
 /* lo que la app detecta de cada amigo */
 function sigOf(f){var o={f:f,sup:[],con:[],chips:[],txt:'',kind:'',sm:null},p=fr.pubs[f.uid],sm=p&&p._sm;if(!sm){o.txt='Todavía no compartió su progreso';return o}
  o.sm=sm;var now=Date.now(),age=(now-(p.t||0))/864e5,wk=weakOf(sm),s=S();
- (sm.ev||[]).forEach(function(e){var da=(now-e.t)/864e5;if(e.k==='x'&&da<5)o.sup.push('Su luciérnaga perdió la racha de '+e.v+' días. Un mensaje cariñoso le levanta el día.');if(da<4){if(e.k==='s')o.con.push('🔥 Logró '+e.v+' días de racha seguidos. ¡Festejalo con un sticker!');else if(e.k==='t')o.con.push('🏅 Ganó el título «'+((s&&s.titleName(e.v))||'nuevo')+'». ¡Felicitalo!');else if(e.k==='l')o.con.push('⭐ Superó '+e.v+' niveles. ¡Logró algo grande!')}});
+ (sm.ev||[]).forEach(function(e){var da=(now-e.t)/864e5;if(e.k==='x'&&da<5)o.sup.push('Su luciérnaga perdió la racha de '+e.v+' días. Un mensaje cariñoso le levanta el día.');if(da<4){if(e.k==='s')o.con.push('🔥 Su luciérnaga llegó a '+e.v+' días de racha. ¡Festejá con un sticker!');else if(e.k==='t')o.con.push('🏅 Su luciérnaga ganó el título «'+((s&&s.titleName(e.v))||'nuevo')+'». ¡Mandá una felicitación!');else if(e.k==='l')o.con.push('⭐ Su luciérnaga superó '+e.v+' niveles. ¡Es un gran paso!')}});
  if(wk)o.sup.push('Le está costando '+AREA[wk.g]+'. Un empujoncito le va a venir bien.');
- if(sm.rv>=8)o.sup.push('Se le juntaron '+sm.rv+' errores para repasar. ¡Acompañalo!');
- if(age>=3&&!o.sup.length)o.sup.push('Hace '+Math.floor(age)+' días que no pasa por acá. Una palabra amable suma.');
+ if(sm.rv>=8)o.sup.push('Tiene '+sm.rv+' errores para repasar. Un empujón ayuda.');
+ if(age>=3&&!o.sup.length)o.sup.push('Su luciérnaga lleva '+Math.floor(age)+' días sin visitas. Una palabra amable suma.');
  if(sm.s>0)o.chips.push('🔥 '+sm.s);o.chips.push('⭐ '+sm.lv);o.chips.push(sm.al+'%');
  o.txt=o.sup[0]||o.con[0]||(age<1?'Jugó hoy':'Última vez '+ago(p.t||0));o.kind=o.sup.length?'sup':(o.con.length?'con':'');return o}
 function sigs(){return fr.list.map(sigOf)}
@@ -5941,15 +5941,15 @@ function pb(a,t,d,cls){return'<button type="button" class="amb '+(cls||'')+'" da
 function empty(ico,t,p,btn){return'<div class="am-empty"><div class="am-ill">'+ico+'</div><h3>'+t+'</h3><p>'+p+'</p>'+(btn||'')+'</div>'}
 function ff(px){var h;try{h=typeof NW_firefly==='function'?NW_firefly(px,{cls:'stk'}):skSvg('spark',px)}catch(e){h=skSvg('spark',px)}return'<span class="am-ffw" style="width:'+px+'px;height:'+px+'px">'+h+'</span>'}
 function bigOf(f){var p=fr.pubs[f.uid],sm=p&&p._sm;if(!sm)return null;var now=Date.now(),s=S(),best=null,md=sm.md;
- if(md&&now-md.t<864e5){if(md.m==='frustrated')best={kind:'sup',text:'Se trabó 3 veces seguidas con '+(md.g||'un juego')+'. Su luciérnaga está frustrada.',w:5,t:md.t,why:'f'};else if(md.m==='sad')best={kind:'sup',text:'Tuvo un día difícil. Su luciérnaga está triste.',w:4,t:md.t,why:'d'}}
+ if(md&&now-md.t<864e5){if(md.m==='frustrated')best={kind:'sup',text:'Su luciérnaga está frustrada: tres seguidas no salieron en '+(md.g||'un juego')+'.',w:5,t:md.t,why:'f'};else if(md.m==='sad')best={kind:'sup',text:'Su luciérnaga está triste: perdió su racha.',w:4,t:md.t,why:'d'}}
  (sm.ev||[]).forEach(function(e){var da=(now-e.t)/864e5;if(da>4)return;var c=null;
-  if(e.k==='x'&&e.v>=3)c={kind:'sup',text:'Perdió su racha de '+e.v+' días. Su luciérnaga está triste.',w:4.5,t:e.t,why:'x'+e.v};
-  else if(e.k==='s'&&e.v>=7)c={kind:'con',text:'Llegó a '+e.v+' días de racha. ¡Festejá con un regalo!',w:2,t:e.t,why:'s'+e.v};
-  else if(e.k==='t')c={kind:'con',text:'Ganó el título «'+((s&&s.titleName(e.v))||'nuevo')+'».',w:2,t:e.t,why:'t'};
+  if(e.k==='x'&&e.v>=3)c={kind:'sup',text:'Su luciérnaga está triste: perdió su racha de '+e.v+' días.',w:4.5,t:e.t,why:'x'+e.v};
+  else if(e.k==='s'&&e.v>=7)c={kind:'con',text:'Su luciérnaga llegó a '+e.v+' días de racha. ¡Festejá con un regalo!',w:2,t:e.t,why:'s'+e.v};
+  else if(e.k==='t')c={kind:'con',text:'Su luciérnaga ganó el título «'+((s&&s.titleName(e.v))||'nuevo')+'».',w:2,t:e.t,why:'t'};
   else if(e.k==='v')c={kind:'con',text:'Su luciérnaga subió al nivel '+e.v+'.',w:2.5,t:e.t,why:'v'+e.v};
-  else if(e.k==='l')c={kind:'con',text:'Superó '+e.v+' niveles en los juegos.',w:1,t:e.t,why:'l'+e.v};
+  else if(e.k==='l')c={kind:'con',text:'Su luciérnaga superó '+e.v+' niveles en los juegos.',w:1,t:e.t,why:'l'+e.v};
   if(c&&(!best||c.w>best.w))best=c});
- if(!best&&p&&(now-(p.t||0))/864e5>=5)best={kind:'sup',text:'Hace '+Math.floor((now-p.t)/864e5)+' días que no entra. Su luciérnaga está dormida.',w:0,t:p.t,why:'z'};return best}
+ if(!best&&p&&(now-(p.t||0))/864e5>=5)best={kind:'sup',text:'Su luciérnaga está dormida: hace '+Math.floor((now-p.t)/864e5)+' días que nadie la visita.',w:0,t:p.t,why:'z'};return best}
 function openGift(n){var p=String(n.c||'').split('.'),st=p[0],ph=PH[p[1]],q=STK[st]?STK[st][1]:1,rc=RAR[q]||RAR[1],cost=skCost(st),o=opGet();o[n.id]=1;wj(KOP,o);
  var sh='';try{sh=(S()&&S().base().av.r)||''}catch(e){}var me=window.NW_firefly?NW_firefly(84,{mood:'loved',shirt:sh}):'';
  var d=document.createElement('div');d.id='nw-open';d.setAttribute('role','dialog');d.setAttribute('aria-modal','true');d.setAttribute('aria-label','Regalo de '+n.name);d.setAttribute('data-nw-ov','1');d.style.setProperty('--rc',rc.c);
@@ -6001,7 +6001,7 @@ function whyBanner(){return am.to&&am.why?'<div class="nw-why">Por: '+esc(whyTxt
 /* ===== INICIO ===== */
 function homeH(){var h='',T='',P='',U=false;
  h+='<details class="am-how"><summary>¿Cómo funciona?</summary><ol class="am-steps"><li><span>'+skSvg('rainbow',54)+'</span><div><b>Animá</b>Si un amigo pierde su racha o se desanima, mandale ánimo.</div></li><li><span>'+skSvg('fireworks',54)+'</span><div><b>Felicitá</b>Cuando alcanza un logro, festejalo con un sticker.</div></li><li><span>'+skSvg('gift',54)+'</span><div><b>Regalá</b>Frases, stickers y regalos de la tienda para sorprenderlo.</div></li></ol></details>';
- var mp=meGet();h+='<button type="button" class="am-me2" data-a="me"><span class="am-av">'+(mp.ph?phAv(mp.ph,'',44):'')+(mp.ph?'':avImg(((buildSm()||{}).av?(buildSm().av.i||'')+'|'+(buildSm().av.f||'')+'|'+(buildSm().av.b||'')+'|'+(buildSm().av.k||''):''),meta.name,44))+'</span><span class="am-tx"><b>'+esc(mp.real||'Completá tu perfil')+'</b><span>'+(mp.real?(mp.cc?flag(mp.cc,16)+' ':'')+'@'+esc(meta.id||normId(meta.name)):'Tu nombre, tu foto y tu país')+'</span></span><span class="am-go">›</span></button>';h+='<div class="am-top">'+pb('add','＋ Agregar un amigo','','')+'</div>';h+=pushH();
+ var mp=meGet();h+='<button type="button" class="am-me2" data-a="me"><span class="am-av">'+(mp.ph?phAv(mp.ph,'',44):'')+(mp.ph?'':avImg(((buildSm()||{}).av?(buildSm().av.i||'')+'|'+(buildSm().av.f||'')+'|'+(buildSm().av.b||'')+'|'+(buildSm().av.k||''):''),meta.name,44))+'</span><span class="am-tx"><b>'+esc(mp.real||'Completá tu perfil')+'</b><span>'+(mp.real?(mp.cc?flag(mp.cc,16)+' ':'')+'@'+esc(meta.id||normId(meta.name)):'Tu nombre, tu foto y tu país')+'</span></span><span class="am-go">›</span></button>';h+='<div class="am-top">'+pb('add','＋ Agregar un amigo','','')+'</div>';
  if(fr.err)h+='<div class="am-err" role="alert">'+esc(fr.err)+'</div>';
  var nt=fr.notes.slice(0,6),pend=fr.inbox;
  if(pend.length||nt.length){var b='';
@@ -6009,10 +6009,11 @@ function homeH(){var h='',T='',P='',U=false;
   nt.forEach(function(n){var s=S(),own=n.k==='gift',p=String(n.c||'').split('.'),st=!own&&STK[p[0]]?p[0]:'',ph=!own&&PH[p[1]]?PH[p[1]][0]:'',lab=own&&s?s.label(n.c):'',prev=own&&s&&lab?s.preview(n.c,56):(st?skSvg(st,56):''),text=own?(lab?'Te regaló: '+lab:'Te mandó un regalo'):(st&&ph?STK[st][0]+' · «'+ph+'»':ph?'«'+ph+'»':st?STK[st][0]:'Te mandó un mensaje');
    var act='';if(!own&&st&&STK[st]&&STK[st][5]==='g'&&!opGet()[n.id])act=pb('op4','Abrir','data-id="'+esc(n.id)+'"','sm');else if(own&&lab)act=s.has(n.c)?'<span class="am-ok">Ya lo tenés ✓</span>':pb('gift','Aceptar regalo','data-id="'+esc(n.id)+'"','sm');else if(!isFriend(n.from)&&!inboxOf(n.from)&&!(fr.sent[n.from]&&Date.now()-fr.sent[n.from]<864e5))act=pb('reqsend','Agregar','data-u="'+esc(n.from)+'" data-n="'+esc(n.name)+'"','sm ghost');
    b+='<div class="am-note'+(n.r?'':' nw')+'"><span class="am-prev">'+(prev||'💌')+'</span><div class="am-tx"><b>'+esc(n.name)+'</b><span>'+esc(text)+'</span><small>'+ago(n.t)+'</small></div>'+act+'</div>'});
-  U=true;T+=sec('Novedades'+(badgeN()?' <i class="am-dot">'+badgeN()+'</i>':''),b)}
- if(!fr.list.length&&fr.t)T+=sec('Tus amigos',empty(ff(84),'Todavía no tenés amigos acá','Tocá «Agregar un amigo» y escribí el nombre de su luciérnaga. Cuando acepte, podrán darse ánimo.',''));
+  U=true;var nN=fr.notes.filter(function(x){return!x.r}).length+pend.length;T+=sec('Novedades'+(nN?' <i class="am-dot">'+nN+'</i>':''),b)}
+ T+=pushH();
+ if(!fr.list.length&&fr.t)T+=sec('Tus amigos',empty(ff(84),'Todavía no tenés amigos acá','Tocá «Agregar un amigo» y escribí su @usuario. Cuando acepte, van a poder darse ánimo.',''));
  else if(fr.list.length){var su='',co='';fr.list.forEach(function(f){var g=bigOf(f);if(!g)return;var r=row(avH(f.uid,f.name,56,moodOf(f.uid)),dn(f.uid,f.name),g.text,pb('help',g.kind==='sup'?'Animar':'Felicitar','data-u="'+esc(f.uid)+'" data-t="'+g.kind+'"','sm'),g.kind);if(g.kind==='sup')su+=r;else co+=r});
-  if(su)T+=sec('Necesitan un empujón','<p class="am-secsub">Un mensaje cariñoso a tiempo cambia el día.</p>'+su);if(co)T+=sec('Para felicitar','<p class="am-secsub">Celebrá lo que lograron: se nota.</p>'+co);
+  
   var b2='';sigs().forEach(function(x){var f=x.f;b2+='<button type="button" class="am-fc" data-a="prof" data-u="'+esc(f.uid)+'"><span class="am-av">'+avH(f.uid,f.name,64,moodOf(f.uid))+'</span><span class="am-tx"><b>'+esc(dn(f.uid,f.name))+'</b><span class="'+x.kind+'">'+esc(x.txt)+'</span></span><span class="am-go">›</span></button>'});
   T+=sec('Tus amigos · '+fr.list.length,b2)}
  if(!meta.comm)P+=sec('Personas nuevas','<div class="am-join"><div class="am-ill">'+skSvg('rocket',64)+'</div><div><h3>Conocé gente que también aprende</h3><p>Si te sumás, otras personas verán tu nombre, tu luciérnaga y tus momentos (rachas o logros) para alentarte. Nunca verán tus errores. Salís cuando quieras.</p>'+pb('join','Sumarme','','')+'</div></div>');
@@ -6022,7 +6023,7 @@ function homeH(){var h='',T='',P='',U=false;
   ff2+='<div class="am-foot">'+pb('leave','Salir de la comunidad','','lnk')+'</div>';P+=sec('Personas nuevas',ff2)}
  return h+T+P}
 function masH(){var L=[['nwshop','Tienda','Accesorios para tu luciérnaga y regalos'],['nwrank','Ranking','Quiénes se destacan en la comunidad'],['progreso','Mi progreso','Tu avance por juego y tema'],['estudiar','Estudiar','Fichas de lecciones, palabras y gramática'],['voces','Voces','Escuchá y repetí en alemán'],['aventuras','Aventuras','Historias para practicar'],['desafios','Desafíos','Pruebas para subir de nivel']];var tm='auto';try{tm=localStorage.getItem('a1:theme')||'auto'}catch(e){}var sOn=!(document.querySelector('#sndb .ic-mute'));return tabs()+'<div class="am-list">'+L.map(function(x){return'<button type="button" class="am-more" data-a="more" data-k="'+x[0]+'"><span class="am-mt"><b>'+x[1]+'</b><small>'+x[2]+'</small></span><span class="am-go" aria-hidden="true">›</span></button>'}).join('')+'</div>'+'<section class="nw-appear" aria-labelledby="nwaph"><h2 id="nwaph">Ajustes</h2><button type="button" class="am-more nw-sndrow" data-a="snd" role="switch" aria-checked="'+sOn+'"><span class="am-mt"><b>Sonido</b><small>Efectos al acertar y equivocarte. También se cambia dentro de cada juego.</small></span><span class="nw-sw" aria-hidden="true"><i></i></span></button></section>'}
-function momText(k,v){var s=S();if(k==='x')return{t:'Perdió su racha de '+v+' días. Su luciérnaga está triste.',c:'sup'};if(k==='w')return{t:'Le está costando '+(AREA[v]||'un juego')+'. Un empujoncito le va a venir bien.',c:'sup'};if(k==='s')return{t:'Llegó a '+v+' días de racha. ¡Festejá con un regalo!',c:'con'};if(k==='t')return{t:'Ganó el título «'+((s&&s.titleName(v))||'nuevo')+'».',c:'con'};if(k==='l')return{t:'Subió '+v+' niveles. ¡Un paso más!',c:'con'};return{t:'Se sumó a la comunidad. ¡Saludala!',c:'new'}}
+function momText(k,v){var s=S();if(k==='x')return{t:'Su luciérnaga está triste: perdió su racha de '+v+' días.',c:'sup'};if(k==='w')return{t:'Le está costando '+(AREA[v]||'un juego')+'. Un empujoncito le va a venir bien.',c:'sup'};if(k==='s')return{t:'Su luciérnaga llegó a '+v+' días de racha. ¡Festejá con un regalo!',c:'con'};if(k==='t')return{t:'Su luciérnaga ganó el título «'+((s&&s.titleName(v))||'nuevo')+'».',c:'con'};if(k==='l')return{t:'Su luciérnaga subió '+v+' niveles. ¡Un paso más!',c:'con'};return{t:'Se sumó a la comunidad. ¡Mandá un saludo!',c:'new'}}
 /* ===== MIS AMIGOS ===== */
 function friendsH(){var h='<div class="am-top">'+pb('add','＋ Agregar un amigo','','')+'</div>';
  if(fr.inbox.length){var b='';fr.inbox.forEach(function(f){b+=row('<span class="av0">'+esc(f.name.charAt(0).toUpperCase())+'</span>',f.name,'Quiere ser tu amigo/a','<div class="am-btns">'+pb('acc','Aceptar','data-u="'+esc(f.uid)+'" data-n="'+esc(f.name)+'"','sm')+pb('dec','No','data-u="'+esc(f.uid)+'"','sm ghost')+'</div>')});h+=sec('Pedidos',b)}
@@ -7642,6 +7643,38 @@ if(window.NWDOM&&NWDOM.watch)NWDOM.watch('s9',run);else document.addEventListene
 run();
 })();
 </script>
+<style id="nw-sA">
+/* Fase A · prolijidad: sin maestra, un solo volver, modo foco, avisos que no tapan */
+.mf-fab,.mf-label{display:none!important}
+.mf-av .v65-fig{display:block;width:100%}
+/* un solo botón de volver: el de la barra (lleva el historial) */
+#amigos .am-hd>.am-back{display:none!important}
+/* modo foco: jugando una ronda o en una lección no hay menú, saldos ni campana; solo «Salir» y el sonido */
+html[data-focus="1"] body #bar#bar :is(#homeb,.nwtop,#nwbell,.v62-mbrand):is(#homeb,*){display:none!important}
+@media (max-width:760px){html[data-focus="1"] nav#v34-nav{display:none!important}}
+/* dentro de la ronda importa un solo número: el puntaje */
+.hud .wallet-pill{display:none!important}
+/* avisos cortos: arriba, cerca de los saldos, sin tapar botones */
+.nwtoast.nwtoast{top:calc(env(safe-area-inset-top,0px) + 68px);bottom:auto;width:max-content;max-width:min(360px,90vw);padding:8px 16px;font-size:14px;line-height:1.3;pointer-events:none;animation:nwsAt 3.1s ease both}
+/* jugando, arriba están el puntaje y «Salir»: el aviso va abajo (no hay menú) */
+html[data-focus="1"] .nwtoast.nwtoast{top:auto;bottom:calc(env(safe-area-inset-bottom,0px) + 18px)}
+@keyframes nwsAt{0%{opacity:0;translate:0 -6px}8%,85%{opacity:1;translate:0 0}100%{opacity:0;translate:0 -4px}}
+@media (prefers-reduced-motion:reduce){.nwtoast{animation:none}}
+</style>
+<script id="nw-sA-js">
+/* Fase A · modo foco y panel de consejos con tu luciérnaga (ya no hay maestra) */
+(function(){'use strict';var D=document.documentElement;
+function focus(){var f='0',m=[].filter.call(document.querySelectorAll('main[id]'),function(x){return!x.hidden})[0];
+ if(D.getAttribute('data-game')==='1'&&m){var h=m.querySelector('.hud');if(h&&h.offsetParent)f='1'}
+ if(document.getElementById('v38-course-modal'))f='1';
+ NWDOM.attr(D,'data-focus',f)}
+window.NW_MF_ME=function(p){var n=(window.NW_NAME&&NW_NAME())||'',b=p.querySelector('header b'),av=p.querySelector('.mf-av'),sh='';
+ if(b)b.textContent=n||'Tu luciérnaga';p.setAttribute('aria-label',n||'Tu luciérnaga');
+ try{sh=(window.NW_SOCIAL&&NW_SOCIAL.base().av.r)||''}catch(e){}
+ if(av&&window.NW_firefly&&av.dataset.sh!==sh+'|'){av.dataset.sh=sh+'|';av.innerHTML='<span class="v65-fig">'+NW_firefly(62,{mood:'wink',shirt:sh})+'</span>'}};
+NWDOM.watch('sA',focus);focus();
+})();
+</script>
 </body>
 </html>
 
@@ -8238,7 +8271,7 @@ center.append($('bar'),...document.querySelectorAll('main'));
 const dummy=document.createElement('div');dummy.id='v33-dashboard';dummy.hidden=true;document.body.append(dummy);
 const NAVS=[['recompensas','Mi luciérnaga'],['aprender','Aprender'],['aventuras','Aventuras'],['juegos','Juegos'],['desafios','Desafíos'],['estudiar','Estudiar'],['voces','Voces'],['progreso','Mi progreso']];
 let NAV='aprender';
-nav.innerHTML=`<div class="v34-brand" role="button" tabindex="0" aria-label="Ir al inicio" title="Ir al inicio">${firefly(44)}<span>Nicos Weg<small>Deutsch A1</small></span></div>`+NAVS.map(([k,n])=>`<button class="v34-ni" data-nav="${k}" aria-label="${n}">${stk(({estudiar:'aprender',voces:'frases'})[k]||k,38)}<span>${n}</span></button>`).join('');
+nav.innerHTML=`<div class="v34-brand" role="button" tabindex="0" aria-label="Ir al inicio" title="Ir al inicio">${firefly(44)}<span>Mi Luciérnaga<small>Alemán A1 · Nicos Weg</small></span></div>`+NAVS.map(([k,n])=>`<button class="v34-ni" data-nav="${k}" aria-label="${n}">${stk(({estudiar:'aprender',voces:'frases'})[k]||k,38)}<span>${n}</span></button>`).join('');
 nav.addEventListener('click',e=>{const b=e.target.closest('[data-nav]');if(b)go(b.dataset.nav)});
 function goHome(){try{if(window.v38CloseLesson)window.v38CloseLesson()}catch(e){}go('aprender');const top=()=>{window.scrollTo({top:0,behavior:'smooth'});[center,document.scrollingElement].forEach(el=>{try{el&&el.scrollTo&&el.scrollTo({top:0,behavior:'smooth'})}catch(e){}})};top();setTimeout(top,60)}
 const brandEl=nav.querySelector('.v34-brand');
@@ -9860,7 +9893,7 @@ var off=0,day=Math.floor(Date.now()/864e5);
 function bubble(h,c){return'<div class="mf-b '+(c||'')+'">'+h+'</div>'}
 function alertCard(){var A=window.NW_ALERTS&&NW_ALERTS.list();if(!A||!A.length)return'';return A.map(function(a,k){return'<div class="mf-alert"><small>CONSEJO IMPORTANTE</small><p><b>'+a.t+'.</b> '+a.b+'</p><div class="mf-row"><button data-a="ok" data-k="'+k+'">Entendido</button><button data-a="t" data-i="0">Ver mi plan</button></div></div>'}).join('')}
 function home(){var X=window.NW_MORE||{},T=CUR.concat(PRON.slice(0,3),X.cultura||[],X.hablar||[]),t=T[(day+off)%T.length],al=alertCard();
- return al+(al?'':bubble('¡Hola'+(window.NW_NAME&&NW_NAME()?', '+NW_NAME():'')+'! Soy la luciérnaga maestra. Elegí un tema o preguntame lo que quieras.'))+
+ return al+(al?'':bubble('¡Hola! Soy '+((window.NW_NAME&&NW_NAME())?NW_NAME()+', tu luciérnaga':'tu luciérnaga')+'. Elegí un tema o preguntame lo que quieras.'))+
  '<div class="mf-grid">'+topics().map(function(t,i){return'<button data-a="t" data-i="'+i+'"><span>'+t.g+'</span><em><b>'+t.t+'</b><small>'+t.s+'</small></em></button>'}).join('')+'</div>'+
  tipCard()}
 function tipCard(){var X=window.NW_MORE||{},T=CUR.concat(PRON.slice(0,3),X.cultura||[],X.hablar||[]),t=T[(day+off)%T.length];return'<div class="mf-tipc"><small>TIP DEL DÍA</small><p><b>'+t[0]+'.</b> '+t[1]+'</p><button data-a="tip">Otro tip</button></div>'}
@@ -9872,14 +9905,14 @@ function askView(q){var r;try{r=aiReply(q)||{}}catch(e){r={}}var t=r.t||r.r||'',
  else h+=bubble(t)+(r.f&&r.f.length?'<div class="mf-chips">'+r.f.slice(0,3).map(function(f){return'<button data-a="ask" data-q="'+esc(f)+'">'+esc(f)+'</button>'}).join('')+'</div>':'')+'<div class="mf-row"><button data-a="home">Más temas</button></div>';
  return h}
 function show(h){var b=document.getElementById('mf-body');if(b){b.innerHTML=h;b.scrollTop=0}}
-function open(){var p=document.getElementById('mf-panel');if(!p)return;p.classList.add('open');document.body.classList.add('mf-open');document.getElementById('mf-fab').setAttribute('aria-expanded','true');var l=document.getElementById('mf-label');if(l)l.classList.remove('show');show(home());if(window.NW_ALERTS)NW_ALERTS.seen()}
+function open(){var p=document.getElementById('mf-panel');if(!p)return;try{window.NW_MF_ME&&NW_MF_ME(p)}catch(e){}p.classList.add('open');document.body.classList.add('mf-open');document.getElementById('mf-fab').setAttribute('aria-expanded','true');var l=document.getElementById('mf-label');if(l)l.classList.remove('show');show(home());if(window.NW_ALERTS)NW_ALERTS.seen()}
 function close(){var p=document.getElementById('mf-panel');if(p){p.classList.remove('open');document.body.classList.remove('mf-open');document.getElementById('mf-fab').setAttribute('aria-expanded','false')}}
 window.aiPlan=function(){open();show(topicView(0))};window.aiOpen=open;window.aiClose=close;window.aiToggle=function(){var p=document.getElementById('mf-panel');p&&p.classList.contains('open')?close():open()};
 function build(){
  if(document.getElementById('mf-fab'))return;
  var m=function(mood,c){return fig({c:c,mood:mood,head:LASH+HAT.aprender,prop:P.aprender})};
  document.body.insertAdjacentHTML('beforeend','<button id="mf-fab" class="mf-fab" aria-label="Hablar con la luciérnaga maestra" aria-expanded="false" aria-controls="mf-panel" title="Hablá con la luciérnaga maestra">'+m('happy')+'<span class="mf-dot" id="mf-dot" hidden aria-hidden="true">1</span></button><div id="mf-label" class="mf-label" aria-hidden="true">Hablá con la luciérnaga maestra</div>'+
- '<section id="mf-panel" class="mf-panel" role="dialog" aria-label="Luciérnaga maestra"><header><span class="mf-av">'+m('wink')+'</span><div><b>Luciérnaga maestra</b><small>Tips, repaso y consejos de alemán</small></div><button class="mf-x" data-a="x" aria-label="Cerrar">×</button></header><div id="mf-body" class="mf-body"></div><form class="mf-ask" id="mf-form"><input id="mf-in" autocomplete="off" spellcheck="false" placeholder="Preguntale algo a la maestra…" enterkeyhint="send" aria-label="Tu pregunta"><button type="submit">Enviar</button></form></section>');
+ '<section id="mf-panel" class="mf-panel" role="dialog" aria-label="Tu luciérnaga"><header><span class="mf-av">'+m('wink')+'</span><div><b>Tu luciérnaga</b><small>Tu plan y consejos de alemán</small></div><button class="mf-x" data-a="x" aria-label="Cerrar">×</button></header><div id="mf-body" class="mf-body"></div><form class="mf-ask" id="mf-form"><input id="mf-in" autocomplete="off" spellcheck="false" placeholder="Preguntame algo de alemán…" enterkeyhint="send" aria-label="Tu pregunta"><button type="submit">Enviar</button></form></section>');
  var fab=document.getElementById('mf-fab'),p=document.getElementById('mf-panel');
  fab.onclick=window.aiToggle;
  p.addEventListener('click',function(e){var b=e.target.closest('[data-a]');if(!b)return;var a=b.dataset.a,i=+b.dataset.i,j=+b.dataset.j;
@@ -10213,7 +10246,7 @@ var TT=[
   {id:'g2',r:'e',g:2,t:'Tejedora de Frases',c:'#b794ff',h:'frases',d:'Construcción de frases al 100%'},
   {id:'g7',r:'e',g:7,t:'Arquitecta de Escenas',c:'#4dffd2',h:'puzzle',d:'Rompecabezas al 100%'},
   {id:'g1',r:'e',g:1,t:'Duelista Resplandeciente',c:'#ff6b6b',h:'duelo',d:'Duelo de verbos al 100%'},
-  {id:'t100',r:'e',k:'all',v:60,t:'Maestra del Bosque',c:'#c8ff4d',h:'trofeo',d:'Avance general del 60%'},
+  {id:'t100',r:'e',k:'all',v:60,t:'Luz del Bosque',c:'#c8ff4d',h:'trofeo',d:'Avance general del 60%'},
   {id:'leg',r:'l',k:'all',v:100,t:'Leyenda de Nico\u2019s Weg',c:'#ff9a6b',h:'trofeo',d:'Avance general del 100%'}];
 var RAR={c:'Común',r:'Raro',e:'Épico',l:'Legendario'},PC=null,PT=0;
 function calc(){var lv=0,acc={};
@@ -10246,8 +10279,8 @@ function strongData(){var C=[],pri=60,k=20;
   if(!C.length)return null;C.sort(function(a,b){return b.adj-a.adj});var t=C[0],lo=C.length>1?C[C.length-1]:null;if(lo&&t.adj-lo.adj<8)lo=null;return{t:t,l:lo}}
 window.NW_STRONG=function(){var d=strongData();if(!d)return null;var nm=nameGet();return{msg:(nm?nm+', tu':'Tu')+' fuerte son '+d.t.n+' ('+Math.round(d.t.v)+'% '+d.t.u+').'+(d.l?' Para pulir: '+d.l.n+'.':'')}};
 function nameBlock(){var nm=nameGet(),ed=window.__nwEdit;if(nm&&!ed)return'<span class="v79-name">Soy la luciérnaga <b>'+nm+'</b> <button type="button" class="v79-ed" data-nm="edit">Cambiar nombre</button></span>';return'<span class="v79-nmbox"><small>'+(nm?'Cambiale el nombre a tu luciérnaga':'Ponele nombre a tu luciérnaga')+'</small><span class="v79-nmrow"><input id="v79-nm" maxlength="14" placeholder="Su nombre" value="'+nm+'" autocomplete="off"><button type="button" data-nm="1">Guardar</button>'+(nm?'<button type="button" data-nm="cancel">Cancelar</button>':'')+'</span><small class="v79-nme" id="v79-nme" role="alert"></small></span>'}
-function strongBlock(){var d=strongData(),nm=nameGet();if(!d)return'<span class="v79-strong"><i>🔍</i><span>La maestra todavía está conociendo a '+(nm||'tu luciérnaga')+': jugá unas rondas y descubrirá su fuerte.</span></span>';
-  return'<span class="v79-strong"><i>🔍</i><span>La maestra analizó a '+(nm||'tu luciérnaga')+': su fuerte son <b>'+d.t.n+'</b> · '+Math.round(d.t.v)+'% '+d.t.u+'.'+(d.l?' Para pulir: '+d.l.n+'.':'')+'</span></span>'}
+function strongBlock(){var d=strongData(),nm=nameGet();if(!d)return'<span class="v79-strong"><i>🔍</i><span>'+(nm||'Tu luciérnaga')+' todavía te está conociendo: jugá unas rondas y va a descubrir tu fuerte.</span></span>';
+  return'<span class="v79-strong"><i>🔍</i><span>'+(nm||'Tu luciérnaga')+' ya te conoce: tu fuerte son <b>'+d.t.n+'</b> · '+Math.round(d.t.v)+'% '+d.t.u+'.'+(d.l?' Para pulir: '+d.l.n+'.':'')+'</span></span>'}
 function setName(a){if(a==='edit'){window.__nwEdit=true;paint();var q=document.getElementById('v79-nm');if(q){q.focus();q.select()}return}if(a==='cancel'){window.__nwEdit=false;paint();return}var i=document.getElementById('v79-nm'),v=sanit(i&&i.value);if(v.length<2){var m=document.getElementById('v79-nme');if(m)m.textContent='Escribí un nombre de al menos 2 letras.';return}wr(KN,v);window.__nwEdit=false;paint()}
 document.addEventListener('keydown',function(e){if(e.key==='Enter'&&e.target&&e.target.id==='v79-nm'){e.preventDefault();setName('1')}});
 function eqTitle(){var w=W(),t=TT.filter(function(x){return x.id===w.ti})[0];return t&&got(t)?t:null}
@@ -10408,7 +10441,7 @@ window.NW_COACH=function(){var d=data();if(!d||(!d.weak.length&&!d.str.length))r
  {var sg=window.NW_STRONG&&NW_STRONG();if(sg)o.push(['Tu fuerte',sg.msg])}o.push(['Plan de hoy','1) Ficha de Estudiar del tema flojo. 2) Una ronda de práctica. 3) Repasar los errores. Con 10 minutos alcanza.']);return o};
 /* tarjeta compacta del plan en el Inicio */
 function homeCard(){var h=document.getElementById('v34-view');if(!h||h.querySelector('.v71-plan'))return;var hero=h.querySelector('.v38-path-progress')||h.querySelector('.course-start');if(!hero)return;
- var d=data(),t=!d||!d.weak.length?'Jugá una ronda y la maestra te arma un plan a tu medida.':'Hoy: repasá <b>'+esc(d.weak[0].u.name)+'</b>, una ronda corta y tus errores.';
+ var d=data(),t=!d||!d.weak.length?'Jugá una ronda y tu luciérnaga te arma un plan a tu medida.':'Hoy: repasá <b>'+esc(d.weak[0].u.name)+'</b>, una ronda corta y tus errores.';
  var me='';try{me=window.NW_EQUIPPED?NW_EQUIPPED():''}catch(e){}hero.insertAdjacentHTML('afterend','<div class="v71-plan"><span class="v76-me">'+me+'</span><div><b>Plan de hoy</b><span class="t">'+t+'</span></div><button type="button" onclick="aiPlan&&aiPlan()">Ver plan<span class="mf-dot" hidden>1</span></button></div>');dot()}
 function wake(e){var t=e.target&&e.target.closest?e.target.closest('button,a,.card,.hubbtn,.v34-ni,[onclick],.v65-fig,.v70-class,.v70-trio,.v69-banner,.mf-fab,.mf-av'):null;if(!t)return;var a=t.matches('svg.ffp')?[t]:[].slice.call(t.querySelectorAll('svg.ffp'),0,3);a.forEach(function(x){x.classList.add('fx-live','v71-on');clearTimeout(x._v);x._v=setTimeout(function(){x.classList.remove('v71-on','fx-live')},2200)});var f=[].slice.call(t.querySelectorAll('.v65-fig,.fire,i,.v67-bal'),0,14);if(t.matches('.v65-fig'))f.push(t);f.forEach(function(x){x.classList.add('v71-on');clearTimeout(x._w);x._w=setTimeout(function(){x.classList.remove('v71-on')},2200)})}
 document.addEventListener('pointerover',function(e){if(e.pointerType==='mouse')wake(e)},{passive:true});document.addEventListener('pointerdown',wake,{passive:true});
