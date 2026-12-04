@@ -6143,7 +6143,7 @@ async function act(b){var a=b.dataset.a,u=b.dataset.u,n=b.dataset.n;
  if(a==='clr'){am.to=null;return amRender()}
  if(a==='help'){var k=b.dataset.t;return go2('cat',{to:u,cat:'p',pc:k==='con'?'f':'a'})}
  if(a==='hs'){var k2=b.dataset.t;fr.strg[u]={name:n,av:b.dataset.av};return go2('cat',{to:u,cat:'p',pc:k2==='con'?'f':k2==='sup'?'a':'c'})}
- if(a==='giftto')return go2('shop',{to:u,sh:'c'});  if(a==='shtab'){am.sh=b.dataset.v;am.msg='';return amRender()}  if(a==='gift'){if(!meta||meta.exp)return;am.ph='';am.pay='';return go2('item',{it:{t:'g',id:b.dataset.code}})}  if(a==='pay'){am.pay=b.dataset.v;return amRender()}
+ if(a==='giftto')return go2('shop',{to:u,sh:'c'});  if(a==='shtab'){am.sh=b.dataset.v;am.msg='';return amRender()}  if(a==='gift'&&b.dataset.code){if(!meta||meta.exp)return;am.ph='';am.pay='';return go2('item',{it:{t:'g',id:b.dataset.code}})}  if(a==='pay'){am.pay=b.dataset.v;return amRender()}
  if(a==='cat')return go2('cat',{cat:b.dataset.k,it:null});
  if(a==='pcat'){am.pc=b.dataset.v;return amRender()}
  if(a==='gcat'){am.gc=b.dataset.v;return amRender()}
