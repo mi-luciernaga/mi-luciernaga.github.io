@@ -5854,7 +5854,7 @@ function parseSm(p){if(!p)return;try{p._sm=JSON.parse(p.sm)}catch(e){p._sm=null}
 function smOf(uid){var p=fr.pubs[uid];return p?p._sm:null}
 function cacheSave(){wj('a1:acc:cache',{u:meta&&meta.uid,t:fr.t,list:fr.list,inbox:fr.inbox,notes:fr.notes,pubs:fr.pubs})}
 function cacheLoad(){var c=rj('a1:acc:cache',null);if(!c||!meta||c.u!==meta.uid)return;fr.list=c.list||[];fr.inbox=c.inbox||[];fr.notes=c.notes||[];fr.pubs=c.pubs||{};Object.keys(fr.pubs).forEach(function(k){parseSm(fr.pubs[k])});fr.t=c.t||0;fr.tn=fr.notes.length?c.t:0;fr.cnt={n:fr.notes.filter(function(n){return!n.r}).length,r:fr.inbox.length}}
-function badgeN(){var p=0;try{p=pendList().length}catch(e){}return(fr.cnt.n||0)+(fr.cnt.r||0)+p}
+function badgeN(){var p=0;try{p=pendList().length}catch(e){}var l=0;try{l=avLocalNew()}catch(e){}return(fr.cnt.n||0)+(fr.cnt.r||0)+p+l}
 function loadErr(e,what){var c=(e&&e.code)||'';if(c==='permission-denied')return'No pude cargar '+what+': Firebase no me da permiso. Hay que publicar las reglas nuevas (Firestore → Reglas → Publicar).';if(c==='failed-precondition')return'No pude cargar '+what+': Firebase pide crear un índice. Abrí la consola del navegador y tocá el link que aparece.';return'No pude cargar '+what+'. '+errMsg(e)}
 async function loadFr(force,ttl){if(!meta||!meta.uid||meta.exp||fr.busy)return;if(!force&&Date.now()-fr.t<(ttl||600000))return;fr.busy=true;
  try{var nerr=null,r=await Promise.all([API.listFriends(meta.uid),API.listInbox(meta.uid),API.listNotes(meta.uid).catch(function(e){nerr=e;return null})]);r[0].sort(function(a,b){return a.name.localeCompare(b.name,'es')});r[1].sort(function(a,b){return a.t-b.t});fr.list=r[0];fr.inbox=r[1];if(r[2]){fr.notes=r[2];try{ackNotes()}catch(e){}}
@@ -5930,7 +5930,7 @@ function amRender(reset){var m=amEl();if(!m)return;var y=window.scrollY;m.innerH
 function go2(v,p){am.st.push({v:am.v,cat:am.cat,to:am.to,it:am.it});if(p)Object.keys(p).forEach(function(k){am[k]=p[k]});am.v=v;am.msg='';amRender(true);try{window.NW_HIST&&NW_HIST.sub()}catch(e){}}
 function back2(){var s=am.st.pop();if(s){am.v=s.v;am.cat=s.cat;am.to=s.to;am.it=s.it}else{am.v='home';am.to=null}am.msg='';amRender(true)}
 function top2(v){if(v==='friends')v='home';am.st=[];am.v=v;am.to=null;am.it=null;am.msg='';am.res=null;amRender(true);if(v==='rank')loadRank(false);try{window.NW_HIST&&NW_HIST.note()}catch(e){}}
-function openAm(v){if(v==='friends')v='home';am.st=[];am.why='';am.v=v||'home';am.to=null;am.it=null;am.msg='';am.res=null;show('amigos');if(meta&&!meta.exp){loadFr(false,300000).then(function(){if(am.v==='home')markSeen()});if(meta.comm)loadFeed(false);if(am.v==='rank')loadRank(false)}}
+function openAm(v){if(v==='friends')v='home';if(v==='av'){am.af='t';am.avNew={}}am.st=[];am.why='';am.v=v||'home';am.to=null;am.it=null;am.msg='';am.res=null;show('amigos');if(meta&&!meta.exp){loadFr(false,300000).then(function(){if(am.v==='home')markSeen();if(am.v==='av')setTimeout(function(){avSeen(true)},900)});if(meta.comm)loadFeed(false);if(am.v==='rank')loadRank(false)}}
 window.NW_AMNAV={v:function(){return am.v},d:function(){return am.st.length},back:function(){back2()},open:function(v){openAm(v)}};
 /* piezas */
 function head(title,sub){return'<div class="am-hd"><button type="button" class="am-back" data-a="back" aria-label="Volver">‹</button><div><h1>'+title+'</h1>'+(sub?'<p>'+sub+'</p>':'')+'</div></div>'}
@@ -6008,13 +6008,13 @@ function homeH(){var h='',T='',P='',U=false;
  h+='<details class="am-how"><summary>¿Cómo funciona?</summary><ol class="am-steps"><li><span>'+skSvg('rainbow',54)+'</span><div><b>Animá</b>Si un amigo pierde su racha o se desanima, mandale ánimo.</div></li><li><span>'+skSvg('fireworks',54)+'</span><div><b>Felicitá</b>Cuando alcanza un logro, festejalo con un sticker.</div></li><li><span>'+skSvg('gift',54)+'</span><div><b>Regalá</b>Frases, stickers y regalos de la tienda para sorprenderlo.</div></li></ol></details>';
  var mp=meGet();h+='<button type="button" class="am-me2" data-a="me"><span class="am-av">'+(mp.ph?phAv(mp.ph,'',44):'')+(mp.ph?'':avImg(((buildSm()||{}).av?(buildSm().av.i||'')+'|'+(buildSm().av.f||'')+'|'+(buildSm().av.b||'')+'|'+(buildSm().av.k||''):''),meta.name,44))+'</span><span class="am-tx"><b>'+esc(mp.real||'Completá tu perfil')+'</b><span>'+(mp.real?(mp.cc?flag(mp.cc,16)+' ':'')+'@'+esc(meta.id||normId(meta.name)):'Tu nombre, tu foto y tu país')+'</span></span><span class="am-go">›</span></button>';h+='<div class="am-top">'+pb('add','＋ Agregar un amigo','','')+'</div>';
  if(fr.err)h+='<div class="am-err" role="alert">'+esc(fr.err)+'</div>';
- var nt=fr.notes.slice(0,6),pend=fr.inbox;
+ var nt=fr.notes.slice(0,3),pend=fr.inbox;
  if(pend.length||nt.length){var b='';
   pend.forEach(function(f){b+=row('<span class="av0">'+esc(f.name.charAt(0).toUpperCase())+'</span>',f.name,'Quiere ser tu amigo/a','<div class="am-btns">'+pb('acc','Aceptar','data-u="'+esc(f.uid)+'" data-n="'+esc(f.name)+'"','sm')+pb('dec','No','data-u="'+esc(f.uid)+'"','sm ghost')+'</div>')});
   nt.forEach(function(n){var s=S(),own=n.k==='gift',p=String(n.c||'').split('.'),st=!own&&STK[p[0]]?p[0]:'',ph=!own&&PH[p[1]]?PH[p[1]][0]:'',lab=own&&s?s.label(n.c):'',prev=own&&s&&lab?s.preview(n.c,56):(st?skSvg(st,56):''),text=own?(lab?'Te regaló: '+lab:'Te mandó un regalo'):(st&&ph?STK[st][0]+' · «'+ph+'»':ph?'«'+ph+'»':st?STK[st][0]:'Te mandó un mensaje');
    var act='';if(!own&&st&&STK[st]&&STK[st][5]==='g'&&!opGet()[n.id])act=pb('op4','Abrir','data-id="'+esc(n.id)+'"','sm');else if(own&&lab)act=s.has(n.c)?'<span class="am-ok">Ya lo tenés ✓</span>':pb('gift','Aceptar regalo','data-id="'+esc(n.id)+'"','sm');else if(!isFriend(n.from)&&!inboxOf(n.from)&&!(fr.sent[n.from]&&Date.now()-fr.sent[n.from]<864e5))act=pb('reqsend','Agregar','data-u="'+esc(n.from)+'" data-n="'+esc(n.name)+'"','sm ghost');
    b+='<div class="am-note'+(n.r?'':' nw')+'"><span class="am-prev">'+(prev||'💌')+'</span><div class="am-tx"><b>'+esc(n.name)+'</b><span>'+esc(text)+'</span><small>'+ago(n.t)+'</small></div>'+act+'</div>'});
-  U=true;var nN=fr.notes.filter(function(x){return!x.r}).length+pend.length;T+=sec('Novedades'+(nN?' <i class="am-dot">'+nN+'</i>':''),b)}
+  U=true;var nN=fr.notes.filter(function(x){return!x.r}).length+pend.length;T+=sec('Novedades'+(nN?' <i class="am-dot">'+nN+'</i>':''),b+'<div class="am-foot">'+pb('avopen','Ver todos los avisos ›','','lnk')+'</div>')}
  T+=pushH();
  if(!fr.list.length&&fr.t)T+=sec('Tus amigos',empty(ff(84),'Todavía no tenés amigos acá','Tocá «Agregar un amigo» y escribí su @usuario. Cuando acepte, van a poder darse ánimo.',''));
  else if(fr.list.length){var su='',co='';fr.list.forEach(function(f){var g=bigOf(f);if(!g)return;var r=row(avH(f.uid,f.name,56,moodOf(f.uid)),dn(f.uid,f.name),g.text,pb('help',g.kind==='sup'?'Animar':'Felicitar','data-u="'+esc(f.uid)+'" data-t="'+g.kind+'"','sm'),g.kind);if(g.kind==='sup')su+=r;else co+=r});
@@ -6201,12 +6201,49 @@ function cprofH(){var u=am.cu,x=fr.rkd[u];if(!x)return'<div class="am-err">No en
 function guestH(){return'<div class="am-hero"><h2>Aprendemos mejor acompañados</h2><p>Creá tu cuenta gratis y sumá a tus amigos: podés alentarlos cuando se desaniman, festejar lo que logran y mandarles regalitos. Entrás con Google o con un @usuario y código.</p>'+pb('open','Crear cuenta o entrar','','')+'</div>'}
 function amHtml(){if(am.v==='shop'&&(!meta||meta.exp))return shopH();if(am.v==='mas')return masH();if(!meta&&(am.v==='rank'||am.v==='cprof'))return'<h1 class="am-title">Ranking</h1><div class="am-hero"><h2>Los rankings son de la comunidad</h2><p>Creá tu cuenta gratis y sumate para ver quiénes se destacan. Se ve tu nombre, tu luciérnaga y tu vitrina; nunca tus errores.</p>'+pb('open','Crear cuenta o entrar','','')+'</div>';if(!meta)return'<h1 class="am-title">Amigos</h1>'+guestH();if(meta.exp)return'<h1 class="am-title">Amigos</h1><div class="am-hero"><h2>Tu sesión venció</h2><p>Volvé a entrar para ver a tus amigos y seguir guardando tu progreso.</p>'+pb('relog','Volver a entrar','','')+'</div>';
  if(am.msg&&am.v!=='item'&&am.v!=='add')var e0='<div class="am-err" role="alert">'+esc(am.msg)+'</div>';else e0='';
- switch(am.v){case'me':return frame('Mi perfil',am.pedit?'Tu nombre, tu foto y tu país':'Así te ven tus amigos',am.pedit?meH()+'<div class="am-foot">'+pb('pedit','Volver a mi perfil','','lnk')+'</div>':prof3H(true));case'prof':return frame('Perfil','',prof3H());case'add':return frame('Agregar un amigo','Escribí el nombre de su luciérnaga',addH());case'shop':return shopH();case'cat':return catH();case'item':return itemH();case'done':return doneH();case'vit':return vitH();case'rank':return rankH();case'cprof':return frame('Perfil','',cprofH());case'pts':return ptsH();default:return tabs()+e0+homeH()}}
+ switch(am.v){case'me':return frame('Mi perfil',am.pedit?'Tu nombre, tu foto y tu país':'Así te ven tus amigos',am.pedit?meH()+'<div class="am-foot">'+pb('pedit','Volver a mi perfil','','lnk')+'</div>':prof3H(true));case'prof':return frame('Perfil','',prof3H());case'add':return frame('Agregar un amigo','Escribí el nombre de su luciérnaga',addH());case'shop':return shopH();case'cat':return catH();case'item':return itemH();case'done':return doneH();case'vit':return vitH();case'rank':return rankH();case'cprof':return frame('Perfil','',cprofH());case'pts':return ptsH();case'av':return avisosH();default:return tabs()+e0+homeH()}}
+/* ===== AVISOS (centro de avisos) ===== */
+var AVK='a1:nw:avisos';
+function avLoc(){var a=rj(AVK,[]);return Array.isArray(a)?a:[]}
+function avLocalNew(){return avLoc().filter(function(e){return!e.r}).length}
+function avIt(id,ic,title,sub,t,acts){var nw=!!(am.avNew&&am.avNew[id]);return{id:id,t:t||0,nw:nw,h:'<div class="am-avi'+(nw?' nw':'')+'">'+(nw?'<i class="am-avd" aria-label="Nuevo"></i>':'')+'<span class="am-avic">'+ic+'</span><div class="am-tx"><p>'+title+'</p>'+(sub?'<span>'+sub+'</span>':'')+'<small>'+ago(t||Date.now())+'</small>'+(acts?'<div class="am-btns">'+acts+'</div>':'')+'</div></div>'}}
+function avisosH(){var f=am.af||'t',s=S(),L=[];am.avNew=am.avNew||{};
+ var thx=function(u,t){return isFriend(u)?pb('thx','<span class="hh">♥</span> '+t,'data-u="'+esc(u)+'"','sm pink'):''};
+ if(f!=='p'){
+  fr.inbox.forEach(function(x){var id='i_'+x.uid;am.avNew[id]=1;L.push(avIt(id,'<span class="av0">'+esc(String(x.name||'?').charAt(0).toUpperCase())+'</span>','<b>'+esc(x.name)+'</b> quiere ser tu amigo/a','',x.t,pb('acc','Aceptar','data-u="'+esc(x.uid)+'" data-n="'+esc(x.name)+'"','sm ok')+pb('dec','Ahora no','data-u="'+esc(x.uid)+'"','sm ghost')))});
+  fr.notes.forEach(function(n){if(!n.r)am.avNew[n.id]=1;var own=n.k==='gift',p=String(n.c||'').split('.'),st=!own&&STK[p[0]]?p[0]:'',ph=!own&&PH[p[1]]?PH[p[1]][0]:'',lab=own&&s?s.label(n.c):'',ic=own&&s&&lab?s.preview(n.c,48):(st?skSvg(st,48):HI(40)),tt,sub='',a='';
+   if(own){var q=0;try{q=itemRar(n.c)||0}catch(e){}tt='<b>'+esc(n.name)+'</b> '+(lab?'te regaló <b>'+esc(lab)+'</b>':'te mandó un regalo');if(q&&RAR[q])sub='<em class="am-avr" style="--rc:'+RAR[q].c+'">'+RAR[q].n+'</em>';
+    if(lab)a=s.has(n.c)?'<span class="am-ok">Ya lo tenés ✓</span>':pb('gift','Aceptar regalo','data-id="'+esc(n.id)+'"','sm');a+=thx(n.from,'Agradecer')}
+   else{tt='<b>'+esc(n.name)+'</b> te '+(st&&STK[st][5]==='g'?'mandó un sticker':'alentó');sub=ph?'«'+esc(ph)+'»':(st?esc(STK[st][0]):'');
+    if(st&&STK[st]&&STK[st][5]==='g'&&!opGet()[n.id])a=pb('op4','Abrir','data-id="'+esc(n.id)+'"','sm');a+=thx(n.from,'Responder')}
+   L.push(avIt(n.id,ic,tt,sub,n.t,a))});
+  try{pendList().forEach(function(x){var id='h_'+x.f.uid;am.avNew[id]=1;L.push(avIt(id,avH(x.f.uid,x.f.name,48,moodOf(x.f.uid)),'<b>'+esc(dn(x.f.uid,x.f.name))+'</b>: '+esc(x.b.text),'',x.b.t||Date.now(),pb('help',x.b.kind==='sup'?'Animar':'Felicitar','data-u="'+esc(x.f.uid)+'" data-t="'+x.b.kind+'"','sm pink')))})}catch(e){}}
+ if(f!=='a'){var fn=(window.NW_NAME&&NW_NAME())||'Tu luciérnaga';avLoc().forEach(function(e){if(!e.r)am.avNew[e.id]=1;
+  if(e.k==='lv'){var ti='';try{ti=NW_LV().lv===e.v?NW_LV().tier:''}catch(x){}L.push(avIt(e.id,window.NW_EMBLEM?NW_EMBLEM(e.v,44):'',('<b>'+esc(fn)+'</b> subió al nivel '+e.v)+(ti?' · '+esc(ti):''),'',e.t,pb('avlv','Ver mis premios','','sm ghost')))}
+  else if(e.k==='tm')L.push(avIt(e.id,HI(40),'Ganaste <b>+1 ♥</b> por estudiar 10 minutos',e.n>=5?'Ya juntaste los 5 de hoy. ¡Mañana hay más!':'',e.t,''))})}
+ L.sort(function(x,y){return y.t-x.t});
+ var ch='<div class="am-avf" role="tablist">'+[['t','Todos'],['a','Amigos'],['p','Tu progreso']].map(function(o){return'<button type="button" role="tab" aria-selected="'+(f===o[0])+'" class="'+(f===o[0]?'on':'')+'" data-a="af" data-v="'+o[0]+'">'+o[1]+'</button>'}).join('')+'</div>';
+ var h=head('Avisos','')+ch,N=L.filter(function(x){return x.nw}),O=L.filter(function(x){return!x.nw});
+ if(!L.length)return h+empty(ff(110),'Todo al día','Cuando tus amigos te alienten o te regalen algo, lo vas a ver acá. '+esc((window.NW_NAME&&NW_NAME())||'Tu luciérnaga')+' también te avisa cuando subís de nivel.',pb('golearn','Seguir aprendiendo','',''))+'<p class="am-avp">Tus errores nunca aparecen acá ni los ve nadie.</p>';
+ if(N.length)h+=sec('Nuevos · '+N.length,'<div class="am-avl">'+N.map(function(x){return x.h}).join('')+'</div>',pb('avall','Marcar todo leído','','lnk'));
+ if(O.length)h+=sec(N.length?'Antes':'Todo leído','<div class="am-avl">'+O.map(function(x){return x.h}).join('')+'</div>');
+ return h+'<p class="am-avp">Tus errores nunca aparecen acá ni los ve nadie.</p>'}
+async function avSeen(all){if(!meta||meta.exp)return;var loc=avLoc(),ch=false;loc.forEach(function(e){if(!e.r){e.r=1;ch=true}});if(ch)wj(AVK,loc);
+ var ids=fr.notes.filter(function(n){return!n.r&&(all||n.k!=='gift')}).map(function(n){return n.id});
+ if(ids.length){try{await API.markRead(meta.uid,ids);fr.notes.forEach(function(n){if(ids.indexOf(n.id)>=0)n.r=true});fr.cnt.n=fr.notes.filter(function(n){return!n.r}).length;cacheSave()}catch(e){}}
+ paint();try{bellInject()}catch(e){}}
+window.NW_AVISOS={push:function(e){var a=avLoc();e.id=e.id||('e'+Date.now().toString(36)+Math.random().toString(36).slice(2,6));e.t=e.t||Date.now();a.unshift(e);wj(AVK,a.slice(0,30));try{bellInject()}catch(x){}},open:function(){openAm('av')}};
 /* ===== acciones ===== */
 async function markSeen(){var ids=fr.notes.filter(function(n){return!n.r&&n.k!=='gift'}).map(function(n){return n.id});if(!ids.length||!amOn())return;try{await API.markRead(meta.uid,ids);fr.notes.forEach(function(n){if(ids.indexOf(n.id)>=0)n.r=true});fr.cnt.n=fr.notes.filter(function(n){return!n.r}).length;cacheSave();paint()}catch(e){}}
 async function act(b){var a=b.dataset.a,u=b.dataset.u,n=b.dataset.n;
  if(a==='ctab'){am.cat=b.dataset.v;am.it=null;return amRender()}
  if(a==='pedit'){am.pedit=!am.pedit;return amRender()}
+ if(a==='avopen'){am.af='t';am.avNew={};go2('av');setTimeout(function(){avSeen(true)},900);return}
+ if(a==='af'){am.af=b.dataset.v;return amRender()}
+ if(a==='avall'){await avSeen(true);am.avNew={};return amRender()}
+ if(a==='thx'){return go2('cat',{to:u,cat:'p',rc:0,it:null})}
+ if(a==='avlv'){try{v34Go('recompensas');window.NW_LTAB&&NW_LTAB('hoy')}catch(e){}return}
+ if(a==='golearn'){try{v34Go('aprender')}catch(e){try{show('hub')}catch(x){}}return}
  if(a==='me')am.pedit=0;
  if(a==='more'&&b.dataset.k==='cuenta'){try{v34Go('recompensas')}catch(e){}setTimeout(function(){try{window.NW_LTAB&&NW_LTAB('hoy')}catch(e){}var c=document.getElementById('nwacc-card');if(c)c.scrollIntoView({block:'start'})},350);return}
  if(a==='back')return window.NW_HIST?NW_HIST.back():back2();
@@ -6281,9 +6318,9 @@ function topInject(){var bar=$('bar');if(!bar)return;var on=meta&&!meta.exp,c=$(
  var sk=0;try{sk=streakNow()}catch(e){}NWDOM.attr(c,'aria-label',sk+' días de racha, '+pts()+' puntos'+(on?', '+hBal()+' de cariño':'')+'. Abrir la tienda');var h='<span class="nwc fl"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21c-3.9 0-6.5-2.6-6.5-6.2 0-3.3 2.4-5.4 4-7.6.6 1.6 1.6 2.6 2.8 3.1C12.3 7.4 13.5 4.6 15.8 3c-.3 2.6.7 4.4 1.9 6.1 1 1.4 1.8 3 1.8 5.1C19.5 18.2 16 21 12 21z"/></svg>'+sk+'</span><span class="nwc"><i class="dia">◆</i>'+pts()+'</span>'+(on?'<span class="nwc"><i class="hh">♥</i>'+hBal()+'</span>':'')+'<span class="nwt"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 8h14l-1 12H6zM9 8a3 3 0 0 1 6 0"/></svg><b>Tienda</b></span>';if(c.dataset.h!==h){c.innerHTML=h;c.dataset.h=h}}
 function bellInject(){var bar=$('bar'),b=$('nwbell'),on=meta&&!meta.exp,n=badgeN(),nb=$('nwnav')&&$('nwnav').querySelector('.nwnb');try{topInject()}catch(e){}
  if(nb){NWDOM.hidden(nb,!(on&&n));NWDOM.text(nb,n>9?'9+':String(n))}
- if(!on){if(b)b.remove();return}if(!bar)return;if(!b){b=document.createElement('button');b.type='button';b.id='nwbell';b.className='quit nwbell';b.title='Novedades';b.addEventListener('click',function(){openAm('home')});var ref=$('sndb');ref?ref.parentNode.insertBefore(b,ref):bar.appendChild(b)}
- NWDOM.attr(b,'aria-label','Novedades'+(n?' ('+n+' nuevas)':''));var h=BELL+' Novedades'+(n?'<span class="bd">'+(n>9?'9+':n)+'</span>':'');if(b.dataset.h!==h){b.innerHTML=h;b.dataset.h=h}}
-function openBell(){openAm('home')}
+ if(!on){if(b)b.remove();return}if(!bar)return;if(!b){b=document.createElement('button');b.type='button';b.id='nwbell';b.className='quit nwbell';b.title='Avisos';b.addEventListener('click',function(){openAm('av')});var ref=$('sndb');ref?ref.parentNode.insertBefore(b,ref):bar.appendChild(b)}
+ NWDOM.attr(b,'aria-label','Avisos'+(n?' ('+n+' nuevos)':''));var h=BELL+'<span class="nwbt"> Avisos</span>'+(n?'<span class="bd">'+(n>9?'9+':n)+'</span>':'');if(b.dataset.h!==h){b.innerHTML=h;b.dataset.h=h}}
+function openBell(){openAm('av')}
 /* ---------- tarjeta en «Mi luciérnaga» ---------- */
 function cardHtml(){
  if(!meta)return'<h3>Tu cuenta</h3><p>Creá tu cuenta gratis para guardar tu progreso en la nube, seguir desde otro celular y sumar amigos. Entrás con Google o con un @usuario y código.</p><div class="row"><button type="button" class="pri" data-a="open">Crear cuenta o entrar</button></div>';
@@ -8051,6 +8088,38 @@ html body #nw-pshop .v76-i.buy>button:not(.nwgift):not(.nw-ri-art):hover{backgro
 .am-rrow .am-rke{right:-7px;bottom:-5px}
 .am-pc .am-rke{right:auto;left:-6px;bottom:-4px}
 </style>
+<style id="nw-sE2">
+/* ===== Centro de avisos ===== */
+.am-avf{display:flex;gap:8px;margin:0 0 14px;flex-wrap:wrap}
+.am-avf button{min-height:40px;padding:0 16px;border-radius:999px;border:1px solid var(--line);background:transparent;color:var(--ink-2);font:700 14px var(--font-text);cursor:pointer}
+.am-avf button.on{background:var(--ink);color:var(--bg);border-color:transparent}
+.am-avl{display:flex;flex-direction:column;gap:8px}
+.am-avi{position:relative;display:flex;gap:12px;align-items:flex-start;padding:12px 14px;border-radius:18px;border:1px solid var(--line);background:transparent}
+.am-avi.nw{background:var(--surface-1)}
+.am-avd{position:absolute;top:14px;right:14px;width:9px;height:9px;border-radius:50%;background:var(--bad,#FF6B6B)}
+.am-avic{flex:none;width:48px;height:48px;border-radius:50%;background:var(--surface-2);display:grid;place-items:center;overflow:hidden}
+.am-avic .av0{font:800 18px var(--font-text);color:#7FE0C8}
+.am-avi .am-tx{flex:1;min-width:0;padding-right:14px;display:flex;flex-direction:column;gap:2px}
+.am-avi .am-tx p{margin:0;font-size:16px;line-height:1.35;color:var(--ink)}
+.am-avi .am-tx>span{font-size:14px;color:var(--ink-2);line-height:1.35}
+.am-avi .am-tx small{font-size:13px;color:var(--mute)}
+.am-avi .am-btns{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
+.am-avr{font-style:normal;font-weight:700;color:var(--rc)}
+.am-avr::before{content:"● "}
+#amigos .am-avi .amb.pink.pink.pink{border:1px solid color-mix(in srgb,#FF85B4 40%,transparent)!important;background:color-mix(in srgb,#FF85B4 9%,transparent)!important;color:#FFC3DA!important;box-shadow:none!important}
+#amigos .am-avi .amb.ok.ok.ok{border:1px solid #3FB36B!important;background:#1B3A2A!important;color:#BFF0CF!important;box-shadow:none!important}
+#amigos #amigos .amb.lnk[data-a="avopen"]{color:var(--ink-2)!important;text-decoration:underline;text-underline-offset:3px}
+.am-avp{margin:18px 0 6px;text-align:center;font-size:13px;color:var(--mute)}
+/* campanita también en el celular (solo el ícono). En el inicio, para que entre: marca en dos renglones y sin la racha (la racha sigue en Mi luciérnaga) */
+@media(max-width:430px){html:not(.nw-canback):not([data-focus="1"]) #bar:has(#nwbell) .v62-mbrand .v62-name{font-size:15px!important;line-height:1.05!important;max-width:84px;white-space:normal!important}
+ html:not(.nw-canback):not([data-focus="1"]) #bar:has(#nwbell) .nwtop .nwc.fl{display:none!important}
+ html:not(.nw-canback):not([data-focus="1"]) #bar:has(#nwbell) .nwtop .nwc.fl+.nwc{border-left:0!important;padding-left:0!important}
+ html:not(.nw-canback):not([data-focus="1"]) #bar:has(#nwbell){gap:6px!important}}
+@media(max-width:760px){html:not([data-focus="1"]) #bar #nwbell.nwbell{display:inline-flex!important;width:40px;height:40px;padding:0;border-radius:13px;flex:none}
+ html:not([data-focus="1"]) #bar:has(#nwbell){gap:6px!important}
+ #bar #nwbell .nwbt{display:none}}
+.nw-tmt.nw-tmt{z-index:100300;background:var(--surface-2,#1C2F37);color:var(--ink);border:1px solid color-mix(in srgb,#FF85B4 40%,transparent)}
+</style>
 <script id="nw-sD2-js">
 /* Fase D · tanda 2: la lección empieza con tu luciérnaga */
 (function(){'use strict';var D=document;
@@ -8090,6 +8159,28 @@ var NWL={
 window.NWL=NWL;
 D.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('[data-nwl-say]');if(!b)return;e.preventDefault();
  try{D.querySelectorAll('[data-nwl-say].on').forEach(function(x){x.classList.remove('on')});b.classList.add('on');window.DE&&DE.say(b.getAttribute('data-nwl-say'),{btn:b});setTimeout(function(){b.classList.remove('on')},2600)}catch(x){}},true);
+})();
+</script>
+<script id="nw-sE2-js">
+/* Avisos de progreso (nivel) y recompensa por tiempo de estudio activo: +1 ♥ cada 10 min, hasta 5 por día */
+(function(){'use strict';var D=document,H=D.documentElement,KT='a1:nw:tm',KL='a1:nw:av:lv',last=0;
+function rd(k,d){try{var v=JSON.parse(localStorage.getItem(k));return v==null?d:v}catch(e){return d}}
+function wr(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}
+function day(){var d=new Date();return d.getFullYear()+String(d.getMonth()+1).padStart(2,'0')+String(d.getDate()).padStart(2,'0')}
+function acc(){try{return !!(window.NWACC&&NWACC.me())}catch(e){return false}}
+function msg(t){var e=D.createElement('div');e.className='nwtoast nw-tmt';e.setAttribute('role','status');e.textContent=t;D.body.appendChild(e);setTimeout(function(){e.remove()},3600)}
+['pointerdown','keydown','touchstart','wheel'].forEach(function(ev){D.addEventListener(ev,function(){last=Date.now()},{passive:true,capture:true})});
+setInterval(function(){
+ /* nivel nuevo → aviso */
+ try{if(window.NW_LV){var L=NW_LV().lv,k=+rd(KL,0);if(!k)wr(KL,L);else if(L>k){wr(KL,L);if(acc()&&window.NW_AVISOS)NW_AVISOS.push({k:'lv',v:L})}}}catch(e){}
+ /* tiempo de estudio activo */
+ if(D.hidden||H.getAttribute('data-focus')!=='1'||Date.now()-last>60000||!acc())return;
+ var t=rd(KT,null),d=day();if(!t||t.d!==d)t={d:d,s:0,n:0};if(t.n>=5)return;
+ t.s+=5;if(t.s>=600){t.s-=600;t.n++;try{NWACC.hadd(1)}catch(e){}var nm=(window.NW_NAME&&NW_NAME())||'Tu luciérnaga';
+  msg('+1 ♥ · '+nm+': ¡10 minutos estudiando! '+(t.n>=5?'Ya juntaste los 5 de hoy.':'Tomá un cariño.'));
+  try{window.NW_AVISOS&&NW_AVISOS.push({k:'tm',n:t.n})}catch(e){}}
+ wr(KT,t)},5000);
+window.NW_TM=function(){return rd(KT,null)};
 })();
 </script>
 </body>
