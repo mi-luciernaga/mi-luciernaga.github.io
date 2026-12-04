@@ -5962,15 +5962,16 @@ function openGift(n){var p=String(n.c||'').split('.'),st=p[0],ph=PH[p[1]],q=STK[
  mdSet('loved','',false)}
 function art3(k,px){if(STK[k])return skSvg(k,px);var z=S();return z?'<span class="avw">'+z.preview(k,px)+'</span>':''}
 function rar3(k){var q=itemRar(k)||1;return RAR[q]||RAR[1]}
-function prof3H(){var u=am.to,f=fr.list.filter(function(x){return x.uid===u})[0];if(!f)return'<div class="am-err">Este amigo ya no está en tu lista.</div>';
+function prof3H(self){var u=self?meta.uid:am.to,f=self?{uid:meta.uid,name:meta.name}:fr.list.filter(function(x){return x.uid===u})[0];if(!f)return'<div class="am-err">Este amigo ya no está en tu lista.</div>';
+ if(self){try{fr.pubs[meta.uid]={_sm:buildSm(),t:Date.now(),sm:''}}catch(e){}}
  var p=fr.pubs[f.uid],sm=(p&&p._sm)||{},s=S(),now=Date.now(),tab=am.pt3||'r',md=sm.md&&now-sm.md.t<864e5?sm.md:null,b=bigOf(f),nm=dn(f.uid,f.name),L=sm.xl||1,st=sm.st||{},vi=sm.vi||{},gl=sm.gl||[];
  var TN=[[1,'Chispa'],[10,'Brillo'],[20,'Farol'],[30,'Lucero'],[40,'Estrella'],[50,'Aurora']],tn='Chispa';TN.forEach(function(t){if(L>=t[0])tn=t[1]});
  var MT={sad:['Su luciérnaga está triste','#7FB2D9'],frustrated:['Su luciérnaga está frustrada','#FF9A7A'],loved:['Su luciérnaga está feliz: recibió un regalo','#FF85B4'],proud:['Su luciérnaga está orgullosa','#FFD461'],disappointed:['Su luciérnaga está decepcionada','#B8C4A0']};
  var bgc='';try{bgc=s&&s.bg?s.bg((sm.av||{}).b):''}catch(e){}
- var h='<section class="nw-p3"><div class="nw-p3-ban" style="'+(bgc?'background:'+esc(bgc):'')+'"></div><div class="nw-p3-av">'+avH(f.uid,f.name,196,moodOf(f.uid))+'<span class="nw-p3-emb">'+(window.NW_EMBLEM?NW_EMBLEM(L,52):'')+'</span></div><div class="nw-p3-id"><h2>'+esc(nm)+'</h2><p>@'+esc(normId(f.name))+(p&&p.t?' · activo/a '+esc(ago(p.t)):'')+'</p>'+
+ var h='<section class="nw-p3"><div class="nw-p3-ban" style="'+(bgc?'background:'+esc(bgc):'')+'"></div><div class="nw-p3-av">'+avH(f.uid,f.name,196,moodOf(f.uid))+'<span class="nw-p3-emb">'+(window.NW_EMBLEM?NW_EMBLEM(L,52):'')+'</span></div><div class="nw-p3-id"><h2>'+esc(self?(meGet().real||meta.name):nm)+'</h2><p>@'+esc(self?(meta.id||normId(meta.name)):normId(f.name))+(!self&&p&&p.t?' · activo/a '+esc(ago(p.t)):'')+'</p>'+
   (md&&MT[md.m]?'<span class="nw-p3-mood" style="--mc:'+MT[md.m][1]+'">'+esc(MT[md.m][0])+' · '+esc(ago(md.t))+'</span>':'')+
   '<div class="nw-p3-lv"><div><b>Nivel '+L+' · '+tn+'</b><span>'+(sm.xp!=null?sm.xp+'%':'')+'</span></div><i><em style="width:'+Math.max(2,Math.min(100,sm.xp||0))+'%"></em></i></div>'+
-  '<div class="nw-p3-acts"><button type="button" class="nw-p3-g" data-a="rg4" data-u="'+esc(f.uid)+'" data-w="'+esc(b&&b.why||'')+'">Regalar</button><button type="button" class="nw-p3-s" data-a="help" data-u="'+esc(f.uid)+'" data-t="'+(b&&b.kind||'sup')+'">Mandar ánimo</button></div></div></section>';
+  (self?'<div class="nw-p3-acts"><button type="button" class="nw-p3-s" data-a="pedit">Editar perfil</button></div></div></section>':'')+(self?'':'<div class="nw-p3-acts"><button type="button" class="nw-p3-g" data-a="rg4" data-u="'+esc(f.uid)+'" data-w="'+esc(b&&b.why||'')+'">Regalar</button><button type="button" class="nw-p3-s" data-a="help" data-u="'+esc(f.uid)+'" data-t="'+(b&&b.kind||'sup')+'">Mandar ánimo</button></div></div></section>');
  var nr=st.r||Object.keys(vi).reduce(function(a,k){return a+vi[k]},0);
  h+='<div class="nw-p3-tabs" role="tablist">'+[['r','Resumen'],['g','Regalos · '+nr],['h','Historia']].map(function(t){return'<button type="button" role="tab" aria-selected="'+(tab===t[0])+'" class="'+(tab===t[0]?'on':'')+'" data-a="pt3" data-v="'+t[0]+'">'+t[1]+'</button>'}).join('')+'</div>';
  if(!p||!p._sm){h+='<p class="am-calm">Todavía no compartió su progreso. Cuando entre a la app, acá vas a ver su luciérnaga, sus regalos y su historia.</p>';return h+'<div class="nw-p3-rem">'+pb('rem','Quitar de mis amigos','data-u="'+esc(f.uid)+'" data-n="'+esc(f.name)+'"','sm ghost')+'</div>'}
@@ -5978,8 +5979,8 @@ function prof3H(){var u=am.to,f=fr.list.filter(function(x){return x.uid===u})[0]
   h+='<h3 class="nw-h2">En números</h3><div class="nw-p3-stats">'+S6.map(function(x){return'<div><b>'+x[0]+'</b><span>'+x[1]+'</span></div>'}).join('')+'</div>';
   var ks=Object.keys(vi).sort(function(a,c){return(itemRar(c)||0)-(itemRar(a)||0)}).slice(0,8);
   if(ks.length)h+='<h3 class="nw-h2">Su vitrina <button type="button" class="nw-p3-more" data-a="pt3" data-v="g">Ver todos</button></h3><div class="nw-p3-vit">'+ks.map(function(k){var r=rar3(k);return'<div style="--rc:'+r.c+'">'+art3(k,54)+(vi[k]>1?'<em>x'+vi[k]+'</em>':'')+'</div>'}).join('')+'</div>';
-  var av=sm.av||{},wear=[];if(av.i&&s){var li=s.label('o:'+av.i);if(li)wear.push(li)}if(av.f&&s){var lf=s.label('f:'+av.f);if(lf)wear.push(lf)}if(av.r&&s){var lr=s.label('r:'+av.r);if(lr)wear.push(lr)}
-  if(wear.length)h+='<h3 class="nw-h2">Lleva puesto</h3><div class="nw-p3-wear">'+wear.map(function(w){return'<span>'+esc(w)+'</span>'}).join('')+'</div>'}
+  var av=sm.av||{},wear=[];if(s){if(av.r)wear.push('r:'+av.r);if(av.i)wear.push('o:'+av.i);if(av.f)wear.push('f:'+av.f);if(av.k)wear.push('p:'+av.k)}wear=wear.filter(function(c){return s.label(c)});
+  if(wear.length)h+='<h3 class="nw-h2">Lleva puesto</h3><div class="nw-p3-wear2">'+wear.map(function(c){var q=itemRar(c)||1;return'<div style="--rc:'+RAR[q].c+'"><span class="avw">'+s.preview(c,64)+'</span><small>'+esc(s.label(c))+'</small></div>'}).join('')+'</div>'}
  else if(tab==='g'){var cnt={};Object.keys(vi).forEach(function(k){var q=itemRar(k)||1;cnt[q]=(cnt[q]||0)+vi[k]});var tot=Object.keys(cnt).reduce(function(a,q){return a+cnt[q]},0)||1;
   h+='<div class="nw-p3-sum"><div><b>'+nr+'</b><span>regalos recibidos</span></div><i>'+[7,6,5,4,3,2,1].filter(function(q){return cnt[q]}).map(function(q){return'<em style="flex:'+cnt[q]+';background:'+RAR[q].c+'"></em>'}).join('')+'</i><p>'+[7,6,5,4,3].filter(function(q){return cnt[q]}).map(function(q){return'<span style="--rc:'+RAR[q].c+'">'+cnt[q]+' '+RAR[q].n.toLowerCase()+'</span>'}).join('')+'</p></div>';
   if(gl.length){h+='<h3 class="nw-h2">Últimos regalos</h3><div class="nw-p3-gl">'+gl.map(function(g){var r=rar3(g[0]),nmI=STK[g[0]]?STK[g[0]][0]:(s?s.label(g[0]):''),ph=PH[g[3]];
@@ -5990,6 +5991,7 @@ function prof3H(){var u=am.to,f=fr.list.filter(function(x){return x.uid===u})[0]
   else h+='<div class="nw-p3-tl">'+ev.map(function(e){var t=e.k==='x'?'Perdió su racha de '+e.v+' días':e.k==='s'?'Llegó a '+e.v+' días de racha':e.k==='t'?'Ganó el título «'+((s&&s.titleName(e.v))||'nuevo')+'»':e.k==='v'?'Su luciérnaga subió al nivel '+e.v:e.k==='l'?'Superó '+e.v+' niveles en los juegos':'',ic=IC[e.k]||['•','#B1C4BC'],w=e.k+(e.k==='t'?'':e.v);if(!t)return'';
    return'<div class="nw-p3-ev" style="--ec:'+ic[1]+'"><span>'+ic[0]+'</span><div><b>'+esc(t)+(e.k==='x'?'<em>Solo amigos</em>':'')+'</b><small>'+esc(ago(e.t))+'</small><button type="button" class="'+(e.k==='x'?'nw-p3-g':'nw-p3-s')+' sm" data-a="rg4" data-u="'+esc(f.uid)+'" data-w="'+esc(w)+'">'+(e.k==='x'?'Regalar por esto':'Festejar con un regalo')+'</button></div></div>'}).join('')+'</div>';
   h+='<p class="am-calm">Sus tropiezos los ven solo sus amigos. Sus errores en los juegos no los ve nadie.</p>'}
+ if(self){h=h.replace(/<button[^>]*data-a="rg4"[^>]*>[^<]*<\/button>/g,'').replace(/Su luciérnaga/g,'Tu luciérnaga').replace('Su vitrina','Tu vitrina').replace('regalos que hizo','regalos que hiciste').replace('Sus tropiezos los ven solo sus amigos. Sus errores en los juegos no los ve nadie.','Tus tropiezos los ven solo tus amigos. Tus errores en los juegos no los ve nadie.').replace('Acá se ven sus últimos','Acá se ven tus últimos').replace(', con quién se los mandó y por qué.',': quién te los mandó y por qué.');return h}
  return h+'<div class="nw-p3-rem">'+pb('rem','Quitar de mis amigos','data-u="'+esc(f.uid)+'" data-n="'+esc(f.name)+'"','sm ghost')+'</div>'}
 function pushH(){var P=pendList();if(!P.length)return'';var sup=P.filter(function(x){return x.b.kind==='sup'}),con=P.filter(function(x){return x.b.kind==='con'}),h='';
  function card(x){var f=x.f,sp=x.b.kind==='sup',md=moodOf(f.uid),col=sp?(md==='frustrated'?'#FF8576':'#6CCBFF'):'#FFCB3D',mm=md==='happy'||md==='cheer'?(sp?'sad':'proud'):md;
@@ -5997,6 +5999,8 @@ function pushH(){var P=pendList();if(!P.length)return'';var sup=P.filter(functio
  if(sup.length)h+='<h2 class="nw-h2">Necesitan un empujón <span class="nw-cnt">'+sup.length+'</span></h2>'+sup.slice(0,4).map(card).join('');
  if(con.length)h+='<h2 class="nw-h2">Para festejar</h2>'+con.slice(0,3).map(card).join('');
  return'<section class="nw-pushes">'+h+'</section>'}
+function toHead(){var w=whoInfo(am.to);if(!w)return head('Regalar','');var md=moodOf(am.to),M={sad:'triste',frustrated:'frustrada',loved:'feliz',proud:'orgullosa',disappointed:'decepcionada'},nm0=String(dn(am.to,w.name)||w.name).split(' ')[0];return'<div class="am-hd nw-toh"><span class="nw-toh-av">'+avH(am.to,w.name,72,md)+'</span><div><h1>Regalarle a '+esc(nm0)+'</h1><p>'+(M[md]?'Su luciérnaga está '+M[md]:'Elegí algo lindo para su luciérnaga')+'</p></div></div>'}
+function toTabs(k){var T=[['r','Regalos'],['p','Frases']].concat(isFriend(am.to)?[['o','Para su luciérnaga']]:[]);return(am.why?'<div class="nw-why2"><span>Motivo:</span><b>'+esc(whyTxt(am.why))+'</b></div>':'')+'<div class="nw-tot" role="tablist">'+T.map(function(t){return'<button type="button" role="tab" aria-selected="'+(k===t[0])+'" data-a="ctab" data-v="'+t[0]+'">'+t[1]+'</button>'}).join('')+'</div>'}
 function whyBanner(){return am.to&&am.why?'<div class="nw-why">Por: '+esc(whyTxt(am.why))+'</div>':''}
 /* ===== INICIO ===== */
 function homeH(){var h='',T='',P='',U=false;
@@ -6022,7 +6026,7 @@ function homeH(){var h='',T='',P='',U=false;
   fr.feed.slice(0,4).forEach(function(x){var m=momText(x.k,x.v),cta=m.c==='sup'?'Animar':m.c==='con'?'Felicitar':'Saludar';ff2+=row(avImg(x.av,x.name,56,moodK(x.k)),x.name,m.t+' · '+ago(x.t),'<div class="am-btns">'+pb('hs','Saludar'.replace('Saludar',cta),'data-u="'+esc(x.uid)+'" data-n="'+esc(x.name)+'" data-av="'+esc(x.av||'')+'" data-t="'+m.c+'"','sm')+pb('reqsend','＋','data-u="'+esc(x.uid)+'" data-n="'+esc(x.name)+'" aria-label="Agregar a amigos"','sm ghost icon')+'</div>',m.c==='new'?'':m.c)});
   ff2+='<div class="am-foot">'+pb('leave','Salir de la comunidad','','lnk')+'</div>';P+=sec('Personas nuevas',ff2)}
  return h+T+P}
-function masH(){var L=[['nwshop','Tienda','Accesorios para tu luciérnaga y regalos'],['nwrank','Ranking','Quiénes se destacan en la comunidad'],['progreso','Mi progreso','Tu avance por juego y tema'],['estudiar','Estudiar','Fichas de lecciones, palabras y gramática'],['voces','Voces','Escuchá y repetí en alemán'],['aventuras','Aventuras','Historias para practicar'],['desafios','Desafíos','Pruebas para subir de nivel']];var tm='auto';try{tm=localStorage.getItem('a1:theme')||'auto'}catch(e){}var sOn=!(document.querySelector('#sndb .ic-mute'));return tabs()+'<div class="am-list">'+L.map(function(x){return'<button type="button" class="am-more" data-a="more" data-k="'+x[0]+'"><span class="am-mt"><b>'+x[1]+'</b><small>'+x[2]+'</small></span><span class="am-go" aria-hidden="true">›</span></button>'}).join('')+'</div>'+'<section class="nw-appear" aria-labelledby="nwaph"><h2 id="nwaph">Ajustes</h2><button type="button" class="am-more nw-sndrow" data-a="snd" role="switch" aria-checked="'+sOn+'"><span class="am-mt"><b>Sonido</b><small>Efectos al acertar y equivocarte. También se cambia dentro de cada juego.</small></span><span class="nw-sw" aria-hidden="true"><i></i></span></button></section>'}
+function masH(){var L=[['nwshop','Tienda','Accesorios para tu luciérnaga y regalos'],['nwrank','Ranking','Quiénes se destacan en la comunidad'],['progreso','Mi progreso','Tu avance por juego y tema'],['estudiar','Estudiar','Fichas de lecciones, palabras y gramática'],['voces','Voces','Escuchá y repetí en alemán'],['aventuras','Aventuras','Historias para practicar'],['desafios','Desafíos','Pruebas para subir de nivel'],['cuenta','Tu cuenta','Sesión, copia en la nube y tus datos']];var tm='auto';try{tm=localStorage.getItem('a1:theme')||'auto'}catch(e){}var sOn=!(document.querySelector('#sndb .ic-mute'));return tabs()+'<div class="am-list">'+L.map(function(x){return'<button type="button" class="am-more" data-a="more" data-k="'+x[0]+'"><span class="am-mt"><b>'+x[1]+'</b><small>'+x[2]+'</small></span><span class="am-go" aria-hidden="true">›</span></button>'}).join('')+'</div>'+'<section class="nw-appear" aria-labelledby="nwaph"><h2 id="nwaph">Ajustes</h2><button type="button" class="am-more nw-sndrow" data-a="snd" role="switch" aria-checked="'+sOn+'"><span class="am-mt"><b>Sonido</b><small>Efectos al acertar y equivocarte. También se cambia dentro de cada juego.</small></span><span class="nw-sw" aria-hidden="true"><i></i></span></button></section>'}
 function momText(k,v){var s=S();if(k==='x')return{t:'Su luciérnaga está triste: perdió su racha de '+v+' días.',c:'sup'};if(k==='w')return{t:'Le está costando '+(AREA[v]||'un juego')+'. Un empujoncito le va a venir bien.',c:'sup'};if(k==='s')return{t:'Su luciérnaga llegó a '+v+' días de racha. ¡Festejá con un regalo!',c:'con'};if(k==='t')return{t:'Su luciérnaga ganó el título «'+((s&&s.titleName(v))||'nuevo')+'».',c:'con'};if(k==='l')return{t:'Su luciérnaga subió '+v+' niveles. ¡Un paso más!',c:'con'};return{t:'Se sumó a la comunidad. ¡Mandá un saludo!',c:'new'}}
 /* ===== MIS AMIGOS ===== */
 function friendsH(){var h='<div class="am-top">'+pb('add','＋ Agregar un amigo','','')+'</div>';
@@ -6100,14 +6104,14 @@ function shopH(){var guest=!meta||meta.exp,on=am.sh==='c'?'c':'p',stranger=am.to
   if(!stranger)h+=cc('o','Para su luciérnaga','Accesorios, marcos, fondos y objetos premium','shield','diamond','desde <i class="hh">♥</i> 2');
   h+='</div><div class="am-foot">'+pb('pts','¿Cómo funcionan mis puntos?','','lnk')+'</div>'}
  return frame('Tienda',am.to?'Elegí qué regalarle':'Vestí a tu luciérnaga o mandá cariño',h)}
-function rarChips(){var h='<div class="am-chipsrow wrap">';for(var q=1;q<=7;q++)h+='<button type="button" class="am-pill'+(am.rc===q?' on':'')+'" style="--rc:'+RAR[q].c+'" data-a="rc" data-v="'+q+'"><i class="dot"></i>'+RAR[q].n+'</button>';return h+'</div>'}
-function catH(){var k=am.cat,h=toBanner()+whyBanner(),s=S(),title='',sub='';
+function rarChips(){var h='<div class="am-chipsrow wrap"><button type="button" class="am-pill'+(!am.rc?' on':'')+'" data-a="rc" data-v="0">Todas</button>';for(var q=1;q<=7;q++)h+='<button type="button" class="am-pill'+(am.rc===q?' on':'')+'" style="--rc:'+RAR[q].c+'" data-a="rc" data-v="'+q+'"><i class="dot"></i>'+RAR[q].n+'</button>';return h+'</div>'}
+function catH(){var k=am.cat,h=am.to?toTabs(k):toBanner()+whyBanner(),s=S(),title='',sub='';
  if(k==='p'){title='Frases';sub='<i class="hh">♥</i> 1 cada una';var cs=Object.keys(PCAT);h+='<div class="am-chipsrow">'+cs.map(function(c){return'<button type="button" class="am-pill'+(am.pc===c?' on':'')+'" data-a="pcat" data-v="'+c+'">'+esc(PCAT[c][1])+'</button>'}).join('')+'</div><div class="am-list">'+phrasesBy(am.pc).map(function(id){return'<button type="button" class="am-ph" data-a="item" data-t="p" data-id="'+id+'"><span>'+esc(PH[id][0])+'</span><em><i class="hh">♥</i> 1</em></button>'}).join('')+'</div>'}
- else if(k==='r'){title='Regalos';sub='Cuanto más raro, más cariño demuestra';h+=rarChips();var ids=Object.keys(STK).filter(function(id){return STK[id][1]===am.rc});
+ else if(k==='r'){title='Regalos';sub='Cuanto más raro, más cariño demuestra';h+=rarChips();var ids=Object.keys(STK).filter(function(id){return!am.rc||STK[id][1]===am.rc}).sort(function(a,b){return skCost(a)-skCost(b)});
   h+='<p class="am-rline">'+rp(am.rc)+'<span>'+ids.length+' regalos · desde <i class="hh">♥</i> '+(ids.length?Math.min.apply(null,ids.map(skCost)):RP[am.rc])+'</span></p><div class="am-grid">'+ids.map(function(id){var d=STK[id];return'<button type="button" class="am-st'+rcls(d[1])+'" style="--c1:'+d[2]+';--c2:'+d[3]+';--rc:'+RAR[d[1]].c+'" data-a="item" data-t="s" data-id="'+id+'">'+skSvg(id,72)+'<b>'+esc(d[0])+'</b><span class="am-pr"><i class="hh">♥</i> '+skCost(id)+'</span></button>'}).join('')+'</div>'}
  else{title='Para su luciérnaga';sub='Se le suman a su tienda · 1 por amigo por día';var cat=s?s.catalog():{o:[],f:[],p:[]},gc=am.gc;
   h+='<div class="am-chipsrow"><button type="button" class="am-pill'+(gc==='o'?' on':'')+'" data-a="gcat" data-v="o">Accesorios</button><button type="button" class="am-pill'+(gc==='f'?' on':'')+'" data-a="gcat" data-v="f">Marcos</button><button type="button" class="am-pill'+(gc==='p'?' on':'')+'" data-a="gcat" data-v="p">Premium</button><button type="button" class="am-pill'+(gc==='r'?' on':'')+'" data-a="gcat" data-v="r">Ropa</button></div><div class="am-grid g3">'+(cat[gc]||[]).map(function(i){var code=gc+':'+i.id,q=i.q||rarByPrice(i.p);return'<button type="button" class="am-gt'+rcls(q)+'" style="--rc:'+RAR[q].c+'" data-a="item" data-t="g" data-id="'+esc(code)+'"><span class="avw">'+(s?s.preview(code,76):'')+'</span><b>'+esc(i.n)+'</b>'+rp(q)+'<em><i class="hh">♥</i> '+RP[q]+'</em></button>'}).join('')+'</div>'}
- return head(title,sub)+h}
+ return (am.to?toHead():head(title,sub))+h}
 function phrasesBy(c){return Object.keys(PH).filter(function(k){return PH[k][1]===c})}
 function stkBy(t,g){return Object.keys(STK).filter(function(k){return STK[k][1]===t&&(STK[k][5]==='g')===!!g})}
 /* ===== ELEGIR A QUIÉN Y ENVIAR ===== */
@@ -6125,11 +6129,11 @@ function itemH(){var it=am.it,inf=itemInfo(it);if(!inf)return head('Enviar','')+
  if(it.t==='s'){h+='<div class="am-opt"><label for="amph">Sumar una frase (+1 <i class="hh">♥</i>)</label><select id="amph" data-a="ph"><option value="">Sin frase</option>'+Object.keys(PCAT).map(function(c){return'<optgroup label="'+esc(PCAT[c][1])+'">'+phrasesBy(c).map(function(k){return'<option value="'+k+'"'+(am.ph===k?' selected':'')+'>'+esc(PH[k][0])+'</option>'}).join('')+'</optgroup>'}).join('')+'</select></div>'}
  var tt='';if(!tg.length)tt='<p class="am-calm">Todavía no tenés amigos a quienes enviarles esto.</p>'+pb('add','Agregar un amigo','','alt');
  else tt='<div class="am-tg">'+tg.map(function(w){var owns=gift&&w.sm&&w.sm.ow&&s&&(function(){var k=it.id.split(':');return(w.sm.ow[k[0]]||[]).indexOf(k[1])>=0})(),lim=gift&&sn.g[w.uid],dis=owns||lim;return'<button type="button" class="am-tgb'+(am.to===w.uid?' on':'')+(dis?' dis':'')+'" data-a="pickto" data-u="'+esc(w.uid)+'"'+(dis?' disabled':'')+'><span>'+w.av+'</span><b>'+esc(w.name)+'</b>'+(owns?'<small>Ya lo tiene</small>':lim?'<small>Ya le regalaste hoy</small>':'')+'</button>'}).join('')+'</div>';
- h+=sec('¿Para quién?',tt);if(gift&&pp>0)h+=sec('¿Con qué lo pagás?','<div class="am-pay"><button type="button" class="am-pm'+(am.pay!=='p'?' on':'')+'" data-a="pay" data-v="h"><span class="hh">♥</span><b>'+inf.cost+'</b><small>Tu cariño · tenés '+hBal()+'</small></button><button type="button" class="am-pm'+(am.pay==='p'?' on':'')+'" data-a="pay" data-v="p"><span class="dia">◆</span><b>'+pp+'</b><small>Tus puntos · tenés '+pts()+'</small></button></div>');
+ if(!(am.to&&isFriend(am.to)))h+=sec('¿Para quién?',tt);if(gift&&pp>0)h+=sec('¿Con qué lo pagás?','<div class="am-pay"><button type="button" class="am-pm'+(am.pay!=='p'?' on':'')+'" data-a="pay" data-v="h"><span class="hh">♥</span><b>'+inf.cost+'</b><small>Tu cariño · tenés '+hBal()+'</small></button><button type="button" class="am-pm'+(am.pay==='p'?' on':'')+'" data-a="pay" data-v="p"><span class="dia">◆</span><b>'+pp+'</b><small>Tus puntos · tenés '+pts()+'</small></button></div>');
  var usep=gift&&am.pay==='p'&&pp>0,cost=usep?pp:inf.cost+(it.t==='s'&&am.ph?COST.p:0),have=usep?pts():hBal(),miss=cost>have,w=whoInfo(am.to),can=!!w&&!miss&&!am.busy&&!(gift&&(sn.g[am.to]||!w.fr));
  if(am.msg)h+='<div class="am-err" role="alert">'+esc(am.msg)+'</div>';
- h+='<div class="am-send">'+(miss?'<p class="am-miss">Te faltan '+(cost-have)+' <i class="'+(usep?'dia':'hh')+'">'+(usep?'◆':'♥')+'</i> · ganalos jugando, entrando cada día y con tus misiones</p>':'')+'<button type="button" class="amb big" data-a="go"'+(can?'':' disabled')+'>'+(am.busy?'Enviando…':'Enviar · <i class="'+(usep?'dia':'hh')+'">'+(usep?'◆':'♥')+'</i> '+cost)+'</button></div>';
- return head('Enviar','')+h}
+ h+='<div class="am-send">'+(miss?'<p class="am-miss">Te faltan '+(cost-have)+' <i class="'+(usep?'dia':'hh')+'">'+(usep?'◆':'♥')+'</i> · ganalos jugando, entrando cada día y con tus misiones</p>':'')+'<button type="button" class="amb big" data-a="go"'+(can?'':' disabled')+'>'+(am.busy?'Enviando…':(it.t==='p'?'Enviar':'Regalar')+' · <i class="'+(usep?'dia':'hh')+'">'+(usep?'◆':'♥')+'</i> '+cost)+'</button></div>';
+ return(am.to&&isFriend(am.to)?toHead():head('Enviar',''))+h}
 function doneH(){var d=am.done;if(!d)return'';return'<div class="am-done"><div class="am-pop">'+d.inf.big+'</div><h2>¡Enviado!</h2><p>'+esc(d.who.name)+' va a recibir '+esc(d.inf.name)+'. Seguro le alegra el día.</p>'+pb('again','Enviarle otra cosa','','')+pb('top','Volver al inicio','data-v="home"','alt')+'</div>'}
 async function doSend(){var it=am.it,w=whoInfo(am.to);if(!it||!w||am.busy)return;var inf=itemInfo(it),sn=sentGet(),d=dayKey(),paid=0,ppay=0;am.busy=true;am.msg='';amRender();
  try{
@@ -6194,10 +6198,14 @@ function cprofH(){var u=am.cu,x=fr.rkd[u];if(!x)return'<div class="am-err">No en
 function guestH(){return'<div class="am-hero"><h2>Aprendemos mejor acompañados</h2><p>Creá tu cuenta gratis y sumá a tus amigos: podés alentarlos cuando se desaniman, festejar lo que logran y mandarles regalitos. Entrás con Google o con un @usuario y código.</p>'+pb('open','Crear cuenta o entrar','','')+'</div>'}
 function amHtml(){if(am.v==='shop'&&(!meta||meta.exp))return shopH();if(am.v==='mas')return masH();if(!meta&&(am.v==='rank'||am.v==='cprof'))return'<h1 class="am-title">Ranking</h1><div class="am-hero"><h2>Los rankings son de la comunidad</h2><p>Creá tu cuenta gratis y sumate para ver quiénes se destacan. Se ve tu nombre, tu luciérnaga y tu vitrina; nunca tus errores.</p>'+pb('open','Crear cuenta o entrar','','')+'</div>';if(!meta)return'<h1 class="am-title">Amigos</h1>'+guestH();if(meta.exp)return'<h1 class="am-title">Amigos</h1><div class="am-hero"><h2>Tu sesión venció</h2><p>Volvé a entrar para ver a tus amigos y seguir guardando tu progreso.</p>'+pb('relog','Volver a entrar','','')+'</div>';
  if(am.msg&&am.v!=='item'&&am.v!=='add')var e0='<div class="am-err" role="alert">'+esc(am.msg)+'</div>';else e0='';
- switch(am.v){case'me':return frame('Mi perfil','Cómo te ven tus amigos',meH());case'prof':return frame('Perfil','',prof3H());case'add':return frame('Agregar un amigo','Escribí el nombre de su luciérnaga',addH());case'shop':return shopH();case'cat':return catH();case'item':return itemH();case'done':return doneH();case'vit':return vitH();case'rank':return rankH();case'cprof':return frame('Perfil','',cprofH());case'pts':return ptsH();default:return tabs()+e0+homeH()}}
+ switch(am.v){case'me':return frame('Mi perfil',am.pedit?'Tu nombre, tu foto y tu país':'Así te ven tus amigos',am.pedit?meH()+'<div class="am-foot">'+pb('pedit','Volver a mi perfil','','lnk')+'</div>':prof3H(true));case'prof':return frame('Perfil','',prof3H());case'add':return frame('Agregar un amigo','Escribí el nombre de su luciérnaga',addH());case'shop':return shopH();case'cat':return catH();case'item':return itemH();case'done':return doneH();case'vit':return vitH();case'rank':return rankH();case'cprof':return frame('Perfil','',cprofH());case'pts':return ptsH();default:return tabs()+e0+homeH()}}
 /* ===== acciones ===== */
 async function markSeen(){var ids=fr.notes.filter(function(n){return!n.r&&n.k!=='gift'}).map(function(n){return n.id});if(!ids.length||!amOn())return;try{await API.markRead(meta.uid,ids);fr.notes.forEach(function(n){if(ids.indexOf(n.id)>=0)n.r=true});fr.cnt.n=fr.notes.filter(function(n){return!n.r}).length;cacheSave();paint()}catch(e){}}
 async function act(b){var a=b.dataset.a,u=b.dataset.u,n=b.dataset.n;
+ if(a==='ctab'){am.cat=b.dataset.v;am.it=null;return amRender()}
+ if(a==='pedit'){am.pedit=!am.pedit;return amRender()}
+ if(a==='me')am.pedit=0;
+ if(a==='more'&&b.dataset.k==='cuenta'){try{v34Go('recompensas')}catch(e){}setTimeout(function(){try{window.NW_LTAB&&NW_LTAB('hoy')}catch(e){}var c=document.getElementById('nwacc-card');if(c)c.scrollIntoView({block:'start'})},350);return}
  if(a==='back')return window.NW_HIST?NW_HIST.back():back2();
  if(a==='more'){var k=b.dataset.k,nb=document.querySelector('#v34-nav [data-nav="'+k+'"]')||(k.indexOf('nw')===0?$(k):null);if(nb)nb.click();return}if(a==='snd'){try{toggleSnd()}catch(e){}b.setAttribute('aria-checked',String(!document.querySelector('#sndb .ic-mute')));return}
  if(a==='mine'){v34Go('recompensas');return}
@@ -6207,7 +6215,7 @@ async function act(b){var a=b.dataset.a,u=b.dataset.u,n=b.dataset.n;
  if(a==='pt3'){am.pt3=b.dataset.v;return amRender()}
  if(a==='me'){am.pd=null;return go2('me')}if(a==='phpick'){var fi=$('am-pf');if(fi)fi.click();return}if(a==='phrm'){pdGet().ph='';return amRender()}if(a==='psave')return meSaveAct();
  if(a==='clr'){am.to=null;return amRender()}
- if(a==='rg4'){am.why=b.dataset.w||'';return go2('shop',{to:u,sh:'c'})}
+ if(a==='rg4'){am.why=b.dataset.w||'';return go2('cat',{to:u,cat:'r',rc:0,it:null})}
  if(a==='op4'){var nt4=fr.notes.filter(function(x){return x.id===b.dataset.id})[0];if(nt4)openGift(nt4);return}
  if(a==='help'){var k=b.dataset.t;return go2('cat',{to:u,cat:'p',pc:k==='con'?'f':'a'})}
  if(a==='hs'){var k2=b.dataset.t;fr.strg[u]={name:n,av:b.dataset.av};return go2('cat',{to:u,cat:'p',pc:k2==='con'?'f':k2==='sup'?'a':'c'})}
@@ -7928,6 +7936,23 @@ window.NW_LTAB=setTab;
 NWDOM.watch('sC1',run);run();
 })();
 </script>
+<style id="nw-sC2">
+/* Fase C · tanda 2 */
+.nw-p3-wear2{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.nw-p3-wear2>div{display:flex;flex-direction:column;align-items:center;gap:4px;padding:8px 6px;border-radius:14px;background:radial-gradient(circle at 50% 35%,color-mix(in srgb,var(--rc) 22%,transparent),transparent 65%),var(--surface-1);border:1px solid var(--line)}
+.nw-p3-wear2 .avw{display:block;width:64px;height:64px}
+.nw-p3-wear2 small{font:600 12.5px/1.25 var(--font-text);color:var(--ink-2);text-align:center}
+.nw-toh{display:flex!important;align-items:center;gap:12px}
+.nw-toh-av{flex:none;width:72px;height:72px}
+.nw-toh h1{margin:0!important;font:800 26px/1.1 var(--font-display)!important}
+.nw-toh p{margin:2px 0 0!important;font:500 15px/1.3 var(--font-text)!important;color:var(--ink-2)!important}
+.nw-why2{display:flex;align-items:center;gap:8px;padding:10px 12px;margin:10px 0 12px;border-radius:14px;background:var(--surface-2);font:500 14.5px/1.3 var(--font-text)}
+.nw-why2 span{color:var(--ink-3)}.nw-why2 b{color:var(--ink)}
+.nw-tot{display:grid;grid-template-columns:repeat(auto-fit,minmax(0,1fr));gap:4px;padding:4px;margin:0 0 12px;border-radius:16px;background:var(--surface-1);border:1px solid var(--line)}
+.nw-tot button{min-height:44px;border:0;border-radius:12px;background:transparent;color:var(--ink-2);font:700 14.5px/1.1 var(--font-text);cursor:pointer;padding:0 6px}
+.nw-tot button[aria-selected="true"]{background:var(--surface-3);color:var(--ink)}
+.nw-tot button:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
+</style>
 </body>
 </html>
 
