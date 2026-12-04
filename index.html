@@ -5803,10 +5803,11 @@ function rankDocs(){var st=statsNow(),v=vitGet(),h=hGet(),w=wkGet(),sm=meta.sm||
  vitTop(v.c,12).forEach(function(k){vi[k]=v.c[k]});
  var A={name:meta.name,t:Date.now(),av:av,an:n,vi:vi};if(n>=RMIN.a)A.sc=Math.round(st.o/n*100);if(v.v>0)A.fv=v.v;if(h.gs>0)A.gs=h.gs;
  var o=st.o-w.o,e=st.e-w.e,dn=o+e,fv=v.v-w.fv,gs=(h.gs||0)-w.gs,W={name:meta.name,t:Date.now(),av:av,an:dn};if(dn>=RMIN.w)W.sc=Math.round(o/dn*100);if(fv>0)W.fv=fv;if(gs>0)W.gs=gs;
+ try{var LV=window.NW_LV?Math.round(+NW_LV().lv||0):0;if(LV>=1&&LV<=99){A.lv=LV;W.lv=LV}}catch(e){}
  return{a:A,w:W,week:w.w}}
 async function publishRank(force){if(!meta||!meta.comm||meta.exp||!meta.uid)return;var d=rankDocs(),x=JSON.parse(JSON.stringify(d));delete x.a.t;delete x.w.t;var h=hash(x),now=Date.now();
  if(!force&&(h===meta.rh||now-(meta.rt||0)<1200000))return;
- try{await API.putRank(meta.uid,d.a,d.week,d.w);meta.rh=h;meta.rt=now;saveMeta()}catch(e){}}
+ try{await API.putRank(meta.uid,d.a,d.week,d.w);meta.rh=h;meta.rt=now;saveMeta()}catch(e){if(e&&e.code==='permission-denied'&&(d.a.lv||d.w.lv)){try{delete d.a.lv;delete d.w.lv;await API.putRank(meta.uid,d.a,d.week,d.w);meta.rh=h;meta.rt=now;saveMeta()}catch(x){}}}}
 async function loadRank(force){if(!meta||!meta.comm||meta.exp)return;var key=am.rb+am.rp,c=fr.rk[key];if(!force&&c&&Date.now()-c.t<600000||(c&&c.busy))return;
  var field=am.rb==='s'?'sc':am.rb==='l'?'fv':'gs',wk=weekId();fr.rk[key]={t:c?c.t:0,list:c?c.list:null,pos:c?c.pos:null,busy:true,err:''};
  try{var list=await API.listRank(am.rp,wk,field);list.forEach(function(x){fr.rkd[x.uid]=x});var mine=list.filter(function(x){return x.uid===meta.uid})[0],pos=null;
@@ -6171,7 +6172,7 @@ function ptsH(){var h='<div class="am-ptc"><div class="am-pth"><span class="dia"
 /* ===== RANKING ===== */
 var RB={s:{t:'Inteligentes',ic:'owl',f:'sc'},l:{t:'Queridos',ic:'heartgold',f:'fv'},g:{t:'Regalones',ic:'gift',f:'gs'}};
 function rkVal(x,b){var v=x[RB[b].f];return b==='s'?v+'%':b==='l'?'<i class="hh">♥</i> '+v:v+(v===1?' regalo':' regalos')}
-function rkWho(x,px){return avImg(x.av,x.name,px)}
+function rkWho(x,px){var a=avImg(x.av,x.name,px),L=+x.lv;if(!(L>=1&&L<=99)||!window.NW_EMBLEM)return a;return'<span class="am-rkw">'+a+'<span class="am-rke">'+NW_EMBLEM(L,Math.max(22,Math.round(px*.44)))+'</span></span>'}
 function rkNum(v,b){return b==='s'?v+' %':b==='l'?'♥ '+v:String(v)}
 function rkUnit(v,b){return b==='s'?'aciertos':b==='l'?'de cariño':(v===1?'regalo':'regalos')}
 function rkGap(d,b){return b==='s'?d+' %':b==='l'?d+' ♥':d+(d===1?' regalo':' regalos')}
@@ -8040,6 +8041,15 @@ html body #nw-pshop .v76-i.buy>button:not(.nwgift):not(.nw-ri-art):hover{backgro
 .nwl-pres-go{position:sticky;bottom:0;align-self:stretch;padding:12px 0 calc(20px + env(safe-area-inset-bottom));margin-top:auto;background:linear-gradient(transparent,var(--surface-1) 30%)}
 @media(max-width:540px){.nwl-pres-wrap .nwl-pres{min-height:min(92vh,760px)}}
 @media(prefers-reduced-motion:no-preference){.nwl-pres-ff{animation:nwl-in .5s cubic-bezier(.2,.8,.3,1.2) both}@keyframes nwl-in{from{transform:scale(.6);opacity:0}}}
+</style>
+<style id="nw-sE1">
+/* emblema de nivel en el ranking */
+.am-rkw{display:inline-block;line-height:0}
+#amigos :is(.am-av,.am-pa2):has(>.am-rkw){overflow:visible!important}
+#amigos .am-rkw>.avw{border-radius:50%;overflow:hidden;display:block}
+.am-rke{position:absolute;z-index:2;right:-6px;bottom:-4px;line-height:0;filter:drop-shadow(0 2px 3px rgba(0,0,0,.45));pointer-events:none}
+.am-rrow .am-rke{right:-7px;bottom:-5px}
+.am-pc .am-rke{right:auto;left:-6px;bottom:-4px}
 </style>
 <script id="nw-sD2-js">
 /* Fase D · tanda 2: la lección empieza con tu luciérnaga */
