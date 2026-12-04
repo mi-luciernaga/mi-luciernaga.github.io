@@ -7988,6 +7988,100 @@ NWDOM.watch('sC1',run);run();
 html body #nw-pshop .v76-i.buy>button:not(.nwgift):not(.nw-ri-art){background:color-mix(in srgb,var(--cielo) 13%,var(--surface-2,#172630))!important;color:color-mix(in srgb,var(--cielo) 72%,#fff)!important;border:1px solid color-mix(in srgb,var(--cielo) 42%,transparent)!important;border-bottom-width:1px!important;box-shadow:none!important}
 html body #nw-pshop .v76-i.buy>button:not(.nwgift):not(.nw-ri-art):hover{background:color-mix(in srgb,var(--cielo) 22%,var(--surface-2,#172630))!important}
 </style>
+<style id="nw-sD2">
+/* ===== Fase D · tanda 2: lección ===== */
+/* encabezado con fondo propio (antes el texto pasaba por debajo) y × discreta */
+.v38-dialog .v38-modal-head.v38-modal-head{background:var(--surface-1)!important;flex-wrap:wrap;row-gap:10px}
+.nwl-on .v38-modal-head small{color:var(--ink-2)!important;font:700 13px/1.3 var(--font-text)!important}
+.nwl-on .v38-modal-head b{font:800 22px/1.15 var(--font-display)!important}
+.v38-dialog .v38-close.v38-close,.nwl-x{width:40px!important;height:40px!important;border-radius:12px!important;border:1px solid var(--line)!important;background:transparent!important;color:var(--ink-2)!important;display:grid!important;place-items:center!important;font-size:22px!important;box-shadow:none!important;padding:0!important}
+.v38-modal-head>.nwl-seg{flex-basis:100%;display:flex!important;gap:6px}
+.nwl-seg i{flex:1;height:6px;border-radius:9px;background:var(--surface-3,#22363F)}
+.nwl-seg i.ok{background:var(--hoja-fill,#3FB36B)}
+.nwl-seg i.on{background:var(--luz-fill,#FFCB3D)}
+.nwl-on .v38-kicker,.nwl-on .v38-title-row,.nwl-on .v38-progress,.nwl-on .v38-modal-foot{display:none!important}
+.nwl-on .v38-step-tag{display:none!important}
+/* la luciérnaga explica */
+.nwl-say{display:flex;gap:10px;align-items:flex-start;margin:0 0 6px}
+.nwl-say-ff{flex:none;width:56px;height:56px;margin-top:-4px}
+.nwl-say p{margin:0!important;flex:1;background:var(--surface-2);border-radius:4px 18px 18px 18px;padding:12px 14px;font-size:16px;line-height:1.45;color:var(--ink)}
+/* frases para escuchar */
+.nwl-ph{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px}
+.v38-dialog .nwl-ph li{display:flex;align-items:center;gap:12px;padding:12px 14px!important}
+.nwl-ph b{display:block;font-size:17px;line-height:1.3}
+.nwl-ph small{display:block;font-size:14px;color:var(--ink-2);line-height:1.35;margin-top:2px}
+.nwl-play{flex:none;width:40px;height:40px;border-radius:50%;border:1px solid var(--line);background:var(--surface-3,#1C2F37);color:var(--ink);display:grid;place-items:center;cursor:pointer;padding:0}
+.nwl-play.on,.nwl-chip.on>span{background:var(--hoja-fill,#3FB36B);color:#fff;border-color:transparent}
+.nwl-listen{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:48px;margin:14px 0 4px;border-radius:16px;border:1px solid var(--line);background:transparent;color:var(--ink);font:700 16px var(--font-text);cursor:pointer}
+/* botón principal siempre a la vista */
+.nwl-go{position:sticky;bottom:0;z-index:1;margin:18px -20px -20px;padding:12px 20px 18px;background:linear-gradient(transparent,var(--surface-1) 32%)}
+@media(max-width:540px){.nwl-go{margin:18px -16px -16px;padding:12px 16px calc(16px + env(safe-area-inset-bottom))}}
+.nwl-go .v38-primary,.nwl-pres-go .v38-primary{width:100%;min-height:56px;font-size:18px!important;margin:0!important}
+/* presentación */
+.nwl-pres-wrap .nwl-pres{display:flex;flex-direction:column;align-items:center;text-align:center;gap:16px;padding:16px 22px 0;background:radial-gradient(90% 40% at 50% 18%,color-mix(in srgb,var(--luz-fill,#FFCB3D) 10%,transparent),transparent 70%),var(--surface-1)!important;max-width:520px;outline:none}
+.nwl-ph-top{align-self:stretch;display:flex;align-items:center;justify-content:space-between}
+.nwl-ph-top span{font:700 14px var(--font-text);color:var(--ink-2)}
+.nwl-pres-ff{width:132px;height:132px;margin-top:-4px}
+.nwl-bub{position:relative;background:var(--surface-2);border-radius:20px;padding:14px 18px;max-width:330px}
+.nwl-bub::before{content:"";position:absolute;top:-8px;left:50%;width:16px;height:16px;background:inherit;transform:translateX(-50%) rotate(45deg);border-radius:3px}
+.nwl-bub p{position:relative;margin:0;font-size:17px;line-height:1.4;color:var(--ink)}
+.nwl-bub .nwl-bub2{margin-top:4px;color:var(--ink-2)}
+.nwl-tt h2{margin:0;font:800 40px/1.05 var(--font-display)!important;letter-spacing:-.01em}
+.nwl-tt p{margin:4px 0 0;font-size:16px;color:var(--ink-2)}
+.nwl-3{list-style:none;margin:0;padding:0;display:flex;gap:8px;align-self:stretch}
+.v38-dialog .nwl-3 li{flex:1;display:flex;flex-direction:column;align-items:center;gap:6px;padding:12px 4px!important}
+.nwl-3 span{width:28px;height:28px;border-radius:50%;border:2px solid var(--line-strong,#557480);color:var(--ink-2);display:grid;place-items:center;font-weight:800;font-size:14px;box-sizing:border-box}
+.nwl-3 b{font-size:14px}
+.nwl-hear{align-self:stretch;text-align:left}
+.nwl-hear h3{margin:0 0 8px!important;font:700 15px var(--font-text)!important;color:var(--ink-2)!important}
+.nwl-hear>div{display:flex;flex-wrap:wrap;gap:8px}
+.nwl-chip{display:inline-flex;align-items:center;gap:8px;min-height:40px;padding:0 14px 0 6px;border-radius:999px;border:1px solid var(--line);background:var(--surface-2);color:var(--ink);font:700 15px var(--font-text);cursor:pointer}
+.nwl-chip>span{width:28px;height:28px;border-radius:50%;background:var(--surface-3,#1C2F37);display:grid;place-items:center}
+.nwl-pres-go{position:sticky;bottom:0;align-self:stretch;padding:12px 0 calc(20px + env(safe-area-inset-bottom));margin-top:auto;background:linear-gradient(transparent,var(--surface-1) 30%)}
+@media(max-width:540px){.nwl-pres-wrap .nwl-pres{min-height:min(92vh,760px)}}
+@media(prefers-reduced-motion:no-preference){.nwl-pres-ff{animation:nwl-in .5s cubic-bezier(.2,.8,.3,1.2) both}@keyframes nwl-in{from{transform:scale(.6);opacity:0}}}
+</style>
+<script id="nw-sD2-js">
+/* Fase D · tanda 2: la lección empieza con tu luciérnaga */
+(function(){'use strict';var D=document;
+function esc(t){return String(t==null?'':t).replace(/[&<>"']/g,function(c){return({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]})}
+function ffn(){return(window.NW_NAME&&NW_NAME())||''}
+function who(){try{var m=window.NWACC&&NWACC.me();var n=m&&m.name?String(m.name).trim().split(/\s+/)[0]:'';return n}catch(e){return''}}
+function shirt(){try{return(window.NW_SOCIAL&&NW_SOCIAL.base().av.r)||''}catch(e){return''}}
+function ff(px,mood){try{return NW_firefly(px,{mood:mood||'joy',shirt:shirt(),delay:0})}catch(e){return''}}
+var PLAY='<svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.5v13a1 1 0 0 0 1.5.86l10.4-6.5a1 1 0 0 0 0-1.72L9.5 4.64A1 1 0 0 0 8 5.5z"/></svg>';
+var XI='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>';
+var STEPS=[['contenido','Conocer'],['quiz','Practicar'],['juego','Jugar']];
+function split(v){var p=String(v).split(' — '),de=p[0].trim(),es=p.slice(1).join(' — ').trim();return{de:de,es:es,say:de.split(' / ')[0].trim()}}
+function has(t){try{return !!(window.DE&&DE.has&&DE.has(t))}catch(e){return false}}
+function title(x){return window.NW_DE?NW_DE(x.t):x.t}
+var NWL={
+ say:function(t){return'<div class="nwl-say"><span class="nwl-say-ff" aria-hidden="true">'+ff(56,'joy')+'</span><p>'+esc(t)+'</p></div>'},
+ phrases:function(list){return'<ul class="nwl-ph">'+(list||[]).map(function(v){var o=split(v);return'<li><button type="button" class="nwl-play" data-nwl-say="'+esc(o.say)+'" aria-label="Escuchar: '+esc(o.say)+'">'+PLAY+'</button><span><b lang="de">'+esc(o.de)+'</b>'+(o.es?'<small>'+esc(o.es)+'</small>':'')+'</span></li>'}).join('')+'</ul>'},
+ head:function(n,x,step,s){var m=D.getElementById('v38-course-modal');if(!m)return;m.classList.add('nwl-on');var h=m.querySelector('.v38-modal-head');if(!h)return;
+  var k=-1;STEPS.forEach(function(a,i){if(a[0]===step)k=i});var done=s&&s.completedActivities||[];
+  var sm=h.querySelector('small'),b=h.querySelector('b');if(sm)sm.textContent='Lección '+n+' · '+title(x)+(k>=0?' · Paso '+(k+1)+' de 3':'');if(b)b.textContent=k>=0?STEPS[k][1]:'¡Lección lista!';
+  var c=h.querySelector('.v38-close');if(c){c.innerHTML=XI;c.setAttribute('aria-label','Cerrar la lección')}
+  if(!h.querySelector('.nwl-seg')){var g=D.createElement('div');g.className='nwl-seg';g.setAttribute('aria-hidden','true');g.innerHTML=STEPS.map(function(a,i){return'<i class="'+(done.indexOf(a[0])>=0?'ok':i===k?'on':'')+'"></i>'}).join('');h.appendChild(g)}},
+ pres:function(n,x){try{var old=D.getElementById('v38-course-modal');if(old)old.remove()}catch(e){}
+  var nm=ffn(),p=who(),ex=(x.expressions||[]).map(split),pick=ex.filter(function(o){return has(o.say)});if(pick.length<3)pick=pick.concat(ex.filter(function(o){return pick.indexOf(o)<0}).sort(function(a,b){return a.say.length-b.say.length}));pick=pick.slice(0,3);
+  var lo=String(x.s||'').trim();lo=lo?lo.charAt(0).toLowerCase()+lo.slice(1):'';
+  var m=D.createElement('div');m.id='v38-course-modal';m.className='v38-overlay nwl-pres-wrap';
+  m.innerHTML='<section class="v38-dialog nwl-pres" role="dialog" aria-modal="true" aria-labelledby="nwl-pt"><header class="nwl-ph-top"><span>Lección '+n+' de 12</span><button type="button" class="nwl-x" aria-label="Cerrar la lección" onclick="v38CloseLesson()">'+XI+'</button></header>'
+  +'<div class="nwl-pres-ff" aria-hidden="true">'+ff(132,'wink')+'</div>'
+  +'<div class="nwl-bub"><p>¡Hola'+(p?', '+esc(p):'')+'! Hoy aprendemos '+esc(lo||'algo nuevo')+'.</p><p class="nwl-bub2">'+(nm?'Soy '+esc(nm)+' y te':'Te')+' acompaño en cada paso.</p></div>'
+  +'<div class="nwl-tt"><h2 id="nwl-pt" lang="de">'+esc(title(x))+'</h2><p>Unos 10 minutos · 3 pasos</p></div>'
+  +'<ol class="nwl-3" aria-label="Los 3 pasos de la lección">'+STEPS.map(function(a,i){return'<li><span>'+(i+1)+'</span><b>'+a[1]+'</b></li>'}).join('')+'</ol>'
+  +(pick.length?'<section class="nwl-hear" aria-labelledby="nwl-ht"><h3 id="nwl-ht">Escuchá antes de empezar</h3><div>'+pick.map(function(o){return'<button type="button" class="nwl-chip" data-nwl-say="'+esc(o.say)+'" lang="de"><span>'+PLAY+'</span>'+esc(o.say)+'</button>'}).join('')+'</div></section>':'')
+  +'<div class="nwl-pres-go"><button type="button" class="v38-primary" onclick="v38Begin('+n+')">Empezar</button></div></section>';
+  D.body.appendChild(m);m.addEventListener('click',function(e){if(e.target===m)v38CloseLesson()});
+  try{var t=m.querySelector('.nwl-pres');t.setAttribute('tabindex','-1');t.focus({preventScroll:true})}catch(e){}}
+};
+window.NWL=NWL;
+D.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('[data-nwl-say]');if(!b)return;e.preventDefault();
+ try{D.querySelectorAll('[data-nwl-say].on').forEach(function(x){x.classList.remove('on')});b.classList.add('on');window.DE&&DE.say(b.getAttribute('data-nwl-say'),{btn:b});setTimeout(function(){b.classList.remove('on')},2600)}catch(x){}},true);
+})();
+</script>
 </body>
 </html>
 
@@ -8847,16 +8941,17 @@ function reviewGame(n){
 function renderLesson(n){
  const x=EDU.find(v=>v.n===n),s=lessonState(n),step=firstPending(n),completed=['contenido','quiz','juego'].filter(a=>s.completedActivities.includes(a)).length;
  const p=Math.round(completed/3*100);
+ if(step==='contenido'&&completed===0&&!s.pres&&window.NWL){NWL.pres(n,x);return}
  let body=`<div class="v38-kicker">LECCIÓN ${String(n).padStart(2,'0')} · ${esc38(Array.isArray(x.u)?x.u.join(' · '):(x.u||'Nico’s Weg A1'))} · PDF ${esc38(x.p)}</div>
  <div class="v38-title-row"><div><h2>${esc38(window.NW_DE?NW_DE(x.t):x.t)}</h2><p>${esc38(x.s)}</p></div><span class="v38-count">${completed}/3</span></div>
  <div class="v38-progress"><i style="width:${p}%"></i></div>`;
  if(step==='contenido'){
-  body+=`<div class="v38-step-tag">ACTIVIDAD 1 · CONOCER</div><h3>Entrá en la escena</h3><p>${esc38(x.intro)}</p>
-  <h4>Expresiones originales de la lección</h4><div class="v38-expressions">${x.expressions.map(v=>`<div>${esc38(v)}</div>`).join('')}</div>
-  ${n===1?`<section class="v38-listen-card"><div><small>PRÁCTICA COMPLEMENTARIA · LECCIÓN 1</small><b>Escuchá y comprendé</b><p>Oí las frases del diálogo original y comprobá cuánto entendiste. Esta práctica no altera el progreso de la lección.</p></div><button type="button" onclick="v26CourseListen()">🎧 Empezar práctica auditiva</button></section>`:''}
-  <h4>Vocabulario documentado en el PDF</h4><p class="v38-muted">${x.vocab.length} entradas del material original. Se conserva el alemán y su significado.</p>${vocabHTML(x)}
-  <h4>Observación de lengua</h4><div class="v38-grammar">${esc38(x.grammar)}</div>
-  <button class="v38-primary" onclick="v38CompleteContent(${n})">Ya estudié este contenido →</button>`;
+  body+=`${window.NWL?NWL.say(x.intro):`<h3>Entrá en la escena</h3><p>${esc38(x.intro)}</p>`}
+  <h4>Frases de la lección</h4>${window.NWL?NWL.phrases(x.expressions):`<div class="v38-expressions">${x.expressions.map(v=>`<div>${esc38(v)}</div>`).join('')}</div>`}
+  ${n===1?`<button type="button" class="nwl-listen" onclick="v26CourseListen()"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 14v-2a8 8 0 0 1 16 0v2"/><rect x="3" y="14" width="4" height="6" rx="1.5"/><rect x="17" y="14" width="4" height="6" rx="1.5"/></svg>Escuchar el diálogo</button>`:''}
+  <h4>Vocabulario</h4><p class="v38-muted">${x.vocab.length} palabras de la lección.</p>${vocabHTML(x)}
+  <h4>Para fijarte</h4><div class="v38-grammar">${esc38(x.grammar)}</div>
+  <div class="nwl-go"><button class="v38-primary" onclick="v38CompleteContent(${n})">Ya lo estudié · seguir</button></div>`;
  }else if(step==='quiz'){
   const qi=Math.min(s.quizIndex,x.qs.length-1),q=x.qs[qi],chosen=s.answers[qi];
   body+=`<div class="v38-step-tag">ACTIVIDAD 2 · COMPRENDER Y PRACTICAR</div><div class="v38-quiz-meta">Pregunta ${qi+1} de ${x.qs.length} · Aciertos: ${s.quizScore}</div>
@@ -8873,7 +8968,7 @@ function renderLesson(n){
   <button class="v38-primary" onclick="v38FinishLesson(${n})">${n===12?'Finalizar el curso A1':'Continuar a la lección '+(n+1)+' →'}</button></div>`;
  }
  body+=`<footer class="v38-modal-foot"><span>Actividad pendiente: ${esc38(nextActivityLabel(n))}</span><button onclick="v38CloseLesson()">Cerrar</button></footer>`;
- showModal(body);
+ showModal(body);try{window.NWL&&NWL.head(n,x,step,s)}catch(e){}
 }
 function completeActivity(n,a){
  const s=lessonState(n);if(!s.completedActivities.includes(a))s.completedActivities.push(a);
@@ -9014,6 +9109,8 @@ window.v34OpenLesson=openLesson;
 window.v38CloseLesson=closeLesson;
 window.v38Review=renderReview;window.v38ReviewQuiz=reviewQuiz;window.v38RQAnswer=rqAnswer;window.v38RQRetry=rqRetry;window.v38RQNext=rqNext;window.v38ReviewGame=reviewGame;
 window.v38Continue=continueLearning;
+window.v38Begin=function(n){n=Number(n);const s=lessonState(n);s.pres=1;save();renderLesson(n)};
+window.v38State=function(n){return lessonState(Number(n))};
 window.v38CompleteContent=completeContent;
 window.v38Answer=answer;
 window.v38NextQuestion=nextQuestion;
