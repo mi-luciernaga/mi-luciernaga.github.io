@@ -41,6 +41,14 @@ window.NWDOM={watch:watch,attr:attr,text:text,hidden:hidden,cls:cls,html:html,st
 </script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#0E1A1F">
+<link rel="manifest" href="/manifest.json">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Mi Luciérnaga">
+<link rel="icon" type="image/png" sizes="32x32" href="/icons/favicon-32.png">
+<link rel="icon" type="image/png" sizes="192x192" href="/icons/icon-192.png">
+<link rel="apple-touch-icon" sizes="180x180" href="/icons/apple-touch-icon.png">
 <script>/* tema antes de pintar: evita el destello oscuro→claro */try{(function(){var t=localStorage.getItem('a1:theme');t=(t==='light'||t==='dark')?t:'auto';document.documentElement.setAttribute('data-theme','dark');document.documentElement.setAttribute('data-theme-mode','dark')})()}catch(e){}</script>
 <title>Mi Luciérnaga · Alemán A1 (Nicos Weg)</title>
 <style>
@@ -8913,6 +8921,7 @@ window.NW_GV={preview:preview,create:create,check:check,state:G,what:what,GN:GN,
 NWDOM.watch('gv',put);setInterval(function(){if(!D.hidden)run()},20000);setTimeout(run,2500);
 })();
 </script>
+<script id="nw-sw">if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost')){window.addEventListener('load',function(){navigator.serviceWorker.register('/sw.js').catch(function(){})})}</script>
 </body>
 </html>
 
