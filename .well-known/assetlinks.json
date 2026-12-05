@@ -1,0 +1,8 @@
+[{
+      "relation": ["delegate_permission/common.handle_all_urls"],
+      "target": {
+        "namespace": "android_app",
+        "package_name": "io.github.mi_luciernaga.twa",
+        "sha256_cert_fingerprints": ["92:65:EE:CB:5F:A9:85:C5:5F:C6:24:E1:7D:5F:7D:13:FD:6A:DA:F9:F9:99:79:39:3A:7D:D4:40:8A:37:EC:DA"]
+      }
+    }]
