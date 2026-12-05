@@ -8215,10 +8215,10 @@ html body #nw-pshop .v76-i>button.nw-gt-art:hover{background:color-mix(in srgb,v
 </style>
 <style id="nw-sH1">
 /* ===== Fase H · ceremonia de regalos y cajas (todo transform/opacity) ===== */
-#nw-cer{position:fixed;inset:0;z-index:2147483000;display:grid;place-items:center;--rc:#6CCBFF;--rc2:var(--rc);font-family:var(--font-text,system-ui);color:var(--ink,#EDF4F0);overflow:hidden;isolation:isolate}
+#nw-cer{position:fixed;inset:0;z-index:2147483000;display:grid;place-items:center;--st:min(320px,80vw,40dvh);--rc:#6CCBFF;--rc2:var(--rc);font-family:var(--font-text,system-ui);color:var(--ink,#EDF4F0);overflow:hidden;isolation:isolate}
 #nw-cer .cer-bg{position:absolute;inset:0;background:radial-gradient(120% 75% at 50% 38%,color-mix(in srgb,var(--rc) 26%,#0E1A1F) 0%,#0B1418 58%,#060B0E 100%);opacity:0;animation:cerFade .35s ease forwards}
 #nw-cer.t6 .cer-bg,#nw-cer.t7 .cer-bg{background:radial-gradient(120% 75% at 50% 38%,color-mix(in srgb,var(--rc) 34%,#0B0F14) 0%,#06090C 60%,#020405 100%)}
-#nw-cer .cer-in{position:relative;width:min(440px,100vw);height:min(860px,100dvh);box-sizing:border-box;padding:max(14px,env(safe-area-inset-top)) 22px max(18px,env(safe-area-inset-bottom));display:flex;flex-direction:column;align-items:center;text-align:center}
+#nw-cer .cer-in{position:relative;width:min(440px,100vw);height:min(860px,100dvh);box-sizing:border-box;overflow-y:auto;overflow-x:hidden;scrollbar-width:none;padding:max(14px,env(safe-area-inset-top)) 22px max(18px,env(safe-area-inset-bottom));display:flex;flex-direction:column;align-items:center;text-align:center}
 #nw-cer .cer-top{display:flex;width:100%;align-items:center;justify-content:space-between;min-height:44px}
 #nw-cer .cer-dots{display:flex;gap:6px}#nw-cer .cer-dots i{width:6px;height:6px;border-radius:3px;background:#2B434D;transition:width .3s}#nw-cer .cer-dots i.on{width:22px;background:#EDF4F0}
 #nw-cer .cer-x{width:44px;height:44px;border-radius:50%;border:1px solid #2B434D;background:#15242B;color:#EDF4F0;display:grid;place-items:center;cursor:pointer;padding:0}
@@ -8227,7 +8227,7 @@ html body #nw-pshop .v76-i>button.nw-gt-art:hover{background:color-mix(in srgb,v
 #nw-cer .cer-from .cer-fav{width:34px;height:34px;border-radius:50%;overflow:hidden;flex:none;display:grid;place-items:center;background:#1C2F37}
 #nw-cer .cer-from .cer-fav>*{max-width:34px;max-height:34px}
 #nw-cer .cer-from.solo{padding:8px 16px}
-#nw-cer .cer-stage{position:relative;width:min(320px,82vw);aspect-ratio:1/1;max-height:42dvh;display:grid;place-items:center;margin-top:6px}
+#nw-cer .cer-stage{position:relative;flex:none;width:var(--st);height:var(--st);display:grid;place-items:center;margin-top:6px}
 #nw-cer .cer-stage>*{grid-area:1/1}
 #nw-cer .cer-stage>*:not(.cer-box){pointer-events:none}
 /* caja */
@@ -8248,7 +8248,7 @@ html body #nw-pshop .v76-i>button.nw-gt-art:hover{background:color-mix(in srgb,v
 #nw-cer .cer-ring{width:40%;aspect-ratio:1/1;border-radius:50%;border:3px solid var(--rc);opacity:0}
 #nw-cer .cer-art{position:relative;width:78%;aspect-ratio:1/1;display:grid;place-items:center;opacity:0}
 #nw-cer .cer-art>*{max-width:100%;max-height:100%}
-#nw-cer .cer-art .v77-av{--s:min(250px,64vw)!important}
+#nw-cer .cer-art .v77-av{--s:calc(var(--st) * .8)!important}
 #nw-cer .cer-art svg.sksv{width:86%!important;height:86%!important}
 #nw-cer .cer-shine{position:absolute;inset:0;border-radius:50%;overflow:hidden;pointer-events:none;-webkit-mask:radial-gradient(closest-side,#000 70%,transparent 72%);mask:radial-gradient(closest-side,#000 70%,transparent 72%)}
 #nw-cer .cer-shine::after{content:"";position:absolute;top:-20%;bottom:-20%;width:30%;left:0;background:linear-gradient(100deg,transparent,#ffffff55,transparent);transform:translateX(-140%) skewX(-12deg);will-change:transform}
@@ -8327,7 +8327,7 @@ html.nw-cer-on .nwtoast.nwtoast{top:auto!important;bottom:calc(env(safe-area-ins
 @keyframes cerFloat{0%,100%{translate:0 0}50%{translate:0 -8px}}
 @keyframes cerRain{0%{opacity:0;transform:translateY(0) rotate(0)}10%{opacity:.9}100%{opacity:0;transform:translateY(105dvh) rotate(260deg)}}
 @media (prefers-reduced-motion:reduce){#nw-cer *{animation-duration:.01ms!important;animation-iteration-count:1!important}#nw-cer .cer-pz,#nw-cer .cer-rain,#nw-cer .cer-flash,#nw-cer .cer-ring{display:none}}
-@media (max-height:700px){#nw-cer .cer-stage{max-height:34dvh}#nw-cer .cer-voice{margin-top:8px;padding:9px 12px}#nw-cer .cer-voice p{font-size:15px}}
+@media (max-height:700px){#nw-cer{--st:min(260px,72vw,36dvh)}#nw-cer .cer-voice{margin-top:8px;padding:9px 12px}#nw-cer .cer-voice p{font-size:15px}}
 </style>
 
 <style id="nw-sH2">
@@ -8377,6 +8377,11 @@ html body .nwk-cats button[aria-pressed="false"]{box-shadow:none!important}
 .nwk-empty{padding:22px 16px;border-radius:18px;border:1px dashed var(--line);text-align:center;color:var(--ink-2);font:500 14.5px/1.4 var(--font-text)}
 .nwk-empty b{display:block;color:var(--ink);font-size:16px;margin-bottom:4px}
 .nwk-sum{display:flex;gap:10px}.nwk-sum>div{flex:1;padding:10px 12px;border-radius:16px;background:var(--surface-1);border:1px solid var(--line)}.nwk-sum b{display:block;font:800 22px/1 var(--font-display);color:var(--ink)}.nwk-sum small{font:600 12.5px/1.2 var(--font-text);color:var(--ink-2)}
+.nwk-sub{margin:3px 0 0;font:500 13.5px/1.35 var(--font-text);color:var(--ink-2)}
+.nwk-try{display:flex;align-items:center;gap:16px;padding:12px 16px 12px 10px;border-radius:22px;background:radial-gradient(80% 120% at 15% 50%,color-mix(in srgb,var(--luz,#FFD461) 14%,transparent),var(--surface-1) 70%);border:1px solid var(--line)}
+.nwk-tme{flex:none;width:132px;height:132px;display:grid;place-items:center;margin-left:6px}.nwk-tme .v77-av{--s:124px!important}
+.nwk-try h2{margin:0;font:800 24px/1.1 var(--font-display);color:var(--ink)}
+@media (min-width:761px){#nw-arm .nwk-try{position:sticky;top:8px;z-index:3}}
 </style>
 <style id="nw-sH3">
 /* ===== Fase H · Premios ===== */
@@ -8430,6 +8435,7 @@ html body .nwp-b[disabled]{opacity:.45;cursor:default}
 .nwp-sh p{margin:12px 0 0;font:500 14.5px/1.45 var(--font-text);color:var(--ink-2)}.nwp-sh p b{color:var(--ink)}.nwp-sh>.nwp-b{margin-top:16px}
 @keyframes nwpUp{from{transform:translateY(40px);opacity:0}to{transform:none;opacity:1}}
 @media (prefers-reduced-motion:reduce){.nwp-bxa{animation:none}.nwp-sh{animation:none}}
+.nwp-dot{display:inline-block;width:9px;height:9px;margin-left:6px;border-radius:50%;background:#FF6B6B;vertical-align:2px;box-shadow:0 0 0 2px var(--surface-1)}
 </style>
 <style id="nw-sH4">
 .am-mys{display:flex;flex-direction:column;align-items:center;text-align:center;padding:18px 16px;border-radius:22px;background:radial-gradient(90% 120% at 50% 0%,#4a1d3a 0%,var(--surface-1) 65%);border:1px solid #8A3D68;margin-top:6px}
@@ -8440,6 +8446,12 @@ html body .nwp-b[disabled]{opacity:.45;cursor:default}
 .am-mysf{margin:8px 0 0!important;font-size:13px!important;color:var(--ink-3)!important}
 .am-lgi{display:grid;place-items:center;width:44px;height:44px;border-radius:50%;background:var(--surface-2)}
 @media (prefers-reduced-motion:reduce){.am-mysb{animation:none}}
+</style>
+<style id="nw-sH5">
+/* Navegación firme: al cambiar de pantalla o de pestaña el contenido aparece de una, sin subir/bajar ni parpadear
+   (antes cada bloque repetía su animación de entrada 2 o 3 veces porque los scripts lo vuelven a acomodar). */
+html body #v34-view>*,html body #v32-forest>*{animation:none!important}
+@media (prefers-reduced-motion:reduce){html body #v34-view>*,html body #v32-forest>*{animation:none!important}}
 </style>
 <script id="nw-sD2-js">
 /* Fase D · tanda 2: la lección empieza con tu luciérnaga */
@@ -8602,13 +8614,14 @@ function act(t,id,on){if(t==='r')return'data-re="'+id+'"';if(t==='o')return'data
 function pv(code,px){try{return S().preview(code,px)}catch(e){return''}}
 function card(t,x,o){var code=t+':'+x.id,q=x.q||1,on=o.on,h='<li><button type="button" class="nwk-it'+(on?' on':'')+(o.miss?' miss':'')+'" style="--rc:var(--rar-'+q+')" '+(o.attr||'')+' aria-label="'+esc(x.n)+(on?', puesto':'')+(o.miss?', te falta':'')+'">'+(on?'<span class="nwk-on">Puesto</span>':'')+(o.n>1?'<span class="nwk-n">×'+o.n+'</span>':'')+'<span class="nwk-art">'+(o.art||pv(code,150))+'</span><span class="nwk-tx"><b>'+esc(x.n)+'</b><span class="nwk-rar"><i></i>'+RN[q]+'</span>'+(o.sub?'<small>'+o.sub+'</small>':'')+'</span></button></li>';return h}
 function cats(list,sel,attr,cnt){return'<div class="nwk-cats" role="group" aria-label="Categorías">'+list.map(function(k){return'<button type="button" '+attr+'="'+k+'" aria-pressed="'+(k===sel)+'">'+IC[k]+CN[k]+'<span>'+cnt[k]+'</span></button>'}).join('')+'</div>'}
-function head(title,own,tot){var me='';try{me=S().me(76)}catch(e){}return'<div class="nwk-head"><span class="nwk-me">'+me+'</span><div style="flex:1;min-width:0"><h2>'+title+'</h2><div class="nwk-cnt"><span>Tu colección</span><b>'+own+' de '+tot+'</b></div><div class="nwk-bar"><i style="width:'+Math.max(2,Math.round(own/Math.max(1,tot)*100))+'%"></i></div></div></div>'}
+function head(title,own,tot){var me='';try{me=S().me(76)}catch(e){}return'<div class="nwk-head"><span class="nwk-me">'+me+'</span><div style="flex:1;min-width:0"><h2>'+title+'</h2><p class="nwk-sub">Todo lo que existe: lo que tenés, lo que te falta y los regalos que te hicieron.</p><div class="nwk-cnt"><span>Tenés</span><b>'+own+' de '+tot+'</b></div><div class="nwk-bar"><i style="width:'+Math.max(2,Math.round(own/Math.max(1,tot)*100))+'%"></i></div></div></div>'}
+function headArm(){var me='';try{me=S().me(132)}catch(e){}return'<div class="nwk-try"><span class="nwk-tme">'+me+'</span><div><h2>Armario</h2><p class="nwk-sub">Lo que tenés para ponerte. Tocá algo y te lo ponés al instante.</p></div></div>'}
 var HINT={r:'Tocá una prenda para ponértela.',o:'Tocá un accesorio para ponértelo; tocalo otra vez para sacártelo.',f:'Tocá un marco para ponértelo; tocalo otra vez para sacártelo.',b:'Tocá un fondo para ponértelo; tocalo otra vez para sacártelo.',p:'Podés usar uno en cada mano, un aura, un compañero y algo en la espalda.',w:'Tocá unas alas para ponértelas; tocalas otra vez para sacártelas.'};
 function arm(host){var w=W(),A=all(),O=owned(w),K=['r','o','f','b','p','w'],cnt={},own=0,tot=0;K.forEach(function(k){cnt[k]=O[k].length;own+=O[k].length;tot+=A[k].length});
  var byId={};A[acat].forEach(function(x){byId[x.id]=x});
  var g=O[acat].map(function(id){var x=byId[id]||{id:id,n:(S().label(acat+':'+id)||id),q:1};var on=worn(w,acat,id);return card(acat,x,{on:on,attr:act(acat,id,on)})}).join('');
  g+='<li><button type="button" class="nwk-more" data-nwk-shop="'+acat+'">'+IC.plus+'Conseguir más '+CN[acat].toLowerCase()+'<small style="font-weight:600;color:var(--ink-3)">en la Tienda o en la Caja de la suerte</small></button></li>';
- return'<div class="nwk">'+head('Armario',own,tot)+cats(K,acat,'data-nwk-a',cnt)+(O[acat].length?'<p class="nwk-hint">'+HINT[acat]+'</p>':'<div class="nwk-empty"><b>Todavía no tenés '+CN[acat].toLowerCase()+'</b>Lo que consigas en la Tienda o te regalen aparece acá.</div>')+'<ul class="nwk-g">'+g+'</ul></div>'}
+ return'<div class="nwk">'+headArm()+cats(K,acat,'data-nwk-a',cnt)+(O[acat].length?'<p class="nwk-hint">'+HINT[acat]+'</p>':'<div class="nwk-empty"><b>Todavía no tenés '+CN[acat].toLowerCase()+'</b>Lo que consigas en la Tienda o te regalen aparece acá.</div>')+'<ul class="nwk-g">'+g+'</ul></div>'}
 function ago(t){var d=Math.floor((Date.now()-t)/864e5);return d<=0?'hoy':d===1?'ayer':'hace '+d+' días'}
 function gifts(){var gl=rj('a1:v95:glog',[]),vit={};try{vit=(window.NWACC&&NWACC.vit().c)||rj('a1:v90:vit',{}).c||{}}catch(e){vit=(rj('a1:v90:vit',{})||{}).c||{}}if(!Array.isArray(gl))gl=[];
  var by={};gl.forEach(function(e){if(!e||!e.c)return;var b=by[e.c]||(by[e.c]={c:e.c,n:0,f:e.f,t:e.t});b.n++;if(e.t>b.t){b.t=e.t;b.f=e.f}});Object.keys(vit).forEach(function(k){if(!by[k])by[k]={c:k,n:vit[k],f:'',t:0};else by[k].n=Math.max(by[k].n,vit[k])});
@@ -8704,6 +8717,7 @@ function I(d,s){return'<svg width="'+(s||22)+'" height="'+(s||22)+'" viewBox="0 
 var KC='a1:v79:claim';
 function streak(){var a={};days().forEach(function(x){a[x]=1});var d=new Date(),n=0;if(!a[tk(d)])d.setDate(d.getDate()-1);while(a[tk(d)]){n++;d.setDate(d.getDate()-1)}return n}
 function fireOk(){var l=+rj(KC,0)||0;return l+864e5-Date.now()<=0}
+function hoyNeed(){var p=P();return(p.day!==tk()&&studiedToday())||fireOk()||p.fb>0}
 function hoyH(){var p=P(),t=tk(),st=state(),day=p.day===t?'done':studiedToday()?'ready':'wait',fire=fireOk(),fr=5+Math.min(streak(),10),rows='',pri=day==='ready'?'day':fire?'fire':st.sum.n?'lg':p.fb?'box':'';
  function b(t,k,attr){return'<button type="button" class="nwp-b '+k+'" '+attr+'>'+t+'</button>'}
  rows+='<div class="nwp-row"><span class="nwp-ic">'+NW_BOX('day',46)+'</span><div class="nwp-tx"><b>Regalo del día</b><small>'+(day==='done'?'Ya lo abriste. Mañana hay otro.':day==='ready'?'Gratis. Puede traer puntos, cariño o algo para tu luciérnaga.':'Hacé una actividad y se abre.')+'</small></div>'+(day==='ready'?b('Abrir',pri==='day'?'p':'c','data-nwp="day"'):day==='wait'?b('Jugar','s','data-nwp="play"'):'<span class="nwp-ok">✓</span>')+'</div>';
@@ -8736,6 +8750,7 @@ var last='';
 function run(){if(!window.NW_SOCIAL||!window.NW_BOX)return;var v=D.getElementById('v34-view'),sg=sigOf();
  if(v&&v.classList.contains('nw-luci')){var an=v.querySelector('.v78-claim')||v.querySelector('.nw-mis');if(an){put('nwp-hoy',hoyH(),an,'before','hoy')}
   var tt=v.querySelector('#v77-titles');if(tt){put('nwp-med',medH(),tt,'before','log')}
+  var th=v.querySelector('.nw-ltabs [data-ltab="hoy"]');if(th){var hd=th.querySelector('.nwp-dot'),need=hoyNeed();if(need&&!hd){hd=D.createElement('span');hd.className='nwp-dot';hd.setAttribute('aria-label','Tenés premios para abrir');th.appendChild(hd)}else if(!need&&hd)hd.remove()}
   var tb=v.querySelector('.nw-ltabs [data-ltab="log"]'),n=state().sum.n;if(tb){var bd=tb.querySelector('.nwp-bd');if(n){if(!bd){bd=D.createElement('span');bd.className='nwp-bd';tb.appendChild(bd)}if(bd.textContent!==String(n))bd.textContent=n}else if(bd)bd.remove()}}
  var sh=D.querySelector('#nw-pshop');if(sh){var st=sh.querySelector('.nw-pstick');var cur=D.getElementById('nwp-shop');var html=boxH();if(st){put('nwp-shop',html,st,'before')}else{var inner=sh.querySelector('.v77-tabs');if(inner)put('nwp-shop',html,inner,'before')}}
  if(sg!==last){last=sg;avisar()}}
@@ -8744,6 +8759,9 @@ D.addEventListener('click',function(e){var b=e.target.closest('[data-nwp]');if(!
  else if(a==='cl')claim(b.getAttribute('data-id'));else if(a==='all')claimAll();else if(a==='tt'){var n=claimTitles();if(n)toast('¡+◆ '+n+' por tus títulos!')}
  else if(a==='log'){try{NW_LTAB('log')}catch(x){}}else if(a==='play'){try{v34Go('juegos')}catch(x){try{show('hub')}catch(y){}}}
  setTimeout(run,30)});
+/* el punto rojo de «Mi luciérnaga» ahora también avisa de premios; y cada pestaña muestra el suyo */
+function hookPending(){var old=window.NW_PENDING;if(!old||old.__nwp)return;var f=function(){var o=[];try{o=old()}catch(e){}try{var p=P();if(p.day!==tk()&&studiedToday())o.push('day');if(p.fb>0)o.push('fb');if(state().sum.n)o.push('lg')}catch(e){}return o};f.__nwp=1;window.NW_PENDING=f}
+if(D.readyState==='loading')D.addEventListener('DOMContentLoaded',hookPending);else hookPending();setTimeout(hookPending,1500);
 window.NW_PREM={state:state,openBox:openBox,openDay:openDay,free:freeToday,P:P,odds:ODDS,pool:pool,missing:missing,claimAll:claimAll};
 NWDOM.watch('prem',run);run();setInterval(function(){if(!D.hidden)run()},30000);
 })();
