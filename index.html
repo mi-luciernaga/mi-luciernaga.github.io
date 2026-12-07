@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <link id="nw-fonts" rel="stylesheet" href="css/fuentes.css">
 <script id="nw-art3-data" src="js/arte3.js"></script>
+<script id="nw-natural">window.NW_NATURAL&&NW_NATURAL()</script>
 <script id="nw-de">/* títulos de lecciones con su escritura real en alemán (los datos vienen en mayúsculas y la ß se perdía) */
 (function(){var DE={'HALLO!':'Hallo!','KEIN PROBLEM!':'Kein Problem!','TSCHÜSS!':'Tschüss!','VON A BIS Z':'Von A bis Z','ICH HEISSE EMMA':'Ich heiße Emma','DAS IST NICO':'Das ist Nico','WOHER KOMMST DU?':'Woher kommst du?','NICO HAT EIN PROBLEM':'Nico hat ein Problem','ZAHLEN VON 1 BIS 100':'Zahlen von 1 bis 100','WICHTIGE NUMMERN':'Wichtige Nummern','ADRESSEN':'Adressen','AUF DEM AMT':'Auf dem Amt'};
 window.NW_DE=function(t){t=String(t||'');return DE[t]||t}})();</script>
@@ -34,6 +35,16 @@ function html(el,h){if(!el)return;if(el.__nwh!==h){el.innerHTML=h;el.__nwh=h}}
 window.NWDOM={watch:watch,attr:attr,text:text,hidden:hidden,cls:cls,html:html,stats:function(){return{immediate:W.map(function(x){return x.n}),delayed:D.map(function(x){return x.n})}}};
 })();
 </script>
+<script id="nw-portal-boot">
+/* Portal de inicio (js/portal.js): solo para quien entra por primera vez, o con ?portal en la dirección.
+   A quien es nuevo de verdad, su luciérnaga arranca con el "cuerpito natural" (sin la remera de Alemania). */
+(function(){try{var L=localStorage,f=/[?&#]portal\b/.test(location.search+location.hash),
+ nu=!L.getItem('a1:acc:meta')&&!L.getItem('a1:portal:v1')&&!L.getItem('a1:wallet:v1')&&!L.getItem('a1:v26-learning')&&!L.getItem('a1:nicosweg:course:v38')&&!L.getItem('a1:prog')&&!L.getItem('a1:v76:wardrobe');
+ if(nu){L.setItem('a1:v76:wardrobe',JSON.stringify({ro:['natural'],rp:'natural'}))}
+ if(!nu&&!f)return;var h=document.documentElement;h.classList.add('nw-pw');setTimeout(function(){h.classList.remove('nw-pw')},4000);
+ document.addEventListener('DOMContentLoaded',function(){var s=document.createElement('script');s.id='nw-portal-js';s.src='js/portal.js';s.onerror=function(){h.classList.remove('nw-pw')};document.body.appendChild(s)})}catch(e){}})();
+</script>
+<style id="nw-portal-wait">html.nw-pw::after{content:"";position:fixed;inset:0;z-index:2147483600;background:#0E1A1F}html.nw-pt-open,html.nw-pt-open body{overflow:hidden}</style>
 <script id="nw-bus" src="js/eventos.js"></script>
 <script id="nw-rar" src="js/rareza.js"></script>
 <script id="nw-acc" src="js/accesorios.js"></script>
@@ -6402,6 +6413,9 @@ document.addEventListener('visibilitychange',function(){if(document.hidden){if(m
 window.addEventListener('pagehide',function(){if(meta&&!meta.exp){put(false);publish(false)}});
 if(meta){cacheLoad();(window.requestIdleCallback||function(f){setTimeout(f,2500)})(boot);setTimeout(function(){hDaily();loadFr(false,1800000);publish(false);refreshCount(true)},5000)}
 window.NWACC={shop:function(t){am.sh=t==='c'?'c':'p';openAm('shop')},bell:function(){if(meta&&!meta.exp)openBell()},friends:function(t){if(meta&&!meta.exp)openAm(t==='comm'?'home':'friends')},open:function(){mode='new';openAuth()},me:function(){return meta?{uid:meta.uid,name:meta.name,id:meta.id}:null},sync:function(){return put(true)},publish:function(){return publish(true)},state:function(){return fr},hearts:function(){return hGet()},hadd:function(n){return hAdd(n)},check:function(){hCheck()},week:function(){return weekId()},vit:function(){return vitGet()},stk:function(k){return STK[k]||null},stkKeys:function(){return Object.keys(STK)},stkCost:function(k){return skCost(k)},phrases:function(){return PH},tell:function(to,c){return tellImp(to,c)},avatar:function(u,n,px){return avH(u,n,px||28,'happy')},sets:function(){return setsOf(vitGet().c).map(function(x){x.got=!!(rj('a1:nw:sets',{})||{})[x.id];return x})},plaque:plaque,ped:function(id,px){return STK[id]?ped(skSvg(id,px||110),STK[id][1]):''},trPts:trPts};
+/* Portal de inicio: abrir el registro ya completado o ir directo a Google */
+NWACC.auth=function(m,f){mode=m==='in'?'in':'new';ui.f=f?{u:f.u||''}:null;openAuth();if(f&&f.c){var c=$('nwc');if(c)c.value=f.c}};
+NWACC.google=function(){mode='new';openAuth();gStart()};
 inject();
 })();
 </script>
@@ -7369,6 +7383,7 @@ window.NW_firefly=function(size,o){o=o||{};var F=A.face[o.mood],sh=o.shirt&&A.sh
  return s};
 })();
 </script>
+<script id="nw-natural2">window.NW_RPDEF&&NW_RPDEF()</script>
 <style id="nw-s5">
 /* el disco de la luciérnaga: siempre la noche del sistema de diseño (los fondos pasan al perfil) */
 .v77-disc{background:radial-gradient(circle at 50% 40%,#1C2F37,#0E1A1F)!important}
