@@ -17,7 +17,39 @@
     pre: { n: 'Preguntas', d: 'Las preguntas de tu cuaderno, de a una.', c: '#FFCB3D', i: '?' },
     llu: { n: 'Lluvia de cartas', d: 'Atrapá la respuesta antes de que caiga.', c: '#6CCBFF', i: '↓' }
   };
+  /* Etapa D3: los juegos nuevos viven en sus propios archivos y se descargan recién al abrirlos (f = archivo) */
+  var J3 = 'js/cuaderno-juegos3.js';
+  GJ.car = { n: 'Cartas misteriosas', d: 'Dalas vuelta y encontrá los pares.', c: '#FF85B4', i: '?', f: J3 };
+  GJ.esc = { n: 'Escuchá tus apuntes', d: 'La luciérnaga te lee la pregunta y vos respondés.', c: '#6CCBFF', i: '♪', f: J3 };
+  GJ.due = { n: 'Duelo de preguntas', d: 'Verdadero o falso y opción múltiple contra Chispa.', c: '#FF8576', i: '⚡', f: J3 };
+  GJ.ord = { n: 'Ordená la idea', d: 'Armá una definición o los pasos de un proceso.', c: '#5AD594', i: '↕', f: J3 };
+  GJ.rom = { n: 'Rompecabezas del tema', d: 'Ubicá cada concepto en su tema y ganá una lámina.', c: '#FF85B4', i: '◧', f: J3 };
+  GJ.dec = { n: 'Decilo en voz alta', d: 'Explicá, pronunciá o grabate como en un oral.', c: '#6CCBFF', i: '◉', f: 'js/cuaderno-voz.js' };
+  GJ.ave = { n: 'Aventuras', d: 'Misiones con tu luciérnaga, armadas con tus temas.', c: '#B79BFF', i: '★', f: 'js/aventuras.js' };
   var ORDEN = ['est', 'par', 'pre', 'llu'];
+  var GRUPOS = [['Memoria y repaso', ['est', 'par', 'car', 'esc']], ['Rapidez', ['llu', 'due']], ['Entender', ['pre', 'ord', 'rom']], ['En voz alta', ['dec']], ['Historias', ['ave']]];
+  var EXT = {}, CARGA = {};
+  /* carga diferida de un archivo de juegos (script clásico: anda también por file://) */
+  function cargar(f) {
+    if (CARGA[f]) return CARGA[f];
+    CARGA[f] = new Promise(function (ok, no) {
+      var sc = D.createElement('script'); sc.src = f; sc.async = true;
+      sc.onload = function () { ok(); }; sc.onerror = function () { delete CARGA[f]; no(new Error('carga')); };
+      D.head.appendChild(sc);
+    });
+    return CARGA[f];
+  }
+  /* sus estilos también se descargan recién al abrir (css/cuaderno-juegos3.css) */
+  function cargarCss(f) {
+    if (CARGA[f]) return CARGA[f];
+    CARGA[f] = new Promise(function (ok) {
+      var l = D.createElement('link'); l.rel = 'stylesheet'; l.href = f; l.onload = function () { ok(); }; l.onerror = function () { delete CARGA[f]; ok(); };
+      D.head.appendChild(l); setTimeout(ok, 4000);
+    });
+    return CARGA[f];
+  }
+  var CSS3 = 'css/cuaderno-juegos3.css';
+  function ext(k, def) { EXT[k] = def; if (def.v) V[k] = def.v; if (def.vistas) for (var n in def.vistas) V[n] = def.vistas[n]; if (def.meta) Object.assign(GJ[k] = GJ[k] || {}, def.meta); }
   function $(id) { return D.getElementById(id); }
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
   function emit(n, d) { try { window.NW_BUS && NW_BUS.emit(n, d || {}); } catch (e) {} }
@@ -41,8 +73,11 @@
   function secH(c) {
     var e = R.estado(c.id), h = '<button type="button" class="nwj-chip" data-nwj="sel" style="--cc:' + esc(c.col) + '" aria-label="Jugando con ' + esc(c.n) + '. Cambiar"><i></i>Con ' + esc(c.n) + I.down + '</button>';
     h += '<button type="button" class="nwj-rcard" data-nwj="rit">' + ff('happy') + '<span><b>Todos estos juegos usan tu cuaderno</b><small>Y se ponen más difíciles a medida que acertás. Ver tu ritmo →</small></span></button>';
-    h += '<div class="nwj-grid">' + ORDEN.map(function (k) { var g = GJ[k]; return '<button type="button" class="nwj-gc" data-nwj="go" data-g="' + k + '"><span class="nwj-tile" style="background:' + g.c + '">' + g.i + '</span><span class="nwj-gt"><b>' + g.n + '</b><small>' + g.d + '</small></span><span class="nwj-gl">' + barras(e.lv) + '<small>' + (e.calm ? 'Tranquilo' : 'Ritmo ' + e.lv) + '</small></span></button>'; }).join('') + '</div>';
-    h += '<p class="nwj-a1">Estos juegos todavía son de <b>Alemán A1</b>. Muy pronto también van a usar tu cuaderno.</p>';
+    GRUPOS.forEach(function (gr) {
+      h += '<h3 class="nwj-gh">' + gr[0] + '</h3><div class="nwj-grid">' + gr[1].map(function (k) { var g = GJ[k]; return '<button type="button" class="nwj-gc" data-nwj="go" data-g="' + k + '"><span class="nwj-tile" style="background:' + g.c + '">' + g.i + '</span><span class="nwj-gt"><b>' + g.n + '</b><small>' + g.d + '</small></span><span class="nwj-gl">' + barras(e.lv) + '<small>' + (e.calm ? 'Tranquilo' : 'Ritmo ' + e.lv) + '</small></span></button>'; }).join('') + '</div>';
+    });
+    h += '<p class="nwj-more">Vienen más juegos: cada uno nuevo va a funcionar con cualquier cuaderno.</p>';
+    h += '<p class="nwj-a1">Los de abajo son solo de <b>Alemán A1</b> (verbos y frases en alemán). Para volver al curso, elegí «Alemán A1» arriba.</p>';
     return h;
   }
   function pintar() {
@@ -67,7 +102,7 @@
     }
     return OV;
   }
-  function limpiar() { timers.forEach(function (t) { clearTimeout(t); clearInterval(t); }); timers = []; if (J.anims) J.anims.forEach(function (a) { try { a.cancel(); } catch (e) {} }); J.anims = []; }
+  function limpiar() { timers.forEach(function (t) { clearTimeout(t); clearInterval(t); }); timers = []; if (J.anims) J.anims.forEach(function (a) { try { a.cancel(); } catch (e) {} }); J.anims = []; for (var k in EXT) if (EXT[k].limpiar) try { EXT[k].limpiar(); } catch (e) {} }
   function cerrar() {
     limpiar(); try { speechSynthesis.cancel(); } catch (e) {}
     if (J.cid) R.ahora(J.cid);
@@ -76,9 +111,11 @@
   function render() {
     var o = ov(), f = V[J.v]; if (!f) return cerrar();
     o.setAttribute('aria-label', J.v === 'rit' ? 'Tu ritmo' : J.v === 'fin' ? 'Ronda completa' : (GJ[J.g] || {}).n || 'Juego');
+    o.setAttribute('data-g', J.g || J.v || '');
     o.innerHTML = '<div class="nwj-pn">' + f() + '</div><div class="nwj-live" aria-live="polite">' + esc(J.live || '') + '</div>';
     var fo = o.querySelector('[autofocus]'); if (fo) try { fo.focus({ preventScroll: true }); } catch (e) {}
     if (J.v === 'llu' && J.r && !J.r.fin) caer();
+    var xe = EXT[J.v] || EXT[J.g]; if (xe && xe.despues) try { xe.despues(o); } catch (e) {}
   }
   function topJ(n, de) {
     return '<div class="nwj-top"><button type="button" class="nwj-ib" data-nwj="salir" data-nw-close aria-label="Salir del juego">' + I.x + '</button>' +
@@ -316,20 +353,23 @@
     son(gano ? 'done' : 'bad');
     R.ahora(J.cid);
     emit('estudio:ronda', { juego: 'cuaderno-' + J.g, cuaderno: J.cid, ok: bien, n: r.res.length, gano: gano, perfecta: perfecta, pts: pts });
-    J.fin = { g: J.g, bien: bien, n: r.res.length, gano: gano, perfecta: perfecta, pts: pts, tope: tope, perdio: !!perdio, malas: r.malas.map(function (k) { return k.id; }), lv: lv };
+    var cc = C.get(J.cid), ids = {}; R.todas(cc).forEach(function (k) { ids[k.id] = 1; });
+    J.fin = { g: J.g, bien: bien, n: r.res.length, gano: gano, perfecta: perfecta, pts: pts, tope: tope, perdio: !!perdio, malas: r.malas.map(function (k) { return k.id; }).filter(function (id) { return ids[id]; }), lv: lv };
+    var xe = EXT[J.g]; if (xe && xe.alTerminar) try { xe.alTerminar(J.fin, J); } catch (e) {}
     J.v = 'fin'; render();
   }
   function vFin() {
     var f = J.fin, c = C.get(J.cid);
-    var t = f.perdio ? 'Se terminaron las vidas' : f.perfecta ? '¡Ronda perfecta!' : f.gano ? '¡Ronda completa!' : 'Ronda terminada';
-    var s = f.bien + ' de ' + f.n + ' a la primera.';
-    var h = '<div class="nwj-top"><span></span><button type="button" class="nwj-ib" data-nwj="salir" data-nw-close aria-label="Cerrar">' + I.x + '</button></div><div class="nwj-sc nwj-c"><div class="nwj-end">' + ff(f.perfecta ? 'cheer' : f.gano ? 'proud' : 'sad', 'nwj-big') + '<h2>' + t + '</h2><p>' + s + '</p>';
+    var xe = EXT[f.g] && EXT[f.g].fin ? (EXT[f.g].fin(f, J) || {}) : {};
+    var t = xe.t || (f.perdio ? 'Se terminaron las vidas' : f.perfecta ? '¡Ronda perfecta!' : f.gano ? '¡Ronda completa!' : 'Ronda terminada');
+    var s = xe.s || (f.bien + ' de ' + f.n + ' a la primera.');
+    var h = '<div class="nwj-top"><span></span><button type="button" class="nwj-ib" data-nwj="salir" data-nw-close aria-label="Cerrar">' + I.x + '</button></div><div class="nwj-sc nwj-c"><div class="nwj-end">' + (xe.arte || ff(f.perfecta ? 'cheer' : f.gano ? 'proud' : 'sad', 'nwj-big')) + '<h2>' + t + '</h2><p>' + s + '</p>' + (xe.top || '');
     if (f.pts) h += '<p class="nwj-pts">+' + f.pts + ' ◆</p>';
     else if (f.tope) h += '<p class="nwj-mute">Hoy ya sumaste los ◆ de tus cuadernos. Mañana vuelven. Lo que aprendiste, queda.</p>';
     else if (!f.gano && !J.r.repaso) h += '<p class="nwj-mute">Con 6 de cada 10 a la primera, la ronda suma ◆.</p>';
     h += f.malas.length ? '<p class="nwj-mute">Lo que te costó vuelve en tu repaso. Nadie más lo ve.</p>' : '';
     h += '<p class="nwj-mute">Tu ritmo en «' + esc(c ? c.n : '') + '»: ' + (R.estado(J.cid).calm ? 'tranquilo' : 'ritmo ' + R.estado(J.cid).lv) + '.</p></div></div>';
-    h += '<div class="nwj-ft">' + (f.malas.length ? '<button type="button" class="nwj-btn" data-nwj="rep">Repasar lo que costó</button>' : '') + '<button type="button" class="nwj-btn' + (f.malas.length ? ' nwj-alt' : '') + '" data-nwj="otra">Otra ronda</button><div class="nwj-two"><button type="button" class="nwj-btn nwj-alt" data-nwj="rit">Ver tu ritmo</button><button type="button" class="nwj-btn nwj-alt" data-nwj="salir">Volver</button></div></div>';
+    h += '<div class="nwj-ft">' + (xe.ft || '') + (f.malas.length && !xe.sinRep ? '<button type="button" class="nwj-btn' + (xe.ft ? ' nwj-alt' : '') + '" data-nwj="rep">Repasar lo que costó</button>' : '') + '<button type="button" class="nwj-btn' + (f.malas.length || xe.ft ? ' nwj-alt' : '') + '" data-nwj="otra">' + (xe.otra || 'Otra ronda') + '</button><div class="nwj-two"><button type="button" class="nwj-btn nwj-alt" data-nwj="rit">Ver tu ritmo</button><button type="button" class="nwj-btn nwj-alt" data-nwj="salir">Volver</button></div></div>';
     return h;
   }
 
@@ -352,16 +392,24 @@
     h += '<p class="nwj-mute nwj-c">El ritmo es de cada cuaderno: en Alemán A1 vas por el ritmo ' + a1.lv + '.</p></div>';
     return h;
   }
+  function vCarga() { return '<div class="nwj-top"><span></span><button type="button" class="nwj-ib" data-nwj="salir" data-nw-close aria-label="Cerrar">' + I.x + '</button></div><div class="nwj-sc nwj-c"><div class="nwj-end">' + ff('happy', 'nwj-big') + '<p>Preparando «' + esc((GJ[J.g] || {}).n || 'el juego') + '»…</p></div></div>'; }
   function vAviso() { return '<div class="nwj-top"><span></span><button type="button" class="nwj-ib" data-nwj="salir" data-nw-close aria-label="Cerrar">' + I.x + '</button></div><div class="nwj-sc nwj-c"><div class="nwj-end">' + ff('sad', 'nwj-big') + '<p>' + esc(J.txt) + '</p></div></div><div class="nwj-ft"><button type="button" class="nwj-btn" data-nwj="editar">Agregar tarjetas</button><button type="button" class="nwj-btn nwj-alt" data-nwj="salir">Volver</button></div>'; }
-  var V = { est: vEst, par: vPar, pre: vPre, llu: vLlu, fin: vFin, rit: vRit, aviso: vAviso };
+  var V = { est: vEst, par: vPar, pre: vPre, llu: vLlu, fin: vFin, rit: vRit, aviso: vAviso, carga: vCarga };
 
   /* ================= Abrir ================= */
   function abrir(g, o) {
     o = o || {}; limpiar();
     var c = act(); if (!c) return false;
     if (g === 'rit') { J = { v: 'rit', cid: c.id, volver: o.volver || null }; render(); emit('nav:pantalla', { de: 'hub:' + (nav() || ''), a: 'cuaderno:ritmo', juego: false }); return true; }
+    var base = { est: function () { iniEst(o.solo); }, par: iniPar, pre: iniPre, llu: iniLlu }[g];
+    if (!base && !EXT[g]) {
+      var gj = GJ[g]; if (!gj || !gj.f) return false;
+      J = { v: 'carga', g: g }; render();
+      Promise.all([cargar(gj.f), cargarCss(CSS3)]).then(function () { if (OV && J.v === 'carga' && J.g === g && EXT[g]) abrir(g, o); }, function () { if (OV && J.v === 'carga') abrirAviso('No pude abrir el juego. Revisá la conexión y probá de nuevo.'); });
+      return true;
+    }
     emit('nav:pantalla', { de: 'hub:' + (nav() || ''), a: 'cuaderno:' + g, juego: true });
-    ({ est: function () { iniEst(o.solo); }, par: iniPar, pre: iniPre, llu: iniLlu })[g]();
+    if (base) base(); else EXT[g].ini(o);
     return true;
   }
   function clic(ev) {
@@ -375,7 +423,7 @@
       case 'calm': R.setCalm(J.cid, !R.estado(J.cid).calm); render(); return;
       case 'repc': var cu = R.cuesta(C.get(J.cid), 6).map(function (k) { return k.id; }); if (cu.length) iniEst(cu); return;
       case 'rep': var ml = J.fin && J.fin.malas || []; if (ml.length) iniEst(ml); return;
-      case 'otra': ({ est: function () { iniEst(); }, par: iniPar, pre: iniPre, llu: iniLlu })[J.g || (J.fin && J.fin.g) || 'est'](); return;
+      case 'otra': var gg = J.g || (J.fin && J.fin.g) || 'est'; if (EXT[gg]) { EXT[gg].ini(EXT[gg].otra ? EXT[gg].otra(J) : {}); return; } ({ est: function () { iniEst(); }, par: iniPar, pre: iniPre, llu: iniLlu })[gg](); return;
       case 'editar': cerrar(); D.dispatchEvent(new CustomEvent('nwj-editar')); var ed = D.querySelector('[data-nwc="edit"]'); if (ed) ed.click(); return;
       case 'voz': var c = C.get(J.cid), it = r && r.q && r.q[r.i]; if (c && it) { var k = it.k; hablar(r.vis ? k.b : k.f, r.vis ? (c.lang || {}).b : (c.lang || {}).f); } return;
       case 'flip': r.vis = true; son('flip'); render(); return;
@@ -390,6 +438,7 @@
       case 'pcomp': compPre(); return;
       case 'psig': r.i++; if (r.i >= r.de) terminar(); else render(); return;
       case 'lo': llOp(+b.dataset.i); return;
+      default: var xe = EXT[J.v] || EXT[J.g]; if (xe && xe.clic) xe.clic(a, b, ev);
     }
   }
   function compEst() {
@@ -406,7 +455,7 @@
   }
   function tecla(ev) {
     if (ev.key === 'Escape') { ev.preventDefault(); cerrar(); return; }
-    if (ev.key === 'Enter' && ev.target && ev.target.id === 'nwj-in') { ev.preventDefault(); if (J.v === 'est') compEst(); else if (J.v === 'pre') compPre(); }
+    if (ev.key === 'Enter' && ev.target && ev.target.id === 'nwj-in') { ev.preventDefault(); if (J.v === 'est') compEst(); else if (J.v === 'pre') compPre(); else { var xe = EXT[J.v] || EXT[J.g]; if (xe && xe.enter) xe.enter(ev); } }
   }
   /* si aparece el cartel "Uff" (3 errores seguidos) la lluvia espera a que se cierre */
   function vigilarUff() {
@@ -431,5 +480,33 @@
   if (window.NWDOM && NWDOM.watch) NWDOM.watch('cjuegos', pintar, { delay: 120 }); else setInterval(pintar, 1500);
   if (window.NW_BUS) ['cuaderno:sync', 'cuaderno:activo', 'cuaderno:borra', 'cuaderno:guarda', 'ritmo:cambia'].forEach(function (n) { NW_BUS.on(n, function () { if (!OV) repintar(); }); });
   pintar();
-  window.NW_CJUEGOS = { abrir: abrir, cerrar: cerrar, pintar: repintar, estado: function () { return J; }, TOPE: TOPE };
+  /* Voces y frases → «Decilo en voz alta» con un cuaderno elegido (Alemán A1 no cambia) */
+  function vocesAviso() {
+    var m = $('voces'), c = act(), on = !!(c && m && !m.hidden), a = $('nwj-voz');
+    if (!on) { if (a) a.remove(); return; }
+    var html = '<span class="nwj-tile" style="background:#6CCBFF">◉</span><span class="nwj-gt"><b>Con «' + esc(c.n) + '»: Decilo en voz alta</b><small>Explicá con tus palabras, pronunciá o grabate como en un oral. Lo de abajo es de Alemán A1.</small></span>';
+    if (!a) { a = D.createElement('button'); a.type = 'button'; a.id = 'nwj-voz'; a.className = 'nwj-gc nwj-vozb'; a.setAttribute('data-nwj', 'go'); a.setAttribute('data-g', 'dec'); }
+    if (a.parentNode !== m || m.firstElementChild !== a) m.insertBefore(a, m.firstChild);
+    if (a.dataset.h !== html) { a.innerHTML = html; a.dataset.h = html; }
+  }
+  /* Aventuras (las de Alemán A1) con un cuaderno elegido: arriba, la entrada a las Aventuras de tu cuaderno */
+  function aventurasAviso() {
+    var v = $('v34-view'), c = act(), on = !!(c && v && nav() === 'aventuras'), a = $('nwj-avb');
+    if (!on) { if (a) a.remove(); return; }
+    var head = v.querySelector('.v34-head'), html = '<span class="nwj-tile" style="background:#B79BFF">★</span><span class="nwj-gt"><b>Aventuras con «' + esc(c.n) + '»</b><small>Cada tema es un lugar del mapa, con misiones e historia. Las de abajo son de Alemán A1.</small></span>';
+    if (!a) { a = D.createElement('button'); a.type = 'button'; a.id = 'nwj-avb'; a.className = 'nwj-gc nwj-vozb'; a.setAttribute('data-nwj', 'go'); a.setAttribute('data-g', 'ave'); }
+    if (head) { if (a.previousElementSibling !== head) head.insertAdjacentElement('afterend', a); } else if (a.parentNode !== v) v.insertBefore(a, v.firstChild);
+    if (a.dataset.h !== html) { a.innerHTML = html; a.dataset.h = html; }
+  }
+  /* Colección › Láminas: el álbum se descarga recién cuando se abre la Colección y hay cuadernos */
+  function laminas() {
+    if (window.NW_LAM) return;
+    var col = $('nw-col'); if (!col || !col.innerHTML || !C.list().length) return;
+    cargarCss(CSS3); cargar('js/laminas.js').catch(function () {});
+  }
+  if (window.NWDOM && NWDOM.watch) NWDOM.watch('cjuegos-d3', function () { vocesAviso(); aventurasAviso(); laminas(); }, { delay: 200 });
+  window.NW_CJUEGOS = { abrir: abrir, cerrar: cerrar, pintar: repintar, estado: function () { return J; }, TOPE: TOPE, GJ: GJ, cargar: cargar, cargarCss: cargarCss, CSS3: CSS3, ext: ext,
+    h: { J: function () { return J; }, setJ: function (o) { J = o; return J; }, nuevaRonda: nuevaRonda, pocas: pocas, aviso: abrirAviso, render: render, topJ: topJ, capJ: capJ, msgJ: msgJ, decir: decir,
+      responder: responder, terminar: terminar, ff: ff, esc: esc, barras: barras, I: I, hablar: hablar, VOZ: VOZ, son: son, S: S, emit: emit, pagar: pagar, act: act, ov: function () { return OV; },
+      timer: function (fn, ms) { var t = setTimeout(fn, ms); timers.push(t); return t; }, every: function (fn, ms) { var t = setInterval(fn, ms); timers.push(t); return t; }, pistaDe: pistaDe, abrir: abrir, cerrar: cerrar } };
 })();

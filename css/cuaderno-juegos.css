@@ -99,3 +99,11 @@ body.nwj-lock{overflow:hidden}
 .nwj-cuesta{border-color:var(--nwj-carino)}.nwj-cuesta .nwj-bh b{color:var(--nwj-carino)}.nwj-ck{font-size:15px}
 @media (prefers-reduced-motion:reduce){.nwj-pc.is-no,.nwj-op.is-no{animation:none}.nwj-pbar i{transition:none}}
 body.nwj-lock .nwtoast.nwtoast{top:auto!important;bottom:calc(env(safe-area-inset-bottom,0px) + 150px)!important}
+
+/* ---- Etapa D3: Juegos agrupados con un cuaderno, y lo de A1 que ya tiene su versión con cuaderno se oculta ---- */
+.nwj-gh{margin:10px 0 0;font:800 13px/1.2 'Atkinson Hyperlegible Next',system-ui,sans-serif;letter-spacing:.06em;text-transform:uppercase;color:var(--nwj-ink3)}
+.nwj-more{margin:4px 0 0;font-size:14px;color:var(--nwj-ink3)}
+html.nwj-on #v34-view .v34-gc:is([onclick*="'cartas'"],[onclick*="'puzzle'"],[onclick*="'voces'"]){display:none!important}
+html.nwj-on #v34-view .v34-cat:has(+ .v34-grid .v34-gc:is([onclick*="'cartas'"],[onclick*="'puzzle'"],[onclick*="'estudiar'"])),
+html.nwj-on #v34-view .v34-grid:has(.v34-gc:is([onclick*="'cartas'"],[onclick*="'puzzle'"],[onclick*="'estudiar'"])){display:none!important}
+.nwj-vozb{margin:0 0 16px;font-family:'Atkinson Hyperlegible Next',system-ui,sans-serif!important}
