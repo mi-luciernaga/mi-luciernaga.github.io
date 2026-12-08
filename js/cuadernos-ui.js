@@ -14,7 +14,9 @@
   function $(id) { return D.getElementById(id); }
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
   function emit(n, d) { try { window.NW_BUS && NW_BUS.emit(n, d || {}); } catch (e) {} }
-  function sonido(ok) { try { if (window.snd) (ok ? snd.ok : snd.bad)(); } catch (e) {} }
+  /* snd es global (const en index.html), no window.snd. Sus sonidos ya avisan cada respuesta por NW_BUS. */
+  function S() { try { return typeof snd !== 'undefined' ? snd : null; } catch (e) { return null; } }
+  function sonido(ok) { var s = S(); try { if (s) (ok ? s.ok : s.bad)(); } catch (e) {} return !!s; }
   function ff(mood, cls) { var s = ''; try { s = window.NW_firefly ? NW_firefly(0, { mood: mood || 'happy' }) : ''; } catch (e) {} return '<span class="nwc-ff ' + (cls || '') + '" aria-hidden="true">' + s + '</span>'; }
   var I = {
     back: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>',
@@ -26,6 +28,7 @@
     mic: '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>',
     vol: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9z"/><path d="M16 9a4 4 0 0 1 0 6M18.5 6.5a7.5 7.5 0 0 1 0 11"/></svg>',
     pen: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16z"/></svg>',
+    bars: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 19v-4M10 19v-8M15 19v-11M20 19V5"/></svg>',
     more: '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="19" cy="12" r="1.6"/></svg>'
   };
   function cargar(id, file) {
@@ -45,7 +48,7 @@
     var ls = C.lecciones(c), st = C.stats(c), dom = C.dominadas(c), cur = ls.filter(function (l) { return !l.hecha; })[0];
     var pct = st.lec ? Math.round(st.hechas / st.lec * 100) : 0;
     var h = '<div class="nwc-prog"><div><b>' + st.hechas + ' de ' + st.lec + ' lecciones</b><span>' + dom + ' de ' + st.tarjetas + ' tarjetas aprendidas</span></div><div class="nwc-bar"><i style="width:' + pct + '%"></i></div></div>';
-    h += '<div class="nwc-tools"><button type="button" data-nwc="edit">' + I.pen + 'Revisar y completar</button><button type="button" data-nwc="sumar">' + I.plus + 'Sumar apuntes</button></div>';
+    h += '<div class="nwc-tools"><button type="button" data-nwc="edit">' + I.pen + 'Revisar y completar</button><button type="button" data-nwc="sumar">' + I.plus + 'Sumar apuntes</button>' + (window.NW_RITMO ? '<button type="button" data-nwj="rit">' + I.bars + 'Tu ritmo</button>' : '') + '</div>';
     (c.temas || []).forEach(function (t, ti) {
       var mine = ls.filter(function (l) { return l.tema === t.id; });
       if (!mine.length) return;
@@ -83,7 +86,7 @@
     } else if (p) p.remove();
     /* En Juegos: aviso honesto mientras los juegos no usen cuadernos (D2) */
     var j = $('nwc-jnote');
-    if (c && n === 'juegos' && v) {
+    if (c && n === 'juegos' && v && !window.NW_CJUEGOS) {
       if (!j) { j = D.createElement('div'); j.id = 'nwc-jnote'; j.className = 'nwc-jnote'; j.innerHTML = ff('wink') + '<p><b>Estás con «' + esc(c.n) + '»</b><span>Muy pronto todos estos juegos van a usar tu cuaderno. Por ahora son de Alemán A1.</span></p>'; }
       if (v.firstElementChild !== j && !v.contains(j)) v.insertBefore(j, v.firstChild);
     } else if (j) j.remove();
@@ -171,7 +174,7 @@
   }
   var WAYB = {
     pdf: function () {
-      return '<label class="nwc-file"><input type="file" accept="application/pdf,.pdf" data-f="file"><span>' + (ST.file ? '<b>' + esc(ST.file.name) + '</b><small>' + (ST.file.size / 1048576).toFixed(1).replace('.', ',') + ' MB · tocá para cambiarlo</small>' : '<b>Elegir PDF</b><small>Desde tu celu o tu compu</small>') + '</span></label>';
+      return '<label class="nwc-file"><input type="file" accept="application/pdf,.pdf" data-f="file" title=""><span>' + (ST.file ? '<b>' + esc(ST.file.name) + '</b><small>' + (ST.file.size / 1048576).toFixed(1).replace('.', ',') + ' MB · tocá para cambiarlo</small>' : '<b>Elegir PDF</b><small>Desde tu celu o tu compu</small>') + '</span></label>';
     },
     texto: function () { return '<label class="nwc-lab" for="nwc-t">Pegá o escribí lo que estudiás</label><textarea id="nwc-t" class="nwc-in" rows="7" data-f="txt" placeholder="Mitocondria: produce la energía de la célula.&#10;Ribosoma: fabrica proteínas.">' + esc(ST.txt || '') + '</textarea><p class="nwc-mute">Tip: «palabra: lo que significa», una por renglón, y queda perfecto. También sirven títulos, listas y preguntas con su respuesta.</p>'; },
     lista: function () { return '<label class="nwc-lab" for="nwc-l">Pegá las dos columnas</label><textarea id="nwc-l" class="nwc-in" rows="6" data-f="tab" placeholder="Hund&#9;perro&#10;Katze&#9;gato">' + esc(ST.tab || '') + '</textarea><p class="nwc-mute">Copiá dos columnas de Excel o Google Sheets: a la izquierda la palabra, a la derecha lo que significa.</p>'; },
@@ -341,15 +344,15 @@
   }
   function responder(ok) {
     var e = ST.e, k = e.q[e.i];
-    sonido(ok);
-    emit('estudio:respuesta', { ok: ok, juego: 'cuaderno' });
+    if (!sonido(ok)) emit('estudio:respuesta', { ok: ok, juego: 'cuaderno' });
+    try { if (window.NW_RITMO) NW_RITMO.paso(ST.id, ok); } catch (x) {}
     if (!e.malos[k.id]) e.res.push({ id: k.id, ok: ok });
     if (!ok && !e.malos[k.id]) { e.malos[k.id] = 1; e.q.push(k); e.rep++; }
     e.i++; e.v = false;
     if (!e.q[e.i]) {
       var good = e.res.filter(function (r) { return r.ok; }).length;
       C.marcarLeccion(ST.id, ST.lec, { ok: good, n: e.res.length, cards: e.res });
-      try { if (window.snd) snd.done(); } catch (x) {}
+      try { var s0 = S(); if (s0 && s0.done) s0.done(); } catch (x) {}
       repintar();
     }
     render();
@@ -405,7 +408,7 @@
       case 'voz': var c = C.get(ST.id), k = ST.e.q[ST.e.i]; if (c && k) hablar(ST.e.v ? k.b : k.f, ST.e.v ? (c.lang || {}).b : (c.lang || {}).f); return;
     }
   }
-  function sonidoFlip() { try { if (window.snd && snd.flip) snd.flip(); } catch (e) {} }
+  function sonidoFlip() { var s = S(); try { if (s && s.flip) s.flip(); } catch (e) {} }
   function confirmarSalida() { return window.confirm ? window.confirm('¿Salir sin guardar este cuaderno?') : true; }
   function escribir(ev) {
     var t = ev.target, f = t.getAttribute && t.getAttribute('data-f'); if (!f) return;

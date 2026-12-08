@@ -22,7 +22,9 @@ function runList(list,recs){for(var i=0;i<list.length;i++){try{list[i].fn(recs)}
 function guarded(list,recs){busy=true;try{runList(list,recs);var x=mo?mo.takeRecords():[];if(x.length){runList(W,x);if(mo)mo.takeRecords()}}finally{busy=false}}
 function frame(){raf=0;if(document.hidden)return;var r=pend;pend=[];guarded(W,r)}
 function kickDelayed(){for(var i=0;i<D.length;i++)(function(d){if(d.t)return;d.t=setTimeout(function(){d.t=0;if(document.hidden){d.dirty=1;return}guarded([d],[])},d.delay)})(D[i])}
-function onMut(recs){if(busy)return;for(var i=0;i<recs.length&&pend.length<400;i++)pend.push(recs[i]);if(!raf)raf=requestAnimationFrame(frame);kickDelayed()}
+/* lo que cambia adentro de la portada o de un juego de cuaderno (ventanas cerradas en sí mismas) no despierta a los módulos */
+var SKIP='#nw-portal,#nwj-ov';function own(r){var t=r.target;return t&&t.nodeType===1&&t.closest&&t.closest(SKIP)}
+function onMut(recs){if(busy)return;var n=0;for(var i=0;i<recs.length&&pend.length<400;i++){if(own(recs[i]))continue;pend.push(recs[i]);n++}if(!n)return;if(!raf)raf=requestAnimationFrame(frame);kickDelayed()}
 function start(){if(mo||!document.body)return;mo=new MutationObserver(onMut);mo.observe(document.body,{childList:true,subtree:true})}
 function watch(n,fn,o){var e={n:n,fn:fn,delay:o&&o.delay||0,t:0};(e.delay?D:W).push(e);start();if(e.delay)kickDelayed();else if(!raf)raf=requestAnimationFrame(frame);return e}
 document.addEventListener('visibilitychange',function(){if(!document.hidden){if(!raf)raf=requestAnimationFrame(frame);kickDelayed()}});
@@ -8957,6 +8959,9 @@ NWDOM.watch('gv',put);setInterval(function(){if(!D.hidden)run()},20000);setTimeo
 <link id="nw-cuad-css" rel="stylesheet" href="css/cuadernos.css">
 <script id="nw-cuad" src="js/cuadernos.js"></script>
 <script id="nw-cuadui" src="js/cuadernos-ui.js"></script>
+<script id="nw-ritmo" src="js/ritmo.js"></script>
+<link id="nw-cj-css" rel="stylesheet" href="css/cuaderno-juegos.css">
+<script id="nw-cj" src="js/cuaderno-juegos.js"></script>
 </body>
 </html>
 

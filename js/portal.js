@@ -26,12 +26,36 @@ function toasts(i){var box=q('.pt-avs');if(!box)return;tT.forEach(clearTimeout);
  (D.toasts[i]||[]).forEach(function(t,n){tT.push(setTimeout(function(){if(!root)return;var e=doc.createElement('div');e.className='pt-aviso '+t[0];
   e.innerHTML='<span class="pt-tav" style="background:'+t[2]+'33;color:'+t[2]+'">'+t[1]+'</span><span class="pt-ttx"><span>'+t[3]+'</span><small>'+t[4]+'</small>'+(t[5]?'<span class="pt-tbt">'+t[5]+'</span>':'')+'</span>';
   box.appendChild(e);void e.offsetWidth;e.classList.add('in')},250+n*1200))})}
-function look(i){lk=i;var l=D.looks[i];cur={r:l[0],h:l[1]};var wl=q('[data-stage=hero] [data-w]');if(wl)wl.innerHTML=D.wings[l[4]];toasts(i);qa('.pt-tch').forEach(function(b){b.setAttribute('aria-pressed','false')});swap(q('[data-stage=hero]'),l[0],l[1]);q('.pt-lkn').textContent=l[2];q('.pt-lkc').style.background=l[3];
+function look(i){lk=i;var l=D.looks[i];cur={r:l[0],h:l[1]};if(!PW.on){var wl=q('[data-stage=hero] [data-w]');if(wl)wl.innerHTML=D.wings[l[4]]}toasts(i);qa('.pt-tch').forEach(function(b){b.setAttribute('aria-pressed','false')});swap(q('[data-stage=hero]'),l[0],l[1]);q('.pt-lkn').textContent=l[2];q('.pt-lkc').style.background=l[3];
  qa('.pt-dot').forEach(function(d,n){if(n===i)d.setAttribute('aria-current','true');else d.removeAttribute('aria-current')})}
+/* ---- Alas premium (8/12): legendarias y míticas, una cada 2 s; después las épicas y raras; y otra vuelta en otro orden ----
+   El dibujo y las capas están en js/alas-premium.js (NW_PWING), que se descarga recién acá. */
+var PW={on:false,t:null,q:[],i:0,slot:0};
+function pwMix(a){a=a.slice();for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1)),t=a[i];a[i]=a[j];a[j]=t}return a}
+function pwCola(){var P=window.NW_PWING;PW.q=pwMix(P.ids).concat(pwMix(P.otras));PW.i=0}
+function pwRM(){try{return matchMedia('(prefers-reduced-motion: reduce)').matches}catch(e){return false}}
+function pwShow(id){var st=q('[data-stage=hero]'),w=st&&st.querySelector('[data-w]');if(!w||!window.NW_PWING)return;
+ if(!PW.on){PW.on=true;w.innerHTML='<div class="pt-pws on"></div><div class="pt-pws"></div>';w.classList.add('pt-pw')}
+ var L=w.querySelectorAll('.pt-pws'),nx=L[1-PW.slot],cu=L[PW.slot];
+ nx.style.setProperty('--pw',(st.clientWidth||380)+'px');nx.innerHTML=NW_PWING.html(id,{vb:D.vb,noBelly:true,img:true,few:true});void nx.offsetWidth;nx.classList.add('on');cu.classList.remove('on');PW.slot=1-PW.slot;
+ setTimeout(function(){if(!cu.classList.contains('on'))cu.innerHTML=''},700);
+ var t=NW_PWING.th[id],r=RAR[t.q],n=q('.pt-wn');if(n){n.innerHTML='<i style="background:'+r[1]+'"></i>'+t.n+' · <span style="color:'+r[1]+'">'+r[0]+'</span>'}}
+function pwPx(){var st=q('[data-stage=hero]');return st&&st.clientWidth||380}
+function pwNext(){if(!root)return;var st=q('[data-stage=hero]');if(st&&st.classList.contains('pt-off-anim'))return;if(doc.hidden)return;
+ if(PW.i>=PW.q.length)pwCola();var id=PW.q[PW.i];
+ /* el ala se muestra cuando sus imágenes están listas; mientras, la siguiente se va preparando */
+ NW_PWING.prep(id,{vb:D.vb,px:pwPx()}).then(function(){if(!root||PW.q[PW.i]!==id)return;PW.i++;pwShow(id);var n=PW.q[PW.i]||PW.q[0];if(n)NW_PWING.prep(n,{vb:D.vb,px:pwPx()})})}
+function pwInit(){function go(){if(!root||!window.NW_PWING||!window.NW_WINGS)return;
+  if(!doc.getElementById('nw-pw-css')){var c=doc.createElement('style');c.id='nw-pw-css';c.textContent=NW_PWING.css+'\n.pt-stage [data-w].pt-pw{position:absolute;inset:0}.pt-pws{position:absolute;inset:0;opacity:0;transition:opacity .55s ease}.pt-pws.on{opacity:1}.pt-pws .pw{width:100%;height:100%}.pt-off-anim .pw *,html.nw-paused .pw *{animation-play-state:paused!important}.pt-wn{display:inline-flex;align-items:center;gap:6px;font-size:13px;color:#B1C4BC;min-height:18px}.pt-wn i{width:8px;height:8px;border-radius:50%}';doc.head.appendChild(c)}
+  var cap=q('.pt-cap');if(cap&&!q('.pt-wn')){var e=doc.createElement('span');e.className='pt-wn';e.setAttribute('aria-live','off');cap.insertBefore(e,cap.children[1]||null)}
+  q('[data-stage=hero]').classList.add('pw-run');
+  pwCola();pwNext();PW.t=setInterval(pwNext,pwRM()?5000:2000)}
+ if(window.NW_PWING){go();return}
+ var s=doc.createElement('script'),src=(doc.querySelector('script[src*="portal.js"]')||{}).src||'js/portal.js';s.src=src.replace(/portal\.js.*$/,'alas-premium.js');s.onload=go;doc.head.appendChild(s)}
 var prob={h:'crown',r:'natural'};
 function press(sel,attr,v){qa(sel).forEach(function(b){b.setAttribute('aria-pressed',b.getAttribute(attr)===v?'true':'false')})}
 function view(v){qa('[data-view]').forEach(function(x){x.hidden=x.getAttribute('data-view')!==v});root.scrollTop=0;var h=q(v==='home'?'#pt-h1':'#pt-h1b');if(h)try{h.focus({preventScroll:true})}catch(e){}}
-function close(){clearInterval(cyc);clearInterval(shT);if(io)io.disconnect();if(root)root.remove();root=null;doc.documentElement.classList.remove('nw-pw','nw-pt-open')}
+function close(){clearInterval(cyc);clearInterval(PW.t);clearInterval(shT);if(io)io.disconnect();if(root)root.remove();root=null;doc.documentElement.classList.remove('nw-pw','nw-pt-open')}
 function goAprender(){var b=doc.querySelector('[data-nav=aprender]');if(b&&b.offsetParent)try{b.click()}catch(e){}}
 function act(a){
  if(a==='probar'){view('elegir');return}
@@ -51,7 +75,7 @@ function open(){
  root=doc.createElement('div');root.id='nw-portal';root.className='ptl';root.setAttribute('role','dialog');root.setAttribute('aria-modal','true');root.setAttribute('aria-label','Bienvenida a Mi Luciérnaga');
  root.innerHTML='<div class="pt-sky" aria-hidden="true"></div><div data-view="home">'+D.home+'</div><div data-view="elegir" hidden>'+D.elegir+'</div>';
  doc.body.appendChild(root);doc.documentElement.classList.add('nw-pt-open');doc.documentElement.classList.remove('nw-pw');
- stage(q('[data-stage=hero]'),D.looks[0][0],D.looks[0][1],D.looks[0][4]);setTimeout(function(){toasts(0)},700);stage(q('[data-stage=prob]'),prob.r,prob.h);
+ stage(q('[data-stage=hero]'),D.looks[0][0],D.looks[0][1],D.looks[0][4]);setTimeout(function(){toasts(0)},700);pwInit();stage(q('[data-stage=prob]'),prob.r,prob.h);
  root.addEventListener('click',function(e){var t=e.target.closest('button');if(!t||!root.contains(t))return;
   var a=t.getAttribute('data-act');if(a){act(a);return}
   var d=t.getAttribute('data-look');if(d!=null){hold=true;look(+d);return}
