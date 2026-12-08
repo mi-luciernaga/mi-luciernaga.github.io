@@ -5,7 +5,8 @@
 
    Códigos (los mismos de siempre; viajan en regalos y perfiles, NO cambiarlos):
      o:<id> accesorio (cabeza)   r:<id> ropa       w:<id> alas        p:<id> objeto premium
-     f:<id> marco                b:<id> fondo      s:<id> regalo de cariño / sticker
+     f:<id> marco                b:<id> fondo (viejo: desde el 8/12 se lee como su luz)      s:<id> regalo de cariño / sticker
+     l:<id> luz (el foquito de la luciérnaga, 8/12)
      fr:<id> frase de apoyo      h:<id> hechizo de arena (todavía no se venden: Etapa G)
 
    Uso:
@@ -30,7 +31,7 @@ RAR.forEach(function(r){if(r)r.tk='var(--rar-'+r.q+')'});
 var OLD={Gris:1,'Marrón':2,Verde:3,Azul:4,Morado:5,Dorado:6,Legendario:7};
 var TYPES={
  o:{n:'Accesorios',slot:'cabeza'},r:{n:'Ropa',slot:'cuerpo'},w:{n:'Alas',slot:'alas'},p:{n:'Objetos premium',slot:'premium'},
- f:{n:'Marcos',slot:'marco'},b:{n:'Fondos',slot:'fondo'},s:{n:'Regalos de cariño',slot:'regalo'},
+ f:{n:'Marcos',slot:'marco'},b:{n:'Fondos',slot:'fondo'},l:{n:'Luces',slot:'luz'},s:{n:'Regalos de cariño',slot:'regalo'},
  fr:{n:'Frases de apoyo',slot:'frase'},h:{n:'Hechizos de arena',slot:'hechizo'}};
 /* Hechizos de arena (Etapa G). Definidos desde ya para que la arquitectura los contemple:
    se van a comprar y regalar por el mismo camino que el resto. Todavía no aparecen en ninguna pantalla. */
@@ -51,6 +52,7 @@ function build(){var L=[],S=window.NW_SOCIAL,src=null;
   (src.p||[]).filter(function(x){return!/^wing/.test(x.id)}).forEach(function(x){add(L,{code:'p:'+x.id,t:'p',id:x.id,n:x.n,p:x.p||0,q:qOf(x),slot:x.slot||'premium',gift:!!x.gift,regalable:!x.gift&&x.p>0})});
   (src.f||[]).forEach(function(x){add(L,{code:'f:'+x.id,t:'f',id:x.id,n:x.n,p:x.p||0,q:qOf(x),slot:'marco',gift:!!x.gift,regalable:!x.gift&&x.p>0})});
   (src.b||[]).forEach(function(x){add(L,{code:'b:'+x.id,t:'b',id:x.id,n:x.n,p:x.p||0,q:qOf(x),slot:'fondo',gift:!!x.gift,regalable:!x.gift&&x.p>0})});
+  (src.l||[]).forEach(function(x){add(L,{code:'l:'+x.id,t:'l',id:x.id,n:x.n,p:x.p||0,q:x.q||1,slot:'luz',regalable:x.p>0})});
  }
  var A=window.NWACC;
  try{if(A&&A.stkKeys)A.stkKeys().forEach(function(k){var s=A.stk(k);if(!s)return;var g=s[5]==='g';add(L,{code:'s:'+k,t:'s',id:k,n:s[0],p:g&&A.stkCost?A.stkCost(k):0,q:s[1]||1,slot:'regalo',ctx:s[4]||'',carino:g,regalable:true})})}catch(e){}
