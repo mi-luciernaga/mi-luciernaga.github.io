@@ -5579,6 +5579,10 @@ function real(){var M=null;
   async getProfile(uid){var m=await init(),s=await m.Fs.getDoc(m.Fs.doc(m.db,'users',uid));return s.exists()?s.data():null},
   async getSave(uid){var m=await init(),s=await m.Fs.getDoc(m.Fs.doc(m.db,'saves',uid));return s.exists()?s.data():null},
   async putSave(uid,data,t,prev){var m=await init();await m.Fs.setDoc(m.Fs.doc(m.db,'saves',uid),{data:data,t:t,prev:prev})},
+   /* Etapa D1 · cuadernos propios: cuadernos/{uid}/c/{c1..c5} */
+   async listCuad(uid){var m=await init(),s=await m.Fs.getDocs(m.Fs.collection(m.db,'cuadernos',uid,'c'));return s.docs.map(function(d){var x=d.data();x.id=d.id;return x})},
+   async putCuad(uid,cid,o){var m=await init();await m.Fs.setDoc(m.Fs.doc(m.db,'cuadernos',uid,'c',cid),{n:o.n,col:o.col,v:o.v,t:o.t,d:o.d,src:o.src})},
+   async delCuad(uid,cid){var m=await init();await m.Fs.deleteDoc(m.Fs.doc(m.db,'cuadernos',uid,'c',cid))},
   async findName(id){var m=await init(),s=await m.Fs.getDoc(m.Fs.doc(m.db,'names',id));return s.exists()?s.data():null},
   async listFriends(uid){var m=await init(),s=await m.Fs.getDocs(m.Fs.collection(m.db,'users',uid,'friends'));return s.docs.map(function(d){var x=d.data();return{uid:d.id,name:x.name,t:x.t}})},
   async listInbox(uid){var m=await init(),s=await m.Fs.getDocs(m.Fs.collection(m.db,'users',uid,'inbox'));return s.docs.map(function(d){var x=d.data();return{uid:d.id,name:x.name,t:x.t}})},
@@ -6432,6 +6436,10 @@ window.NWACC={shop:function(t){am.sh=t==='c'?'c':'p';openAm('shop')},bell:functi
 /* Portal de inicio: abrir el registro ya completado o ir directo a Google */
 NWACC.auth=function(m,f){mode=m==='in'?'in':'new';ui.f=f?{u:f.u||''}:null;openAuth();if(f&&f.c){var c=$('nwc');if(c)c.value=f.c}};
 NWACC.google=function(){mode='new';openAuth();gStart()};
+/* Etapa D1 · cuadernos en la nube (solo con sesión; si la capa de datos no los tiene, no hace nada) */
+NWACC.cuad={list:function(){if(!meta||meta.exp||!meta.uid||!API.listCuad)return Promise.reject(new Error('sin cuenta'));return API.listCuad(meta.uid)},
+ put:function(id,o){if(!meta||meta.exp||!meta.uid||!API.putCuad)return Promise.reject(new Error('sin cuenta'));return API.putCuad(meta.uid,id,o)},
+ del:function(id){if(!meta||meta.exp||!meta.uid||!API.delCuad)return Promise.reject(new Error('sin cuenta'));return API.delCuad(meta.uid,id)}};
 inject();
 })();
 </script>
@@ -8946,6 +8954,9 @@ NWDOM.watch('gv',put);setInterval(function(){if(!D.hidden)run()},20000);setTimeo
 <link id="nw-rar-css" rel="stylesheet" href="css/rareza.css">
 <link id="nw-acc-css" rel="stylesheet" href="css/accesorios.css">
 <script id="nw-cat" src="js/catalogo.js"></script>
+<link id="nw-cuad-css" rel="stylesheet" href="css/cuadernos.css">
+<script id="nw-cuad" src="js/cuadernos.js"></script>
+<script id="nw-cuadui" src="js/cuadernos-ui.js"></script>
 </body>
 </html>
 
