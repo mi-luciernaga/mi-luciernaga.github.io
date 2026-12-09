@@ -82,9 +82,30 @@
   }
   function union(rs) { var x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9; rs.forEach(function (r) { x0 = Math.min(x0, r.x); y0 = Math.min(y0, r.y); x1 = Math.max(x1, r.x + r.w); y1 = Math.max(y1, r.y + r.h); }); return { x: x0, y: y0, w: x1 - x0, h: y1 - y0 }; }
 
+  /* tres cuartos: la misma luciérnaga, girada hacia la derecha (para pelear de costado, como en El Bruto).
+     Se toca el dibujo real: la cara se corre hacia el costado, el ojo de atrás se achica, el cachete
+     y la mano de atrás se esconden, las antenas acompañan, y todo el cuerpo se angosta un poco. */
+  function girar(avEl) {
+    var ffp = avEl.querySelector('svg.ffp'); if (!ffp) return;
+    var ojos = ffp.querySelector('g.ffp-eyes'), cara = ojos && ojos.parentNode;
+    if (cara && cara !== ffp) {
+      cara.setAttribute('transform', 'translate(10 2)');
+      [].forEach.call(cara.querySelectorAll('circle'), function (c) { var cx = +c.getAttribute('cx'); if (cx && cx < 60) { c.setAttribute('r', (+c.getAttribute('r') * .78).toFixed(2)); c.setAttribute('cx', (cx + 2.4).toFixed(2)); } });
+      [].forEach.call(cara.querySelectorAll('ellipse'), function (e) { var cx = +e.getAttribute('cx'); if (cx && cx < 48) e.setAttribute('opacity', '0'); });
+    }
+    [].forEach.call(ffp.querySelectorAll('circle.ffp-tip'), function (c) { c.setAttribute('transform', 'translate(5 0)'); });
+    [].forEach.call(ffp.querySelectorAll('path'), function (p) { if (/^M52 21Q46/.test(p.getAttribute('d') || '')) p.setAttribute('transform', 'translate(5 0)'); });
+    [].forEach.call(ffp.querySelectorAll('circle'), function (c) { if (+c.getAttribute('cx') < 36 && +c.getAttribute('cy') > 80) c.setAttribute('opacity', '0'); });
+  }
+  function torcer(o, corre) {
+    var vb = (o.getAttribute('viewBox') || '0 0 120 120').split(/[ ,]+/).map(Number), cx = vb[0] + vb[2] / 2, sh = corre ? 5 * vb[2] / 120 : 0;
+    var g = D.createElementNS(NS, 'g'); g.setAttribute('transform', 'translate(' + (cx + sh).toFixed(2) + ' 0) scale(.84 1) translate(' + (-cx).toFixed(2) + ' 0)');
+    [].slice.call(o.childNodes).forEach(function (n) { if (n.nodeName.toLowerCase() !== 'defs') g.appendChild(n); });
+    o.appendChild(g); return o;
+  }
   /* av = «accesorio|marco|luz|espalda|ropa~alas^escalón» (lo mismo que viaja en el ranking) */
-  function partes(av, mood) {
-    av = String(av || ''); mood = mood || 'determined'; var ck = av + '#' + mood; if (CACHE[ck]) return CACHE[ck];
+  function partes(av, mood, giro) {
+    av = String(av || ''); mood = mood || 'determined'; giro = giro ? 1 : 0; var ck = av + '#' + mood + (giro ? '#34' : ''); if (CACHE[ck]) return CACHE[ck];
     var a = av.split('|'), h = host(), out = null;
     try {
       h.innerHTML = NW_SOCIAL.avatar(PX, a[0] || '', a[1] || '', mood, a[2] || '', a[3] || '', a[4] || '');
@@ -108,6 +129,7 @@
           gl.parentNode.removeChild(gl); gr.parentNode.removeChild(gr);
         }
       }
+      if (giro) girar(avEl);
       /* capas del cuerpo, en el orden en que se pintan */
       var cuerpo = [], rects = [], acc = null, accR = null, capa = null, capaR = null;
       [].forEach.call(avEl.querySelectorAll('svg'), function (s) {
@@ -117,8 +139,9 @@
         var R = rel(s, C); if (R.w < 2 || R.h < 2) return;
         if (s.classList.contains('nwfxs')) return;                                 /* destellos de tarjeta: las Arenas dibujan los suyos */
         if (s.classList.contains('nwbk')) { capa = caja(s, { x: 0, y: 0, w: R.w, h: R.h }); capaR = R; return; } /* la capa va aparte: en las Arenas flamea */
-        cuerpo.push(caja(s, R)); rects.push(R);
-        if (s.classList.contains('v65-prop')) { acc = caja(s, R); accR = R; }
+        var esAcc = s.classList.contains('v65-prop'), cj = caja(s, R); if (giro) torcer(cj, esAcc);
+        cuerpo.push(cj); rects.push(R);
+        if (esAcc) { acc = caja(s, R); if (giro) torcer(acc, 1); accR = R; }
       });
       var B = rects.length ? union(rects) : { x: -10, y: -10, w: 20, h: 20 };
       out = { px: PX, esc: ESC, F: fr.width, body: doc(cuerpo, B), bb: [B.x, B.y, B.w, B.h] };

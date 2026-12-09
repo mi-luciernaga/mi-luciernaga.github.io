@@ -9,7 +9,7 @@
   var D = document, H = D.documentElement, BOX = null, IF = null, CARGA = null, MOV = matchMedia('(max-width:760px)');
   function $(id) { return D.getElementById(id); }
   function nav() { try { return window.v34Nav ? v34Nav() : ''; } catch (e) { return ''; } }
-  var VER = 'g10';  /* subir este número en cada entrega: así el navegador no usa archivos viejos guardados */
+  var VER = 'g12';  /* subir este número en cada entrega: así el navegador no usa archivos viejos guardados */
   function cargar(src) {
     src += (src.indexOf('?') < 0 ? '?' : '&') + 'v=' + VER;
     return new Promise(function (ok, no) { var s = D.createElement('script'); s.src = src; s.onload = ok; s.onerror = function () { no(new Error('carga ' + src)); }; D.head.appendChild(s); });
@@ -61,7 +61,7 @@
   var M = {
     estado: function () { return NW_ARENA.abrir(); },
     rivales: function (f) { return NW_ARENA.rivales(!!f); },
-    arte: function (av, mood) { return NW_ARENA.arte(av, mood); },
+    arte: function (av, mood, giro) { return NW_ARENA.arte(av, mood, giro); },
     resultado: function (o) { return NW_ARENA.resultado(o); },
     gg: function (k) { return NW_ARENA.gg(k); },
     listo: function () { return NW_ARENA.listo(); },

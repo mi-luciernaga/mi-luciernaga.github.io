@@ -494,9 +494,9 @@ function raster(svg, w, h) {
     im.src = url;
   });
 }
-function arte(av) {
-  av = String(av || '');
-  if (!ARTE[av]) ARTE[av] = api('arte', av).then(async P => {
+function arte(av, giro) {
+  av = String(av || ''); const ak = av + (giro ? '#34' : '');
+  if (!ARTE[ak]) ARTE[ak] = api('arte', av, 'determined', giro ? 1 : 0).then(async P => {
     if (!P || !P.body) throw new Error('sin arte');
     const E = P.esc || 2, e = { aura: P.aura || '#FFCB3D', aura2: P.aura2 || '', F: P.F, bbp: P.bb };
     e.body = await raster(P.body, P.bb[2] * E, P.bb[3] * E); e.bb = P.bb.map(v => v * K);
@@ -506,15 +506,15 @@ function arte(av) {
     if (P.acc && !/^(glass|sun)$/.test(P.acc0 || '')) { e.acc = await raster(P.acc.svg, P.acc.bb[2] * E, P.acc.bb[3] * E); e.accbb = P.acc.bb; }
     e.E = E; e.col = colores(e);
     return e;
-  }).catch(err => { delete ARTE[av]; throw err; });
-  return ARTE[av];
+  }).catch(err => { delete ARTE[ak]; throw err; });
+  return ARTE[ak];
 }
-async function registrar(key, av) { try { FF[key] = await arte(av); FF[key].back = null; return true; } catch (e) { FF[key] = FF[key] || null; return false; } }
+async function registrar(key, av, giro) { try { FF[key] = await arte(av, giro); FF[key].back = null; return true; } catch (e) { FF[key] = FF[key] || null; return false; } }
 /* caras para la pelea (el dibujo de la app las tiene): sorprendida al recibir un golpe y triste con poca vida */
-async function caras(key, av) {
+async function caras(key, av, giro) {
   const e = FF[key]; if (!e || e.caras) return; e.caras = {};
   for (const [k, m] of [['hit', 'surprised'], ['sad', 'sad'], ['win', 'proud']]) {
-    try { const P = await api('arte', av, m); if (P && P.body) { const E = P.esc || 2; e.caras[k] = { c: await raster(P.body, P.bb[2] * E, P.bb[3] * E), bb: P.bb.map(v => v * K) }; } } catch (err) {}
+    try { const P = await api('arte', av, m, giro ? 1 : 0); if (P && P.body) { const E = P.esc || 2; e.caras[k] = { c: await raster(P.body, P.bb[2] * E, P.bb[3] * E), bb: P.bb.map(v => v * K) }; } } catch (err) {}
   }
 }
 /* colores de la remera y de la luz, mirando el dibujo (para la vista de espaldas) */
@@ -605,7 +605,7 @@ function drawFF(g, key, x, y, s, t, o) {
   const capa = () => {
     const im = pre(e, 'capa', s), b = e.capabb; if (!im || !b) return;
     const px = b[0] + b[2] / 2, py = b[1] + b[3] * .18, w1 = Math.sin(t * 1.7), w2 = Math.sin(t * 2.6 + 1);
-    g.save(); g.translate(px, py); g.rotate(w1 * .045); g.transform(1, 0, w2 * .07, 1 + w1 * .025, 0, 0);
+    g.save(); g.translate(px - (o.giro ? 18 : 0), py); if (o.giro) g.scale(.62, 1); g.rotate(w1 * .045); g.transform(1, 0, w2 * .07, 1 + w1 * .025, 0, 0);
     g.drawImage(im, b[0] - px, b[1] - py, b[2], b[3]); g.restore();
   };
   if (!back) { ala('izq'); ala('der'); capa(); }
@@ -1971,6 +1971,6 @@ $('salirApp').addEventListener('click', () => { try { parent.postMessage('nw-are
 })();
 
 </script>
-<script src="torneo.js?v=g10"></script>
+<script src="torneo.js?v=g12"></script>
 </body>
 </html>

@@ -204,33 +204,62 @@ const Torneo = (() => {
   function fondo(W, H) {
     const k = W + 'x' + H; if (BG && BGk === k) return BG; BGk = k;
     const c = document.createElement('canvas'), d = Math.min(2, devicePixelRatio || 1); c.width = W * d; c.height = H * d; const g = c.getContext('2d'); g.scale(d, d);
-    let gr = g.createLinearGradient(0, 0, 0, H); gr.addColorStop(0, '#1A1240'); gr.addColorStop(.45, '#2A2060'); gr.addColorStop(.62, '#1C2A44'); gr.addColorStop(1, '#0E1A1F'); g.fillStyle = gr; g.fillRect(0, 0, W, H);
-    const r = azar(7); for (let i = 0; i < 90; i++) { g.globalAlpha = .3 + r() * .7; g.fillStyle = '#fff'; g.fillRect(r() * W, r() * H * .45, r() < .1 ? 2 : 1, r() < .1 ? 2 : 1); } g.globalAlpha = 1;
-    g.globalCompositeOperation = 'lighter'; g.globalAlpha = .55; g.drawImage(glow('#FFE9A0', 64), W * .5 - 120, H * .08 - 60, 240, 240); g.globalAlpha = 1; g.globalCompositeOperation = 'source-over';
-    g.fillStyle = '#FFF4D0'; g.beginPath(); g.arc(W * .5, H * .17, 30, 0, 6.283); g.fill(); g.fillStyle = 'rgba(220,200,150,.35)'; g.beginPath(); g.arc(W * .5 - 9, H * .17 - 6, 7, 0, 6.283); g.arc(W * .5 + 10, H * .17 + 8, 5, 0, 6.283); g.fill();
-    /* árboles lejos */
-    g.fillStyle = '#140F2E'; for (let i = 0; i < 9; i++) { const x = i * W / 8 + (r() - .5) * 30, h = H * (.16 + r() * .1); g.beginPath(); g.moveTo(x - 40, H * .48); g.quadraticCurveTo(x - 30, H * .48 - h, x, H * .48 - h - 20); g.quadraticCurveTo(x + 30, H * .48 - h, x + 40, H * .48); g.fill(); }
-    /* tribuna */
-    gr = g.createLinearGradient(0, H * .42, 0, H * .56); gr.addColorStop(0, '#2A1E3A'); gr.addColorStop(1, '#1A1428'); g.fillStyle = gr;
-    g.beginPath(); g.moveTo(-20, H * .56); g.quadraticCurveTo(W / 2, H * .36, W + 20, H * .56); g.lineTo(W + 20, H * .62); g.lineTo(-20, H * .62); g.fill();
-    /* público: cabecitas de bichos */
-    for (let i = 0; i < 26; i++) { const x = 8 + i * (W - 16) / 25, y = H * .5 - Math.sin(i / 25 * Math.PI) * H * .055 + (i % 2) * 6; g.fillStyle = ['#3A2A5A', '#2E3A5A', '#4A2A4A'][i % 3]; g.beginPath(); g.arc(x, y, 9, 0, 6.283); g.fill(); g.fillStyle = 'rgba(255,255,255,.55)'; g.beginPath(); g.arc(x + 3, y - 2, 1.6, 0, 6.283); g.fill(); }
-    /* guirnalda */
-    g.strokeStyle = 'rgba(255,230,160,.35)'; g.lineWidth = 1.2; g.beginPath(); g.moveTo(0, H * .3); g.quadraticCurveTo(W / 2, H * .38, W, H * .3); g.stroke();
-    /* el tronco */
-    const cx = W / 2, cy = H * .72, rx = W * .56, ry = H * .14;
-    g.fillStyle = '#4A2E18'; g.beginPath(); g.ellipse(cx, cy + 14, rx, ry, 0, 0, 6.283); g.fill();
-    const rings = ['#C9925A', '#A9733F', '#C08850', '#9A6535', '#B9824A', '#8E5A30', '#C9925A'];
-    rings.forEach((col, i) => { const k = 1 - i / rings.length; g.fillStyle = col; g.beginPath(); g.ellipse(cx, cy, rx * k, ry * k, 0, 0, 6.283); g.fill(); });
-    g.strokeStyle = 'rgba(60,30,10,.35)'; g.lineWidth = 1; for (let i = 0; i < 14; i++) { const a = r() * 6.283; g.beginPath(); g.moveTo(cx + Math.cos(a) * rx * .2, cy + Math.sin(a) * ry * .2); g.lineTo(cx + Math.cos(a) * rx * .9, cy + Math.sin(a) * ry * .9); g.stroke(); }
-    gr = g.createRadialGradient(cx, cy, ry * .2, cx, cy, rx); gr.addColorStop(0, 'rgba(255,230,170,.18)'); gr.addColorStop(1, 'rgba(0,0,0,.35)'); g.fillStyle = gr; g.beginPath(); g.ellipse(cx, cy, rx, ry, 0, 0, 6.283); g.fill();
+    const r = azar(11), cx = W / 2, cy = H * .72, rx = W * .58, ry = H * .13, lado = H * .07;
+    /* cielo con nebulosa */
+    let gr = g.createLinearGradient(0, 0, 0, H); gr.addColorStop(0, '#0F0B2E'); gr.addColorStop(.35, '#24185A'); gr.addColorStop(.6, '#2A2A5E'); gr.addColorStop(1, '#0C1418'); g.fillStyle = gr; g.fillRect(0, 0, W, H);
+    g.globalCompositeOperation = 'lighter';
+    [['#6B3FA0', .2, .18, 220], ['#2F6FA0', .78, .12, 200], ['#A04F7A', .55, .3, 160]].forEach(([col, x, y, rr]) => { g.globalAlpha = .28; g.drawImage(glow(col, 64), W * x - rr, H * y - rr, rr * 2, rr * 2); });
+    g.globalAlpha = 1;
+    for (let i = 0; i < 160; i++) { const y = r() * H * .5, a = .25 + r() * .75, s2 = r() < .08 ? 2 : 1; g.globalAlpha = a; g.fillStyle = r() < .2 ? '#FFE9C0' : '#FFFFFF'; g.fillRect(r() * W, y, s2, s2); if (s2 === 2 && r() < .5) { g.globalAlpha = a * .5; g.fillRect(r() * W, y, 1, 5); } }
+    g.globalAlpha = .55; g.drawImage(glow('#FFE9A0', 64), cx - 150, H * .14 - 150, 300, 300); g.globalAlpha = 1; g.globalCompositeOperation = 'source-over';
+    /* luna con cráteres */
+    gr = g.createRadialGradient(cx - 10, H * .13, 4, cx, H * .15, 34); gr.addColorStop(0, '#FFFBE8'); gr.addColorStop(1, '#F2DFA6'); g.fillStyle = gr; g.beginPath(); g.arc(cx, H * .15, 32, 0, 6.283); g.fill();
+    g.fillStyle = 'rgba(200,170,110,.35)'; [[-11, -7, 7], [10, 6, 5], [4, -14, 3.5], [-4, 12, 4]].forEach(([a, b, rr]) => { g.beginPath(); g.arc(cx + a, H * .15 + b, rr, 0, 6.283); g.fill(); });
+    /* tres capas de bosque */
+    const capa = (base, alto, col, n, jit) => { g.fillStyle = col; g.beginPath(); g.moveTo(0, H); g.lineTo(0, base); for (let i = 0; i <= n; i++) { const x = i * W / n, h = alto * (.6 + r() * .55); g.lineTo(x - W / n * .45, base - h * .35); g.lineTo(x - W / n * .25, base - h * .7); g.lineTo(x, base - h - r() * jit); g.lineTo(x + W / n * .25, base - h * .7); g.lineTo(x + W / n * .45, base - h * .35); } g.lineTo(W, H); g.fill(); };
+    capa(H * .43, H * .16, '#1E1748', 9, 14); capa(H * .47, H * .13, '#18123A', 12, 10);
+    /* luciérnagas lejanas entre los árboles */
+    g.globalCompositeOperation = 'lighter'; for (let i = 0; i < 26; i++) { const x = r() * W, y = H * (.3 + r() * .16); g.globalAlpha = .5 + r() * .5; g.drawImage(glow(r() < .5 ? '#FFE45C' : '#B6F09C', 32), x - 6, y - 6, 12, 12); } g.globalAlpha = 1; g.globalCompositeOperation = 'source-over';
+    capa(H * .52, H * .1, '#120E2C', 15, 6);
+    /* tribuna de madera con público */
+    gr = g.createLinearGradient(0, H * .45, 0, H * .6); gr.addColorStop(0, '#4A2E1A'); gr.addColorStop(1, '#2A1A10'); g.fillStyle = gr;
+    g.beginPath(); g.moveTo(-10, H * .6); g.quadraticCurveTo(cx, H * .4, W + 10, H * .6); g.lineTo(W + 10, H * .66); g.lineTo(-10, H * .66); g.fill();
+    g.strokeStyle = 'rgba(255,210,150,.16)'; g.lineWidth = 1.5; for (let f = 0; f < 3; f++) { g.beginPath(); g.moveTo(-10, H * (.6 + f * .02)); g.quadraticCurveTo(cx, H * (.4 + f * .02), W + 10, H * (.6 + f * .02)); g.stroke(); }
+    const bicho2 = (x, y, s2, col) => { g.save(); g.translate(x, y); g.scale(s2, s2); g.fillStyle = 'rgba(230,245,255,.55)'; g.beginPath(); g.ellipse(-6, -10, 6, 3.5, -.6, 0, 6.283); g.ellipse(6, -10, 6, 3.5, .6, 0, 6.283); g.fill(); g.fillStyle = col; g.strokeStyle = '#140C08'; g.lineWidth = 1.6; g.beginPath(); g.ellipse(0, 4, 7, 8, 0, 0, 6.283); g.fill(); g.stroke(); g.beginPath(); g.arc(0, -6, 6.5, 0, 6.283); g.fill(); g.stroke(); g.fillStyle = '#fff'; g.beginPath(); g.arc(-2.4, -6.5, 2, 0, 6.283); g.arc(2.4, -6.5, 2, 0, 6.283); g.fill(); g.fillStyle = '#140C08'; g.beginPath(); g.arc(-2, -6.2, 1, 0, 6.283); g.arc(2.8, -6.2, 1, 0, 6.283); g.fill(); g.restore(); };
+    const cols = ['#FFD84D', '#E8423B', '#6FA3FF', '#8FCB4A', '#B48BFF', '#FF9A3B', '#6FE3C1'];
+    for (let fila = 0; fila < 2; fila++) for (let i = 0; i < 18; i++) { const t2 = (i + .5 + fila * .5) / 18, x = t2 * W, y = H * (.56 - fila * .035) - Math.sin(t2 * Math.PI) * H * .12 + (r() - .5) * 4; bicho2(x, y, (.95 - fila * .15) * Math.min(1, W / 420), cols[Math.floor(r() * cols.length)]); }
+    /* el tronco: costado con corteza y raíces */
+    gr = g.createLinearGradient(cx - rx, 0, cx + rx, 0); gr.addColorStop(0, '#2A160A'); gr.addColorStop(.25, '#5A341A'); gr.addColorStop(.5, '#6E4222'); gr.addColorStop(.8, '#4A2A14'); gr.addColorStop(1, '#22120A');
+    g.fillStyle = gr; g.beginPath(); g.ellipse(cx, cy + lado, rx * 1.02, ry, 0, 0, Math.PI); g.lineTo(cx - rx * 1.02, cy); g.ellipse(cx, cy, rx, ry, 0, Math.PI, 0, true); g.closePath(); g.fill();
+    g.strokeStyle = 'rgba(20,10,4,.55)'; g.lineWidth = 2; for (let i = 0; i < 40; i++) { const a = Math.PI * (i + .5) / 40, x = cx - Math.cos(a) * rx, y0 = cy + Math.sin(a) * ry; g.beginPath(); g.moveTo(x, y0); g.bezierCurveTo(x + (r() - .5) * 6, y0 + lado * .4, x + (r() - .5) * 6, y0 + lado * .7, x + (r() - .5) * 4, y0 + lado + Math.sin(a) * 4); g.stroke(); }
+    g.fillStyle = '#3A2010'; for (let i = 0; i < 7; i++) { const a = Math.PI * (.08 + i * .14), x = cx - Math.cos(a) * rx, y0 = cy + Math.sin(a) * ry + lado; g.beginPath(); g.moveTo(x - 14, y0 - 6); g.quadraticCurveTo(x + (r() - .5) * 40, y0 + 18, x + (x < cx ? -40 : 40) * r(), y0 + 26 + r() * 14); g.quadraticCurveTo(x + 6, y0 + 10, x + 14, y0 - 6); g.fill(); }
+    /* la cara de arriba del tronco: anillos, grietas y musgo en el borde */
+    const rings = ['#D8A468', '#B9844C', '#CF9A5E', '#A9733F', '#C58E54', '#9A6535', '#BD8650', '#E0B47A'];
+    rings.forEach((col, i) => { const k2 = 1 - i / rings.length; g.fillStyle = col; g.beginPath(); g.ellipse(cx + (r() - .5) * 3, cy, rx * k2, ry * k2, 0, 0, 6.283); g.fill(); });
+    g.strokeStyle = 'rgba(70,35,10,.35)'; g.lineWidth = 1; for (let i = 0; i < 28; i++) { const a = r() * 6.283, a0 = .1 + r() * .3; g.beginPath(); g.moveTo(cx + Math.cos(a) * rx * a0, cy + Math.sin(a) * ry * a0); g.lineTo(cx + Math.cos(a + .05) * rx * (.6 + r() * .4), cy + Math.sin(a + .05) * ry * (.6 + r() * .4)); g.stroke(); }
+    g.lineWidth = 2; g.strokeStyle = 'rgba(255,230,180,.25)'; g.beginPath(); g.ellipse(cx, cy, rx * .995, ry * .99, 0, Math.PI * 1.05, Math.PI * 1.95); g.stroke();
+    for (let i = 0; i < 70; i++) { const a = r() * 6.283, x = cx + Math.cos(a) * rx * (.94 + r() * .07), y0 = cy + Math.sin(a) * ry * (.92 + r() * .09); g.fillStyle = ['#5E8A2E', '#79A83A', '#4A7426'][i % 3]; g.beginPath(); g.ellipse(x, y0, 4 + r() * 6, 2 + r() * 2.5, 0, 0, 6.283); g.fill(); }
+    gr = g.createRadialGradient(cx, cy - ry * .2, ry * .2, cx, cy, rx * 1.05); gr.addColorStop(0, 'rgba(255,235,180,.22)'); gr.addColorStop(.6, 'rgba(0,0,0,0)'); gr.addColorStop(1, 'rgba(20,8,0,.45)'); g.fillStyle = gr; g.beginPath(); g.ellipse(cx, cy, rx, ry, 0, 0, 6.283); g.fill();
+    /* frente: pasto, helechos y hongos que brillan */
+    gr = g.createLinearGradient(0, H * .8, 0, H); gr.addColorStop(0, '#16261A'); gr.addColorStop(1, '#0A140E'); g.fillStyle = gr; g.fillRect(0, cy + lado + ry * .6, W, H);
+    for (let i = 0; i < 140; i++) { const x = r() * W, y0 = cy + lado + ry * .5 + r() * (H - cy) * .5, h = 8 + r() * 16; g.strokeStyle = ['#2E5A2A', '#3E7A34', '#24482A'][i % 3]; g.lineWidth = 1.6; g.beginPath(); g.moveTo(x, y0); g.quadraticCurveTo(x + (r() - .5) * 8, y0 - h * .6, x + (r() - .5) * 10, y0 - h); g.stroke(); }
+    const hongo = (x, y0, s2, col) => { g.save(); g.translate(x, y0); g.scale(s2, s2); g.fillStyle = '#EDE3CF'; g.fillRect(-3, -10, 6, 12); g.fillStyle = col; g.beginPath(); g.ellipse(0, -11, 11, 7, 0, Math.PI, 0); g.fill(); g.fillStyle = 'rgba(255,255,255,.7)'; g.beginPath(); g.arc(-4, -14, 1.6, 0, 6.283); g.arc(3, -13, 1.2, 0, 6.283); g.fill(); g.globalCompositeOperation = 'lighter'; g.globalAlpha = .5; g.drawImage(glow(col, 32), -22, -30, 44, 40); g.restore(); };
+    hongo(W * .06, H * .96, 1.3, '#6CCBFF'); hongo(W * .11, H * .99, .9, '#B48BFF'); hongo(W * .92, H * .95, 1.2, '#FF85B4'); hongo(W * .86, H * .99, .8, '#6CCBFF');
+    const helecho = (x, y0, s2, dir) => { g.save(); g.translate(x, y0); g.scale(s2 * dir, s2); g.strokeStyle = '#12301C'; g.fillStyle = '#163A22'; g.lineWidth = 2.4; g.beginPath(); g.moveTo(0, 0); g.quadraticCurveTo(30, -60, 80, -90); g.stroke(); for (let i = 1; i < 12; i++) { const t2 = i / 12, px = 30 * 2 * t2 * (1 - t2) + 80 * t2 * t2, py = -60 * 2 * t2 * (1 - t2) - 90 * t2 * t2, L = 18 * (1 - t2) + 6; g.beginPath(); g.ellipse(px - 6, py - 6, L, 3.5, -.9, 0, 6.283); g.ellipse(px + 6, py + 4, L, 3.5, .5, 0, 6.283); g.fill(); } g.restore(); };
+    helecho(-10, H + 8, 1.1, 1); helecho(W + 10, H + 8, 1.1, -1);
+    /* viñeta */
+    gr = g.createRadialGradient(cx, H * .55, H * .25, cx, H * .55, H * .85); gr.addColorStop(0, 'rgba(0,0,0,0)'); gr.addColorStop(1, 'rgba(0,0,0,.5)'); g.fillStyle = gr; g.fillRect(0, 0, W, H);
     BG = c; return c;
   }
+  /* lo que se mueve: guirnaldas que titilan, faroles y luciérnagas sueltas en el aire */
+  const AMB = Array.from({ length: 28 }, (_, i) => ({ x: Math.random(), y: .2 + Math.random() * .55, v: .2 + Math.random() * .6, p: Math.random() * 6.28, c: i % 3 ? '#FFE45C' : '#B6F09C' }));
   function faroles(g, W, H, t) {
     g.globalCompositeOperation = 'lighter';
-    for (let i = 0; i < 9; i++) { const x = 20 + i * (W - 40) / 8, y = H * .3 + Math.sin(i / 8 * Math.PI) * H * .08 * 0 + (i / 8 - .5) ** 2 * -H * .3 + H * .075 + Math.sin(t * 1.6 + i) * 2, col = ['#FFCB3D', '#FF85B4', '#6CCBFF'][i % 3];
-      g.globalAlpha = .55 + .25 * Math.sin(t * 3 + i * 1.7); g.drawImage(glow(col, 32), x - 16, y - 16, 32, 32); g.globalAlpha = 1; g.fillStyle = col; g.fillRect(x - 3, y - 4, 6, 8); }
-    g.globalCompositeOperation = 'source-over';
+    for (let gi = 0; gi < 2; gi++) { const y0 = H * (.27 + gi * .07); g.strokeStyle = 'rgba(255,230,170,.28)'; g.lineWidth = 1.2; g.beginPath(); g.moveTo(0, y0); g.quadraticCurveTo(W / 2, y0 + H * .07, W, y0); g.stroke();
+      for (let i = 0; i < 12; i++) { const u = (i + .5) / 12, x = u * W, y = (1 - u) * (1 - u) * y0 + 2 * u * (1 - u) * (y0 + H * .07) + u * u * y0, col = ['#FFCB3D', '#FF85B4', '#6CCBFF', '#B6F09C'][(i + gi) % 4], a = .55 + .45 * Math.sin(t * 2.4 + i * 1.3 + gi * 2);
+        g.globalAlpha = a * .8; g.drawImage(glow(col, 32), x - 13, y - 9, 26, 26); g.globalAlpha = 1; g.fillStyle = col; g.beginPath(); g.ellipse(x, y + 4, 2.6, 3.6, 0, 0, 6.283); g.fill(); } }
+    for (const f of AMB) { const x = (f.x * W + Math.sin(t * f.v + f.p) * 24) % W, y = f.y * H + Math.cos(t * f.v * 1.3 + f.p) * 14, a = .35 + .65 * Math.max(0, Math.sin(t * 1.7 + f.p)); g.globalAlpha = a; g.drawImage(glow(f.c, 32), x - 7, y - 7, 14, 14); g.fillStyle = '#FFFBE0'; g.fillRect(x - .8, y - .8, 1.6, 1.6); }
+    g.globalAlpha = 1; g.globalCompositeOperation = 'source-over';
   }
 
   /* =====================================================================
@@ -294,6 +323,78 @@ const Torneo = (() => {
 .tzli .tx{flex:1;min-width:0}.tzli b{font:800 16px 'Bricolage Grotesque'}.tzli .rol{margin-left:6px;font-size:11.5px;font-weight:800;color:var(--oc)}.tzli small{display:block;font-size:13px;line-height:1.35;color:var(--ink2)}
 .tzpaso{display:flex;gap:12px;align-items:flex-start}.tzpaso>span{flex:none;width:42px;height:42px;border-radius:50%;display:grid;place-items:center;font:800 17px 'Bricolage Grotesque';color:#0E1A1F}
 .tzpaso b{display:block;font:800 16px 'Bricolage Grotesque'}.tzpaso small{font-size:13.5px;line-height:1.4;color:var(--ink2)}
+/* ===== estilo «celda» (pergamino y madera) para la Copa del Tocón ===== */
+#sTorneo,#sTzRiv,#sTzLib,#sTzComo{background:radial-gradient(ellipse at 20% 10%,#FFF6D8 0,transparent 55%),radial-gradient(ellipse at 90% 80%,#E9CF8E 0,transparent 60%),repeating-linear-gradient(97deg,rgba(120,80,30,.035) 0 2px,transparent 2px 9px),linear-gradient(170deg,#F6E6BC,#EBD39A);color:#3B2412}
+#sTorneo .back.glass,#sTzRiv .back.glass,#sTzLib .back.glass,#sTzComo .back.glass{background:#7A4A22;border:2px solid #4A2A12;color:#FFF2D0;box-shadow:inset 0 2px 0 rgba(255,255,255,.18)}
+#sTorneo .back svg,#sTzRiv .back svg,#sTzLib .back svg,#sTzComo .back svg{stroke:#FFF2D0}
+#sTorneo h1,#sTzRiv h1,#sTzLib h1,#sTzComo h1{color:#5A2E10;font:800 26px 'Bricolage Grotesque';letter-spacing:.01em;text-shadow:0 2px 0 #FFF4D4}
+.cz{display:grid;grid-template-columns:1fr;gap:14px}
+@media(min-width:860px){.cz{grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);align-items:start}}
+.pap{position:relative;padding:16px;border-radius:14px;background:linear-gradient(175deg,#FFF8E2,#F7E8C0);border:2px solid #C9A66B;box-shadow:0 2px 0 #B38B4E,0 8px 18px rgba(90,50,10,.18)}
+.pap::before{content:"";position:absolute;inset:5px;border:1px dashed rgba(150,100,40,.35);border-radius:10px;pointer-events:none}
+.wood{position:relative;padding:14px 14px 16px;border-radius:12px;background:repeating-linear-gradient(180deg,#9A5E2C 0 30px,#8A5224 30px 32px,#A2652F 32px 62px,#87501F 62px 64px);border:3px solid #4E2B10;box-shadow:inset 0 2px 0 rgba(255,220,170,.25),0 6px 16px rgba(60,30,5,.3);color:#FFF2D0}
+.wood::after{content:"";position:absolute;inset:6px;pointer-events:none;background:radial-gradient(circle at 0 0,#E8D8B0 2.5px,#6B4A22 3.5px,transparent 4.5px) 0 0/100% 100% no-repeat,radial-gradient(circle at 100% 0,#E8D8B0 2.5px,#6B4A22 3.5px,transparent 4.5px),radial-gradient(circle at 0 100%,#E8D8B0 2.5px,#6B4A22 3.5px,transparent 4.5px),radial-gradient(circle at 100% 100%,#E8D8B0 2.5px,#6B4A22 3.5px,transparent 4.5px)}
+.wood h3{margin:0 0 10px;font:800 14px 'Bricolage Grotesque';letter-spacing:.05em;color:#FFE7B0;text-shadow:0 2px 0 #4E2B10;text-transform:uppercase}
+.cz-yo{display:flex;gap:14px;align-items:flex-start}
+.cz-yo .por{flex:none;width:118px;height:118px;border-radius:12px;background:radial-gradient(circle at 50% 40%,#FFFBEA,#EED9A6);border:2px solid #C9A66B;display:grid;place-items:center;overflow:hidden}
+.cz-yo .tx{flex:1;min-width:0;display:flex;flex-direction:column;gap:5px}
+.cz-n{font:800 24px 'Bricolage Grotesque';color:#5A2E10;line-height:1}
+.cz-lv{display:inline-flex;align-items:center;gap:6px;font:800 14px 'Bricolage Grotesque';color:#7A4A22}.cz-lv{flex-wrap:wrap}.cz-lv b{white-space:nowrap;padding:2px 8px;border-radius:6px;background:#7A4A22;color:#FFF2D0}
+.cz-hp{display:flex;align-items:center;gap:6px;font:700 14px 'Atkinson Hyperlegible Next';color:#5A2E10}.cz-hp i{width:22px;height:22px;border-radius:50%;display:grid;place-items:center;background:#E8573F;color:#fff;font-style:normal;font-size:12px;box-shadow:0 2px 0 #A83A26}
+.cz-xp{height:10px;border-radius:5px;background:#E2CD97;border:1px solid #B38B4E;overflow:hidden}.cz-xp i{display:block;height:100%;background:linear-gradient(90deg,#7CC243,#B6E36B)}
+.cz-xps{font-size:12.5px;color:#7A5A30}
+.cz-st{display:flex;flex-direction:column;gap:7px;margin-top:12px}
+.cz-st>div{display:grid;grid-template-columns:72px 1fr 28px;align-items:center;gap:8px}
+.cz-st span{font:800 13px 'Bricolage Grotesque';color:#5A2E10}
+.cz-st .seg{display:grid;grid-template-columns:repeat(20,1fr);gap:2px}.cz-st .seg i{height:12px;border-radius:2px;background:#E5D3A4;border:1px solid #CDB37E}.cz-st .seg i.on{background:var(--sc);border-color:rgba(0,0,0,.25);box-shadow:inset 0 1px 0 rgba(255,255,255,.45)}
+.cz-st b{font:800 14px 'Bricolage Grotesque';color:#5A2E10;text-align:right}
+.cz-go{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;width:100%;min-height:62px;margin-top:14px;border-radius:12px;border:3px solid #3E7A1E;background:linear-gradient(180deg,#9BDB5A,#5FAE2E);color:#1E3A0A;font:800 21px 'Bricolage Grotesque';text-shadow:0 1px 0 rgba(255,255,255,.4);cursor:pointer;box-shadow:inset 0 3px 0 rgba(255,255,255,.35),0 4px 0 #3E7A1E}
+.cz-go small{font:700 12.5px 'Atkinson Hyperlegible Next';color:#24420E;text-shadow:none}.cz-go:active{transform:translateY(2px);box-shadow:inset 0 3px 0 rgba(255,255,255,.35),0 2px 0 #3E7A1E}
+.cz-go.gris{border-color:#8A7A5A;background:linear-gradient(180deg,#E9DDBE,#CDBB8F);color:#5A4A2A;box-shadow:0 4px 0 #8A7A5A}
+.cz-nota{margin:8px 0 0;text-align:center;font-size:12.5px;color:#7A5A30}
+.cz-sl{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px}
+.cz-sl .s{aspect-ratio:1;border-radius:8px;background:rgba(60,30,8,.35);border:2px solid rgba(255,225,170,.28);display:grid;place-items:center;padding:0;cursor:pointer}
+.cz-sl .s.on{background:radial-gradient(circle at 45% 35%,#FFF4D4,#E8CC8C);border-color:#FFE7B0;box-shadow:0 2px 0 #4E2B10}
+.cz-sl .s canvas{position:static!important;width:84%!important;height:84%!important}
+.cz-sk{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:4px}
+.cz-sk .k{aspect-ratio:1;border-radius:6px;display:grid;place-items:center;background:#EAD8A8;border:1px solid #CDB37E;padding:0;cursor:pointer}
+.cz-sk .k svg{width:70%;height:70%}.cz-sk .k.no{filter:grayscale(1) sepia(.5) opacity(.4)}.cz-sk .k.on{background:radial-gradient(circle at 45% 35%,#FFFBEA,#F0D99A);border-color:#B38B4E;box-shadow:0 1px 0 #B38B4E}
+.cz-det{min-height:46px;margin-top:10px;padding:8px 10px;border-radius:8px;background:rgba(255,255,255,.55);border:1px solid #D8BE85;font-size:13px;line-height:1.35;color:#4A2E14}.cz-det b{font-family:'Bricolage Grotesque';font-weight:800}
+.cz-h{display:flex;flex-direction:column;gap:6px}
+.cz-h div{display:flex;align-items:center;gap:8px;padding:8px 10px;border-radius:8px;border:2px solid;font-size:13px;line-height:1.3}
+.cz-h .g{background:linear-gradient(180deg,#DDF5BE,#C5EA9B);border-color:#7CB342;color:#2E4A12}.cz-h .p{background:linear-gradient(180deg,#FFD9CF,#F7BFAF);border-color:#E07A5F;color:#5A1E10}
+.cz-h div i{flex:none;width:24px;height:24px;border-radius:6px;display:grid;place-items:center;font-style:normal;font:800 13px 'Bricolage Grotesque';color:#fff}.cz-h .g i{background:#5FAE2E}.cz-h .p i{background:#D9533A}
+.cz-copa{display:flex;flex-direction:column;gap:8px}.cz-copa .rd{display:flex;gap:6px}.cz-copa .rd i{flex:1;height:10px;border-radius:5px;background:rgba(60,30,8,.4);border:1px solid rgba(255,225,170,.3)}.cz-copa .rd i.ok{background:#FFCB3D}.cz-copa .rd i.x{background:#E8573F}
+.cz-copa p{margin:0;font-size:13px;color:#FFE7B0}
+.cz-btn2{min-height:46px;border-radius:10px;border:2px solid #3E7A1E;background:linear-gradient(180deg,#9BDB5A,#5FAE2E);color:#1E3A0A;font:800 16px 'Bricolage Grotesque';cursor:pointer;box-shadow:0 3px 0 #3E7A1E}
+.cz-row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.cz-lk{display:flex;align-items:center;justify-content:center;gap:8px;min-height:46px;border-radius:10px;border:2px solid #B38B4E;background:#FFF4D6;color:#5A2E10;font:800 14px 'Bricolage Grotesque';cursor:pointer;box-shadow:0 3px 0 #B38B4E}
+/* rivales en pergamino */
+#sTzRiv p{color:#6A4A22!important}
+#sTzRiv .tzr{background:linear-gradient(175deg,#FFF8E2,#F7E8C0);border:2px solid #C9A66B;box-shadow:0 2px 0 #B38B4E}
+#sTzRiv .tzr b{color:#5A2E10}#sTzRiv .tzr small{color:#7A5A30}
+#sTzRiv .tzr button{border:2px solid #3E7A1E;background:linear-gradient(180deg,#9BDB5A,#5FAE2E);color:#1E3A0A;box-shadow:0 3px 0 #3E7A1E}
+#sTzRiv .tzr .mk canvas{background:#EAD8A8!important;border:1px solid #CDB37E}
+#sTzRiv .btn.alt{background:#FFF4D6;color:#5A2E10;border:2px solid #B38B4E}
+#sTzRiv .tzr .por{border-radius:10px;background:radial-gradient(circle at 50% 40%,#FFFBEA,#EED9A6);border:2px solid #C9A66B}
+/* colección y cómo se juega en pergamino */
+#sTzLib p,#sTzComo p,#sTzComo small{color:#5A3A1A!important}#sTzLib b{color:#3B2412}
+#sTzLib .tzseg{background:#E8D3A0;border-color:#C9A66B}#sTzLib .tzseg button{color:#7A5A30}#sTzLib .tzseg button.on{background:#7A4A22;color:#FFF2D0}
+#sTzLib .tzdet,#sTzLib .tzli{background:linear-gradient(175deg,#FFF8E2,#F7E8C0);border:2px solid #C9A66B}#sTzLib .tzli small,#sTzLib .tzdet small{color:#6A4A22}
+#sTzLib .tzli .o{background:radial-gradient(circle at 45% 35%,#FFFBEA,#EED9A6)}
+#sTzLib .tzs{border-radius:10px}
+#sTzComo .tzc{background:linear-gradient(175deg,#FFF8E2,#F7E8C0);border:2px solid #C9A66B}#sTzComo .tzpaso b{color:#5A2E10}
+#sTzComo .tzgo{border:3px solid #3E7A1E;background:linear-gradient(180deg,#9BDB5A,#5FAE2E);color:#1E3A0A;box-shadow:0 4px 0 #3E7A1E}
+/* subir de nivel: dos carteles de madera con pergamino */
+#tzNiv{background:rgba(30,16,6,.78)}
+#tzNiv h2{color:#FFE7B0;text-shadow:0 3px 0 #4E2B10}#tzNiv p{color:#F3DDA8}
+.tzop{border:0!important;padding:12px!important;border-radius:14px!important;background:repeating-linear-gradient(180deg,#9A5E2C 0 22px,#87501F 22px 24px)!important;box-shadow:inset 0 0 0 3px #4E2B10,0 8px 20px rgba(0,0,0,.4)!important;gap:0!important}
+.tzop .pap2{display:flex;flex-direction:column;align-items:center;gap:6px;width:100%;padding:14px 8px 12px;border-radius:8px;background:linear-gradient(175deg,#FFF8E2,#F2DFAE);border:2px solid #C9A66B;color:#3B2412}
+.tzop .pap2 em{font-style:normal;font:700 13px 'Atkinson Hyperlegible Next';color:#7A5A30}
+.tzop .pap2 b{font:800 20px 'Bricolage Grotesque';color:#5A2E10;text-transform:uppercase;letter-spacing:.03em}
+.tzop .pap2 small{color:#6A4A22!important}
+.tzop .pap2 .ic{width:76px!important;height:76px!important;background:radial-gradient(circle at 45% 35%,#FFFBEA,#EED9A6)!important;box-shadow:0 0 0 3px #C9A66B!important}
+.tzop .eleg{display:block;width:100%;margin-top:10px;min-height:44px;line-height:44px;border-radius:10px;border:2px solid #3E7A1E;background:linear-gradient(180deg,#9BDB5A,#5FAE2E);color:#1E3A0A;font:800 18px 'Bricolage Grotesque';box-shadow:0 3px 0 #3E7A1E}
 `;
   document.head.appendChild(css);
   const PH0 = $('sRiv').parentNode, BACK = '<svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg>';
@@ -333,19 +434,49 @@ ${[['#FFCB3D', 'Tu luciérnaga pelea sola', 'Vos elegís el rival y mirás. Se a
     (t.pet || []).forEach(id => { const k = document.createElement('span'); k.className = 'k'; k.style.setProperty('--kc', MASC[id].c); k.title = MASC[id].n; k.appendChild(mini('masc', id, px)); w.appendChild(k); });
     return w;
   }
+  const SEGS = v => { const n = Math.min(20, v); return '<span class="seg">' + Array.from({ length: 20 }, (_, i) => `<i class="${i < n ? 'on' : ''}"></i>`).join('') + '</span>'; };
+  function vida(t) { return 60 + t.vi * 8 + t.lv * 4; }
   async function pintar() {
     await cargar(); const t = T, m = $('tzMain');
-    const quedan = t.hoy.quedan, est = t.hoy.estudio;
-    m.innerHTML = `<div class="tzh"><span id="tzPor"></span><div class="tx"><b>${esc(nombreYo())}</b><small>Nivel ${t.lv} de la Copa · ${t.w} victorias · ${t.copas} copa${t.copas === 1 ? '' : 's'}</small><div class="tzxp" role="img" aria-label="${t.xp} de ${t.need} de experiencia"><i style="width:${Math.min(100, t.xp / t.need * 100)}%"></i></div><small>${t.xp} de ${t.need} para el nivel ${t.lv + 1}</small></div></div>
-<div class="tzst">${['fu', 'ag', 'ra', 'vi'].map(k => `<span><b style="background:${STN[k][1]}">${t[k]}</b>${STN[k][0]}</span>`).join('')}</div>
-<div id="tzKit"></div>
-<button type="button" class="tzgo${quedan ? '' : ' alt'}" id="tzPelear">Pelear<small>${quedan ? 'Te quedan ' + quedan + ' pelea' + (quedan === 1 ? '' : 's') + ' con experiencia hoy' : 'Hoy ya no suma experiencia · se juega por diversión'}</small></button>
-${!est && quedan >= 0 ? `<p style="margin:-4px 0 0;font-size:13px;color:var(--ink3);text-align:center">Estudiá 10 minutos y sumás ${t.hoy.extra} peleas más con experiencia.</p>` : ''}
-<div class="tzc"><div style="display:flex;align-items:center;gap:10px"><span style="flex:none;width:44px;height:44px;border-radius:50%;display:grid;place-items:center;background:#FFCB3D">${IC.copa('#0E1A1F')}</span><span style="flex:1"><b style="font:800 17px 'Bricolage Grotesque'">Copa del día</b><small style="display:block;color:var(--ink2);font-size:13px">${copaTxt(t.copa)}</small></span></div><div class="rd">${[0, 1, 2].map(i => `<i class="${i < t.copa.r ? 'ok' : t.copa.out && i === t.copa.r ? 'x' : ''}"></i>`).join('')}</div>${t.copa.gano || t.copa.out ? '' : `<button type="button" class="btn" id="tzCopa">${t.copa.on ? 'Pelear la ronda ' + (t.copa.r + 1) : 'Entrar a la copa'}</button>`}</div>
-<div class="tzrow"><button type="button" class="tzt" id="tzLib" style="--oc:#B48BFF"><span class="o">${IC.libro('#0E1A1F')}</span><span><b>Tu colección</b><small style="display:block;color:var(--ink2);font-size:12.5px">${(YO && YO.h ? YO.h.length : 0)} de 50 hechizos</small></span></button><button type="button" class="tzt" id="tzComo" style="--oc:#6CCBFF"><span class="o">${IC.q('#0E1A1F')}</span><span><b>Cómo se juega</b><small style="display:block;color:var(--ink2);font-size:12.5px">y la historia</small></span></button></div>
-${t.hist.length ? '<h3 style="margin:4px 0 -4px;font:800 14px Bricolage Grotesque;color:var(--ink3)">Últimas peleas</h3><div class="tzhist">' + t.hist.slice(0, 5).map(h => `<div><span>${h.c ? 'Copa · ' : ''}contra ${esc(h.ln)}</span><b class="${h.g ? 'g' : 'p'}">${h.g ? 'Ganó' : 'Perdió'}</b></div>`).join('') + '</div>' : ''}`;
-    if (FF.yo) $('tzPor').appendChild(retrato('yo', 104, 104));
-    const k = kit(t, 40); if (!t.arm.length && !t.pet.length) k.innerHTML = '<span class="k no" title="Arma"></span><span class="k no" title="Compañero"></span><small style="align-self:center;color:var(--ink3);font-size:13px">Armas y compañeros: se ganan subiendo de nivel</small>'; $('tzKit').appendChild(k);
+    const quedan = t.hoy.quedan, est = t.hoy.estudio, tengo = new Set((YO && YO.h) || []);
+    const ids = Object.keys(SP).sort((a, b) => SP[a].q - SP[b].q).concat(Object.keys(ULT));
+    const SC = { fu: '#E8573F', ag: '#4FA3E0', ra: '#F2B630', vi: '#5FAE2E' };
+    m.innerHTML = `<div class="cz">
+  <div style="display:flex;flex-direction:column;gap:14px">
+    <div class="pap"><div class="cz-yo"><span class="por" id="tzPor"></span><div class="tx">
+      <span class="cz-n">${esc(nombreYo())}</span>
+      <span class="cz-lv"><b>Nivel ${t.lv}</b> ${t.w} victorias · ${t.copas} copa${t.copas === 1 ? '' : 's'}</span>
+      <span class="cz-hp"><i>♥</i> ${vida(t)} puntos de vida</span>
+      <div class="cz-xp" role="img" aria-label="${t.xp} de ${t.need} de experiencia"><i style="width:${Math.min(100, t.xp / t.need * 100)}%"></i></div>
+      <span class="cz-xps">${t.xp} de ${t.need} de experiencia para el nivel ${t.lv + 1}</span>
+    </div></div>
+    <div class="cz-st">${['fu', 'ag', 'ra', 'vi'].map(k => `<div style="--sc:${SC[k]}"><span>${STN[k][0]}</span>${SEGS(t[k])}<b>${t[k]}</b></div>`).join('')}</div>
+    <button type="button" class="cz-go${quedan ? '' : ' gris'}" id="tzPelear">¡A la Arena!<small>${quedan ? 'Te quedan ' + quedan + ' combate' + (quedan === 1 ? '' : 's') + ' con experiencia hoy' : 'Por hoy no suma experiencia: se pelea por diversión'}</small></button>
+    ${!est ? `<p class="cz-nota">Estudiá 10 minutos y tenés ${t.hoy.extra} combates más hoy.</p>` : ''}
+    </div>
+    <div class="pap"><b style="font:800 15px 'Bricolage Grotesque';color:#5A2E10">Hechizos · ${ids.filter(i => tengo.has(i)).length} de ${ids.length}</b>
+      <div class="cz-sk" id="tzSk" style="margin-top:10px">${ids.map(id => { const s2 = SP[id] || ULT[id]; return `<button type="button" class="k ${tengo.has(id) ? 'on' : 'no'}" data-s="${id}" aria-label="${esc(s2.n)}">${ico(id, s2.c)}</button>`; }).join('')}</div>
+      <div class="cz-det" id="tzSkD">Tocá un hechizo para ver qué hace. Los apagados se consiguen en cofres, en la tienda o subiendo de nivel.</div>
+    </div>
+  </div>
+  <div style="display:flex;flex-direction:column;gap:14px">
+    <div class="wood"><h3>Armas y compañeros en combate</h3><div class="cz-sl" id="tzSl"></div><div class="cz-det" id="tzSlD" style="background:rgba(255,248,226,.9)">Las armas y los compañeros se ganan al subir de nivel. Los compañeros son lo más difícil de conseguir.</div></div>
+    <div class="wood"><h3>Copa del día</h3><div class="cz-copa"><p>${copaTxt(t.copa)}</p><div class="rd">${[0, 1, 2].map(i => `<i class="${i < t.copa.r ? 'ok' : t.copa.out && i === t.copa.r ? 'x' : ''}"></i>`).join('')}</div>${t.copa.gano || t.copa.out ? '' : `<button type="button" class="cz-btn2" id="tzCopa">${t.copa.on ? 'Pelear la ronda ' + (t.copa.r + 1) : 'Entrar a la copa'}</button>`}</div></div>
+    <div class="pap"><b style="font:800 15px 'Bricolage Grotesque';color:#5A2E10">Últimos combates</b><div class="cz-h" style="margin-top:10px">${t.hist.length ? t.hist.slice(0, 6).map(h => `<div class="${h.g ? 'g' : 'p'}"><i>${h.g ? '✓' : '✕'}</i><span>${h.g ? 'Le ganaste a' : 'Perdiste contra'} <b>${esc(h.ln)}</b>${h.c ? ' · copa' : ''}</span></div>`).join('') : '<p style="margin:0;font-size:13px;color:#7A5A30">Todavía no peleaste. ¡Tu primera victoria te espera!</p>'}</div></div>
+    <div class="cz-row"><button type="button" class="cz-lk" id="tzLib">${IC.libro('#5A2E10').replace('<svg', '<svg style="width:20px;height:20px"')} Colección</button><button type="button" class="cz-lk" id="tzComo">${IC.q('#5A2E10').replace('<svg', '<svg style="width:20px;height:20px"')} Cómo se juega</button></div>
+  </div>
+</div>`;
+    if (FF.yo) $('tzPor').appendChild(retrato('yo', 112, 112));
+    /* casilleros de armas (9) y compañeros (8): los que tenés, con su dibujo */
+    const sl = $('tzSl');
+    Object.keys(ARMAS).concat(Object.keys(MASC)).forEach(id => {
+      const esA = !!ARMAS[id], on = esA ? t.arm.includes(id) : t.pet.includes(id), x = esA ? ARMAS[id] : MASC[id];
+      const b = document.createElement('button'); b.type = 'button'; b.className = 's' + (on ? ' on' : ''); b.setAttribute('aria-label', x.n + (on ? '' : ', todavía no'));
+      if (on) b.appendChild(mini(esA ? 'arma' : 'masc', id, 44));
+      b.onclick = () => { $('tzSlD').innerHTML = `<b>${esc(x.n)}${esA ? '' : ' · ' + esc(x.t)}</b> — ${esc(x.d)} ${on ? '<b style="color:#3E7A1E">Lo tenés.</b>' : '<span style="color:#7A5A30">Todavía no.</span>'}`; };
+      sl.appendChild(b);
+    });
+    $('tzSk').onclick = e => { const b = e.target.closest('[data-s]'); if (!b) return; const id = b.dataset.s, s2 = SP[id] || ULT[id]; $('tzSkD').innerHTML = `<b>${esc(s2.n)}</b> <span style="color:${RCOL[s2.q]};font-weight:800">${RNOM[s2.q]}${ULT[id] ? ' · Definitivo' : ''}</span> — ${esc(s2.d)} ${tengo.has(id) ? '<b style="color:#3E7A1E">Lo tenés.</b>' : ''}`; };
     $('tzPelear').onclick = () => elegirRival();
     if ($('tzCopa')) $('tzCopa').onclick = () => copa();
     $('tzLib').onclick = () => { lib('h'); mostrar('sTzLib'); };
@@ -393,14 +524,15 @@ ${t.hist.length ? '<h3 style="margin:4px 0 -4px;font:800 14px Bricolage Grotesqu
   function nm(id) { const u = R.res.U[id]; return u.main ? u.n : (MASC[u.pet].n === 'Hormigas' ? 'Una hormiga' : MASC[u.pet].n); }
   function lugar(id) {
     const u = R.res.U[id], A = u.side === 'A', dir = A ? 1 : -1;
-    if (u.main) return { x: W * (A ? .27 : .73), y: H * .62, dir, s: Math.min(.27, W / 1500) };
+    if (u.main) return { x: W * (A ? .26 : .74), y: H * .655, dir, s: Math.min(.4, W / 1080) };
     const i = Object.keys(R.res.U).filter(k => R.res.U[k].side === u.side && !R.res.U[k].main).indexOf(id);
-    return { x: W * (A ? .13 : .87) + dir * (i % 2) * 22 - dir * Math.floor(i / 2) * 6, y: H * .7 + (i % 3) * 14 - 10, dir, s: Math.min(1.15, W / 340) };
+    return { x: W * (A ? .1 : .9) + dir * (i % 2) * 24 - dir * Math.floor(i / 2) * 6, y: H * .73 + (i % 3) * 12 - 8, dir, s: Math.min(1.4, W / 290) };
   }
   async function pelear(rival, enCopa) {
     if (!FF.yo) await registrar('yo', YO.yo.av);
     const t = T || await cargar(); const key = 't:' + rival.key; if (!FF[key]) await registrar(key, rival.av);
-    caras('yo', YO.yo.av).catch(() => {}); caras(key, rival.av).catch(() => {});
+    await registrar('yo@34', YO.yo.av, 1); await registrar(key + '@34', rival.av, 1);
+    caras('yo@34', YO.yo.av, 1).catch(() => {}); caras(key + '@34', rival.av, 1).catch(() => {});
     const yoD = { ln: nombreYo(), av: YO.yo.av, b: (YO.b && YO.b[YO.def] ? YO.b[YO.def].s : []), f: t.ficha };
     const seed = hs(rival.key + ':' + Date.now());
     const res = simular(yoD, rival, seed);
@@ -432,7 +564,7 @@ ${t.hist.length ? '<h3 style="margin:4px 0 -4px;font:800 14px Bricolage Grotesqu
     }
     return '';
   }
-  const DUR = { golpe: .95, aletazo: .85, pica: .7, hech: 1.15, saca: .7, cae: .8, contra: .75, cura: .7, aire: .9, quema: .55, quieta: .5, muere: .7, fin: 1.6 };
+  const DUR = { golpe: 1.2, aletazo: .85, pica: .7, hech: 1.15, saca: .7, cae: .8, contra: 1.05, cura: .7, aire: .9, quema: .55, quieta: .5, muere: .7, fin: 1.6 };
   function siguiente() {
     R.i++; const e = R.res.ev[R.i]; if (!e) { terminar(); return; }
     R.e = e; R.t = 0; R.dur = DUR[e.k] || .8; R.pego = false; R.w = e.w || R.w;
@@ -452,6 +584,8 @@ ${t.hist.length ? '<h3 style="margin:4px 0 -4px;font:800 14px Bricolage Grotesqu
     if (!R.e) siguiente(); if (!R.e) return;
     R.t += dt * R.vel; const e = R.e, k = R.t / R.dur;
     if (!R.pego && k >= (e.k === 'hech' ? .55 : e.k === 'golpe' || e.k === 'contra' || e.k === 'pica' ? .45 : e.k === 'aletazo' ? .5 : .3)) impacto(e);
+    if ((e.k === 'golpe' || e.k === 'contra') && e.b && R.res.U[e.a] && R.res.U[e.a].main && k < .4 && Math.random() < .55 * R.vel) { const o = pose(e.a, 0); P.burst(o.x - lugar(e.a).dir * 18, lugar(e.a).y + 40, '#C9A57A', 2, 60, .45, 6); }
+    if (e.k === 'golpe' && R.res.U[e.a] && R.res.U[e.a].main && k > .58 && k < .6) { const l = lugar(e.a); P.burst(l.x, l.y + 40, '#C9A57A', 6, 90, .5, 7); }
     for (const id in R.anim) { R.anim[id].t += dt * R.vel; if (R.anim[id].t > .5) delete R.anim[id]; }
     if (R.cae) { R.cae.t += dt; R.cae.vy += 700 * dt; R.cae.x += R.cae.vx * dt; R.cae.y += R.cae.vy * dt; R.cae.r += dt * 9; if (R.cae.y > H * .8) R.cae = null; }
     for (const n of R.nums) n.t += dt; R.nums = R.nums.filter(n => n.t < 1);
@@ -464,7 +598,15 @@ ${t.hist.length ? '<h3 style="margin:4px 0 -4px;font:800 14px Bricolage Grotesqu
     o.y += Math.sin(t * 2 + (l.dir > 0 ? 0 : 2)) * (R.res.U[id].main ? 6 : 4);
     if (e && R.t >= 0) {
       const k = Math.min(1, R.t / R.dur);
-      if (e.a === id && (e.k === 'golpe' || e.k === 'pica' || e.k === 'contra')) { const tg = lugar(e.b), dist = (tg.x - l.x) * .55, a = k < .45 ? ease(k / .45) : 1 - ease((k - .45) / .55); o.x += dist * a; o.y += (tg.y - l.y) * .5 * a - Math.sin(a * Math.PI) * 24; o.tilt = l.dir * .25 * a; o.flap = 4.2; o.amp = .52; o.tilt = l.dir * (.06 + .28 * a); o.sx = 1 + .06 * a; o.sy = 1 - .05 * a; }
+      if (e.a === id && (e.k === 'golpe' || e.k === 'contra') && R.res.U[id].main && e.b) {
+        /* como en El Bruto: corre hasta pegarse al rival, golpea y vuelve de un salto */
+        const tg = lugar(e.b), fx = tg.x - l.dir * (R.res.U[e.b].main ? W * .17 : W * .07) - l.x, fy = (tg.y - l.y) * .6;
+        let a, hop = 0;
+        if (k < .38) { a = ease(k / .38); hop = Math.abs(Math.sin(k / .38 * Math.PI * 3)) * 7; o.tilt = l.dir * (.1 + .32 * a); o.sx = 1 + .05 * a; o.sy = 1 - .05 * a; }
+        else if (k < .58) { a = 1; const q = (k - .38) / .2; o.tilt = l.dir * (.42 - .5 * Math.sin(q * Math.PI)); o.sx = 1.08; o.sy = .95; }
+        else { const q = (k - .58) / .42; a = 1 - ease(q); hop = Math.sin(q * Math.PI) * 38; o.tilt = -l.dir * .18 * Math.sin(q * Math.PI); }
+        o.x += fx * a; o.y += fy * a - hop; o.flap = 4.6; o.amp = .56;
+      } else if (e.a === id && (e.k === 'golpe' || e.k === 'pica' || e.k === 'contra')) { const tg = lugar(e.b), dist = (tg.x - l.x) * .55, a = k < .45 ? ease(k / .45) : 1 - ease((k - .45) / .55); o.x += dist * a; o.y += (tg.y - l.y) * .5 * a - Math.sin(a * Math.PI) * 24; o.tilt = l.dir * .25 * a; o.flap = 4.2; o.amp = .52; o.tilt = l.dir * (.06 + .28 * a); o.sx = 1 + .06 * a; o.sy = 1 - .05 * a; }
       if (e.a === id && e.k === 'aletazo') { const a = Math.sin(Math.min(1, k / .6) * Math.PI); o.x -= l.dir * 14 * a; o.flap = 5.2; o.amp = .66; o.sy = 1 + .05 * a; o.tilt = -l.dir * .12 * a; }
       if (e.a === id && e.k === 'hech') { const a = Math.sin(Math.min(1, k / .7) * Math.PI); o.y -= 18 * a; o.flap = 3.6; o.amp = .5; o.sx = 1 + .06 * a; }
       if (e.a === id && e.k === 'saca') o.tilt = -l.dir * .2 * Math.sin(k * Math.PI);
@@ -485,13 +627,16 @@ ${t.hist.length ? '<h3 style="margin:4px 0 -4px;font:800 14px Bricolage Grotesqu
     g.save(); g.translate(ox, oy);
     g.drawImage(fondo(W, H), 0, 0, W, H); faroles(g, W, H, t);
     /* sombras */
-    for (const id in R.res.U) { const l = lugar(id), u = R.res.U[id]; if (!u.main && (R.hp[id] || 0) <= 0) continue; g.fillStyle = 'rgba(30,15,5,.35)'; g.beginPath(); g.ellipse(l.x, l.y + (u.main ? 34 : 14), u.main ? 46 : 16, u.main ? 10 : 5, 0, 0, 6.283); g.fill(); }
+    for (const id in R.res.U) { const l = lugar(id), u = R.res.U[id]; if (!u.main && (R.hp[id] || 0) <= 0) continue; const o = pose(id, t), up = Math.max(0, Math.min(1, (l.y - o.y) / 60)), sc = (u.main ? l.s / .3 : 1) * (1 - up * .35); g.fillStyle = 'rgba(30,15,5,' + (.38 - up * .18) + ')'; g.beginPath(); g.ellipse(o.x, l.y + (u.main ? 46 * l.s / .3 : 14), (u.main ? 46 : 16) * sc, (u.main ? 10 : 5) * sc, 0, 0, 6.283); g.fill(); }
     /* compañeros detrás */
     for (const id in R.res.U) { const u = R.res.U[id]; if (u.main) continue; const o = pose(id, t), l = lugar(id); if (o.a <= 0) continue; bicho(g, u.pet, o.x, o.y, l.s, t, l.dir, { a: o.a, hit: o.hit, ph: id.length }); }
     /* luciérnagas y armas */
     for (const id of ['A0', 'B0']) {
-      const o = pose(id, t), l = lugar(id), key = id === 'A0' ? 'yo' : R.key, side = id[0], w = R.w[side];
-      drawFF(g, key, o.x, o.y, l.s, t, { giro: l.dir, tilt: o.tilt, flap: o.flap, amp: o.amp, sx: o.sx, sy: o.sy, cara: o.cara, flash: o.hit });
+      const o = pose(id, t), l = lugar(id), side = id[0], w = R.w[side], key = (id === 'A0' ? 'yo' : R.key) + '@34', k2 = FF[key] ? key : key.replace('@34', '');
+      /* la luciérnaga real girada de tres cuartos hacia la derecha; la de la derecha se espeja para mirar a la otra */
+      g.save(); g.translate(o.x, o.y); g.scale(l.dir, 1);
+      drawFF(g, k2, 0, 0, l.s, t, { giro: 1, tilt: o.tilt * l.dir, flap: o.flap, amp: o.amp, sx: o.sx, sy: o.sy, cara: o.cara, flash: o.hit });
+      g.restore();
       if (w) {
         const k2 = R.e && R.e.a === id && (R.e.k === 'golpe' || R.e.k === 'contra') ? Math.min(1, R.t / R.dur) : -1;
         const sw = k2 < 0 ? Math.sin(t * 2.6) * .08 : k2 < .4 ? -1.1 * ease(k2 / .4) : -1.1 + 2.3 * ease(Math.min(1, (k2 - .4) / .2));
@@ -576,8 +721,8 @@ ${t.hist.length ? '<h3 style="margin:4px 0 -4px;font:800 14px Bricolage Grotesqu
     const box = $('tzOps'); box.innerHTML = '';
     L.forEach((o, i) => {
       const h = opHtml(o), b = document.createElement('button'); b.type = 'button'; b.className = 'tzop'; b.style.setProperty('--oc', h.c);
-      b.innerHTML = `<span class="pill">${h.pill}</span><span class="ic">${h.ic || ''}</span><b>${esc(h.n)}</b><small>${esc(h.d)}</small>`;
-      if (h.cv) b.querySelector('.ic').appendChild(mini(h.cv[0], h.cv[1], 64));
+      b.innerHTML = `<span class="pap2"><em>${{ ATRIBUTO: 'Mejora', ARMA: 'Nueva arma', COMPAÑERO: 'Nuevo compañero', TALENTO: 'Nuevo talento', HECHIZO: 'Nuevo hechizo' }[h.pill] || h.pill}</em><span class="ic">${h.ic || ''}</span><b>${esc(h.n)}</b><small>${esc(h.d)}</small></span><span class="eleg">Elegir</span>`;
+      if (h.cv) b.querySelector('.ic').appendChild(mini(h.cv[0], h.cv[1], 60));
       b.onclick = async () => { box.querySelectorAll('button').forEach(x => x.disabled = true); T = await TZ('elegir', i); toast('¡' + h.n + '!'); vib(30); $('tzNiv').classList.remove('on'); salir(); };
       box.appendChild(b);
     });

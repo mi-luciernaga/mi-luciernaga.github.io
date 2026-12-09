@@ -340,7 +340,7 @@
     if (cuenta() && st.liga) { publicar(false); enviar(); }
     return eventos().then(function () { return estado(); });
   }
-  function arte(av, mood) { try { return window.NW_ARENA_ART ? NW_ARENA_ART.partes(av, mood) : null; } catch (e) { return null; } }
+  function arte(av, mood, giro) { try { return window.NW_ARENA_ART ? NW_ARENA_ART.partes(av, mood, giro) : null; } catch (e) { return null; } }
 
   window.addEventListener('pagehide', function () { if (st && st.out && st.out.length) enviar(); });
   /* el Torneo regala hechizos al subir de nivel */

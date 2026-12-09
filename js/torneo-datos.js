@@ -37,7 +37,7 @@
   }
   function guardar() { try { localStorage.setItem(K, JSON.stringify(st)); } catch (e) {} }
   function dia(o) { var d = hoy(); if (o.d !== d) { o.d = d; o.n = 0; } return o; }
-  function necesita(lv) { return 2 + Math.floor(lv * 1.5); }
+  function necesita(lv) { return 3 + lv * 2; } /* lento a propósito: llegar a 50 lleva meses */
   function estudio() { var e = rj('a1:nw:arena:est', null); return !!(e && e.d === hoy() && (+e.n || 0) >= 10); }
   function tope() { return DIA_XP + (estudio() ? DIA_EST : 0); }
 
