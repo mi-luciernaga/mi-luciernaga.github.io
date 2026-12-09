@@ -243,6 +243,20 @@
     if (st.cof < COF_N) return { no: 'falta', cof: st.cof, de: COF_N };
     if (c.n >= COF_DIA) return { no: 'hoy' };
     st.cof -= COF_N; c.n++;
+    return sacarDelCofre();
+  }
+  /* cofre comprado en la tienda de la Arena: ◆ 90, hasta 2 por día */
+  var COF_P = 90, COF_COMPRA = 2;
+  function cofreComprar() {
+    cargar(); var c = dia(st.cofc || (st.cofc = {}));
+    if ((c.n || 0) >= COF_COMPRA) return { no: 'hoy' };
+    var sp = window.walletSpend, bal = saldo();
+    if (typeof sp !== 'function' || bal < COF_P || !sp(COF_P)) return { no: 'faltan', falta: Math.max(0, COF_P - bal) };
+    c.n = (c.n || 0) + 1; emit('economia:diamantes', {});
+    return sacarDelCofre();
+  }
+  function cofreTienda() { cargar(); var c = dia(st.cofc || (st.cofc = {})); return { p: COF_P, hoy: c.n || 0, de: COF_COMPRA, poc: st.poc || 0, pocP: POC_P, saldo: saldo() }; }
+  function sacarDelCofre() {
     var faltan = hech().filter(function (x) { return !st.h[x.id]; }), r = null;
     if (faltan.length) {
       var tot = 0; faltan.forEach(function (x) { x.w = 9 - x.q; tot += x.w; });
@@ -345,6 +359,6 @@
   window.addEventListener('pagehide', function () { if (st && st.out && st.out.length) enviar(); });
   /* el Torneo regala hechizos al subir de nivel */
   function dar(id) { cargar(); var x = hx(id); if (!x) return false; st.h[id] = 1; guardar(); return true; }
-  window.NW_ARENA = { dar: dar, pagar: function (n, why) { cargar(); var r = pagar(n, why); guardar(); return r; }, estado: estado, abrir: abrir, rivales: rivales, arte: arte, resultado: resultado, gg: gg, listo: enviar, cofre: abrirCofre, canto: canto, comprar: comprar, pocion: pocion, mision: mision, reclamar: reclamar, misiones: misiones,
+  window.NW_ARENA = { cofreComprar: cofreComprar, cofreTienda: cofreTienda, dar: dar, pagar: function (n, why) { cargar(); var r = pagar(n, why); guardar(); return r; }, estado: estado, abrir: abrir, rivales: rivales, arte: arte, resultado: resultado, gg: gg, listo: enviar, cofre: abrirCofre, canto: canto, comprar: comprar, pocion: pocion, mision: mision, reclamar: reclamar, misiones: misiones,
     guardar: guardarBuilds, unirse: unirse, salir: salir, publicar: publicar, eventos: eventos, liga: liga, K: K, _st: function () { return cargar(); } };
 })();

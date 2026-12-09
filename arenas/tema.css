@@ -188,3 +188,29 @@ html.emb.full body{background:radial-gradient(circle at 50% 30%,#163126,#06100C 
 #phone .gm.on>svg{width:64%;height:64%;filter:drop-shadow(0 0 1px rgba(255,255,255,.95)) drop-shadow(0 0 5px var(--ec)) drop-shadow(0 0 12px color-mix(in srgb,var(--ec) 60%,transparent))}
 #phone .gm.on.q4>.rq,#phone .gm.on.q5>.rq,#phone .gm.on.q6>.rq,#phone .gm.on.q7>.rq{height:4px}
 #phone .gm.on.q5::before,#phone .gm.on.q6::before,#phone .gm.on.q7::before{background:radial-gradient(circle at 82% 16%,#fff 0 1.4px,transparent 2.6px),radial-gradient(circle at 18% 78%,rgba(255,255,255,.8) 0 1px,transparent 2px),linear-gradient(160deg,rgba(255,255,255,.22),transparent 38%)}
+
+/* ---------- tienda de la Arena ---------- */
+#phone .ti-it{position:relative;display:flex;align-items:center;gap:12px;padding:12px;border-radius:16px;background:var(--pap-bg);border:2px solid #C9A66B;box-shadow:0 3px 0 #9C7440,0 8px 18px rgba(0,0,0,.28);color:#3E2410}
+#phone .ti-it::before{content:"";position:absolute;inset:5px;border:1px dashed rgba(94,138,58,.45);border-radius:11px;pointer-events:none}
+#phone .ti-it .gm{flex:none;width:58px;cursor:default}
+#phone .ti-it.apag .gm{filter:saturate(.5) brightness(.85)}
+.ti-tx{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+.ti-tx b{font:800 16.5px 'Bricolage Grotesque';color:#3B1F0C}
+.ti-tx small{font-size:13px;line-height:1.35;color:#5A3A1A}
+.ti-tx em{font-style:normal;font:700 12px 'Atkinson Hyperlegible Next';color:#3E7A1E}
+.ti-b{position:relative;z-index:1;flex:none;min-width:84px;min-height:46px;padding:0 12px;border-radius:12px;border:2px solid #3E7A1E;background:linear-gradient(180deg,#A6E066,#5FAE2E);box-shadow:inset 0 2px 0 rgba(255,255,255,.35),0 3px 0 #2E5E14;color:#173008;font:800 16px 'Bricolage Grotesque';cursor:pointer;white-space:nowrap}
+.ti-b:active{transform:translateY(2px);box-shadow:inset 0 2px 0 rgba(255,255,255,.35),0 1px 0 #2E5E14}
+.ti-b.seg{background:linear-gradient(180deg,#FFE27A,#F2B93B);border-color:#9C6A12;box-shadow:0 3px 0 #7A5210,0 0 14px rgba(255,212,90,.6);color:#3E2410}
+@keyframes tiSeg{to{transform:scale(1.04)}}
+.ti-b.alt{background:#FFF4D6;border-color:#B38B4E;box-shadow:0 3px 0 #9C7440;color:#5A2E10}
+.ti-b.off{min-width:0;max-width:118px;white-space:normal;line-height:1.15;font-size:12.5px;background:#EADBB4;border-color:#C9A66B;box-shadow:none;color:#7A5A30;cursor:default}
+@media (prefers-reduced-motion:reduce){.ti-b.seg{animation:none}}
+/* cartel de la tienda en la portada de las Arenas */
+#phone .cofre.tiendab .ic{width:52px;height:52px;flex:none;border-radius:14px;display:grid;place-items:center;background:linear-gradient(180deg,#FFE27A,#F2B93B);border:2px solid #3E2410;box-shadow:0 0 14px rgba(255,212,90,.45)}
+#phone .cofre.tiendab .ic svg{width:30px;height:30px}
+/* comprar desde la Copa */
+.cz-buy{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:46px;margin-top:8px;border-radius:12px;border:2px solid #9C6A12;background:linear-gradient(180deg,#FFE27A,#F2B93B);box-shadow:inset 0 2px 0 rgba(255,255,255,.4),0 3px 0 #7A5210;color:#3E2410;font:800 15px 'Bricolage Grotesque';cursor:pointer}
+.cz-buy b{padding:2px 8px;border-radius:8px;background:rgba(62,36,16,.15)}
+.cz-buy.seg{background:linear-gradient(180deg,#A6E066,#5FAE2E);border-color:#3E7A1E;box-shadow:0 3px 0 #2E5E14;color:#173008}
+/* rareza en los premios al subir de nivel */
+.tzop .pap2 .rar{padding:1px 9px;border-radius:999px;border:1.5px solid var(--rc);background:color-mix(in srgb,var(--rc) 18%,#FFF8E2);color:color-mix(in srgb,var(--rc) 60%,#3E2410);font:800 11.5px 'Bricolage Grotesque';letter-spacing:.04em;text-transform:uppercase}

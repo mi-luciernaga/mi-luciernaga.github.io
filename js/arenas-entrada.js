@@ -9,7 +9,7 @@
   var D = document, H = D.documentElement, BOX = null, IF = null, CARGA = null, MOV = matchMedia('(max-width:760px)');
   function $(id) { return D.getElementById(id); }
   function nav() { try { return window.v34Nav ? v34Nav() : ''; } catch (e) { return ''; } }
-  var VER = 'g15';  /* subir este número en cada entrega: así el navegador no usa archivos viejos guardados */
+  var VER = 'g16';  /* subir este número en cada entrega: así el navegador no usa archivos viejos guardados */
   function cargar(src) {
     src += (src.indexOf('?') < 0 ? '?' : '&') + 'v=' + VER;
     return new Promise(function (ok, no) { var s = D.createElement('script'); s.src = src; s.onload = ok; s.onerror = function () { no(new Error('carga ' + src)); }; D.head.appendChild(s); });
@@ -66,6 +66,8 @@
     gg: function (k) { return NW_ARENA.gg(k); },
     listo: function () { return NW_ARENA.listo(); },
     cofre: function () { return NW_ARENA.cofre(); },
+    cofreComprar: function () { return NW_ARENA.cofreComprar(); },
+    cofreTienda: function () { return NW_ARENA.cofreTienda(); },
     canto: function (p) { return NW_ARENA.canto(p); },
     guardar: function (o) { return NW_ARENA.guardar(o); },
     comprar: function (id) { return NW_ARENA.comprar(id); },

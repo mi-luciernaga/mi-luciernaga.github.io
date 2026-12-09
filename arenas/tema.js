@@ -72,7 +72,7 @@
       h += '<i style="left:' + r(4, 94) + '%;top:' + r(12, 92) + '%;--d:' + r(7, 13) + 's;--w:-' + r(0, 12) + 's;--x1:' + r(-40, 40) + 'px;--y1:' + r(-60, -10) + 'px;--x2:' + r(-50, 50) + 'px;--y2:' + r(-120, -50) + 'px;transform:scale(' + (.6 + Math.random() * .6).toFixed(2) + ')"></i>';
     }
     d.innerHTML = h; ph.appendChild(d);
-    var pags = ['menu', 'sRiv', 'sBuild', 'sGrim', 'sSenda', 'sTorneo', 'sTzRiv', 'sTzLib', 'sTzComo'];
+    var pags = ['menu', 'sRiv', 'sBuild', 'sGrim', 'sSenda', 'sTorneo', 'sTzRiv', 'sTzLib', 'sTzComo', 'sTienda'];
     setInterval(function () {
       var on = pags.some(function (id) { var e = document.getElementById(id); return e && e.classList.contains('on'); }) && !document.querySelector('.ov.on,.sheet.on');
       d.classList.toggle('on', on);

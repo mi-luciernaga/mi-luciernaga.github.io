@@ -299,8 +299,8 @@ html.emb #salirApp{display:none}
 .toast2{position:absolute;left:50%;top:calc(env(safe-area-inset-top) + 14px);z-index:40;transform:translateX(-50%);padding:10px 16px;border-radius:999px;background:#EDF4F0;color:#0E1A1F;font-weight:800;font-size:14px;white-space:nowrap;box-shadow:0 8px 30px #0008;animation:callin 2.6s ease-out forwards;pointer-events:none}
 #noapp{display:none;position:absolute;inset:0;z-index:50;place-items:center;padding:30px;text-align:center;background:var(--bg)}#noapp.on{display:grid}#noapp a{color:var(--luz)}
 </style>
-<link rel="stylesheet" href="tema.css?v=g15">
-<script src="tema.js?v=g15"></script>
+<link rel="stylesheet" href="tema.css?v=g16">
+<script src="tema.js?v=g16"></script>
 </head>
 <body>
 <div id="phone">
@@ -1911,11 +1911,12 @@ const Grim = (() => {
 
 /* ---------- cofre ---------- */
 const Cofre = (() => {
-  let fase = 0;
+  let fase = 0, pre = null;
+  function abrirCon(r) { pre = r; abrir(); }   /* cofre comprado en la tienda: el premio ya viene sorteado */
   function abrir() { fase = 1; $('cfPrem').classList.remove('on'); $('cfRay').classList.remove('on'); $('cfBox').className = 'box tiembla'; $('cfBox').hidden = false; $('cfHint').hidden = false; $('cfHint').textContent = 'Tocá el cofre'; $('cfOk').hidden = true; $('ovCofre').classList.add('on'); }
   async function romper() {
     if (fase !== 1) return; fase = 2; vib([20, 30, 60]); $('cfHint').textContent = '…';
-    let r = null; try { r = await api('cofre'); } catch (e) {}
+    let r = pre; pre = null; if (!r) try { r = await api('cofre'); } catch (e) {}
     if (!r || r.no) { $('ovCofre').classList.remove('on'); toast(r && r.no === 'hoy' ? 'Ya abriste los cofres de hoy' : 'No se pudo abrir'); return; }
     $('cfBox').className = 'box abre';
     setTimeout(() => {
@@ -1935,7 +1936,7 @@ const Cofre = (() => {
   function mostrarPremio(r, txt) { $('cfBox').hidden = true; $('cfHint').hidden = true; $('ovCofre').classList.add('on'); premio(r, txt); }
   $('cfBox').addEventListener('click', romper);
   $('cfOk').addEventListener('click', () => { $('ovCofre').classList.remove('on'); $('cfBox').hidden = false; fase = 0; pintarHub(); });
-  return { abrir, mostrarPremio };
+  return { abrir, abrirCon, mostrarPremio };
 })();
 
 /* ---------- tu luciérnaga viva en la portada ---------- */
@@ -1973,6 +1974,7 @@ function atras() {
   if ($('ovCofre').classList.contains('on')) { $('cfOk').click(); return; }
   if (Hoja.on()) { Hoja.cerrar(null); return; }
   if (Duelo.activo()) { Duelo.atras(); return; }
+  if (typeof Tienda !== 'undefined' && Tienda.atras()) return;
   if (Canto.activo()) { Canto.salir(); return; }
   if (typeof Torneo !== 'undefined' && Torneo.atras()) return;
   if (!$('menu').classList.contains('on')) mostrar('menu');
@@ -1996,6 +1998,7 @@ $('salirApp').addEventListener('click', () => { try { parent.postMessage('nw-are
 })();
 
 </script>
-<script src="torneo.js?v=g15"></script>
+<script src="torneo.js?v=g16"></script>
+<script src="tienda.js?v=g16"></script>
 </body>
 </html>
