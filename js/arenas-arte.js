@@ -108,7 +108,8 @@
     av = String(av || ''); mood = mood || 'determined'; giro = giro ? 1 : 0; var ck = av + '#' + mood + (giro ? '#34' : ''); if (CACHE[ck]) return CACHE[ck];
     var a = av.split('|'), h = host(), out = null;
     try {
-      h.innerHTML = NW_SOCIAL.avatar(PX, a[0] || '', a[1] || '', mood, a[2] || '', a[3] || '', a[4] || '');
+      /* en los modos de juego se ve la ropa, el accesorio y las alas; lo Premium (capas, auras, mascotas de adorno) es solo para el perfil */
+      h.innerHTML = NW_SOCIAL.avatar(PX, a[0] || '', a[1] || '', mood, a[2] || '', '', a[4] || '');
       var avEl = h.querySelector('.v77-av'); if (!avEl) return null;
       var fig = avEl.querySelector('.v65-fig'), fr = fig.getBoundingClientRect(), C = { x: fr.left + fr.width / 2, y: fr.top + fr.height / 2 };
       /* alas comunes (sin alas compradas): vienen dentro del dibujo del cuerpo; las sacamos aparte para que aleteen y se vean de espaldas */
@@ -152,7 +153,18 @@
       if (wg) {
         ['l', 'r'].forEach(function (lado) {
           var s = wg.querySelector('x-wgs.' + lado + ' > svg'); if (!s) return;
-          var R = rel(s, C); out['w' + lado] = { svg: doc([caja(s, { x: 0, y: 0, w: R.w, h: R.h })], { x: 0, y: 0, w: R.w, h: R.h }), bb: [R.x, R.y, R.w, R.h] };
+          var R = rel(s, C), E = { x: 0, y: 0, w: R.w, h: R.h };
+          /* las alas compradas se salen de su caja (se dibujan con overflow visible): medimos todo el dibujo para que no queden recortadas */
+          try {
+            var vb = (s.getAttribute('viewBox') || '').split(/[ ,]+/).map(Number), bx = s.getBBox();
+            if (vb.length === 4 && vb[2] > 0 && bx.width > 0) {
+              var k = R.w / vb[2], ky = R.h / vb[3], x0 = (bx.x - vb[0]) * k, y0 = (bx.y - vb[1]) * ky, x1 = x0 + bx.width * k, y1 = y0 + bx.height * ky, m = 6;
+              E = { x: Math.min(0, x0) - m, y: Math.min(0, y0) - m, w: 0, h: 0 }; E.w = Math.max(R.w, x1) + m - E.x; E.h = Math.max(R.h, y1) + m - E.y;
+            }
+          } catch (e2) {}
+          /* el giro del ala sigue en el mismo punto de siempre (cerca del cuerpo) */
+          var pv0 = lado === 'l' ? [.9, .62] : [.1, .62], px = R.w * pv0[0], py = R.h * pv0[1];
+          out['w' + lado] = { svg: doc([caja(s, { x: 0, y: 0, w: R.w, h: R.h })], E), bb: [R.x + E.x, R.y + E.y, E.w, E.h], pv: [(px - E.x) / E.w, (py - E.y) / E.h], grande: 1 };
         });
         var ga = wg.querySelector('x-wga'); if (ga) { out.aura = (ga.style.getPropertyValue('--g') || '').trim(); out.aura2 = (ga.style.getPropertyValue('--g2') || '').trim(); }
       }
