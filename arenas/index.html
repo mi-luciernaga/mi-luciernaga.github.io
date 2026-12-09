@@ -253,6 +253,8 @@ html.emb #salirApp{display:none}
 #dUlt.usado{opacity:.35;filter:grayscale(1)}
 @keyframes ult{0%,100%{box-shadow:0 0 0 0 rgba(255,203,61,.8),0 0 30px rgba(255,203,61,.5)}50%{box-shadow:0 0 0 14px rgba(255,203,61,0),0 0 50px rgba(255,203,61,.8)}}
 #dUlt:active{transform:scale(.92)}#dUltT{position:absolute;bottom:-6px;left:50%;transform:translateX(-50%);padding:2px 8px;border-radius:999px;background:var(--luz);color:#0E1A1F;font-size:10px;font-weight:800;white-space:nowrap;opacity:0}#dUlt.ok #dUltT{opacity:1}
+#dUlt[data-n]:not([data-n=''])::after{content:attr(data-n);position:absolute;top:-4px;right:-4px;min-width:22px;height:22px;border-radius:11px;background:#FFCB3D;color:#0E1A1F;font:800 13px/22px 'Bricolage Grotesque';text-align:center;box-shadow:0 0 0 2px #0E1A1F}
+.dTg{pointer-events:auto;flex:none;min-width:56px;height:40px;padding:0 12px;border-radius:999px;color:var(--ink);font:800 14px 'Bricolage Grotesque';letter-spacing:.04em;cursor:pointer}.dTg[aria-pressed=true],.dTg.x2{background:linear-gradient(180deg,#FFD95A,#FFB83D)!important;color:#0E1A1F;border-color:transparent;box-shadow:0 0 16px rgba(255,203,61,.45)}
 #dEsq{position:absolute;left:16px;bottom:calc(env(safe-area-inset-bottom) + 136px);z-index:6;display:flex;align-items:center;gap:0;height:56px;padding:0 4px;border-radius:28px;border:2px solid #6CCBFF;background:radial-gradient(circle at 50% 30%,#1C3A4A,#0E1A1F);box-shadow:0 0 18px rgba(108,203,255,.3);overflow:hidden}
 #dEsq button{position:relative;z-index:1;width:46px;height:48px;border:0;background:none;color:#CFF3FF;display:grid;place-items:center;cursor:pointer;padding:0}#dEsq button svg{width:26px;height:26px}#dEsq button:active{transform:scale(.88)}
 #dEsq .eq{position:absolute;left:0;bottom:0;height:100%;width:calc(var(--k,0) * 100%);background:rgba(14,26,31,.72);pointer-events:none;transition:width .1s linear}
@@ -276,7 +278,7 @@ html.emb #salirApp{display:none}
 #combo small{margin-top:6px;padding:3px 12px;border-radius:999px;background:rgba(0,0,0,.55);font:800 14px 'Bricolage Grotesque';color:#fff}
 #combo.go{animation:combo 1.5s cubic-bezier(.2,1.4,.4,1) forwards}
 @keyframes combo{0%{opacity:0;transform:translate(-50%,-50%) scale(.3) rotate(-8deg)}14%{opacity:1;transform:translate(-50%,-50%) scale(1.15) rotate(2deg)}24%{transform:translate(-50%,-50%) scale(1)}80%{opacity:1}100%{opacity:0;transform:translate(-50%,-70%) scale(.95)}}
-#cnt{position:absolute;right:14px;top:calc(env(safe-area-inset-top) + 64px);z-index:6;pointer-events:none;text-align:right;opacity:0;transition:opacity .25s}
+#cnt{position:absolute;right:14px;top:calc(env(safe-area-inset-top) + 66px);z-index:6;pointer-events:none;text-align:right;opacity:0;transition:opacity .25s}
 #cnt.on{opacity:1}#cnt b{display:block;font:800 34px/1 'Bricolage Grotesque';color:#FFE14D;text-shadow:0 2px 12px #000}#cnt small{font:800 11px 'Bricolage Grotesque';letter-spacing:.1em;color:#fff}
 #cnt.bump b{animation:bump .3s ease-out}@keyframes bump{0%{transform:scale(1.5)}100%{transform:none}}
 #flash{position:absolute;inset:0;z-index:8;background:#fff;opacity:0;pointer-events:none}
@@ -377,7 +379,7 @@ html.emb #salirApp{display:none}
   <!-- ===== DUELO ===== -->
   <div id="sBat" class="scr">
     <canvas id="bv"></canvas>
-    <div class="top"><button type="button" class="ib glass" id="bOut" aria-label="Rendirse y salir"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button><span class="b" style="flex:1;font-size:15px;color:var(--ink2)" id="bTime">Duelo</span></div>
+    <div class="top"><button type="button" class="ib glass" id="bOut" aria-label="Rendirse y salir"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button><span class="b" style="flex:1;font-size:15px;color:var(--ink2)" id="bTime">Duelo</span><button type="button" class="dTg glass" id="dAuto" aria-pressed="false" aria-label="Pelea automática">AUTO</button><button type="button" class="dTg glass" id="dVel" aria-label="Velocidad">×1</button></div>
     <div class="plate glass" id="pRival" style="left:12px;top:calc(env(safe-area-inset-top) + 64px)"><div class="n"><span id="rvN">Rival</span><small id="rvL"></small></div><div class="hp"><i class="lag" id="hrL"></i><i class="fill" id="hrF"></i><i class="sh" id="hrS"></i></div><div class="m"><span id="hrT"></span><span class="st" id="stR"></span></div><div class="ultmini" id="rvU"><span>Definitivo</span><i></i></div></div>
     <div class="plate glass" id="pYo"><div class="n"><span id="yoN">Vos</span><small>· vos</small></div><div class="hp"><i class="lag" id="hyL"></i><i class="fill" id="hyF"></i><i class="sh" id="hyS"></i></div><div class="m"><span id="hyT"></span><span class="st" id="stY"></span></div></div>
     <div id="cnt" aria-hidden="true"><b>×2</b><small>COMBO</small></div>
@@ -1240,7 +1242,7 @@ const Duelo = (() => {
   const DUR = 90;
   function luch(side, r, b, key) {
     const sp = b.s.filter(id => SP[id]).slice(0, 4).map(id => ({ id, t: SP[id].cd === 10 ? 0 : SP[id].cd === 20 ? 4 : 10, listo: 0 }));
-    return { side, k: key, n: r.ln, hp: 220, max: 220, sp, ult: ULT[b.u] ? b.u : 'cometa', ch: 0, usada: false, esq: null, esqCd: 0, ultV: 0, st: {}, sh: 0, mir: 0, cl: 0, boost: 0, dx: 0, dy: 0, fl: 0, aura: (FF[key] && FF[key].aura) || '#FFCB3D', basic: 1.2, el: elemDe(r.av), wait: 0, an: null, poc: side === 'yo' ? Math.min(2, (YO && YO.poc) || 0) : 1, pocT: 0, pocU: 0 };
+    return { side, k: key, n: r.ln, hp: 220, max: 220, sp, ult: ULT[b.u] ? b.u : 'cometa', ch: 0, usada: false, usadas: 0, cast: null, bcd: 0, esq: null, esqCd: 0, ultV: 0, st: {}, sh: 0, mir: 0, cl: 0, boost: 0, dx: 0, dy: 0, fl: 0, aura: (FF[key] && FF[key].aura) || '#FFCB3D', basic: 1.2, el: elemDe(r.av), wait: 0, an: null, poc: side === 'yo' ? Math.min(2, (YO && YO.poc) || 0) : 1, pocT: 0, pocU: 0 };
   }
   function nuevo(r) {
     R0 = r;
@@ -1255,7 +1257,7 @@ const Duelo = (() => {
   }
   function intro() {
     S.pausa = 1; const el = $('dIntro'); let n = 3;
-    const f = () => { el.textContent = n ? n : '¡A volar!'; el.style.animation = 'none'; void el.offsetWidth; el.style.animation = 'callin .8s ease-out forwards'; if (n-- > 0) setTimeout(f, 600); else setTimeout(() => { el.textContent = ''; S.pausa = 0; if (!localStorage.getItem('nwp:tut2')) { call('Tocá tus hechizos · los dorados hacen combo', '#FFCB3D', 'yo'); try { localStorage.setItem('nwp:tut2', '1'); } catch (e) {} } let t3 = null; try { t3 = localStorage.getItem('nwp:tut3'); } catch (e) {} if (!t3) { setTimeout(() => { if (S && !S.fin) call('Cuando brille ◀ ▶: deslizá o tocá para esquivar', '#6CCBFF', 'yo', true); }, 2600); try { localStorage.setItem('nwp:tut3', '1'); } catch (e) {} } }, 450); };
+    const f = () => { el.textContent = n ? n : '¡A volar!'; el.style.animation = 'none'; void el.offsetWidth; el.style.animation = 'callin .8s ease-out forwards'; if (n-- > 0) setTimeout(f, 600); else setTimeout(() => { el.textContent = ''; S.pausa = 0; if (!localStorage.getItem('nwp:tut2')) { call('Tocá tus hechizos · los dorados hacen combo', '#FFCB3D', 'yo'); try { localStorage.setItem('nwp:tut2', '1'); } catch (e) {} } let t3 = null; try { t3 = localStorage.getItem('nwp:tut3'); } catch (e) {} if (!t3) { setTimeout(() => { if (S && !S.fin) call('Tocá la arena para aletear · cuando brille ◀ ▶, esquivá', '#6CCBFF', 'yo', true); }, 2600); try { localStorage.setItem('nwp:tut3', '1'); } catch (e) {} } }, 450); };
     f();
   }
   const pos = side => side === 'el' ? { x: W * .7, y: H * .25 } : { x: W * .3, y: H * .5 };
@@ -1263,9 +1265,9 @@ const Duelo = (() => {
   const libre = f => !(f.st.frozen > 0 || f.st.sleep > 0 || f.st.frog > 0 || f.st.spin > 0 || f.st.laugh > 0);
   const porque = f => f.st.frozen > 0 ? 'congelada' : f.st.sleep > 0 ? 'dormida' : f.st.frog > 0 ? 'sapo' : f.st.spin > 0 ? 'girando' : 'tentada';
   /* «Titila usó Rayo del cielo»: un anuncio por vez, arriba */
-  function anuncio(quien, id, nom, c) {
+  function anuncio(quien, id, nom, c, verbo) {
     const box = $('dCall'); box.innerHTML = ''; const d = document.createElement('div'); d.className = 'ann'; d.style.setProperty('--c', c);
-    d.innerHTML = `<span class="ai">${ico(id, c)}</span><span class="at"><small>${esc(quien)} usó</small><b>${esc(nom)}</b></span>`; box.appendChild(d); setTimeout(() => d.classList.add('out'), 1500); setTimeout(() => d.remove(), 1900);
+    d.innerHTML = `<span class="ai">${ico(id, c)}</span><span class="at"><small>${esc(quien)} ${verbo || 'usó'}</small><b>${esc(nom)}</b></span>`; box.appendChild(d); setTimeout(() => d.classList.add('out'), verbo ? 2100 : 1500); setTimeout(() => d.remove(), verbo ? 2500 : 1900);
   }
   /* textos que saltan sobre la luciérnaga: ¡Crítico!, ¡Reflejado!, Poción… */
   function call(txt, c, side, chico) {
@@ -1301,6 +1303,7 @@ const Duelo = (() => {
     tgt.dolor = crit || d >= 25 ? 1 : .7; if (d >= 25) src.feliz = Math.max(src.feliz || 0, 1);
     tgt.an = { k: 'hit', t: 0, d: crit || d >= 25 ? .5 : .36, f: crit || d >= 25 ? 1.6 : 1 };
     if (esHechizo || crit) S.fx.push({ k: 'impact', x: p.x, y: p.y - 10, c: crit ? '#FFCB3D' : '#FFFFFF', t: 0, life: .3, r: crit ? 90 : 60 });
+    if (tgt.cast && !tgt.cast.ult && d >= 14) cortar(tgt, '¡Interrumpido!');
     if (tgt.hp <= 0) terminar(src);
     return d;
   }
@@ -1314,15 +1317,13 @@ const Duelo = (() => {
     return Math.min(1.4, 1 + .08 * (S.chain - 1));
   }
   /* ---------- lanzar ---------- */
-  function lanzar(f, id, ult) {
+  function lanzar(f, id, ult, deCast) {
     const o = otro(f), A = pos(f.side), B = pos(o.side), def = ult ? ULT[id] : SP[id], c = def.c;
     f.boost = .55; f.an = { k: 'cast', t: 0, d: ult ? .75 : .5 };
     for (let i = 0; i < (ult ? 8 : 5); i++) S.fx.push({ k: 'gust', a: { x: A.x, y: A.y - 10 }, b: B, c, t: -i * .03, life: .38, o: (i - 2) * 16 });
     S.fx.push({ k: 'rune', x: A.x, y: A.y + (f.side === 'yo' ? 90 : 60), c, r: f.side === 'yo' ? 110 : 70, t: 0, life: .7 });
-    if (!ult) { if (f.side === 'el') anuncio(f.n, id, def.n, c); else call(def.n, c, 'yo', true); }
+    if (!ult && !deCast) { if (f.side === 'el') anuncio(f.n, id, def.n, c); else call(def.n, c, 'yo', true); }
     const ataca = !['abrazo', 'burbuja', 'espejo', 'clones'].includes(id);
-    if (ataca && !ult && f === S.el) S.aviso = .7;
-    if (ataca && !ult && f === S.yo && o.esqCd <= 0 && Math.random() < .3) setTimeout(() => { if (S && !S.fin) esquivar(o, Math.random() < .5 ? -1 : 1); }, rnd(90, 200));
     if (f.side === 'yo' && !ult) { const i = f.sp.findIndex(s => s.id === id); const e = $('cd' + i); if (e) { e.classList.remove('fire'); void e.offsetWidth; e.classList.add('fire'); } }
     const cb = !ult && comboDe(id, o.st);
     let m = cadena(f, cb ? 1 : 0);
@@ -1361,7 +1362,7 @@ const Duelo = (() => {
     f.boost = Math.max(f.boost, .35);
     for (let i = 0; i < 4; i++) S.fx.push({ k: 'gust', a: { x: A.x, y: A.y - 10 }, b: B, c, t: -i * .045, life: .34, o: (i - 1.5) * 14 });
     if (f.el === 'rayo') for (let i = 0; i < 3; i++) S.fx.push({ k: 'dot', a: { x: A.x, y: A.y - 10 }, b: B, c: '#FFF6B0', t: -i * .05, life: .3 });
-    en(330, () => { const d = dano(f, o, 5, 0); if (!d) return; if (f.el === 'rayo') S.fx.push({ k: 'bolt', x: B.x, y: B.y, t: 0, life: .22 }); P.burst(B.x, B.y, c, f.el === 'fuego' ? 14 : 10, 200, .4, 8); if (f.el === 'fuego') P.burst(B.x, B.y, '#FFE14D', 6, 140, .3, 7); });
+    en(300, () => { const d = dano(f, o, f === S.yo ? 4 : 5, 0); if (!d) return; if (f.el === 'rayo') S.fx.push({ k: 'bolt', x: B.x, y: B.y, t: 0, life: .22 }); P.burst(B.x, B.y, c, f.el === 'fuego' ? 14 : 10, 200, .4, 8); if (f.el === 'fuego') P.burst(B.x, B.y, '#FFE14D', 6, 140, .3, 7); });
   }
   function gen(f, o, fx, c, A, B, src, k, m, ult) {
     const mul = (k ? 1.6 : 1) * (ult ? 1 : 1), D = n => Math.round(n * mul), marca = () => { if (fx.m) marcar(o, fx.m, fx.ms || 3); if (fx.m2) marcar(o, fx.m2, fx.ms || 3); };
@@ -1380,13 +1381,63 @@ const Duelo = (() => {
     if (fx.limpia) { let n = fx.limpia; for (const kk in f.st) if (NEG[kk] && f.st[kk] > 0 && n-- > 0) f.st[kk] = 0; }
     if (fx.carga) f.ch = Math.min(1, f.ch + fx.carga);
   }
+  /* ---------- automático y ×2 (se recuerdan) ---------- */
+  let AUTO = false, VEL = 1; try { AUTO = localStorage.getItem('nwp:auto') === '1'; VEL = localStorage.getItem('nwp:vel') === '2' ? 2 : 1; } catch (e) {}
+  function pintarTg() { const a = $('dAuto'), v = $('dVel'); a.setAttribute('aria-pressed', String(AUTO)); a.textContent = AUTO ? 'AUTO ✓' : 'AUTO'; v.textContent = '×' + VEL; v.classList.toggle('x2', VEL === 2); }
+  $('dAuto').addEventListener('click', () => { AUTO = !AUTO; try { localStorage.setItem('nwp:auto', AUTO ? '1' : '0'); } catch (e) {} pintarTg(); if (S && !S.fin) call(AUTO ? 'Pelea sola · tocá un hechizo cuando quieras' : 'Ahora peleás vos', '#FFCB3D', 'yo', true); });
+  $('dVel').addEventListener('click', () => { VEL = VEL === 1 ? 2 : 1; try { localStorage.setItem('nwp:vel', String(VEL)); } catch (e) {} pintarTg(); });
+  pintarTg();
+  /* ---------- preparar un hechizo: se ve venir (barra arriba de la luciérnaga) ---------- */
+  const DEFENSA = { burbuja: 1, espejo: 1, prisma: 1, musgo: 1, clones: 1, sombra: 1 };
+  const tCast = id => { const cd = (SP[id] || {}).cd || 10; return cd >= 40 ? 1.3 : cd >= 20 ? .95 : .65; };
+  function preparar(f, id) {
+    const def = SP[id], o = otro(f); f.cast = { id, t: 0, d: tCast(id) }; f.boost = Math.max(f.boost, .3);
+    S.fx.push({ k: 'rune', x: pos(f.side).x, y: pos(f.side).y + (f.side === 'yo' ? 90 : 60), c: def.c, r: f.side === 'yo' ? 110 : 70, t: 0, life: f.cast.d + .2 });
+    if (f === S.el) {
+      anuncio(f.n, id, def.n, def.c, 'prepara'); S.aviso = f.cast.d + .35;
+      if (AUTO) { /* en automático, tu luciérnaga también se defiende sola */
+        const dfs = o.sp.filter(x => DEFENSA[x.id] && x.t <= 0);
+        if (dfs.length && Math.random() < .45) { const x = dfs[0], at = f.cast.d * rnd(.5, .92); setTimeout(() => { if (S && !S.fin && f.cast && libre(o) && AUTO) { x.t = SP[x.id].cd; defender(o, x.id); } }, at * 1000); }
+        else if (o.esqCd <= 0 && Math.random() < .35) setTimeout(() => { if (S && !S.fin && AUTO) esquivar(o, Math.random() < .5 ? -1 : 1); }, Math.max(0, f.cast.d - .2) * 1000 + rnd(60, 200));
+      }
+    }
+    else {
+      /* la rival reacciona: se defiende con una carta guardada o esquiva al final */
+      const dfs = o.sp.filter(x => DEFENSA[x.id] && x.t <= 0);
+      if (dfs.length && Math.random() < .42) { const x = dfs[0], at = f.cast.d * rnd(.45, .9); setTimeout(() => { if (S && !S.fin && f.cast && libre(o)) { x.t = SP[x.id].cd; defender(o, x.id); } }, at * 1000); }
+      else if (o.esqCd <= 0 && Math.random() < .3) setTimeout(() => { if (S && !S.fin) esquivar(o, Math.random() < .5 ? -1 : 1); }, Math.max(0, f.cast.d - .2) * 1000 + rnd(60, 200));
+    }
+  }
+  function cortar(f, txt) { if (!f.cast) return; const id = f.cast.id; f.cast = null; call(txt, '#B1C4BC', f.side); P.burst(pos(f.side).x, pos(f.side).y - 30, (SP[id] || {}).c || '#fff', 14, 160, .4, 8); if (f === S.el) S.aviso = 0; }
+  /* hechizos de defensa: salen al instante; si los usás justo antes de que te llegue, es defensa perfecta */
+  function defender(f, id) {
+    const o = otro(f), perfecta = o.cast && o.cast.d - o.cast.t < .55;
+    lanzar(f, id);
+    if (perfecta) { call('¡Defensa perfecta!', '#6CCBFF', f.side); f.ch = Math.min(1, f.ch + .15); f.sh = (f.sh || 0) + 10; flash(.2, '#CFF3FF'); if (f === S.yo) { vib([15, 30, 15]); cadena(f, 1); } }
+  }
+  function castBar(f) {
+    if (!f.cast) return; const p = pos(f.side), back = f.side === 'yo', k = Math.min(1, f.cast.t / f.cast.d), def = SP[f.cast.id], w = back ? 150 : 120, x = p.x - w / 2, y = p.y - (back ? 210 : 150);
+    g.save(); g.globalAlpha = .92; g.fillStyle = 'rgba(14,26,31,.85)'; g.strokeStyle = def.c; g.lineWidth = 2;
+    g.beginPath(); g.roundRect ? g.roundRect(x, y, w, 26, 13) : g.rect(x, y, w, 26); g.fill(); g.stroke();
+    g.save(); g.beginPath(); g.roundRect ? g.roundRect(x + 3, y + 3, (w - 6) * k, 20, 10) : g.rect(x + 3, y + 3, (w - 6) * k, 20); g.clip(); const gr = g.createLinearGradient(x, 0, x + w, 0); gr.addColorStop(0, def.c); gr.addColorStop(1, '#FFFFFF'); g.fillStyle = gr; g.globalAlpha = .55; g.fillRect(x, y, w, 26); g.restore();
+    g.globalAlpha = 1; g.fillStyle = '#EDF4F0'; g.font = '800 13px "Bricolage Grotesque",system-ui'; g.textAlign = 'center'; g.fillText(def.n, p.x, y + 17.5);
+    if (k > .7) { g.globalCompositeOperation = 'lighter'; g.globalAlpha = (k - .7) / .3 * (.6 + .4 * Math.sin(T * 30)); g.drawImage(glow(def.c, 32), p.x - 60, y - 30, 120, 86); g.globalCompositeOperation = 'source-over'; }
+    g.restore();
+  }
   /* ---------- tu toque ---------- */
   function tocar(i) {
     if (!S || S.fin || S.pausa) return;
     const s = S.yo.sp[i], e = $('cd' + i); if (!s) return;
     if (s.t > 0) { e.classList.remove('nope'); void e.offsetWidth; e.classList.add('nope'); return; }
     if (!libre(S.yo)) { e.classList.remove('nope'); void e.offsetWidth; e.classList.add('nope'); call('No podés: estás ' + porque(S.yo), '#B1C4BC', 'yo', true); return; }
-    s.t = SP[s.id].cd; vib(12); lanzar(S.yo, s.id);
+    if (S.yo.cast) { e.classList.remove('nope'); void e.offsetWidth; e.classList.add('nope'); return; }
+    s.t = SP[s.id].cd; vib(12);
+    if (DEFENSA[s.id]) defender(S.yo, s.id); else if (s.id === 'abrazo') lanzar(S.yo, s.id); else preparar(S.yo, s.id);
+  }
+  /* ataque básico a mano: tocás la arena y aletea */
+  function aletear() {
+    const f = S.yo; if (!S || S.fin || S.pausa || f.bcd > 0 || f.cast || !libre(f)) return;
+    f.bcd = .8; aletazo(f); cadena(f, 0);
   }
   function pocion(f) {
     if (!S || S.fin || S.pausa || f.poc <= 0 || f.pocCd > S.t) return false;
@@ -1408,14 +1459,14 @@ const Duelo = (() => {
     if (!f.esq.ok) { f.esq.ok = 1; call('¡Esquivado!', '#6CCBFF', f.side); f.feliz = 1.2; if (f === S.yo) { f.ch = Math.min(1, f.ch + .12); vib(20); } }
   }
   function usarUlt(f) {
-    if (f.usada || f.ch < 1 || S.fin || S.pausa) return false;
+    if (f.usada || f.ch < 1 || S.fin || S.pausa || f.cast) return false;
     if (!libre(f)) { if (f === S.yo) call('No podés: estás ' + porque(f), '#B1C4BC', 'yo', true); return false; }
-    f.usada = true; f.ch = 0; f.ultV = S.t + 4; const u = ULT[f.ult];
+    f.usadas++; f.usada = f.usadas >= 2; f.ch = 0; f.ultV = S.t + 4; const u = ULT[f.ult];
     const marcas = Object.keys(otro(f).st).filter(k => otro(f).st[k] > 0).length;
     cine(u, f === S.yo, marcas >= 2); S.ulT = 1.5; S.ulC = u.c;
     lento(.3, 1.4); vib([30, 40, 60]);
     setTimeout(() => { if (S && !S.fin) { if (marcas >= 2 && f === S.yo) { S.chain++; comboTxt('¡Golpe final!', 'Definitivo sobre ' + marcas + ' marcas'); } lanzar(f, f.ult, 1); } }, RM ? 100 : 700);
-    if (f === S.yo) $('dUlt').classList.add('usado');
+    if (f === S.yo && f.usada) $('dUlt').classList.add('usado');
     return true;
   }
   function cine(u, mio, bonus) {
@@ -1425,7 +1476,7 @@ const Duelo = (() => {
   }
   /* ---------- la otra luciérnaga juega sola (su defensa) ---------- */
   function ia(f, dt) {
-    if (!libre(f) || S.fin) return;
+    if (!libre(f) || S.fin || f.cast) return;
     const o = otro(f);
     if (f.poc > 0 && f.hp / f.max < .35 && Math.random() < dt * 2) { pocion(f); return; }
     if (!f.usada && f.ch >= 1 && (o.hp / o.max < .55 || S.t > 40 || f.hp / f.max < .4)) { if (Math.random() < dt * 1.2) usarUlt(f); return; }
@@ -1433,9 +1484,9 @@ const Duelo = (() => {
     const listos = f.sp.filter(s => s.t <= 0); if (!listos.length) return;
     let elegido = listos.find(s => comboDe(s.id, o.st)) || null;
     if (!elegido && f.hp / f.max < .7) elegido = listos.find(s => s.id === 'abrazo') || null;
-    if (!elegido) elegido = listos.find(s => s.id !== 'abrazo') || (f.hp < f.max ? listos[0] : null);
+    if (!elegido) elegido = listos.find(s => s.id !== 'abrazo' && !DEFENSA[s.id]) || (f.hp < f.max ? listos.find(s => s.id === 'abrazo') : null);
     if (!elegido) return;
-    elegido.t = SP[elegido.id].cd; f.wait = rnd(.6, 1.6); lanzar(f, elegido.id);
+    elegido.t = SP[elegido.id].cd; f.wait = rnd(.9, 2); if (elegido.id === 'abrazo') lanzar(f, elegido.id); else preparar(f, elegido.id);
   }
   function terminar(gan) {
     if (S.fin) return; S.fin = gan === S.yo ? 'gano' : 'perdio'; S.ko = S.fin === 'gano' ? S.el : S.yo; S.koT = 0;
@@ -1469,14 +1520,17 @@ const Duelo = (() => {
     S.ev.sort((a, b) => a.at - b.at); while (S.ev.length && S.ev[0].at <= S.t) S.ev.shift().fn();
     for (const f of [S.yo, S.el]) {
       for (const k in f.st) { if (f.st[k] > 0) { f.st[k] -= dt; if (k === 'burn' && !S.fin) { f.bt = (f.bt || 0) + dt; if (f.bt >= 1) { f.bt = 0; f.hp = Math.max(0, f.hp - 3); num(f, '−3', '#FF8A5B'); if (f.hp <= 0) terminar(otro(f)); } } } }
+      f.bcd = Math.max(0, (f.bcd || 0) - dt);
+      if (f.cast && !S.fin) { if (!libre(f)) cortar(f, '¡Interrumpido!'); else { f.cast.t += dt; if (f.cast.t >= f.cast.d) { const c = f.cast; f.cast = null; lanzar(f, c.id, 0, true); } } }
       f.esqCd = Math.max(0, f.esqCd - dt); if (f.esq) { f.esq.t += dt; if (f.esq.t >= f.esq.d) f.esq = null; } if (S.aviso > 0) S.aviso -= dt;
       f.boost = Math.max(0, f.boost - dt); f.fl = Math.max(0, f.fl - dt * 4); f.dx *= Math.exp(-8 * dt); f.dy *= Math.exp(-6 * dt);
       if (S.fin) continue;
       f.ch = Math.min(1, f.ch + dt / 24);
       for (const s of f.sp) s.t = Math.max(0, s.t - dt);
       if (!libre(f)) continue;
-      f.basic -= dt; if (f.basic <= 0) { f.basic = 1.8; aletazo(f); }
+      if (f !== S.yo) { f.basic -= dt; if (f.basic <= 0 && !f.cast) { f.basic = 1.5; aletazo(f); } }
       if (f === S.el) ia(f, dt);
+      if (f === S.yo && AUTO) { ia(f, dt); if (f.bcd <= 0 && !f.cast && libre(f) && !S.fin) { f.bcd = 1.05; aletazo(f); cadena(f, 0); } }
     }
     if (!S.fin && S.t > DUR) terminar(S.yo.hp / S.yo.max >= S.el.hp / S.el.max ? S.yo : S.el);
     S.uiT -= dt; if (S.uiT <= 0) { S.uiT = .08; ui(); }
@@ -1486,12 +1540,12 @@ const Duelo = (() => {
       const h = Object.keys(f.st).filter(k => f.st[k] > 0).map(k => `<span style="background:${ST[k][1]};color:#0E1A1F">${ST[k][0]}</span>`).join('') + (f.mir ? '<span>Espejo</span>' : '') + (f.cl ? '<span>Clones ' + f.cl + '</span>' : '');
       if ($(Sx).dataset.h !== h) { $(Sx).innerHTML = h; $(Sx).dataset.h = h; } };
     hp(S.el, 'hrF', 'hrL', 'hrS', 'hrT', 'stR'); hp(S.yo, 'hyF', 'hyL', 'hyS', 'hyT', 'stY');
-    $('rvU').style.setProperty('--p', (S.el.usada ? 0 : S.el.ch * 100) + '%'); $('rvU').querySelector('span').textContent = S.el.usada ? 'Definitivo usado' : 'Definitivo';
+    $('rvU').style.setProperty('--p', (S.el.usada ? 0 : S.el.ch * 100) + '%'); $('rvU').querySelector('span').textContent = S.el.usada ? 'Definitivos usados' : 'Definitivo · ' + (2 - S.el.usadas);
     const yoLibre = libre(S.yo);
     S.yo.sp.forEach((s, i) => { const e = $('cd' + i); if (!e) return; const cd = SP[s.id].cd, listo = s.t <= 0;
       e.style.setProperty('--p', (listo ? 0 : s.t / cd * 100) + '%'); const tt = listo ? '' : Math.ceil(s.t); const te = e.querySelector('.t'); if (te.textContent != tt) te.textContent = tt;
       e.classList.toggle('ready', listo && yoLibre); e.classList.toggle('off', !listo); e.classList.toggle('combo', listo && yoLibre && !S.fin && !!comboDe(s.id, S.el.st)); });
-    const u = $('dUlt'); u.style.setProperty('--p', (S.yo.usada ? 100 : S.yo.ch * 100) + '%'); u.classList.toggle('ok', !S.yo.usada && S.yo.ch >= 1 && !S.fin);
+    const u = $('dUlt'); u.style.setProperty('--p', (S.yo.usada ? 100 : S.yo.ch * 100) + '%'); u.dataset.n = S.yo.usada ? '' : String(2 - S.yo.usadas); u.classList.toggle('ok', !S.yo.usada && S.yo.ch >= 1 && !S.fin);
     { const e = $('dEsq'), k = S.yo.esqCd / ESQ_CD; e.classList.toggle('off', k > 0); e.classList.toggle('av', S.aviso > 0 && k <= 0); e.style.setProperty('--k', k.toFixed(3)); }
     $('dPocN').textContent = S.yo.poc; $('dPoc').classList.toggle('off', S.yo.poc <= 0 || (S.yo.pocCd || 0) > S.t);
     $('bTime').textContent = S.fin ? 'Terminó' : Math.max(0, Math.ceil(DUR - S.t)) + ' s';
@@ -1580,7 +1634,7 @@ const Duelo = (() => {
     const PE = pos('el'), PY = pos('yo'); plat(PE.x, PE.y + 64, 92, 20, S.el.aura); plat(PY.x, PY.y + 96, 132, 26, S.yo.aura);
     /* las runas del lanzamiento van debajo de las luciérnagas */
     for (const f of S.fx) if (f.k === 'rune' && f.t >= 0 && f.t < f.life) { const k = f.t / f.life, a = Math.sin(k * Math.PI); g.save(); g.translate(f.x, f.y); g.scale(1, .32); g.rotate(T * 2); g.globalCompositeOperation = 'lighter'; g.globalAlpha = a * .9; g.strokeStyle = f.c; g.lineWidth = 4; g.setLineDash([14, 10]); g.beginPath(); g.arc(0, 0, f.r * (.7 + k * .4), 0, 6.283); g.stroke(); g.setLineDash([]); g.lineWidth = 2; g.beginPath(); g.arc(0, 0, f.r * (.45 + k * .3), 0, 6.283); g.stroke(); g.globalAlpha = a * .6; g.drawImage(glow(f.c, 64), -f.r, -f.r, f.r * 2, f.r * 2); g.restore(); }
-    luchador(S.el, T, dt); luchador(S.yo, T, dt);
+    luchador(S.el, T, dt); luchador(S.yo, T, dt); castBar(S.el); castBar(S.yo);
     for (const f of S.fx) {
       f.t += dt; const k = clamp(f.t / f.life, 0, 1); if (f.t < 0 || f.k === 'rune') continue;
       g.globalCompositeOperation = 'lighter';
@@ -1615,14 +1669,15 @@ const Duelo = (() => {
     let dt = Math.min(.033, (now - last) / 1000); last = now;
     if (S.stop > 0) { S.stop -= dt; dt *= .1; }
     if (S.slowT > 0) { S.slowT -= dt; dt *= S.slow; if (S.slowT <= 0) S.slow = 1; }
-    step(dt); draw(dt);
+    if (VEL === 2 && !S.fin) step(dt);
+    step(dt); draw(dt * VEL);
   }
   $('dSp').addEventListener('pointerdown', e => { const b = e.target.closest('[data-i]'); if (b) { e.preventDefault(); tocar(+b.dataset.i); } });
   $('dSp').addEventListener('keydown', e => { if ((e.key === 'Enter' || e.key === ' ') && e.target.dataset.i) { e.preventDefault(); tocar(+e.target.dataset.i); } });
   $('dUlt').addEventListener('click', () => { if (S) usarUlt(S.yo); });
   $('dEsq').addEventListener('click', e => { const b = e.target.closest('[data-d]'); if (b && S) esquivar(S.yo, +b.dataset.d); });
-  addEventListener('keydown', e => { if (!S || !on) return; if (e.key === 'ArrowLeft' || e.key === 'a' || e.key === 'A') { e.preventDefault(); esquivar(S.yo, -1); } if (e.key === 'ArrowRight' || e.key === 'd' || e.key === 'D') { e.preventDefault(); esquivar(S.yo, 1); } });
-  { let sw = null; cv.addEventListener('pointerdown', e => { sw = { x: e.clientX, y: e.clientY, t: performance.now() }; }); cv.addEventListener('pointerup', e => { if (!sw || !S) return; const dx = e.clientX - sw.x, dy = e.clientY - sw.y; if (Math.abs(dx) > 45 && Math.abs(dx) > Math.abs(dy) * 1.4 && performance.now() - sw.t < 500) esquivar(S.yo, dx); sw = null; }); }
+  addEventListener('keydown', e => { if (!S || !on) return; if (e.key === ' ' || e.key === 'w' || e.key === 'W' || e.key === 'ArrowUp') { e.preventDefault(); aletear(); return; } if (e.key === 'ArrowLeft' || e.key === 'a' || e.key === 'A') { e.preventDefault(); esquivar(S.yo, -1); } if (e.key === 'ArrowRight' || e.key === 'd' || e.key === 'D') { e.preventDefault(); esquivar(S.yo, 1); } });
+  { let sw = null; cv.addEventListener('pointerdown', e => { sw = { x: e.clientX, y: e.clientY, t: performance.now() }; }); cv.addEventListener('pointerup', e => { if (!sw || !S) return; const dx = e.clientX - sw.x, dy = e.clientY - sw.y; if (Math.abs(dx) > 45 && Math.abs(dx) > Math.abs(dy) * 1.4 && performance.now() - sw.t < 500) esquivar(S.yo, dx); else if (Math.hypot(dx, dy) < 14) aletear(); sw = null; }); }
   $('dPoc').addEventListener('click', () => { if (S && !pocion(S.yo)) { const b = $('dPoc'); b.classList.remove('nope'); void b.offsetWidth; } });
   $('wAgain').addEventListener('click', () => { $('ovWin').classList.remove('on'); $('dCall').innerHTML = ''; $('dFl').innerHTML = ''; api('listo').catch(() => {}); nuevo(R0); });
   $('wOut').addEventListener('click', () => { $('ovWin').classList.remove('on'); api('listo').catch(() => {}); salir(); });
@@ -1916,6 +1971,6 @@ $('salirApp').addEventListener('click', () => { try { parent.postMessage('nw-are
 })();
 
 </script>
-<script src="torneo.js?v=g8"></script>
+<script src="torneo.js?v=g10"></script>
 </body>
 </html>
