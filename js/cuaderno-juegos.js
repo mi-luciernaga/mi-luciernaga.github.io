@@ -58,7 +58,10 @@
   function ff(mood, cls) { var s = ''; try { s = window.NW_firefly ? NW_firefly(0, { mood: mood || 'happy' }) : ''; } catch (e) {} return '<span class="nwj-ff ' + (cls || '') + '" aria-hidden="true">' + s + '</span>'; }
   function hablar(t, lang) { try { var u = new SpeechSynthesisUtterance(t); u.lang = VOZ[lang] || 'es-ES'; u.rate = 0.9; speechSynthesis.cancel(); speechSynthesis.speak(u); } catch (e) {} }
   function nav() { try { return window.v34Nav ? v34Nav() : ''; } catch (e) { return ''; } }
-  function act() { var id = C.active(); return id && id !== 'a1' ? C.get(id) : null; }
+  /* TMP: jugar con un cuaderno sin cambiar lo que tenés elegido (desde «Con tus cuadernos» con Alemán A1 elegido) */
+  var TMP = '';
+  function actReal() { var id = C.active(); return id && id !== 'a1' ? C.get(id) : null; }
+  function act() { if (TMP) { var t = C.get(TMP); if (t) return t; TMP = ''; } return actReal(); }
   function barras(lv, cls) { var h = '<span class="nwj-bars ' + (cls || '') + '" aria-hidden="true">'; for (var i = 1; i <= 5; i++) h += '<i class="' + (i <= lv ? 'on' : '') + '" style="height:' + (4 + i * 2) + 'px"></i>'; return h + '</span>'; }
   var I = {
     x: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>',
@@ -81,12 +84,14 @@
     return h;
   }
   function pintar() {
-    var v = $('v34-view'), c = act(), on = !!(c && nav() === 'juegos' && v);
+    var v = $('v34-view'), c = actReal(), on = !!(c && nav() === 'juegos' && v);
+    try { conA1(v, !on && nav() === 'juegos'); } catch (e) {}
     H.classList.toggle('nwj-on', on);
     var s = $('nwj-sec');
     if (!on) { if (s) s.remove(); return; }
     var head = v.querySelector('.v34-head'), html = secH(c);
     if (!s) { s = D.createElement('section'); s.id = 'nwj-sec'; s.setAttribute('aria-label', 'Juegos con ' + c.n); }
+    var ban = $('nwa-ban'); if (ban && ban.parentNode === v) head = ban;
     if (head && s.previousElementSibling !== head) head.insertAdjacentElement('afterend', s);
     else if (!head && s.parentNode !== v) v.insertBefore(s, v.firstChild);
     if (s.dataset.h !== html) { s.innerHTML = html; s.dataset.h = html; }
@@ -106,7 +111,7 @@
   function cerrar() {
     limpiar(); try { speechSynthesis.cancel(); } catch (e) {}
     if (J.cid) R.ahora(J.cid);
-    if (OV) { OV.remove(); OV = null; } D.body.classList.remove('nwj-lock'); window.__NWJ_ON = 0; J = {}; repintar();
+    if (OV) { OV.remove(); OV = null; } D.body.classList.remove('nwj-lock'); window.__NWJ_ON = 0; J = {}; TMP = ''; repintar();
   }
   function render() {
     var o = ov(), f = V[J.v]; if (!f) return cerrar();
@@ -399,6 +404,7 @@
   /* ================= Abrir ================= */
   function abrir(g, o) {
     o = o || {}; limpiar();
+    if (o.cid) TMP = o.cid;
     var c = act(); if (!c) return false;
     if (g === 'rit') { J = { v: 'rit', cid: c.id, volver: o.volver || null }; render(); emit('nav:pantalla', { de: 'hub:' + (nav() || ''), a: 'cuaderno:ritmo', juego: false }); return true; }
     var base = { est: function () { iniEst(o.solo); }, par: iniPar, pre: iniPre, llu: iniLlu }[g];
@@ -474,15 +480,47 @@
     var a = b.getAttribute('data-nwj');
     if (a === 'go') abrir(b.dataset.g);
     else if (a === 'rit') abrir('rit');
-    else if (a === 'sel') { try { window.NW_CUADUI && NW_CUADUI.abrir(); } catch (e) {} }
+    else if (a === 'sel' || a === 'nuevo') { try { window.NW_CUADUI && NW_CUADUI.abrir(); } catch (e) {} }
+    else if (a === 'goc') abrir(b.dataset.g, { cid: b.dataset.cid });
+    else if (a === 'pick') cambiarPick();
+    else if (a === 'todos') { try { C.setActive(b.dataset.cid); } catch (e) {} repintar(); try { window.scrollTo({ top: 0, behavior: 'smooth' }); } catch (e) {} }
   });
 
+
+  /* ================= Con Alemán A1 elegido: «Con tus cuadernos» siempre a la vista ================= */
+  var DEST = ['car', 'due', 'rom', 'ave'], KPICK = 'nwj:pick';
+  function elegido() { var L = C.list(), id = ''; try { id = localStorage.getItem(KPICK) || ''; } catch (e) {} var c = id && C.get(id); return c || (L[0] ? C.get(L[0].id) : null); }
+  function a1H() {
+    var L = C.list(), c = elegido(), h = '<div class="nwj-a1h"><h3 class="nwj-gh">Con tus cuadernos</h3>';
+    if (!c) return h + '</div><button type="button" class="nwj-rcard" data-nwj="nuevo">' + ff('happy') + '<span><b>Estudiá tus propios apuntes, jugando</b><small>Subí un PDF o pegá texto y todos estos juegos lo usan: cartas, duelo de preguntas, rompecabezas, aventuras y más →</small></span></button>';
+    h += '<button type="button" class="nwj-vlos" data-nwj="todos" data-cid="' + esc(c.id) + '">Ver los ' + Object.keys(GJ).filter(function (k) { return GJ[k] && GJ[k].n && k !== 'rit'; }).length + '</button></div>';
+    h += '<button type="button" class="nwj-chip" data-nwj="pick" style="--cc:' + esc(c.col) + '" aria-label="Cuaderno: ' + esc(c.n) + '. Cambiar"' + (L.length > 1 ? '' : ' disabled') + '><i></i>' + esc(c.n) + (L.length > 1 ? I.down : '') + '</button>';
+    h += '<div class="nwj-grid nwj-dest">' + DEST.filter(function (k) { return GJ[k]; }).map(function (k) { var g = GJ[k]; return '<button type="button" class="nwj-gc" data-nwj="goc" data-g="' + k + '" data-cid="' + esc(c.id) + '"><span class="nwj-tile" style="background:' + g.c + '">' + g.i + '</span><span class="nwj-gt"><b>' + g.n + '</b><small>' + g.d + '</small></span></button>'; }).join('') + '</div>';
+    h += '<p class="nwj-a1row"><b>Alemán A1 · Nicos Weg</b> · Duelo de verbos, frases y los de siempre, acá abajo.</p>';
+    return h;
+  }
+  function conA1(v, on) {
+    var s = $('nwj-a1sec');
+    if (!on || !v || ($('hub') && $('hub').hidden)) { if (s) s.remove(); return; }
+    var html = a1H();
+    if (!s) { s = D.createElement('section'); s.id = 'nwj-a1sec'; s.setAttribute('aria-label', 'Juegos con tus cuadernos'); }
+    var ref = $('nwa-ban'); if (!ref || ref.parentNode !== v) ref = v.querySelector('.v34-head');
+    if (ref) { if (s.previousElementSibling !== ref) ref.insertAdjacentElement('afterend', s); } else if (s.parentNode !== v) v.insertBefore(s, v.firstChild);
+    if (s.dataset.h !== html) { s.innerHTML = html; s.dataset.h = html; }
+  }
+  function cambiarPick() { var L = C.list(); if (L.length < 2) return; var c = elegido(), i = L.findIndex(function (x) { return x.id === (c && c.id); }), n = L[(i + 1) % L.length]; try { localStorage.setItem(KPICK, n.id); } catch (e) {} repintar(); }
+  var st3 = D.createElement('style');
+  st3.textContent = '#nwj-a1sec{display:flex;flex-direction:column;gap:12px;margin:0 0 22px}.nwj-a1h{display:flex;align-items:center;justify-content:space-between;gap:10px}.nwj-a1h .nwj-gh{margin:0}' +
+    '.nwj-vlos{min-height:40px;padding:0 6px;border:0;background:none;color:#FFCB3D;font:700 14px inherit;font-family:inherit;cursor:pointer}' +
+    '#nwj-a1sec .nwj-chip{align-self:flex-start}#nwj-a1sec .nwj-chip[disabled]{cursor:default;opacity:1}' +
+    '.nwj-a1row{margin:0;padding:12px 14px;border-radius:16px;background:#15242B;border:1px solid #2B434D;font-size:13px;color:#B1C4BC;line-height:1.4}.nwj-a1row b{color:#EDF4F0}';
+  D.head.appendChild(st3);
   if (window.NWDOM && NWDOM.watch) NWDOM.watch('cjuegos', pintar, { delay: 120 }); else setInterval(pintar, 1500);
   if (window.NW_BUS) ['cuaderno:sync', 'cuaderno:activo', 'cuaderno:borra', 'cuaderno:guarda', 'ritmo:cambia'].forEach(function (n) { NW_BUS.on(n, function () { if (!OV) repintar(); }); });
   pintar();
   /* Voces y frases → «Decilo en voz alta» con un cuaderno elegido (Alemán A1 no cambia) */
   function vocesAviso() {
-    var m = $('voces'), c = act(), on = !!(c && m && !m.hidden), a = $('nwj-voz');
+    var m = $('voces'), c = actReal(), on = !!(c && m && !m.hidden), a = $('nwj-voz');
     if (!on) { if (a) a.remove(); return; }
     var html = '<span class="nwj-tile" style="background:#6CCBFF">◉</span><span class="nwj-gt"><b>Con «' + esc(c.n) + '»: Decilo en voz alta</b><small>Explicá con tus palabras, pronunciá o grabate como en un oral. Lo de abajo es de Alemán A1.</small></span>';
     if (!a) { a = D.createElement('button'); a.type = 'button'; a.id = 'nwj-voz'; a.className = 'nwj-gc nwj-vozb'; a.setAttribute('data-nwj', 'go'); a.setAttribute('data-g', 'dec'); }
@@ -491,7 +529,7 @@
   }
   /* Aventuras (las de Alemán A1) con un cuaderno elegido: arriba, la entrada a las Aventuras de tu cuaderno */
   function aventurasAviso() {
-    var v = $('v34-view'), c = act(), on = !!(c && v && nav() === 'aventuras'), a = $('nwj-avb');
+    var v = $('v34-view'), c = actReal(), on = !!(c && v && nav() === 'aventuras'), a = $('nwj-avb');
     if (!on) { if (a) a.remove(); return; }
     var head = v.querySelector('.v34-head'), html = '<span class="nwj-tile" style="background:#B79BFF">★</span><span class="nwj-gt"><b>Aventuras con «' + esc(c.n) + '»</b><small>Cada tema es un lugar del mapa, con misiones e historia. Las de abajo son de Alemán A1.</small></span>';
     if (!a) { a = D.createElement('button'); a.type = 'button'; a.id = 'nwj-avb'; a.className = 'nwj-gc nwj-vozb'; a.setAttribute('data-nwj', 'go'); a.setAttribute('data-g', 'ave'); }

@@ -1,0 +1,124 @@
+/* Mi Luciérnaga · Etapa G (entrega 2) · Arte real de cada luciérnaga para las Arenas.
+   Dibuja la luciérnaga con el mismo código de la app (ropa, accesorio, luz, capa y alas) en una
+   caja escondida, y la convierte en dibujos SVG sueltos que las Arenas pasan a su lienzo:
+   - body: todo menos las alas (cuerpo, ropa, accesorio, luz, capa)
+   - wl / wr: ala izquierda y derecha (para que aleteen)
+   - acc: solo el accesorio (para la vista de espaldas)
+   Se hace una sola vez por luciérnaga y por sesión (caché en memoria). */
+(function () {
+  'use strict';
+  var D = document, NS = 'http://www.w3.org/2000/svg', CACHE = {}, HOST = null, PX = 240, ESC = 2; /* ESC: tamaño propio del SVG (×2), así se ve nítido en pantallas de alta densidad */
+  var PROPS = ['fill', 'stroke', 'opacity', 'fill-opacity', 'stroke-opacity', 'stroke-width', 'visibility', 'mix-blend-mode', 'stop-color', 'stop-opacity'];
+
+  function host() {
+    if (HOST) return HOST;
+    var st = D.createElement('style');
+    st.textContent = '#nwar-host{position:fixed;left:-4000px;top:0;width:600px;height:600px;pointer-events:none;contain:layout paint;z-index:-1}' +
+      '#nwar-host,#nwar-host *{animation:none!important;transition:none!important}';
+    D.head.appendChild(st);
+    HOST = D.createElement('div'); HOST.id = 'nwar-host'; HOST.setAttribute('aria-hidden', 'true');
+    D.body.appendChild(HOST); return HOST;
+  }
+
+  /* copia un <svg> de la página con los estilos que le pone el CSS de la app escritos adentro */
+  function copia(svg) {
+    var cl = svg.cloneNode(true), a = [svg].concat([].slice.call(svg.querySelectorAll('*'))), b = [cl].concat([].slice.call(cl.querySelectorAll('*')));
+    var fuera = [];
+    for (var i = 0; i < a.length; i++) {
+      var o = a[i], c = b[i];
+      if (!c) continue;
+      var cs = getComputedStyle(o);
+      var tag = o.tagName.toLowerCase();
+      if (cs.display === 'none' && tag !== 'svg' && !/^(defs|lineargradient|radialgradient|stop|clippath|mask|filter|pattern|symbol)$/.test(tag) && !o.closest('defs,clipPath,mask,pattern,symbol,filter')) { fuera.push(c); continue; }
+      if (o.closest('defs') && tag !== 'stop') continue;
+      var s = '';
+      for (var k = 0; k < PROPS.length; k++) {
+        var p = PROPS[k], v = cs.getPropertyValue(p);
+        if (!v) continue;
+        if (p === 'mix-blend-mode' && v === 'normal') continue;
+        if (p === 'visibility' && v === 'visible') continue;
+        if ((p === 'stop-color' || p === 'stop-opacity') && tag !== 'stop') continue;
+        if (p === 'opacity' && v === '1') continue;
+        s += p + ':' + v + ';';
+      }
+      if (cs.filter && cs.filter !== 'none') s += 'filter:' + cs.filter + ';';
+      if (!o.hasAttribute('transform') && cs.transform && cs.transform !== 'none' && i > 0) s += 'transform:' + cs.transform + ';transform-origin:' + cs.transformOrigin + ';transform-box:' + cs.transformBox + ';';
+      c.setAttribute('style', s);
+      c.removeAttribute('class');
+    }
+    fuera.forEach(function (n) { if (n.parentNode) n.parentNode.removeChild(n); });
+    return cl;
+  }
+
+  /* agrega las definiciones (degradados, recortes) que el dibujo usa pero viven en otra parte de la página */
+  function conDefs(svg) {
+    var txt = new XMLSerializer().serializeToString(svg), faltan = {}, re = /url\(["']?#([^"')]+)["']?\)|href="#([^"]+)"/g, m;
+    var tiene = {}; [].forEach.call(svg.querySelectorAll('[id]'), function (e) { tiene[e.id] = 1; });
+    var defs = D.createElementNS(NS, 'defs'), n = 0;
+    function buscar(t) { var r; re.lastIndex = 0; while ((r = re.exec(t))) { var id = r[1] || r[2]; if (tiene[id] || faltan[id]) continue; var e = D.getElementById(id); if (!e) continue; faltan[id] = 1; var c = e.cloneNode(true); defs.appendChild(c); n++; tiene[id] = 1; buscar(new XMLSerializer().serializeToString(c)); } }
+    buscar(txt);
+    if (n) svg.insertBefore(defs, svg.firstChild);
+    return svg;
+  }
+
+  function rel(el, c) { var r = el.getBoundingClientRect(); return { x: r.left - c.x, y: r.top - c.y, w: r.width, h: r.height }; }
+  function caja(svg, R) {
+    var o = D.createElementNS(NS, 'svg');
+    o.setAttribute('x', R.x.toFixed(2)); o.setAttribute('y', R.y.toFixed(2)); o.setAttribute('width', R.w.toFixed(2)); o.setAttribute('height', R.h.toFixed(2));
+    o.setAttribute('viewBox', svg.getAttribute('viewBox') || ('0 0 ' + R.w + ' ' + R.h)); o.setAttribute('overflow', 'visible');
+    var pa = svg.getAttribute('preserveAspectRatio'); if (pa) o.setAttribute('preserveAspectRatio', pa);
+    var c = copia(svg); while (c.firstChild) o.appendChild(c.firstChild);
+    var st = c.getAttribute('style'); if (st) o.setAttribute('style', st);
+    return o;
+  }
+  function doc(kids, B) {
+    var s = D.createElementNS(NS, 'svg');
+    s.setAttribute('xmlns', NS); s.setAttribute('xmlns:xlink', 'http://www.w3.org/1999/xlink');
+    s.setAttribute('viewBox', B.x.toFixed(1) + ' ' + B.y.toFixed(1) + ' ' + B.w.toFixed(1) + ' ' + B.h.toFixed(1));
+    s.setAttribute('width', Math.ceil(B.w * ESC)); s.setAttribute('height', Math.ceil(B.h * ESC));
+    kids.forEach(function (k) { s.appendChild(k); });
+    conDefs(s);
+    return new XMLSerializer().serializeToString(s);
+  }
+  function union(rs) { var x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9; rs.forEach(function (r) { x0 = Math.min(x0, r.x); y0 = Math.min(y0, r.y); x1 = Math.max(x1, r.x + r.w); y1 = Math.max(y1, r.y + r.h); }); return { x: x0, y: y0, w: x1 - x0, h: y1 - y0 }; }
+
+  /* av = «accesorio|marco|luz|espalda|ropa~alas^escalón» (lo mismo que viaja en el ranking) */
+  function partes(av) {
+    av = String(av || ''); if (CACHE[av]) return CACHE[av];
+    var a = av.split('|'), h = host(), out = null;
+    try {
+      h.innerHTML = NW_SOCIAL.avatar(PX, a[0] || '', a[1] || '', 'happy', a[2] || '', a[3] || '', a[4] || '');
+      var avEl = h.querySelector('.v77-av'); if (!avEl) return null;
+      var fig = avEl.querySelector('.v65-fig'), fr = fig.getBoundingClientRect(), C = { x: fr.left + fr.width / 2, y: fr.top + fr.height / 2 };
+      /* capas del cuerpo, en el orden en que se pintan */
+      var cuerpo = [], rects = [], acc = null, accR = null;
+      [].forEach.call(avEl.querySelectorAll('svg'), function (s) {
+        if (s.parentNode.closest && s.parentNode.closest('svg')) return;           /* solo los <svg> de afuera */
+        if (s.closest('x-wg') || s.classList.contains('v77-fr')) return;          /* alas aparte, sin marco */
+        var cs = getComputedStyle(s); if (cs.display === 'none' || cs.visibility === 'hidden') return;
+        var R = rel(s, C); if (R.w < 2 || R.h < 2) return;
+        if (s.classList.contains('nwfxs')) return;                                 /* destellos de tarjeta: las Arenas dibujan los suyos */
+        cuerpo.push(caja(s, R)); rects.push(R);
+        if (s.classList.contains('v65-prop')) { acc = caja(s, R); accR = R; }
+      });
+      var B = union(rects);
+      out = { px: PX, esc: ESC, F: fr.width, body: doc(cuerpo, B), bb: [B.x, B.y, B.w, B.h] };
+      if (acc) out.acc = { svg: doc([acc], accR), bb: [accR.x, accR.y, accR.w, accR.h] };
+      /* alas de afuera (las de adentro del disco son una copia recortada) */
+      var wg = avEl.querySelector('x-wg.nwwg-o');
+      if (wg) {
+        ['l', 'r'].forEach(function (lado) {
+          var s = wg.querySelector('x-wgs.' + lado + ' > svg'); if (!s) return;
+          var R = rel(s, C); out['w' + lado] = { svg: doc([caja(s, { x: 0, y: 0, w: R.w, h: R.h })], { x: 0, y: 0, w: R.w, h: R.h }), bb: [R.x, R.y, R.w, R.h] };
+        });
+        var ga = wg.querySelector('x-wga'); if (ga) { out.aura = (ga.style.getPropertyValue('--g') || '').trim(); out.aura2 = (ga.style.getPropertyValue('--g2') || '').trim(); }
+      }
+      out.acc0 = a[0] || '';
+    } catch (e) { out = null; }
+    h.innerHTML = '';
+    if (out) CACHE[av] = out;
+    return out;
+  }
+
+  window.NW_ARENA_ART = { partes: partes, PX: PX, ESC: ESC };
+})();

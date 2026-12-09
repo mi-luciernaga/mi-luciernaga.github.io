@@ -5587,6 +5587,15 @@ function real(){var M=null;
    async listCuad(uid){var m=await init(),s=await m.Fs.getDocs(m.Fs.collection(m.db,'cuadernos',uid,'c'));return s.docs.map(function(d){var x=d.data();x.id=d.id;return x})},
    async putCuad(uid,cid,o){var m=await init();await m.Fs.setDoc(m.Fs.doc(m.db,'cuadernos',uid,'c',cid),{n:o.n,col:o.col,v:o.v,t:o.t,d:o.d,src:o.src})},
    async delCuad(uid,cid){var m=await init();await m.Fs.deleteDoc(m.Fs.doc(m.db,'cuadernos',uid,'c',cid))},
+   /* Etapa G · Arenas: arena/{uid} = foto pública de la luciérnaga (build que defiende); arena/{uid}/ev/{id} = avisos al defensor */
+   async getArena(uid){var m=await init(),s=await m.Fs.getDoc(m.Fs.doc(m.db,'arena',uid));return s.exists()?s.data():null},
+   async putArena(uid,o){var m=await init();await m.Fs.setDoc(m.Fs.doc(m.db,'arena',uid),o)},
+   async delArena(uid){var m=await init();await m.Fs.deleteDoc(m.Fs.doc(m.db,'arena',uid))},
+   async listArena(tr,n){var m=await init(),F=m.Fs,c=F.collection(m.db,'arena'),r=await Promise.all([F.getDocs(F.query(c,F.where('tr','>=',tr),F.orderBy('tr','asc'),F.limit(n))),F.getDocs(F.query(c,F.where('tr','<',tr),F.orderBy('tr','desc'),F.limit(n)))]),o=[];r.forEach(function(q){q.docs.forEach(function(d){var x=d.data();x.uid=d.id;o.push(x)})});return o},
+   async getArenas(uids){var m=await init(),F=m.Fs,r=await Promise.all(uids.map(function(u){return F.getDoc(F.doc(m.db,'arena',u)).then(function(s){if(!s.exists())return null;var x=s.data();x.uid=u;return x}).catch(function(){return null})}));return r.filter(Boolean)},
+   async listArenaEv(uid){var m=await init(),F=m.Fs,s=await F.getDocs(F.query(F.collection(m.db,'arena',uid,'ev'),F.orderBy('t','desc'),F.limit(30)));return s.docs.map(function(d){var x=d.data();x.id=d.id;return x})},
+   async putArenaEv(to,id,o){var m=await init();await m.Fs.setDoc(m.Fs.doc(m.db,'arena',to,'ev',id),o)},
+   async delArenaEv(uid,ids){var m=await init(),F=m.Fs,b=F.writeBatch(m.db);ids.forEach(function(i){b.delete(F.doc(m.db,'arena',uid,'ev',i))});await b.commit()},
   async findName(id){var m=await init(),s=await m.Fs.getDoc(m.Fs.doc(m.db,'names',id));return s.exists()?s.data():null},
   async listFriends(uid){var m=await init(),s=await m.Fs.getDocs(m.Fs.collection(m.db,'users',uid,'friends'));return s.docs.map(function(d){var x=d.data();return{uid:d.id,name:x.name,t:x.t}})},
   async listInbox(uid){var m=await init(),s=await m.Fs.getDocs(m.Fs.collection(m.db,'users',uid,'inbox'));return s.docs.map(function(d){var x=d.data();return{uid:d.id,name:x.name,t:x.t}})},
@@ -6444,6 +6453,14 @@ NWACC.google=function(){mode='new';openAuth();gStart()};
 NWACC.cuad={list:function(){if(!meta||meta.exp||!meta.uid||!API.listCuad)return Promise.reject(new Error('sin cuenta'));return API.listCuad(meta.uid)},
  put:function(id,o){if(!meta||meta.exp||!meta.uid||!API.putCuad)return Promise.reject(new Error('sin cuenta'));return API.putCuad(meta.uid,id,o)},
  del:function(id){if(!meta||meta.exp||!meta.uid||!API.delCuad)return Promise.reject(new Error('sin cuenta'));return API.delCuad(meta.uid,id)}};
+/* Etapa G · Arenas (solo con sesión). La lógica vive en js/arenas-datos.js; acá solo el acceso a Firestore. */
+NWACC.arena=(function(){function ok(){return !!(meta&&!meta.exp&&meta.uid&&API.getArena)}function no(){return Promise.reject(new Error('sin cuenta'))}
+ return{ok:ok,me:function(){return ok()?{uid:meta.uid,name:meta.name,id:meta.id}:null},
+  friends:function(){return((fr&&fr.list)||[]).map(function(f){return{uid:f.uid,name:f.name}})},
+  get:function(u){return ok()?API.getArena(u||meta.uid):no()},put:function(o){return ok()?API.putArena(meta.uid,o):no()},del:function(){return ok()?API.delArena(meta.uid):no()},
+  list:function(tr,n){return ok()?API.listArena(tr,n||8):no()},many:function(us){return ok()?API.getArenas(us):no()},
+  ev:function(){return ok()?API.listArenaEv(meta.uid):no()},send:function(to,id,o){return ok()?API.putArenaEv(to,id,o):no()},delEv:function(ids){return ok()&&ids.length?API.delArenaEv(meta.uid,ids):Promise.resolve()},
+  hadd:function(n){try{return hAdd(n)}catch(e){return 0}}}})();
 inject();
 })();
 </script>

@@ -33,9 +33,13 @@ var TYPES={
  o:{n:'Accesorios',slot:'cabeza'},r:{n:'Ropa',slot:'cuerpo'},w:{n:'Alas',slot:'alas'},p:{n:'Objetos premium',slot:'premium'},
  f:{n:'Marcos',slot:'marco'},b:{n:'Fondos',slot:'fondo'},l:{n:'Luces',slot:'luz'},s:{n:'Regalos de cariño',slot:'regalo'},
  fr:{n:'Frases de apoyo',slot:'frase'},h:{n:'Hechizos de arena',slot:'hechizo'}};
-/* Hechizos de arena (Etapa G). Definidos desde ya para que la arquitectura los contemple:
-   se van a comprar y regalar por el mismo camino que el resto. Todavía no aparecen en ninguna pantalla. */
-var SPELLS=[['viento','Ráfaga de viento','Con tus alas'],['rayo','Ráfaga de rayo',''],['fuego','Ráfaga de fuego',''],['ciclon','Ráfaga de ciclón','']];
+/* Hechizos de arena (Etapa G, entrega 2). Fuente única: las Arenas (arenas/index.html) los dibujan y
+   js/arenas-datos.js guarda cuáles tiene cada luciérnaga (cofres). [id, nombre, rareza 1–7, 'u' si es Definitivo]
+   Todavía no se compran ni se regalan (regalable:false). */
+var SPELLS=[['confeti','Tormenta de confeti',2],['abrazo','Abrazo de luz',2],['rayo','Rayo del cielo',3],['burbuja','Burbuja',3],['hongo','Hongo gigante',3],
+ ['hielo','Ráfaga de hielo',4],['fuego','Ráfaga de fuego',4],['avispitas','Avispas mensajeras',4],['iman','Imán de brillo',4],['estrellas','Lluvia de estrellas',4],
+ ['tornado','Tornado de alas',5],['risa','Polvo de risa',5],['siesta','Canción de cuna',5],['clones','Clones de luz',5],['espejo','Espejo de luna',6],['sapo','¡Sapo!',6],
+ ['cometa','Cometa',6,'u'],['luna','Luna llena',6,'u'],['fenix','Renacer de Fénix',7,'u'],['dragon','Dragón de papel',7,'u']];
 /* Los regalos de bienvenida (o:apr, f:apr) no tienen rareza: q = 0.
    Rarezas asignadas a mano (Etapa B). Vacío = se usa la rareza de hoy. Ej.: {'o:grad':3} */
 var RQ={};
@@ -57,7 +61,7 @@ function build(){var L=[],S=window.NW_SOCIAL,src=null;
  var A=window.NWACC;
  try{if(A&&A.stkKeys)A.stkKeys().forEach(function(k){var s=A.stk(k);if(!s)return;var g=s[5]==='g';add(L,{code:'s:'+k,t:'s',id:k,n:s[0],p:g&&A.stkCost?A.stkCost(k):0,q:s[1]||1,slot:'regalo',ctx:s[4]||'',carino:g,regalable:true})})}catch(e){}
  try{if(A&&A.phrases){var P=A.phrases();Object.keys(P).forEach(function(k){add(L,{code:'fr:'+k,t:'fr',id:k,n:P[k][0],tono:P[k][1],p:0,q:1,slot:'frase',regalable:true})})}}catch(e){}
- SPELLS.forEach(function(x){add(L,{code:'h:'+x[0],t:'h',id:x[0],n:x[1],d:x[2],p:0,q:0,slot:'hechizo',soon:true,regalable:false})});
+ SPELLS.forEach(function(x){add(L,{code:'h:'+x[0],t:'h',id:x[0],n:x[1],p:0,q:x[2],def:x[3]==='u',slot:'hechizo',regalable:false})});
  return L}
 function ready(){return !!(window.NW_SOCIAL&&NW_SOCIAL.src&&window.NWACC&&NWACC.stkKeys)}
 function all(){var s=(ready()?'1':'0')+Object.keys(RQ).length;if(!cache||stamp!==s){cache=build();stamp=s}return cache}
