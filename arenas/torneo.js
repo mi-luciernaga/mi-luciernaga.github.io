@@ -206,9 +206,9 @@ const Torneo = (() => {
     const c = document.createElement('canvas'), d = Math.min(2, devicePixelRatio || 1); c.width = W * d; c.height = H * d; const g = c.getContext('2d'); g.scale(d, d);
     const r = azar(11), cx = W / 2, cy = H * .72, rx = W * .58, ry = H * .13, lado = H * .07;
     /* cielo con nebulosa */
-    let gr = g.createLinearGradient(0, 0, 0, H); gr.addColorStop(0, '#0F0B2E'); gr.addColorStop(.35, '#24185A'); gr.addColorStop(.6, '#2A2A5E'); gr.addColorStop(1, '#0C1418'); g.fillStyle = gr; g.fillRect(0, 0, W, H);
+    let gr = g.createLinearGradient(0, 0, 0, H); gr.addColorStop(0, '#0B1B2A'); gr.addColorStop(.35, '#10302E'); gr.addColorStop(.6, '#173A2A'); gr.addColorStop(1, '#0A1610'); g.fillStyle = gr; g.fillRect(0, 0, W, H);
     g.globalCompositeOperation = 'lighter';
-    [['#6B3FA0', .2, .18, 220], ['#2F6FA0', .78, .12, 200], ['#A04F7A', .55, .3, 160]].forEach(([col, x, y, rr]) => { g.globalAlpha = .28; g.drawImage(glow(col, 64), W * x - rr, H * y - rr, rr * 2, rr * 2); });
+    [['#2F7A5A', .2, .18, 220], ['#2F6F8A', .78, .12, 200], ['#A04F6A', .55, .3, 160]].forEach(([col, x, y, rr]) => { g.globalAlpha = .28; g.drawImage(glow(col, 64), W * x - rr, H * y - rr, rr * 2, rr * 2); });
     g.globalAlpha = 1;
     for (let i = 0; i < 160; i++) { const y = r() * H * .5, a = .25 + r() * .75, s2 = r() < .08 ? 2 : 1; g.globalAlpha = a; g.fillStyle = r() < .2 ? '#FFE9C0' : '#FFFFFF'; g.fillRect(r() * W, y, s2, s2); if (s2 === 2 && r() < .5) { g.globalAlpha = a * .5; g.fillRect(r() * W, y, 1, 5); } }
     g.globalAlpha = .55; g.drawImage(glow('#FFE9A0', 64), cx - 150, H * .14 - 150, 300, 300); g.globalAlpha = 1; g.globalCompositeOperation = 'source-over';
@@ -217,10 +217,10 @@ const Torneo = (() => {
     g.fillStyle = 'rgba(200,170,110,.35)'; [[-11, -7, 7], [10, 6, 5], [4, -14, 3.5], [-4, 12, 4]].forEach(([a, b, rr]) => { g.beginPath(); g.arc(cx + a, H * .15 + b, rr, 0, 6.283); g.fill(); });
     /* tres capas de bosque */
     const capa = (base, alto, col, n, jit) => { g.fillStyle = col; g.beginPath(); g.moveTo(0, H); g.lineTo(0, base); for (let i = 0; i <= n; i++) { const x = i * W / n, h = alto * (.6 + r() * .55); g.lineTo(x - W / n * .45, base - h * .35); g.lineTo(x - W / n * .25, base - h * .7); g.lineTo(x, base - h - r() * jit); g.lineTo(x + W / n * .25, base - h * .7); g.lineTo(x + W / n * .45, base - h * .35); } g.lineTo(W, H); g.fill(); };
-    capa(H * .43, H * .16, '#1E1748', 9, 14); capa(H * .47, H * .13, '#18123A', 12, 10);
+    capa(H * .43, H * .16, '#17402E', 9, 14); capa(H * .47, H * .13, '#123426', 12, 10);
     /* luciérnagas lejanas entre los árboles */
     g.globalCompositeOperation = 'lighter'; for (let i = 0; i < 26; i++) { const x = r() * W, y = H * (.3 + r() * .16); g.globalAlpha = .5 + r() * .5; g.drawImage(glow(r() < .5 ? '#FFE45C' : '#B6F09C', 32), x - 6, y - 6, 12, 12); } g.globalAlpha = 1; g.globalCompositeOperation = 'source-over';
-    capa(H * .52, H * .1, '#120E2C', 15, 6);
+    capa(H * .52, H * .1, '#0D281D', 15, 6);
     /* tribuna de madera con público */
     gr = g.createLinearGradient(0, H * .45, 0, H * .6); gr.addColorStop(0, '#4A2E1A'); gr.addColorStop(1, '#2A1A10'); g.fillStyle = gr;
     g.beginPath(); g.moveTo(-10, H * .6); g.quadraticCurveTo(cx, H * .4, W + 10, H * .6); g.lineTo(W + 10, H * .66); g.lineTo(-10, H * .66); g.fill();
@@ -244,9 +244,17 @@ const Torneo = (() => {
     gr = g.createLinearGradient(0, H * .8, 0, H); gr.addColorStop(0, '#16261A'); gr.addColorStop(1, '#0A140E'); g.fillStyle = gr; g.fillRect(0, cy + lado + ry * .6, W, H);
     for (let i = 0; i < 140; i++) { const x = r() * W, y0 = cy + lado + ry * .5 + r() * (H - cy) * .5, h = 8 + r() * 16; g.strokeStyle = ['#2E5A2A', '#3E7A34', '#24482A'][i % 3]; g.lineWidth = 1.6; g.beginPath(); g.moveTo(x, y0); g.quadraticCurveTo(x + (r() - .5) * 8, y0 - h * .6, x + (r() - .5) * 10, y0 - h); g.stroke(); }
     const hongo = (x, y0, s2, col) => { g.save(); g.translate(x, y0); g.scale(s2, s2); g.fillStyle = '#EDE3CF'; g.fillRect(-3, -10, 6, 12); g.fillStyle = col; g.beginPath(); g.ellipse(0, -11, 11, 7, 0, Math.PI, 0); g.fill(); g.fillStyle = 'rgba(255,255,255,.7)'; g.beginPath(); g.arc(-4, -14, 1.6, 0, 6.283); g.arc(3, -13, 1.2, 0, 6.283); g.fill(); g.globalCompositeOperation = 'lighter'; g.globalAlpha = .5; g.drawImage(glow(col, 32), -22, -30, 44, 40); g.restore(); };
-    hongo(W * .06, H * .96, 1.3, '#6CCBFF'); hongo(W * .11, H * .99, .9, '#B48BFF'); hongo(W * .92, H * .95, 1.2, '#FF85B4'); hongo(W * .86, H * .99, .8, '#6CCBFF');
+    hongo(W * .06, H * .96, 1.3, '#FFD45A'); hongo(W * .11, H * .99, .9, '#FF7FA0'); hongo(W * .92, H * .95, 1.2, '#FF7FA0'); hongo(W * .86, H * .99, .8, '#FFD45A');
     const helecho = (x, y0, s2, dir) => { g.save(); g.translate(x, y0); g.scale(s2 * dir, s2); g.strokeStyle = '#12301C'; g.fillStyle = '#163A22'; g.lineWidth = 2.4; g.beginPath(); g.moveTo(0, 0); g.quadraticCurveTo(30, -60, 80, -90); g.stroke(); for (let i = 1; i < 12; i++) { const t2 = i / 12, px = 30 * 2 * t2 * (1 - t2) + 80 * t2 * t2, py = -60 * 2 * t2 * (1 - t2) - 90 * t2 * t2, L = 18 * (1 - t2) + 6; g.beginPath(); g.ellipse(px - 6, py - 6, L, 3.5, -.9, 0, 6.283); g.ellipse(px + 6, py + 4, L, 3.5, .5, 0, 6.283); g.fill(); } g.restore(); };
     helecho(-10, H + 8, 1.1, 1); helecho(W + 10, H + 8, 1.1, -1);
+    /* jardín de luciérnagas: rosas en el borde del tocón, maleza adelante y enredaderas en los costados */
+    if (window.TEMA) {
+      if (!TEMA.listo) TEMA.cuandoListo(() => { BG = null; });
+      for (let i = 0; i < 9; i++) { const a = Math.PI * (.06 + i * .11) + (r() - .5) * .08, x = cx - Math.cos(a) * rx * 1.0, y0 = cy + Math.sin(a) * ry * .98 + 2; TEMA.rosa(g, x, y0, 6 + r() * 4, r() * 6); }
+      TEMA.maleza(g, -20, W + 20, H + 10, Math.min(110, H * .14), 1, .7);
+      TEMA.costado(g, 0, H * .02, H * .7, 42, 1, 0, 1); TEMA.costado(g, W, H * .06, H * .66, 42, -1, 70, 1);
+      TEMA.esquina(g, -4, -4, 120, 1, 1); TEMA.esquina(g, W + 4, -4, 120, -1, 1);
+    }
     /* viñeta */
     gr = g.createRadialGradient(cx, H * .55, H * .25, cx, H * .55, H * .85); gr.addColorStop(0, 'rgba(0,0,0,0)'); gr.addColorStop(1, 'rgba(0,0,0,.5)'); g.fillStyle = gr; g.fillRect(0, 0, W, H);
     BG = c; return c;

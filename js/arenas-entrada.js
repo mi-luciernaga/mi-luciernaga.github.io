@@ -9,7 +9,7 @@
   var D = document, H = D.documentElement, BOX = null, IF = null, CARGA = null, MOV = matchMedia('(max-width:760px)');
   function $(id) { return D.getElementById(id); }
   function nav() { try { return window.v34Nav ? v34Nav() : ''; } catch (e) { return ''; } }
-  var VER = 'g12';  /* subir este número en cada entrega: así el navegador no usa archivos viejos guardados */
+  var VER = 'g13';  /* subir este número en cada entrega: así el navegador no usa archivos viejos guardados */
   function cargar(src) {
     src += (src.indexOf('?') < 0 ? '?' : '&') + 'v=' + VER;
     return new Promise(function (ok, no) { var s = D.createElement('script'); s.src = src; s.onload = ok; s.onerror = function () { no(new Error('carga ' + src)); }; D.head.appendChild(s); });
@@ -134,7 +134,7 @@
     'html .v34-center>main#arenas{padding:0!important;margin:0 auto!important;max-width:none!important}' +
     '#nwa-box{position:relative;width:100%;height:640px;border-radius:24px;overflow:hidden;background:#0E1A1F}' +
     '#nwa-box iframe{display:block;width:100%;height:100%;border:0;background:#0E1A1F}' +
-    '#nwa-box.full{position:fixed;inset:0;z-index:9000;height:auto!important;border-radius:0;background:#070D10}' +
+    '#nwa-box.full{position:fixed;inset:0;z-index:9000;height:auto!important;border-radius:0;background:#070D10;margin:0!important;width:auto!important}' +
     '.nwa-x{position:absolute;width:1px;height:1px;opacity:0;pointer-events:none}' +
     'body.nwa-lock{overflow:hidden!important}' +
     '@media(max-width:760px){#nwa-box{border-radius:0;margin:0 -16px;width:calc(100% + 32px)}html .v34-center>main#arenas{padding-bottom:0!important}}' +

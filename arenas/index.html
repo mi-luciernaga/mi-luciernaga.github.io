@@ -299,6 +299,8 @@ html.emb #salirApp{display:none}
 .toast2{position:absolute;left:50%;top:calc(env(safe-area-inset-top) + 14px);z-index:40;transform:translateX(-50%);padding:10px 16px;border-radius:999px;background:#EDF4F0;color:#0E1A1F;font-weight:800;font-size:14px;white-space:nowrap;box-shadow:0 8px 30px #0008;animation:callin 2.6s ease-out forwards;pointer-events:none}
 #noapp{display:none;position:absolute;inset:0;z-index:50;place-items:center;padding:30px;text-align:center;background:var(--bg)}#noapp.on{display:grid}#noapp a{color:var(--luz)}
 </style>
+<link rel="stylesheet" href="tema.css?v=g13">
+<script src="tema.js?v=g13"></script>
 </head>
 <body>
 <div id="phone">
@@ -637,7 +639,7 @@ const Canto = (() => {
   const SLOTS = ['viento', 'viento', 'agua', 'rayo', 'agua', 'fuego'];
   /* ---------- la Senda: 3 mundos × 6 niveles ---------- */
   const MUNDOS = [
-    { n: 'Bosque de faroles', sky: [['#120A2A', '#1E2A5A', '#16343A'], ['#1A0E36', '#2A2066', '#14364A'], ['#24102E', '#3A1E5A', '#1A2A4A']], c: '#FFCB3D' },
+    { n: 'Bosque de faroles', sky: [['#0B1A24', '#123A30', '#18452C'], ['#0D1A2C', '#164038', '#1A4A34'], ['#161A2A', '#2E3A34', '#3A3826']], c: '#FFCB3D' },
     { n: 'Lago de la luna', sky: [['#081A2E', '#123A5A', '#0E3A44'], ['#0A1838', '#1A3A6E', '#123C52'], ['#101436', '#24306E', '#143A5A']], c: '#6CCBFF' },
     { n: 'Tormenta de estrellas', sky: [['#1E0A1E', '#3A1440', '#2A1A3A'], ['#240A18', '#4A1438', '#30183A'], ['#2A0A10', '#561830', '#3A1430']], c: '#FF85B4' }
   ];
@@ -953,6 +955,8 @@ const Canto = (() => {
     g.globalAlpha = 1;
     for (const f of S.fogs) { g.globalAlpha = .5 * (1 - f.t / 3.5); g.drawImage(glow('#CFE3FF', 64), f.x - f.r, f.y - f.r, f.r * 2, f.r * 2); }
     g.globalAlpha = 1; g.globalCompositeOperation = 'source-over';
+    /* enredaderas con rosas que bajan por los costados mientras volás */
+    if (window.TEMA) { TEMA.costado(g, 0, -40, H + 40, 40, 1, S.t * 38, .95); TEMA.costado(g, W, -40, H + 40, 40, -1, S.t * 38 + 90, .95); }
     /* zonas marcadas por la polilla: aviso antes del rayo */
     for (const z of S.zones) { if (z.hit) continue; const k = z.t / z.dur; g.globalAlpha = .25 + .35 * k; g.fillStyle = 'rgba(201,166,255,.25)'; g.strokeStyle = '#C9A6FF'; g.lineWidth = 3; g.beginPath(); g.arc(z.x, z.y, z.r, 0, 6.283); g.fill(); g.stroke(); g.beginPath(); g.arc(z.x, z.y, z.r * k, 0, 6.283); g.stroke(); g.globalAlpha = 1; }
     for (const o of S.orbs) { g.globalCompositeOperation = 'lighter'; g.drawImage(glow(o.regalo ? '#FF85B4' : '#FFE14D', 32), o.x - (o.regalo ? 22 : 10), o.y - (o.regalo ? 22 : 10), o.regalo ? 44 : 20, o.regalo ? 44 : 20); g.globalCompositeOperation = 'source-over'; g.fillStyle = o.regalo ? '#FFE0EC' : '#FFF6C2'; g.beginPath(); g.arc(o.x, o.y, o.regalo ? 7 : 2.6, 0, 6.283); g.fill(); }
@@ -1614,7 +1618,22 @@ const Duelo = (() => {
     const dpr = Math.min(2, devicePixelRatio || 1), c = document.createElement('canvas'), w = W + 48, h = H + 48; c.width = Math.ceil(w * dpr); c.height = Math.ceil(h * dpr);
     const x = c.getContext('2d'); x.scale(dpr, dpr); x.translate(24, 24);
     x.fillStyle = '#0E1A1F'; x.fillRect(-24, -24, w, h);
-    const gr = x.createLinearGradient(0, 0, 0, H * .64); gr.addColorStop(0, '#1B1442'); gr.addColorStop(.55, '#20305A'); gr.addColorStop(1, '#13283A'); x.fillStyle = gr; x.fillRect(-24, -24, w, H * .64 + 24);
+    if (window.TEMA && TEMA.listo) {
+      /* jardín de las luciérnagas: cielo con luna, dos filas de árboles, cerco de maleza con rosas y un claro de musgo */
+      const hz = H * .64; TEMA.cielo(x, W, H, hz);
+      x.globalCompositeOperation = 'lighter'; for (let i = 0; i < 26; i++) { const px = (i * 137.5 % 1) * W, py = H * .18 + (i * 61.8 % 1) * hz * .55; x.globalAlpha = .25 + (i % 4) * .12; x.drawImage(glow('#FFD45A', 32), px - 6, py, 12, 12); } x.globalAlpha = 1; x.globalCompositeOperation = 'source-over';
+      TEMA.arboles(x, W, H * .5, 70, '#143A2C', 3); TEMA.arboles(x, W, H * .58, 54, '#0F2E22', 11);
+      const fl = x.createLinearGradient(0, hz - 30, 0, H); fl.addColorStop(0, '#24452B'); fl.addColorStop(.35, '#1A3622'); fl.addColorStop(1, '#0E2116'); x.fillStyle = fl; x.fillRect(-24, hz - 30, w, H - hz + 54);
+      const cl = x.createRadialGradient(W / 2, H * .8, 10, W / 2, H * .8, W * .65); cl.addColorStop(0, 'rgba(124,194,67,.22)'); cl.addColorStop(1, 'rgba(124,194,67,0)'); x.fillStyle = cl; x.beginPath(); x.ellipse(W / 2, H * .8, W * .7, H * .2, 0, 0, 6.283); x.fill();
+      x.fillStyle = 'rgba(10,26,16,.5)'; for (let i = 0; i < 40; i++) { const px = (i * 0.618 % 1) * W, py = hz + 20 + (i * 0.377 % 1) * (H - hz - 20); x.beginPath(); x.ellipse(px, py, 10 + i % 5 * 3, 3, 0, 0, 6.283); x.fill(); }
+      TEMA.maleza(x, -20, W + 20, hz + 8, 78, 1, .8);
+      for (const [px, py, r] of [[W * .08, H * .9, 11], [W * .93, H * .86, 10], [W * .2, H * .97, 8], [W * .78, H * .98, 9]]) TEMA.rosa(x, px, py, r, px);
+      TEMA.costado(x, 0, H * .06, H * .64, 42, 1, 0, 1); TEMA.costado(x, W, H * .1, H * .6, 42, -1, 60, 1);
+      TEMA.guirnalda(x, -10, W + 10, -10, 44); TEMA.esquina(x, -4, -4, 116, 1, 1); TEMA.esquina(x, W + 4, -4, 116, -1, 1);
+      return c;
+    }
+    if (window.TEMA) TEMA.cuandoListo(() => { BGC = null; });
+ gr.addColorStop(0, '#1B1442'); gr.addColorStop(.55, '#20305A'); gr.addColorStop(1, '#13283A'); x.fillStyle = gr; x.fillRect(-24, -24, w, H * .64 + 24);
     x.fillStyle = '#16203E'; x.beginPath(); x.moveTo(-24, H * .36); for (let i = 0; i <= W; i += W / 8) x.lineTo(i, H * .33 - Math.abs(Math.sin(i * .013)) * 50); x.lineTo(W + 24, H * .36); x.lineTo(W + 24, H * .64); x.lineTo(-24, H * .64); x.fill();
     x.fillStyle = '#121B33'; x.beginPath(); x.moveTo(-24, H * .43); for (let i = 0; i <= W; i += W / 6) x.lineTo(i, H * .42 - Math.abs(Math.cos(i * .02)) * 34); x.lineTo(W + 24, H * .43); x.lineTo(W + 24, H * .64); x.lineTo(-24, H * .64); x.fill();
     x.globalCompositeOperation = 'lighter'; x.globalAlpha = .3; x.drawImage(glow('#6A5ACD', 64), -W * .2, H * .12, W * 1.4, H * .4);
@@ -1630,7 +1649,7 @@ const Duelo = (() => {
     g.globalCompositeOperation = 'lighter';
     for (const m of S.motes) { m.y -= m.v * dt; if (m.y < -4) { m.y = H * .62; m.x = rnd(0, W); } g.globalAlpha = .4 + .4 * Math.sin(T * 2 + m.ph); g.drawImage(glow('#FFE9A0', 32), m.x - 4, m.y - 4, 8, 8); }
     g.globalAlpha = 1; g.globalCompositeOperation = 'source-over';
-    const plat = (x, y, rx, ry, col) => { g.globalCompositeOperation = 'lighter'; g.globalAlpha = .5; g.drawImage(glow(col, 64), x - rx * 1.3, y - ry * 2.2, rx * 2.6, ry * 4.4); g.globalAlpha = 1; g.globalCompositeOperation = 'source-over'; const pg = g.createLinearGradient(0, y - ry, 0, y + ry); pg.addColorStop(0, '#2B3F4A'); pg.addColorStop(1, '#14232A'); g.fillStyle = pg; g.beginPath(); g.ellipse(x, y, rx, ry, 0, 0, 6.283); g.fill(); g.strokeStyle = col + '99'; g.lineWidth = 2; g.stroke(); };
+    const plat = (x, y, rx, ry, col) => { g.globalCompositeOperation = 'lighter'; g.globalAlpha = .5; g.drawImage(glow(col, 64), x - rx * 1.3, y - ry * 2.2, rx * 2.6, ry * 4.4); g.globalAlpha = 1; g.globalCompositeOperation = 'source-over'; const pg = g.createLinearGradient(0, y - ry, 0, y + ry); pg.addColorStop(0, '#7A5230'); pg.addColorStop(.55, '#5A3A1C'); pg.addColorStop(1, '#3A2410'); g.fillStyle = pg; g.beginPath(); g.ellipse(x, y, rx, ry, 0, 0, 6.283); g.fill(); g.strokeStyle = col + '99'; g.lineWidth = 2; g.stroke(); };
     const PE = pos('el'), PY = pos('yo'); plat(PE.x, PE.y + 64, 92, 20, S.el.aura); plat(PY.x, PY.y + 96, 132, 26, S.yo.aura);
     /* las runas del lanzamiento van debajo de las luciérnagas */
     for (const f of S.fx) if (f.k === 'rune' && f.t >= 0 && f.t < f.life) { const k = f.t / f.life, a = Math.sin(k * Math.PI); g.save(); g.translate(f.x, f.y); g.scale(1, .32); g.rotate(T * 2); g.globalCompositeOperation = 'lighter'; g.globalAlpha = a * .9; g.strokeStyle = f.c; g.lineWidth = 4; g.setLineDash([14, 10]); g.beginPath(); g.arc(0, 0, f.r * (.7 + k * .4), 0, 6.283); g.stroke(); g.setLineDash([]); g.lineWidth = 2; g.beginPath(); g.arc(0, 0, f.r * (.45 + k * .3), 0, 6.283); g.stroke(); g.globalAlpha = a * .6; g.drawImage(glow(f.c, 64), -f.r, -f.r, f.r * 2, f.r * 2); g.restore(); }
@@ -1920,11 +1939,15 @@ const Cofre = (() => {
 /* ---------- tu luciérnaga viva en la portada ---------- */
 const Hero = (() => {
   const cv = $('hv'); let g, W, H, raf = 0, t = 0, last = 0, acc = 0, P = new Parts(60), on = false, BG = null;
-  function fondo() { const c = document.createElement('canvas'); c.width = Math.ceil(W); c.height = Math.ceil(H); const x = c.getContext('2d'); const gr = x.createRadialGradient(W / 2, H * .35, 10, W / 2, H * .4, W * .7); gr.addColorStop(0, '#2A3A66'); gr.addColorStop(1, '#0E1A1F'); x.fillStyle = gr; x.fillRect(0, 0, W, H); return c; }
+  function fondo() { const c = document.createElement('canvas'); c.width = Math.ceil(W); c.height = Math.ceil(H); const x = c.getContext('2d'); const gr = x.createRadialGradient(W / 2, H * .35, 10, W / 2, H * .4, W * .7); gr.addColorStop(0, '#2A3A66'); gr.addColorStop(1, '#0E1A1F'); x.fillStyle = gr; x.fillRect(0, 0, W, H);
+    /* jardín de noche: luna, árboles, maleza con rosas y una guirnalda arriba */
+    if (window.TEMA) { TEMA.cielo(x, W, H, H); TEMA.arboles(x, W, H * .8, 46, '#13332A', 5); TEMA.arboles(x, W, H * .9, 34, '#0E271F', 9); TEMA.maleza(x, 0, W, H + 4, 74); TEMA.guirnalda(x, 0, W, -6, 40);
+      if (!TEMA.listo) TEMA.cuandoListo(() => { BG = null; }); }
+    return c; }
   function loop(now) {
     if (!on) return; raf = requestAnimationFrame(loop); const dt = Math.min(.05, (now - last) / 1000); last = now; acc += dt;
     if (acc < 1 / 30) return; const d = acc; acc = 0; t += d;   /* la portada es decorativa: 30 cuadros por segundo alcanzan */
-    g.drawImage(BG, 0, 0, W, H);
+    if (!BG) BG = fondo(); g.drawImage(BG, 0, 0, W, H);
     if (Math.random() < .5) P.add({ x: rnd(0, W), y: H + 4, vx: rnd(-8, 8), vy: rnd(-40, -20), life: rnd(3, 6), size: rnd(3, 6), color: '#FFE9A0', drag: 0 });
     P.step(d, 0); P.draw(g);
     drawFF(g, 'yo', W / 2, H * .46 + Math.sin(t * 1.8) * 8, .3, t, { flap: 2.4, amp: .26 });
@@ -1971,6 +1994,6 @@ $('salirApp').addEventListener('click', () => { try { parent.postMessage('nw-are
 })();
 
 </script>
-<script src="torneo.js?v=g12"></script>
+<script src="torneo.js?v=g13"></script>
 </body>
 </html>
