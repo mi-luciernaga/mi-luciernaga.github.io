@@ -90,6 +90,24 @@
       h.innerHTML = NW_SOCIAL.avatar(PX, a[0] || '', a[1] || '', mood, a[2] || '', a[3] || '', a[4] || '');
       var avEl = h.querySelector('.v77-av'); if (!avEl) return null;
       var fig = avEl.querySelector('.v65-fig'), fr = fig.getBoundingClientRect(), C = { x: fr.left + fr.width / 2, y: fr.top + fr.height / 2 };
+      /* alas comunes (sin alas compradas): vienen dentro del dibujo del cuerpo; las sacamos aparte para que aleteen y se vean de espaldas */
+      var base = null;
+      if (!avEl.querySelector('x-wg.nwwg-o')) {
+        var ffp = avEl.querySelector('svg.ffp'), gl = ffp && ffp.querySelector('g.ffp-w.l'), gr = ffp && ffp.querySelector('g.ffp-w.r');
+        if (gl && gr && getComputedStyle(gl).display !== 'none') {
+          var Rf = rel(ffp, C), pg = gl.parentNode;
+          var ala = function (g, vb) {
+            var k = Rf.w / 120, R = { x: Rf.x + vb[0] * k, y: Rf.y + vb[1] * k, w: vb[2] * k, h: vb[3] * k };
+            var o = D.createElementNS(NS, 'svg'); o.setAttribute('x', 0); o.setAttribute('y', 0); o.setAttribute('width', R.w.toFixed(2)); o.setAttribute('height', R.h.toFixed(2)); o.setAttribute('viewBox', vb.join(' ')); o.setAttribute('overflow', 'visible');
+            var w = D.createElementNS(NS, 'g'); ['stroke', 'stroke-width', 'stroke-linejoin', 'stroke-linecap'].forEach(function (a) { var v = pg.getAttribute && pg.getAttribute(a); if (v) w.setAttribute(a, v); });
+            if (!w.getAttribute('stroke')) { w.setAttribute('stroke', '#1F2D1E'); w.setAttribute('stroke-width', '2.4'); w.setAttribute('stroke-linejoin', 'round'); }
+            var cg = g.cloneNode(true); cg.removeAttribute('class'); w.appendChild(cg); o.appendChild(w);
+            return { svg: doc([o], { x: 0, y: 0, w: R.w, h: R.h }), bb: [R.x, R.y, R.w, R.h] };
+          };
+          base = { l: ala(gl, [4, 18, 50, 50]), r: ala(gr, [66, 18, 50, 50]) }; base.l.pv = [.92, .9]; base.r.pv = [.08, .9];
+          gl.parentNode.removeChild(gl); gr.parentNode.removeChild(gr);
+        }
+      }
       /* capas del cuerpo, en el orden en que se pintan */
       var cuerpo = [], rects = [], acc = null, accR = null, capa = null, capaR = null;
       [].forEach.call(avEl.querySelectorAll('svg'), function (s) {
@@ -115,6 +133,7 @@
         });
         var ga = wg.querySelector('x-wga'); if (ga) { out.aura = (ga.style.getPropertyValue('--g') || '').trim(); out.aura2 = (ga.style.getPropertyValue('--g2') || '').trim(); }
       }
+      if (base && !out.wl) { out.wl = base.l; out.wr = base.r; }
       out.acc0 = a[0] || '';
     } catch (e) { out = null; }
     h.innerHTML = '';

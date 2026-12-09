@@ -9,7 +9,9 @@
   var D = document, H = D.documentElement, BOX = null, IF = null, CARGA = null, MOV = matchMedia('(max-width:760px)');
   function $(id) { return D.getElementById(id); }
   function nav() { try { return window.v34Nav ? v34Nav() : ''; } catch (e) { return ''; } }
+  var VER = 'g4';  /* subir este número en cada entrega: así el navegador no usa archivos viejos guardados */
   function cargar(src) {
+    src += (src.indexOf('?') < 0 ? '?' : '&') + 'v=' + VER;
     return new Promise(function (ok, no) { var s = D.createElement('script'); s.src = src; s.onload = ok; s.onerror = function () { no(new Error('carga ' + src)); }; D.head.appendChild(s); });
   }
   function listo() {
@@ -40,7 +42,7 @@
   }
   function entrar() {
     seccion(); marcar(true);
-    if (!IF.getAttribute('src')) IF.setAttribute('src', 'arenas/index.html?emb=1');
+    if (!IF.getAttribute('src')) IF.setAttribute('src', 'arenas/index.html?emb=1&v=' + VER);
     else a({ nwa: 'vuelve' });
     requestAnimationFrame(medir); setTimeout(medir, 120);
     listo().catch(function () {});
@@ -142,7 +144,7 @@
     '@media(max-width:760px){html nav#v34-nav>#nwmas#nwmas#nwmas{display:none!important}html nav#v34-nav>#nwarena{display:flex!important;order:4}html nav#v34-nav>#nwnav{order:5}html nav#v34-nav>[data-nav="recompensas"]{order:3}' +
     '#nwarena .nwa-new{display:none}#nwarena .nwa-dot{display:block;position:absolute;top:6px;right:calc(50% - 20px);width:9px;height:9px;border-radius:50%;background:#FF85B4;box-shadow:0 0 0 2px #0B151A}#nwarena.visto .nwa-dot{display:none}' +
     '#nwmenu{flex:none;width:44px;height:44px;margin-left:6px;border-radius:50%;display:grid;place-items:center;padding:0;cursor:pointer;color:#EDF4F0;background:#15242B;border:1px solid #2B434D}#nwmenu svg{width:22px;height:22px}#nwmenu:active{transform:scale(.94)}}';
-  st.textContent += '@media(min-width:761px){html body .v77-tabs{flex-wrap:wrap!important;overflow:visible!important;row-gap:8px!important}}';
+  st.textContent += 'html body .v77-tabs,html body #nw-pshop .v77-tabs{flex-wrap:wrap!important;overflow:visible!important;row-gap:8px!important}@media(max-width:760px){html body #nw-pshop .v77-tabs>button,html body .v77-tabs>button{flex:1 1 auto!important;justify-content:center}}';
   (D.body || D.head).appendChild(st);
 
   var tick = function () { try { menu(); cartel(); var ar = $('arenas'); if (ar && !ar.hidden) { var j = D.querySelector('#v34-nav .v34-ni.on:not(#nwarena)'); if (j || !$('nwarena').classList.contains('on')) marcar(true); } } catch (e) {} };
