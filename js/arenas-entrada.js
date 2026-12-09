@@ -59,7 +59,7 @@
   var M = {
     estado: function () { return NW_ARENA.abrir(); },
     rivales: function (f) { return NW_ARENA.rivales(!!f); },
-    arte: function (av) { return NW_ARENA.arte(av); },
+    arte: function (av, mood) { return NW_ARENA.arte(av, mood); },
     resultado: function (o) { return NW_ARENA.resultado(o); },
     gg: function (k) { return NW_ARENA.gg(k); },
     listo: function () { return NW_ARENA.listo(); },
@@ -67,6 +67,7 @@
     canto: function (p) { return NW_ARENA.canto(p); },
     guardar: function (o) { return NW_ARENA.guardar(o); },
     comprar: function (id) { return NW_ARENA.comprar(id); },
+    pocion: function () { return NW_ARENA.pocion(); },
     mision: function (k, n) { return NW_ARENA.mision(k, n); },
     reclamar: function (k) { return NW_ARENA.reclamar(k); },
     unirse: function () { return NW_ARENA.unirse(); },
@@ -112,15 +113,8 @@
       bar.appendChild(m);
     }
   }
-  /* cartel grande arriba de Juegos: lleva a la pestaña */
-  function cartel() {
-    var v = $('v34-view'), b = $('nwa-ban');
-    if (!v || nav() !== 'juegos' || ($('hub') && $('hub').hidden)) { if (b) b.remove(); return; }
-    if (b && v.contains(b)) return;
-    b = D.createElement('button'); b.type = 'button'; b.id = 'nwa-ban'; b.setAttribute('aria-label', 'Entrar a las Arenas');
-    b.innerHTML = '<img src="arenas/img/ff-tomi.png" alt="" class="nwa-r"><img src="arenas/img/ff-ana.png" alt="" class="nwa-l"><span class="nwa-t"><i>NUEVO</i><b>Arenas</b><small>Batallá con tu luciérnaga contra las de la comunidad</small><em>Entrar</em></span>';
-    var h = v.querySelector('.v34-head'); if (h) h.insertAdjacentElement('afterend', b); else v.insertBefore(b, v.firstChild);
-  }
+  /* Juegos = estudio; las Arenas viven en su pestaña. El cartel de la entrega 1 ya no se muestra (si quedó, se saca) */
+  function cartel() { var b = $('nwa-ban'); if (b) b.remove(); }
   D.addEventListener('click', function (e) { if (e.target.closest && e.target.closest('#nwa-ban')) abrir(); });
   var _s = window.show;
   if (typeof _s === 'function') window.show = function (id) { var r = _s.apply(this, arguments); try { marcar(id === 'arenas'); if (id === 'arenas') entrar(); } catch (e) {} return r; };
@@ -148,6 +142,7 @@
     '@media(max-width:760px){html nav#v34-nav>#nwmas#nwmas#nwmas{display:none!important}html nav#v34-nav>#nwarena{display:flex!important;order:4}html nav#v34-nav>#nwnav{order:5}html nav#v34-nav>[data-nav="recompensas"]{order:3}' +
     '#nwarena .nwa-new{display:none}#nwarena .nwa-dot{display:block;position:absolute;top:6px;right:calc(50% - 20px);width:9px;height:9px;border-radius:50%;background:#FF85B4;box-shadow:0 0 0 2px #0B151A}#nwarena.visto .nwa-dot{display:none}' +
     '#nwmenu{flex:none;width:44px;height:44px;margin-left:6px;border-radius:50%;display:grid;place-items:center;padding:0;cursor:pointer;color:#EDF4F0;background:#15242B;border:1px solid #2B434D}#nwmenu svg{width:22px;height:22px}#nwmenu:active{transform:scale(.94)}}';
+  st.textContent += '@media(min-width:761px){html body .v77-tabs{flex-wrap:wrap!important;overflow:visible!important;row-gap:8px!important}}';
   (D.body || D.head).appendChild(st);
 
   var tick = function () { try { menu(); cartel(); var ar = $('arenas'); if (ar && !ar.hidden) { var j = D.querySelector('#v34-nav .v34-ni.on:not(#nwarena)'); if (j || !$('nwarena').classList.contains('on')) marcar(true); } } catch (e) {} };

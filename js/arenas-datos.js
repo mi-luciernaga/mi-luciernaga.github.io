@@ -41,7 +41,7 @@
     return { v: 1, tr: 0, mx: 0, w: 0, l: 0, dw: 0, h: INICIO.reduce(function (o, k) { o[k] = 1; return o; }, {}),
       b: [{ s: ['hielo', 'fuego', 'rayo', 'burbuja'], u: 'cometa' }, { s: ['confeti', 'hongo', 'estrellas', 'abrazo'], u: 'cometa' }, { s: ['rayo', 'hielo', 'hongo', 'abrazo'], u: 'cometa' }],
       sel: 0, def: 0, cof: 0, cofd: { d: '', n: 0 }, pay: { d: '', n: 0 }, vs: { d: '', m: {} }, evn: { d: '', m: {} }, gg: { d: '', n: 0 }, ggr: { d: '', n: 0 },
-      feed: [], evd: [], out: [], liga: 0, rv: { d: '', n: 0, l: [], fr: [] }, pubh: '', canto: 0, visto: 0 };
+      feed: [], evd: [], out: [], liga: 0, rv: { d: '', n: 0, l: [], fr: [] }, pubh: '', canto: 0, visto: 0, poc: 5, cs: {}, csd: { d: '', ok: 0 } };
   }
   function cargar() {
     if (st) return st;
@@ -218,6 +218,7 @@
       encolar(r, gano, n < VS_DIA ? stake : 0);
     } else if (r.tipo === 'amigo') encolar(r, gano, 0);
     if (gano) { st.w++; misHoy().gan++; } else st.l++;
+    if (o.poc) st.poc = Math.max(0, (st.poc || 0) - int(o.poc, 0, 2));
     res.dia = pagar(gano ? (r.tipo === 'liga' ? 6 : 3) : 1, gano ? 'Ganaste un duelo en las Arenas' : 'Peleaste en las Arenas');
     res.tope = !res.dia;
     if (gano) st.cof = Math.min(COF_N * 3, st.cof + 1);
@@ -246,14 +247,25 @@
       var t = Math.random() * tot; for (var i = 0; i < faltan.length; i++) { t -= faltan[i].w; if (t <= 0) { r = faltan[i]; break; } }
       r = r || faltan[0]; st.h[r.id] = 1; r = { id: r.id, n: r.n, q: r.q, def: r.def };
     } else r = { dia: pagar(15, 'Cofre de hechizos') };
+    if (Math.random() < .5) { st.poc = (st.poc || 0) + 1; r.poc = 1; }
     guardar(); emit('arena:cofre', r);
     return r;
   }
-  function canto(pts) {
-    cargar(); pts = int(pts, 0, 10000000);
-    var rec = st.canto, nuevo = pts > rec; if (nuevo) st.canto = pts;
-    var d = pagar(Math.min(10, Math.round(pts / 1500)), 'Jugaste El Canto en las Arenas');
-    guardar(); return { dia: d, rec: rec, nuevo: nuevo, tope: !d && pts >= 750 };
+  /* El Canto: niveles de la Senda (18), desafío del día y sin fin. o = {pts, nivel, est, gano, des, fin} */
+  function silencioso(n, why) { if (!n) return 0; window.__NW_PAY = 1; try { window.walletAdd(n, why); } catch (e) {} window.__NW_PAY = 0; return n; }
+  function canto(o) {
+    cargar(); if (typeof o !== 'object' || !o) o = { pts: o };
+    var pts = int(o.pts, 0, 10000000), rec = st.canto, nuevo = pts > rec; if (nuevo) st.canto = pts;
+    var r = { rec: rec, nuevo: nuevo, dia: 0, extra: 0, cofre: 0, est: 0 };
+    r.dia = pagar(Math.min(10, Math.round(pts / 1500)), 'Jugaste El Canto en las Arenas');
+    r.tope = !r.dia && pts >= 750;
+    if (o.nivel && o.gano) {
+      var k = String(int(o.nivel, 1, 99)), antes = st.cs[k] || 0, est = int(o.est, 1, 3);
+      if (est > antes) { st.cs[k] = est; r.extra += silencioso((est - antes) * 4, 'Estrellas en El Canto'); r.est = est - antes; }
+      if (!antes && +k % 6 === 0) { st.cof += COF_N; r.cofre = 1; }
+    }
+    if (o.des && o.gano) { var d = hoy(); if (st.csd.d !== d) { st.csd = { d: d, ok: 1 }; r.extra += silencioso(15, 'Desafío del día de El Canto'); st.cof += 1; r.des = 1; } }
+    guardar(); return r;
   }
   function guardarBuilds(o) {
     cargar(); if (!o || !Array.isArray(o.b)) return estado();
@@ -277,6 +289,13 @@
     if (typeof sp !== 'function' || bal < p || !sp(p)) return { ok: false, no: 'faltan', falta: Math.max(0, p - bal) };
     st.h[id] = 1; guardar(); emit('arena:compra', { id: id, p: p }); emit('economia:diamantes', {});
     return { ok: true, id: id, n: x.n, q: x.q, def: x.def, bal: bal - p };
+  }
+  /* pociones de luz: se usan en el Duelo (2 por duelo como máximo) */
+  var POC_P = 25;
+  function pocion() {
+    cargar(); var sp = window.walletSpend, bal = saldo();
+    if (typeof sp !== 'function' || bal < POC_P || !sp(POC_P)) return { ok: false, falta: Math.max(0, POC_P - bal) };
+    st.poc = (st.poc || 0) + 1; guardar(); return { ok: true, poc: st.poc, bal: bal - POC_P };
   }
   function saldo() { try { return typeof window.walletGet === 'function' ? walletGet() : 0; } catch (e) { return 0; } }
 
@@ -311,7 +330,7 @@
     var c = dia(st.cofd);
     return { cuenta: cuenta(), liga: !!st.liga, yo: yo(), b: st.b, sel: st.sel, def: st.def, h: Object.keys(st.h).filter(function (k) { return hx(k); }), hech: hech(),
       cof: { n: st.cof, de: COF_N, listo: st.cof >= COF_N && c.n < COF_DIA, hoyNo: st.cof >= COF_N && c.n >= COF_DIA },
-      feed: st.feed, canto: st.canto, mis: misiones(), saldo: saldo(), precios: PRECIO, pay: { n: dia(st.pay).n, de: TOPE }, ligas: LIGAS.map(function (l) { return { min: l[0], n: l[1], c: l[2] }; }), visto: st.visto };
+      feed: st.feed, canto: st.canto, cs: st.cs, csd: st.csd.d === hoy() ? 1 : 0, poc: st.poc || 0, pocP: POC_P, mis: misiones(), saldo: saldo(), precios: PRECIO, pay: { n: dia(st.pay).n, de: TOPE }, ligas: LIGAS.map(function (l) { return { min: l[0], n: l[1], c: l[2] }; }), visto: st.visto };
   }
   /* al abrir las Arenas: avisos nuevos, mi foto al día y avisos pendientes */
   function abrir() {
@@ -319,9 +338,9 @@
     if (cuenta() && st.liga) { publicar(false); enviar(); }
     return eventos().then(function () { return estado(); });
   }
-  function arte(av) { try { return window.NW_ARENA_ART ? NW_ARENA_ART.partes(av) : null; } catch (e) { return null; } }
+  function arte(av, mood) { try { return window.NW_ARENA_ART ? NW_ARENA_ART.partes(av, mood) : null; } catch (e) { return null; } }
 
   window.addEventListener('pagehide', function () { if (st && st.out && st.out.length) enviar(); });
-  window.NW_ARENA = { estado: estado, abrir: abrir, rivales: rivales, arte: arte, resultado: resultado, gg: gg, listo: enviar, cofre: abrirCofre, canto: canto, comprar: comprar, mision: mision, reclamar: reclamar, misiones: misiones,
+  window.NW_ARENA = { estado: estado, abrir: abrir, rivales: rivales, arte: arte, resultado: resultado, gg: gg, listo: enviar, cofre: abrirCofre, canto: canto, comprar: comprar, pocion: pocion, mision: mision, reclamar: reclamar, misiones: misiones,
     guardar: guardarBuilds, unirse: unirse, salir: salir, publicar: publicar, eventos: eventos, liga: liga, K: K, _st: function () { return cargar(); } };
 })();

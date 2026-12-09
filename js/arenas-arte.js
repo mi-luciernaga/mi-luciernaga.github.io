@@ -83,27 +83,29 @@
   function union(rs) { var x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9; rs.forEach(function (r) { x0 = Math.min(x0, r.x); y0 = Math.min(y0, r.y); x1 = Math.max(x1, r.x + r.w); y1 = Math.max(y1, r.y + r.h); }); return { x: x0, y: y0, w: x1 - x0, h: y1 - y0 }; }
 
   /* av = «accesorio|marco|luz|espalda|ropa~alas^escalón» (lo mismo que viaja en el ranking) */
-  function partes(av) {
-    av = String(av || ''); if (CACHE[av]) return CACHE[av];
+  function partes(av, mood) {
+    av = String(av || ''); mood = mood || 'determined'; var ck = av + '#' + mood; if (CACHE[ck]) return CACHE[ck];
     var a = av.split('|'), h = host(), out = null;
     try {
-      h.innerHTML = NW_SOCIAL.avatar(PX, a[0] || '', a[1] || '', 'happy', a[2] || '', a[3] || '', a[4] || '');
+      h.innerHTML = NW_SOCIAL.avatar(PX, a[0] || '', a[1] || '', mood, a[2] || '', a[3] || '', a[4] || '');
       var avEl = h.querySelector('.v77-av'); if (!avEl) return null;
       var fig = avEl.querySelector('.v65-fig'), fr = fig.getBoundingClientRect(), C = { x: fr.left + fr.width / 2, y: fr.top + fr.height / 2 };
       /* capas del cuerpo, en el orden en que se pintan */
-      var cuerpo = [], rects = [], acc = null, accR = null;
+      var cuerpo = [], rects = [], acc = null, accR = null, capa = null, capaR = null;
       [].forEach.call(avEl.querySelectorAll('svg'), function (s) {
         if (s.parentNode.closest && s.parentNode.closest('svg')) return;           /* solo los <svg> de afuera */
         if (s.closest('x-wg') || s.classList.contains('v77-fr')) return;          /* alas aparte, sin marco */
         var cs = getComputedStyle(s); if (cs.display === 'none' || cs.visibility === 'hidden') return;
         var R = rel(s, C); if (R.w < 2 || R.h < 2) return;
         if (s.classList.contains('nwfxs')) return;                                 /* destellos de tarjeta: las Arenas dibujan los suyos */
+        if (s.classList.contains('nwbk')) { capa = caja(s, { x: 0, y: 0, w: R.w, h: R.h }); capaR = R; return; } /* la capa va aparte: en las Arenas flamea */
         cuerpo.push(caja(s, R)); rects.push(R);
         if (s.classList.contains('v65-prop')) { acc = caja(s, R); accR = R; }
       });
-      var B = union(rects);
+      var B = rects.length ? union(rects) : { x: -10, y: -10, w: 20, h: 20 };
       out = { px: PX, esc: ESC, F: fr.width, body: doc(cuerpo, B), bb: [B.x, B.y, B.w, B.h] };
       if (acc) out.acc = { svg: doc([acc], accR), bb: [accR.x, accR.y, accR.w, accR.h] };
+      if (capa) out.capa = { svg: doc([capa], { x: 0, y: 0, w: capaR.w, h: capaR.h }), bb: [capaR.x, capaR.y, capaR.w, capaR.h] };
       /* alas de afuera (las de adentro del disco son una copia recortada) */
       var wg = avEl.querySelector('x-wg.nwwg-o');
       if (wg) {
@@ -116,7 +118,7 @@
       out.acc0 = a[0] || '';
     } catch (e) { out = null; }
     h.innerHTML = '';
-    if (out) CACHE[av] = out;
+    if (out) CACHE[ck] = out;
     return out;
   }
 
