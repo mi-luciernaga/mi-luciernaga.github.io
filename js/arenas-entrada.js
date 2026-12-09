@@ -9,13 +9,13 @@
   var D = document, H = D.documentElement, BOX = null, IF = null, CARGA = null, MOV = matchMedia('(max-width:760px)');
   function $(id) { return D.getElementById(id); }
   function nav() { try { return window.v34Nav ? v34Nav() : ''; } catch (e) { return ''; } }
-  var VER = 'g6';  /* subir este número en cada entrega: así el navegador no usa archivos viejos guardados */
+  var VER = 'g8';  /* subir este número en cada entrega: así el navegador no usa archivos viejos guardados */
   function cargar(src) {
     src += (src.indexOf('?') < 0 ? '?' : '&') + 'v=' + VER;
     return new Promise(function (ok, no) { var s = D.createElement('script'); s.src = src; s.onload = ok; s.onerror = function () { no(new Error('carga ' + src)); }; D.head.appendChild(s); });
   }
   function listo() {
-    if (!CARGA) CARGA = Promise.all([window.NW_ARENA_ART ? 0 : cargar('js/arenas-arte.js'), window.NW_ARENA ? 0 : cargar('js/arenas-datos.js')]).catch(function (e) { CARGA = null; throw e; });
+    if (!CARGA) CARGA = Promise.all([window.NW_ARENA_ART ? 0 : cargar('js/arenas-arte.js'), window.NW_ARENA ? 0 : cargar('js/arenas-datos.js'), window.NW_TORNEO ? 0 : cargar('js/torneo-datos.js')]).catch(function (e) { CARGA = null; throw e; });
     return CARGA;
   }
   function visto() { try { return !!(JSON.parse(localStorage.getItem('a1:nw:arena') || '{}') || {}).visto; } catch (e) { return false; } }
@@ -77,6 +77,7 @@
     full: function (on) { return full(on); },
     cuenta: function () { full(false); try { window.NWACC && NWACC.open(); } catch (e) {} return true; },
     tienda: function () { try { window.NWACC && NWACC.shop(); } catch (e) {} return true; },
+    torneo: function (m, x, y) { var T = window.NW_TORNEO; if (!T || typeof T[m] !== 'function' || m.charAt(0) === '_') throw new Error('torneo'); return T[m](x, y); },
     estudiar: function () { try { v34Go('aprender'); } catch (e) {} return true; }
   };
   addEventListener('message', function (e) {

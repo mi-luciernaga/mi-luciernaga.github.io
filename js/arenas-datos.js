@@ -93,7 +93,7 @@
     var b = Array.isArray(x.b) ? x.b.filter(function (k) { var h = hx(k); return h && !h.def; }).slice(0, 4) : [];
     var u = hx(x.u) && hx(x.u).def ? x.u : 'cometa';
     ['rayo', 'hongo', 'confeti', 'abrazo'].forEach(function (k) { if (b.length < 4 && b.indexOf(k) < 0) b.push(k); });
-    return { uid: String(x.uid || ''), name: clip(x.name, 30), ln: clip(x.ln || 'Luciérnaga', 20), av: clip(x.av || '', 60), lv: int(x.lv, 1, 99), b: b, u: u, tr: int(x.tr, 0, 100000) };
+    return { uid: String(x.uid || ''), name: clip(x.name, 30), ln: clip(x.ln || 'Luciérnaga', 20), av: clip(x.av || '', 60), lv: int(x.lv, 1, 99), b: b, u: u, tr: int(x.tr, 0, 100000), tz: typeof x.tz === 'string' ? clip(x.tz, 120) : '' };
   }
   function rivalDe(x, tipo) {
     var vs = dia(st.vs).m[x.uid] || 0, cuentan = tipo === 'liga' && vs < VS_DIA;
@@ -141,12 +141,14 @@
   function docMio() {
     var a = A(), me = a && a.ok() ? a.me() : null; if (!me) return null;
     var b = st.b[st.def];
-    return { name: me.name, ln: miLn(), av: miAv(), lv: miLv(), b: b.s.slice(0, 4), u: b.u, tr: int(st.tr, 0, 100000), w: int(st.w, 0, 1000000), t: Date.now() };
+    var d = { name: me.name, ln: miLn(), av: miAv(), lv: miLv(), b: b.s.slice(0, 4), u: b.u, tr: int(st.tr, 0, 100000), w: int(st.w, 0, 1000000), t: Date.now() };
+    try { if (window.NW_TORNEO) { var tz = NW_TORNEO.codigo(); if (tz && tz.length <= 120) d.tz = tz; } } catch (e) {}
+    return d;
   }
   function publicar(forzar) {
     cargar(); if (!cuenta() || !st.liga) return Promise.resolve(false);
     var d = docMio(); if (!d) return Promise.resolve(false);
-    var h = JSON.stringify([d.name, d.ln, d.av, d.lv, d.b, d.u, d.tr, d.w]);
+    var h = JSON.stringify([d.name, d.ln, d.av, d.lv, d.b, d.u, d.tr, d.w, d.tz || '']);
     if (!forzar && h === st.pubh) return Promise.resolve(true);
     return A().put(d).then(function () { st.pubh = h; guardar(); return true; }, function (e) { return false; });
   }
@@ -341,6 +343,8 @@
   function arte(av, mood) { try { return window.NW_ARENA_ART ? NW_ARENA_ART.partes(av, mood) : null; } catch (e) { return null; } }
 
   window.addEventListener('pagehide', function () { if (st && st.out && st.out.length) enviar(); });
-  window.NW_ARENA = { estado: estado, abrir: abrir, rivales: rivales, arte: arte, resultado: resultado, gg: gg, listo: enviar, cofre: abrirCofre, canto: canto, comprar: comprar, pocion: pocion, mision: mision, reclamar: reclamar, misiones: misiones,
+  /* el Torneo regala hechizos al subir de nivel */
+  function dar(id) { cargar(); var x = hx(id); if (!x) return false; st.h[id] = 1; guardar(); return true; }
+  window.NW_ARENA = { dar: dar, pagar: function (n, why) { cargar(); var r = pagar(n, why); guardar(); return r; }, estado: estado, abrir: abrir, rivales: rivales, arte: arte, resultado: resultado, gg: gg, listo: enviar, cofre: abrirCofre, canto: canto, comprar: comprar, pocion: pocion, mision: mision, reclamar: reclamar, misiones: misiones,
     guardar: guardarBuilds, unirse: unirse, salir: salir, publicar: publicar, eventos: eventos, liga: liga, K: K, _st: function () { return cargar(); } };
 })();

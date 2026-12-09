@@ -160,7 +160,7 @@ html.emb #salirApp{display:none}
 .cofre.grim{background:linear-gradient(120deg,#3A2050,#15242B 70%)}.cofre.grim .ic{display:flex;gap:2px;flex:none}.cofre.grim .ic svg{width:24px;height:24px}
 .sec{margin:8px 0 -4px;font:800 13px 'Bricolage Grotesque';letter-spacing:.04em;color:var(--ink3)}
 .cofre.canto{background:linear-gradient(120deg,#2A2050,#15242B 70%);border-color:#B48BFF55}.cofre.canto .ic svg{width:52px;height:40px}
-.cofre.torneo{cursor:default;background:#15242B;opacity:.8}.cofre .pill{flex:none;padding:3px 10px;border-radius:999px;font-size:11px;font-weight:800;background:rgba(255,255,255,.08);color:var(--ink2)}
+.cofre.torneo{cursor:pointer;background:linear-gradient(120deg,#4A3410,#15242B 70%);border-color:#FFCB3D66}.cofre.torneo .ic{background:#FFCB3D;border-radius:14px}.cofre .pill.nw{background:#FFCB3D;color:#0E1A1F}.cofre .pill{flex:none;padding:3px 10px;border-radius:999px;font-size:11px;font-weight:800;background:rgba(255,255,255,.08);color:var(--ink2)}
 .tile .pill{align-self:flex-start;padding:2px 8px;border-radius:999px;font-size:10px;font-weight:800;background:rgba(255,255,255,.1);color:var(--ink2)}
 .cofre{position:relative;display:flex;align-items:center;gap:14px;padding:14px 16px;border-radius:22px;border:1px solid var(--line);color:var(--ink);text-align:left;cursor:pointer;background:linear-gradient(120deg,#2B2244,#15242B 70%);width:100%;font-family:inherit;overflow:hidden}
 .cofre svg{flex:none;width:52px;height:52px}.cofre b{display:block;font:800 17px 'Bricolage Grotesque'}.cofre small{font-size:13px;color:var(--ink2)}
@@ -309,7 +309,7 @@ html.emb #salirApp{display:none}
     <h3 class="sec">Jugar</h3>
     <button type="button" class="duelo" id="goDuelo"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 19 19 5M14 5h5v5M5 5l14 14M5 14v5h5" fill="none" stroke="#0E1A1F" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg><span><b>Duelo</b>Vos tirás tus hechizos · la otra luciérnaga pelea sola</span></button>
     <button type="button" class="cofre canto" id="goCanto"><span class="ic" aria-hidden="true"><svg viewBox="0 0 46 34"><ellipse cx="22" cy="20" rx="12" ry="9" fill="#FFCB3D"/><path d="M14 16h16M13 21h18M15 26h14" stroke="#2A2050" stroke-width="2.6"/><ellipse cx="17" cy="8" rx="7" ry="5" fill="#E8F6FF" opacity=".8"/><ellipse cx="28" cy="8" rx="7" ry="5" fill="#E8F6FF" opacity=".8"/><circle cx="34" cy="18" r="5" fill="#2A2050"/><circle cx="35.5" cy="17" r="1.4" fill="#fff"/></svg></span><span style="flex:1;min-width:0"><b>El Canto</b><small id="hCantoN">18 niveles, 4 jefes y modo sin fin</small></span><span style="font-size:22px;color:var(--ink2)">›</span></button>
-    <div class="cofre torneo" aria-label="Torneo, muy pronto"><span class="ic" aria-hidden="true"><svg viewBox="0 0 24 24" width="34" height="34"><path d="M7 4h10v4a5 5 0 0 1-10 0zM7 6H4a3 3 0 0 0 3 4M17 6h3a3 3 0 0 1-3 4M12 13v4M8 20h8" fill="none" stroke="#B1C4BC" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span style="flex:1;min-width:0"><b>Torneo</b><small>Tu luciérnaga pelea sola y sube de nivel</small></span><span class="pill">Muy pronto</span></div>
+    <button type="button" class="cofre torneo" id="goTorneo"><span class="ic" aria-hidden="true"><svg viewBox="0 0 24 24" width="34" height="34"><path d="M7 4h10v4a5 5 0 0 1-10 0zM7 6H4a3 3 0 0 0 3 4M17 6h3a3 3 0 0 1-3 4M12 13v4M8 20h8" fill="none" stroke="#0E1A1F" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span style="flex:1;min-width:0"><b>Copa del Tocón</b><small id="hTzN">Tu luciérnaga pelea sola, con armas y compañeros</small></span><span class="pill nw">Nuevo</span></button>
     <h3 class="sec">Tu colección</h3>
     <div class="dos">
       <button type="button" class="tile t2" id="goBuild"><span class="ic" id="hBuildIc"></span><b>Tu defensa</b><span>La build que pelea sola</span></button>
@@ -594,7 +594,9 @@ function drawFF(g, key, x, y, s, t, o) {
   const ala = lado => {
     const im = pre(e, lado === 'izq' ? 'wl' : 'wr', s), b = lado === 'izq' ? e.wlbb : e.wrbb; if (!im || !b) return;
     const pv = (lado === 'izq' ? e.wlpv : e.wrpv) || [lado === 'izq' ? .9 : .1, .62], piv = [b[0] + b[2] * pv[0], b[1] + b[3] * pv[1]];
-    g.save(); g.translate(piv[0], piv[1]); g.rotate((lado === 'izq' ? -1 : 1) * ph * amp); g.scale(sq, 1 - (1 - sq) * .3);
+    /* tres cuartos (mirando a la rival): el ala de atrás se achica y se esconde detrás del cuerpo */
+    const gi = o.giro || 0, cerca = (lado === 'izq') === (gi > 0), ps = gi ? (cerca ? 1.06 : .7) : 1, dx = gi ? (cerca ? -gi * 8 : gi * 30) : 0;
+    g.save(); g.translate(piv[0] + dx, piv[1]); g.rotate((lado === 'izq' ? -1 : 1) * ph * amp); g.scale(sq * ps, (1 - (1 - sq) * .3) * (gi && !cerca ? .9 : 1)); if (gi && !cerca) g.globalAlpha *= .78;
     g.drawImage(im, b[0] - piv[0], b[1] - piv[1], b[2], b[3]); g.restore();
   };
   /* la capa flamea: gira y se ondula apenas desde el cuello */
@@ -608,7 +610,7 @@ function drawFF(g, key, x, y, s, t, o) {
   if (back) { if (!e.back) e.back = hacerEspalda(e); g.save(); g.scale(o.sx || 1, o.sy || 1); g.drawImage(pre(e, 'back', s), -e.back.ox, -e.back.oy + 12, e.back.c.width, e.back.c.height); g.restore(); }
   else if (e.body) {
     const br = 1 + Math.sin(t * 2.2) * .012, cara = o.cara && e.caras && e.caras[o.cara];
-    g.save(); g.scale(br * (o.sx || 1), (o.sy || 1) / br);
+    g.save(); g.scale(br * (o.sx || 1), (o.sy || 1) / br); if (o.giro) g.transform(1 - .08 * Math.abs(o.giro), o.giro * .05, 0, 1, 0, 0);
     if (cara) { if (!cara.p) { const d = Math.min(2, devicePixelRatio || 1), w = Math.round(cara.bb[2] * s * d * 1.15), h = Math.round(cara.bb[3] * s * d * 1.15); if (w < cara.c.width) { const c = document.createElement('canvas'); c.width = w; c.height = h; c.getContext('2d').drawImage(cara.c, 0, 0, w, h); cara.p = c; } else cara.p = cara.c; } g.drawImage(cara.p, ...cara.bb); }
     else g.drawImage(pre(e, 'body', s), ...e.bb);
     g.restore();
@@ -1132,6 +1134,62 @@ const CB = [
 const comboDe = (id, st) => CB.find(c => c[0] === id && st[c[1]] > 0);
 const combosCon = id => CB.filter(c => c[0] === id || (MARCA[id] && MARCA[id].includes(c[1])));
 const MARCA = { confeti: ['blind'], rayo: ['charged'], burbuja: ['wet'], hielo: ['frozen'], fuego: ['burn'], tornado: ['spin'], risa: ['laugh'], siesta: ['sleep'], sapo: ['frog'], luna: ['sleep'], fenix: ['burn'], dragon: ['burn'] };
+/* ---------- 30 hechizos más (50 en total): se dibujan y pegan con un motor general (fx) ---------- */
+/* elemento de las alas (para el aletazo): fuego, rayo, hielo o viento */
+const ELC = { viento: '#6FE3C1', rayo: '#FFE14D', fuego: '#FF8A5B', hielo: '#9FDFFF' }, ELN = { viento: 'Ráfaga de viento', rayo: 'Ráfaga eléctrica', fuego: 'Ráfaga de fuego', hielo: 'Ráfaga helada' };
+function elemDe(av) { const w = (String(av || '').split('~')[1] || '').split('^')[0], M = { dr: 'fuego', fe: 'fuego', fx: 'fuego', cr: 'hielo', ic: 'hielo', ec: 'rayo', el: 'rayo', au: 'viento' }; if (M[w]) return M[w]; const L = ['viento', 'rayo', 'fuego', 'hielo']; let h = 0; for (const ch of (w || String(av || 'x'))) h = (h * 31 + ch.charCodeAt(0)) >>> 0; return L[h % 4]; }
+const NUEVOS = {
+  chispa: { n: 'Chispa veloz', q: 2, cd: 10, c: '#FFE14D', ic: 'rayo', d: 'Una chispa rápida: 10.', fx: { k: 'rayo', d: 10 } },
+  petalos: { n: 'Lluvia de pétalos', q: 2, cd: 10, c: '#FF9AC0', ic: 'petalo', d: 'Cuatro pétalos: 4 × 3 y lo deja ciego 2 s.', fx: { k: 'lluvia', n: 4, d: 3, m: 'blind', ms: 2 } },
+  rocio: { n: 'Gota de rocío', q: 2, cd: 10, c: '#8FD4FF', ic: 'gota', d: 'Te curás 12 y te sacás una marca.', fx: { k: 'yo', heal: 12, limpia: 1 } },
+  polen: { n: 'Nube de polen', q: 2, cd: 10, c: '#FFE9A0', ic: 'nube', d: '6 y lo deja ciego 3 s.', fx: { k: 'proy', d: 6, m: 'blind', ms: 3 } },
+  semilla: { n: 'Semilla saltarina', q: 2, cd: 10, c: '#A8E05A', ic: 'hoja', d: 'Una semilla que rebota: 12.', fx: { k: 'proy', n: 3, d: 12 } },
+  zarza: { n: 'Zarza', q: 3, cd: 20, c: '#5AD594', ic: 'hoja', d: '10 y lo enreda 1,5 s: no puede lanzar.', fx: { k: 'chorro', d: 10, m: 'frozen', ms: 1.5 } },
+  viento: { n: 'Ráfaga de viento', q: 3, cd: 10, c: '#6FE3C1', ic: 'viento', d: '12 y lo hace girar 1 s.', fx: { k: 'chorro', d: 12, m: 'spin', ms: 1 } },
+  brasas: { n: 'Brasas', q: 3, cd: 10, c: '#FF8A5B', ic: 'fuego', d: 'Tres brasas: 3 × 4 y lo quema 3 s.', fx: { k: 'lluvia', n: 3, d: 4, m: 'burn', ms: 3 } },
+  granizo: { n: 'Granizo', q: 3, cd: 20, c: '#BFEFFF', ic: 'hielo', d: 'Cinco piedritas de hielo: 5 × 3 y congela 1 s.', fx: { k: 'lluvia', n: 5, d: 3, m: 'frozen', ms: 1 } },
+  enjambre: { n: 'Enjambre de luz', q: 3, cd: 20, c: '#FFCB3D', ic: 'estrellas', d: 'Ocho lucecitas lo rodean: 16.', fx: { k: 'proy', n: 8, d: 16 } },
+  campana: { n: 'Eco de campana', q: 3, cd: 20, c: '#DDE6F0', ic: 'espiral', d: '8 y lo marea 1,5 s.', fx: { k: 'proy', d: 8, m: 'spin', ms: 1.5 } },
+  relampago: { n: 'Relámpago encadenado', q: 4, cd: 20, c: '#FFE14D', ic: 'rayo', d: 'Dos relámpagos: 2 × 10 y queda cargado 4 s.', fx: { k: 'rayo', n: 2, d: 10, m: 'charged', ms: 4 } },
+  niebla: { n: 'Niebla del lago', q: 4, cd: 20, c: '#CFE3FF', ic: 'nube', d: 'Lo deja mojado y ciego 4 s.', fx: { k: 'marca', m: 'wet', m2: 'blind', ms: 4 } },
+  raices: { n: 'Raíces', q: 4, cd: 20, c: '#8FCB4A', ic: 'raiz', d: '8 y lo atrapa 2 s.', fx: { k: 'chorro', d: 8, m: 'frozen', ms: 2 } },
+  ola: { n: 'Ola del lago', q: 4, cd: 20, c: '#4FB3FF', ic: 'agua', d: '14 y queda mojado 6 s.', fx: { k: 'chorro', d: 14, m: 'wet', ms: 6 } },
+  musgo: { n: 'Manto de musgo', q: 4, cd: 20, c: '#6FBF5A', ic: 'escudo', d: 'Un manto que frena 30 de daño.', fx: { k: 'yo', sh: 30 } },
+  farol: { n: 'Farol de cura', q: 4, cd: 20, c: '#FFCB3D', ic: 'sol', d: 'Te curás 26.', fx: { k: 'yo', heal: 26 } },
+  meteoros: { n: 'Lluvia de meteoros', q: 5, cd: 20, c: '#FF8A5B', ic: 'cometa', d: 'Cuatro meteoros: 4 × 7 y quema 2 s.', fx: { k: 'lluvia', n: 4, d: 7, m: 'burn', ms: 2 } },
+  vendaval: { n: 'Vendaval', q: 5, cd: 20, c: '#6FE3C1', ic: 'tornado', d: '16 y lo hace girar 2 s.', fx: { k: 'chorro', d: 16, m: 'spin', ms: 2 } },
+  ortigas: { n: 'Ortigas', q: 5, cd: 20, c: '#A8E05A', ic: 'hoja', d: '10 y lo quema 5 s.', fx: { k: 'proy', d: 10, m: 'burn', ms: 5 } },
+  telarana: { n: 'Tela de araña', q: 5, cd: 40, c: '#E6E6F0', ic: 'telarana', d: '6 y lo deja pegado 3 s.', fx: { k: 'proy', n: 10, d: 6, m: 'frozen', ms: 3 } },
+  prisma: { n: 'Prisma', q: 5, cd: 20, c: '#DCC8FF', ic: 'cristal', d: 'Devuelve el próximo hechizo y te cubre 12.', fx: { k: 'yo', mir: 1, sh: 12 } },
+  trueno: { n: 'Trueno', q: 6, cd: 20, c: '#FFE14D', ic: 'rayo', d: '24 y queda cargado 5 s.', fx: { k: 'rayo', d: 24, m: 'charged', ms: 5 } },
+  girasol: { n: 'Girasol solar', q: 6, cd: 20, c: '#FFCB3D', ic: 'sol', d: '20 y te carga el Definitivo.', fx: { k: 'chorro', d: 20, carga: .2 } },
+  sombra: { n: 'Paso de sombra', q: 6, cd: 20, c: '#9A8ACB', ic: 'clones', d: 'Tres sombras tuyas se comen 3 golpes.', fx: { k: 'yo', cl: 3 } },
+  hada: { n: 'Polvo de hada', q: 6, cd: 40, c: '#FFC2F0', ic: 'estrellas', d: 'Te curás 20 y te sacás todas las marcas.', fx: { k: 'yo', heal: 20, limpia: 9 } },
+  arcoiris: { n: 'Arcoíris', q: 7, cd: 40, c: '#FF85B4', ic: 'arcoiris', d: '30 y lo deja ciego 3 s.', fx: { k: 'chorro', d: 30, m: 'blind', ms: 3 } },
+  cristal: { n: 'Lanza de cristal', q: 7, cd: 40, c: '#B8D2FF', ic: 'cristal', d: 'Una lanza de cristal: 34.', fx: { k: 'proy', n: 5, d: 34 } }
+};
+const NUEVOS_U = {
+  aurora: { n: 'Aurora boreal', q: 7, c: '#6FE3C1', ic: 'arcoiris', d: 'El cielo se enciende: 36 de daño y te curás 20.', fx: { k: 'chorro', d: 36, heal: 20 } },
+  arbol: { n: 'Árbol ancestral', q: 7, c: '#5AD594', ic: 'raiz', d: 'Te cubre con 40, le pega 24 y lo atrapa 3 s.', fx: { k: 'chorro', d: 24, sh: 40, m: 'frozen', ms: 3 } }
+};
+Object.assign(SIC, {
+  petalo: c => SVGI('<path d="M12 3c4 3 5 8 0 18c-5-10-4-15 0-18z" fill="C"/><path d="M12 6v12" stroke="#0E1A1F" stroke-width="1.2" opacity=".35"/>', c),
+  gota: c => ICO.agua(c), agua: c => ICO.agua(c), viento: c => ICO.viento(c), escudo: c => ICO.escudo(c),
+  nube: c => SVGI('<path d="M7 18a4 4 0 0 1-.6-8A5.5 5.5 0 0 1 17 8.5 4.5 4.5 0 0 1 17.5 18z" fill="C"/>', c),
+  hoja: c => SVGI('<path d="M5 19c0-10 6-15 15-15 0 9-5 15-15 15z" fill="C"/><path d="M5 19 14 10" stroke="#0E1A1F" stroke-width="1.4" opacity=".4"/>', c),
+  espiral: c => SVGI('<path d="M12 12a2 2 0 1 1 2-2 4 4 0 1 1-4-4 6 6 0 1 1-6 6 8 8 0 0 1 8-8" fill="none" stroke="C" stroke-width="2.2" stroke-linecap="round"/>', c),
+  raiz: c => SVGI('<path d="M12 3v8M12 11c-3 2-5 5-6 9M12 11c3 2 5 5 6 9M12 11v10" fill="none" stroke="C" stroke-width="2.4" stroke-linecap="round"/><circle cx="12" cy="4" r="2.5" fill="C"/>', c),
+  sol: c => SVGI('<circle cx="12" cy="12" r="4.5" fill="C"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M5 19l2-2M17 7l2-2" stroke="C" stroke-width="2" stroke-linecap="round"/>', c),
+  telarana: c => SVGI('<path d="M12 2v20M2 12h20M5 5l14 14M19 5 5 19" stroke="C" stroke-width="1.4"/><path d="M12 6l4.2 1.8L18 12l-1.8 4.2L12 18l-4.2-1.8L6 12l1.8-4.2z" fill="none" stroke="C" stroke-width="1.4"/>', c),
+  cristal: c => SVGI('<path d="M12 2 18 9 12 22 6 9z" fill="C"/><path d="M6 9h12M12 2v20" stroke="#fff" stroke-width="1" opacity=".5"/>', c),
+  arcoiris: c => SVGI('<path d="M3 18a9 9 0 0 1 18 0" fill="none" stroke="#FF6B6B" stroke-width="2.2"/><path d="M6 18a6 6 0 0 1 12 0" fill="none" stroke="#FFCB3D" stroke-width="2.2"/><path d="M9 18a3 3 0 0 1 6 0" fill="none" stroke="C" stroke-width="2.2"/>', c)
+});
+for (const [k, v] of Object.entries(NUEVOS)) { SP[k] = v; SIC[k] = SIC[v.ic] || SIC.estrellas; if (v.fx.m) MARCA[k] = [v.fx.m]; }
+for (const [k, v] of Object.entries(NUEVOS_U)) { ULT[k] = v; SIC[k] = SIC[v.ic] || SIC.estrellas; if (v.fx.m) MARCA[k] = [v.fx.m]; }
+CB.push(['chispa', 'wet', '¡Chispazo!', 'Chispa sobre mojada: daño ×1,6'], ['trueno', 'wet', '¡Tormenta eléctrica!', 'Trueno sobre mojada: daño ×1,6'], ['relampago', 'wet', '¡Cortocircuito!', 'Relámpago sobre mojada: daño ×1,6'],
+  ['viento', 'burn', '¡Llamarada!', 'Viento sobre quemada: daño ×1,6'], ['vendaval', 'burn', '¡Remolino de fuego!', 'Vendaval sobre quemada: daño ×1,6'], ['granizo', 'wet', '¡Escarcha!', 'Granizo sobre mojada: daño ×1,6'],
+  ['brasas', 'spin', '¡Chispas al viento!', 'Brasas sobre girando: daño ×1,6'], ['ola', 'charged', '¡Descarga!', 'Ola sobre cargada: daño ×1,6'], ['meteoros', 'frozen', '¡Deshielo!', 'Meteoros sobre congelada: daño ×1,6'],
+  ['cristal', 'frozen', '¡Astillas!', 'Lanza sobre congelada: daño ×1,6'], ['arcoiris', 'wet', '¡Arcoíris doble!', 'Arcoíris sobre mojada: daño ×1,6'], ['ortigas', 'wet', '¡Picazón!', 'Ortigas sobre mojada: daño ×1,6']);
 const ico = (id, c) => (SIC[id] || SIC.estrellas)(c || (SP[id] || ULT[id] || {}).c || '#fff');
 
 
@@ -1182,7 +1240,7 @@ const Duelo = (() => {
   const DUR = 90;
   function luch(side, r, b, key) {
     const sp = b.s.filter(id => SP[id]).slice(0, 4).map(id => ({ id, t: SP[id].cd === 10 ? 0 : SP[id].cd === 20 ? 4 : 10, listo: 0 }));
-    return { side, k: key, n: r.ln, hp: 220, max: 220, sp, ult: ULT[b.u] ? b.u : 'cometa', ch: 0, usada: false, esq: null, esqCd: 0, ultV: 0, st: {}, sh: 0, mir: 0, cl: 0, boost: 0, dx: 0, dy: 0, fl: 0, aura: (FF[key] && FF[key].aura) || '#FFCB3D', basic: 1.2, wait: 0, an: null, poc: side === 'yo' ? Math.min(2, (YO && YO.poc) || 0) : 1, pocT: 0, pocU: 0 };
+    return { side, k: key, n: r.ln, hp: 220, max: 220, sp, ult: ULT[b.u] ? b.u : 'cometa', ch: 0, usada: false, esq: null, esqCd: 0, ultV: 0, st: {}, sh: 0, mir: 0, cl: 0, boost: 0, dx: 0, dy: 0, fl: 0, aura: (FF[key] && FF[key].aura) || '#FFCB3D', basic: 1.2, el: elemDe(r.av), wait: 0, an: null, poc: side === 'yo' ? Math.min(2, (YO && YO.poc) || 0) : 1, pocT: 0, pocU: 0 };
   }
   function nuevo(r) {
     R0 = r;
@@ -1293,8 +1351,34 @@ const Duelo = (() => {
       case 'cometa': S.fx.push({ k: 'comet', x: B.x, y: B.y, t: 0, life: .9 }); en(900, () => { flash(.85, '#FFE9A0'); S.shake = 24; P.burst(B.x, B.y, '#FFCB3D', 70, 480, .9, 16); P.burst(B.x, B.y, '#FFFFFF', 30, 300, .5, 10); ring(B.x, B.y, '#FFCB3D', 220); dano(f, o, 50, 1, m); }); break;
       case 'fenix': S.fx.push({ k: 'phoenix', x: A.x, y: A.y, t: 0, life: 1.6 }); en(500, () => { curar(f, 50); ring(A.x, A.y, '#FFB13D', 200); }); en(1000, () => { marcar(o, 'burn', 5); dano(f, o, 10, 0, m); flash(.4, '#FFB13D'); }); break;
       case 'luna': S.fx.push({ k: 'moon', x: B.x, y: B.y, t: 0, life: 1.9 }); en(1000, () => { flash(.5, '#DDE6FF'); dano(f, o, 26, 1, m); marcar(o, 'sleep', 4); ring(B.x, B.y, '#DDE6FF', 200); }); break;
+      default: { const fx = def.fx; if (fx) gen(f, o, fx, c, A, B, src, k, m, ult); break; }
       case 'dragon': S.fx.push({ k: 'dragon', a: src, b: B, t: 0, life: 1.3 }); en(850, () => { S.shake = 20; dano(f, o, 40, 1, m); marcar(o, 'burn', 4); P.burst(B.x, B.y, '#FF6B6B', 50, 420, .8, 14); }); break;
     }
+  }
+  /* ataque básico: un aletazo que tira una ráfaga del elemento de sus alas */
+  function aletazo(f) {
+    const o = otro(f), A = pos(f.side), B = pos(o.side), c = ELC[f.el] || '#6FE3C1';
+    f.boost = Math.max(f.boost, .35);
+    for (let i = 0; i < 4; i++) S.fx.push({ k: 'gust', a: { x: A.x, y: A.y - 10 }, b: B, c, t: -i * .045, life: .34, o: (i - 1.5) * 14 });
+    if (f.el === 'rayo') for (let i = 0; i < 3; i++) S.fx.push({ k: 'dot', a: { x: A.x, y: A.y - 10 }, b: B, c: '#FFF6B0', t: -i * .05, life: .3 });
+    en(330, () => { const d = dano(f, o, 5, 0); if (!d) return; if (f.el === 'rayo') S.fx.push({ k: 'bolt', x: B.x, y: B.y, t: 0, life: .22 }); P.burst(B.x, B.y, c, f.el === 'fuego' ? 14 : 10, 200, .4, 8); if (f.el === 'fuego') P.burst(B.x, B.y, '#FFE14D', 6, 140, .3, 7); });
+  }
+  function gen(f, o, fx, c, A, B, src, k, m, ult) {
+    const mul = (k ? 1.6 : 1) * (ult ? 1 : 1), D = n => Math.round(n * mul), marca = () => { if (fx.m) marcar(o, fx.m, fx.ms || 3); if (fx.m2) marcar(o, fx.m2, fx.ms || 3); };
+    if (ult) { flash(.5, c); S.shake = 12; }
+    switch (fx.k) {
+      case 'rayo': for (let i = 0; i < (fx.n || 1); i++) en(200 + i * 230, () => { S.fx.push({ k: 'bolt', x: B.x + rnd(-24, 24), y: B.y, t: 0, life: .35 }); P.burst(B.x, B.y, c, 16, 260, .4, 9); dano(f, o, D(fx.d), 1, m); if (i === 0) marca(); }); break;
+      case 'chorro': S.fx.push({ k: 'stream', a: src, b: B, c, c2: '#FFFFFF', t: 0, life: ult ? .9 : .45, n: ult ? 7 : 4 }); en(ult ? 820 : 420, () => { dano(f, o, D(fx.d), 1, m); marca(); P.burst(B.x, B.y, c, ult ? 50 : 22, ult ? 380 : 260, .6, 10); if (ult) S.shake = 16; }); break;
+      case 'proy': for (let i = 0; i < (fx.n || 6); i++) S.fx.push({ k: 'dot', a: src, b: { x: B.x + rnd(-26, 26), y: B.y + rnd(-18, 18) }, c, t: -i * .035, life: .45 }); en(480, () => { dano(f, o, D(fx.d), 1, m); marca(); P.burst(B.x, B.y, c, 20, 240, .5, 10); }); break;
+      case 'lluvia': for (let i = 0; i < (fx.n || 4); i++) { S.fx.push({ k: 'star', x: B.x + rnd(-50, 50), y: B.y, t: -i * .14, life: .45 }); en(450 + i * 140, () => { P.burst(B.x + rnd(-30, 30), B.y, c, 10, 200, .4, 8); dano(f, o, D(fx.d), 0, m); if (i === 0) marca(); }); } break;
+      case 'marca': S.fx.push({ k: 'puff', x: B.x, y: B.y, t: 0, life: .5 }); for (let i = 0; i < 8; i++) S.fx.push({ k: 'dot', a: src, b: B, c, t: -i * .04, life: .4 }); en(300, marca); break;
+    }
+    if (fx.heal) en(fx.k === 'yo' ? 0 : 300, () => curar(f, fx.heal));
+    if (fx.sh) { f.sh = (f.sh || 0) + fx.sh; P.burst(A.x, A.y, c, 18, 180, .5, 10); ring(A.x, A.y - 20, c, 120); }
+    if (fx.mir) { f.mir = 1; ring(A.x, A.y - 20, '#DDE6F0', 120); }
+    if (fx.cl) { f.cl = fx.cl; P.burst(A.x, A.y, c, 22, 230, .5, 10); }
+    if (fx.limpia) { let n = fx.limpia; for (const kk in f.st) if (NEG[kk] && f.st[kk] > 0 && n-- > 0) f.st[kk] = 0; }
+    if (fx.carga) f.ch = Math.min(1, f.ch + fx.carga);
   }
   /* ---------- tu toque ---------- */
   function tocar(i) {
@@ -1391,7 +1475,7 @@ const Duelo = (() => {
       f.ch = Math.min(1, f.ch + dt / 24);
       for (const s of f.sp) s.t = Math.max(0, s.t - dt);
       if (!libre(f)) continue;
-      f.basic -= dt; if (f.basic <= 0) { f.basic = 1.6; const o = otro(f), B = pos(o.side); S.fx.push({ k: 'dot', a: { x: pos(f.side).x, y: pos(f.side).y - 20 }, b: B, c: f.aura, t: 0, life: .35 }); en(330, () => dano(f, o, 4, 0)); }
+      f.basic -= dt; if (f.basic <= 0) { f.basic = 1.8; aletazo(f); }
       if (f === S.el) ia(f, dt);
     }
     if (!S.fin && S.t > DUR) terminar(S.yo.hp / S.yo.max >= S.el.hp / S.el.max ? S.yo : S.el);
@@ -1571,7 +1655,7 @@ const cdTxt = id => SP[id] ? 'cada ' + SP[id].cd + ' s' : 'una vez por duelo';
 
 function mostrar(id) {
   document.querySelectorAll('.scr').forEach(s => s.classList.toggle('on', s.id === id));
-  const juego = id === 'sCanto' || id === 'sBat';
+  const juego = id === 'sCanto' || id === 'sBat' || id === 'sTzPel';
   if (id === 'menu') { Hero.on(); pintarHub(); } else Hero.off();
   if (!juego) full(false);
   const el = $(id); if (el && el.classList.contains('pg')) el.scrollTop = 0;
@@ -1810,6 +1894,7 @@ function atras() {
   if (Hoja.on()) { Hoja.cerrar(null); return; }
   if (Duelo.activo()) { Duelo.atras(); return; }
   if (Canto.activo()) { Canto.salir(); return; }
+  if (typeof Torneo !== 'undefined' && Torneo.atras()) return;
   if (!$('menu').classList.contains('on')) mostrar('menu');
 }
 async function alVolver() {
@@ -1820,6 +1905,7 @@ async function alVolver() {
 }
 async function pendiente() { const p = await api('pendiente').catch(() => ''); if (p === 'grimorio') { Grim.pintar(); mostrar('sGrim'); } }
 $('goCanto').addEventListener('click', () => { Senda.pintar(); mostrar('sSenda'); });
+$('goTorneo').addEventListener('click', () => { if (typeof Torneo !== 'undefined') Torneo.abrir(); });
 $('salirApp').addEventListener('click', () => { try { parent.postMessage('nw-arenas-cerrar', '*'); } catch (e) {} });
 
 (async function boot() {
@@ -1830,5 +1916,6 @@ $('salirApp').addEventListener('click', () => { try { parent.postMessage('nw-are
 })();
 
 </script>
+<script src="torneo.js?v=g8"></script>
 </body>
 </html>

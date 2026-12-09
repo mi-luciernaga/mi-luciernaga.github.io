@@ -39,7 +39,8 @@ var TYPES={
 var SPELLS=[['confeti','Tormenta de confeti',2],['abrazo','Abrazo de luz',2],['rayo','Rayo del cielo',3],['burbuja','Burbuja',3],['hongo','Hongo gigante',3],
  ['hielo','Ráfaga de hielo',4],['fuego','Ráfaga de fuego',4],['avispitas','Avispas mensajeras',4],['iman','Imán de brillo',4],['estrellas','Lluvia de estrellas',4],
  ['tornado','Tornado de alas',5],['risa','Polvo de risa',5],['siesta','Canción de cuna',5],['clones','Clones de luz',5],['espejo','Espejo de luna',6],['sapo','¡Sapo!',6],
- ['cometa','Cometa',6,'u'],['luna','Luna llena',6,'u'],['fenix','Renacer de Fénix',7,'u'],['dragon','Dragón de papel',7,'u']];
+ ['cometa','Cometa',6,'u'],['luna','Luna llena',6,'u'],['fenix','Renacer de Fénix',7,'u'],['dragon','Dragón de papel',7,'u'],
+ ['chispa','Chispa veloz',2],['petalos','Lluvia de pétalos',2],['rocio','Gota de rocío',2],['polen','Nube de polen',2],['semilla','Semilla saltarina',2],['zarza','Zarza',3],['viento','Ráfaga de viento',3],['brasas','Brasas',3],['granizo','Granizo',3],['enjambre','Enjambre de luz',3],['campana','Eco de campana',3],['relampago','Relámpago encadenado',4],['niebla','Niebla del lago',4],['raices','Raíces',4],['ola','Ola del lago',4],['musgo','Manto de musgo',4],['farol','Farol de cura',4],['meteoros','Lluvia de meteoros',5],['vendaval','Vendaval',5],['ortigas','Ortigas',5],['telarana','Tela de araña',5],['prisma','Prisma',5],['trueno','Trueno',6],['girasol','Girasol solar',6],['sombra','Paso de sombra',6],['hada','Polvo de hada',6],['arcoiris','Arcoíris',7],['cristal','Lanza de cristal',7],['aurora','Aurora boreal',7,'u'],['arbol','Árbol ancestral',7,'u']];
 /* Los regalos de bienvenida (o:apr, f:apr) no tienen rareza: q = 0.
    Rarezas asignadas a mano (Etapa B). Vacío = se usa la rareza de hoy. Ej.: {'o:grad':3} */
 var RQ={};
