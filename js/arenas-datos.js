@@ -4,10 +4,10 @@
    - Con cuenta y si la persona entra a la liga: arena/{uid} = «foto» pública de su luciérnaga (look + build que defiende + trofeos).
    - Rivales: 1 consulta por día (hasta 16 luciérnagas cerca de tus trofeos) + amigas y amigos (hasta 8), guardados en caché.
    - Avisos al defensor: arena/{rival}/ev/e_{yo}_{AAAAMMDD}_{0-9} (máximo 10 por día y por rival).
-   - ◆ con walletAdd y tope de 40 por día. Trofeos: 3 veces por día contra la misma luciérnaga. Defender nunca resta. */
+   - Premios en PUNTOS DE BATALLA (st.pb, etapa 3 · 10/12/2026), con tope de 60 por día; se gastan solo en la Arena. Los ◆ quedan para la Tienda y los regalos. Trofeos: 3 veces por día contra la misma luciérnaga. Defender nunca resta. */
 (function () {
   'use strict';
-  var K = 'a1:nw:arena', TOPE = 40, COF_N = 3, COF_DIA = 5, VS_DIA = 3, GG_DIA = 3, GGR_DIA = 5, REFRESCOS = 2;
+  var K = 'a1:nw:arena', TOPE = 60, COF_N = 3, COF_DIA = 5, VS_DIA = 3, GG_DIA = 3, GGR_DIA = 5, REFRESCOS = 2;
   var LIGAS = [[0, 'Chispa', '#FFE14D'], [200, 'Farol', '#FFCB3D'], [500, 'Linterna', '#FF8A5B'], [900, 'Luna', '#DDE6FF'], [1400, 'Estrella', '#6CCBFF'], [2000, 'Aurora', '#6FE3C1'], [2800, 'Constelación', '#B48BFF']];
   var INICIO = ['confeti', 'abrazo', 'rayo', 'burbuja', 'hongo', 'hielo', 'fuego', 'estrellas', 'cometa'];
   var RESPALDO = [['confeti', 'Tormenta de confeti', 2], ['abrazo', 'Abrazo de luz', 2], ['rayo', 'Rayo del cielo', 3], ['burbuja', 'Burbuja', 3], ['hongo', 'Hongo gigante', 3], ['hielo', 'Ráfaga de hielo', 4], ['fuego', 'Ráfaga de fuego', 4], ['avispitas', 'Avispas mensajeras', 4], ['iman', 'Imán de brillo', 4], ['estrellas', 'Lluvia de estrellas', 4], ['tornado', 'Tornado de alas', 5], ['risa', 'Polvo de risa', 5], ['siesta', 'Canción de cuna', 5], ['clones', 'Clones de luz', 5], ['espejo', 'Espejo de luna', 6], ['sapo', '¡Sapo!', 6], ['cometa', 'Cometa', 6, 'u'], ['luna', 'Luna llena', 6, 'u'], ['fenix', 'Renacer de Fénix', 7, 'u'], ['dragon', 'Dragón de papel', 7, 'u']];
@@ -41,7 +41,7 @@
     return { v: 1, tr: 0, mx: 0, w: 0, l: 0, dw: 0, h: INICIO.reduce(function (o, k) { o[k] = 1; return o; }, {}),
       b: [{ s: ['hielo', 'fuego', 'rayo', 'burbuja'], u: 'cometa' }, { s: ['confeti', 'hongo', 'estrellas', 'abrazo'], u: 'cometa' }, { s: ['rayo', 'hielo', 'hongo', 'abrazo'], u: 'cometa' }],
       sel: 0, def: 0, cof: 0, cofd: { d: '', n: 0 }, pay: { d: '', n: 0 }, vs: { d: '', m: {} }, evn: { d: '', m: {} }, gg: { d: '', n: 0 }, ggr: { d: '', n: 0 },
-      feed: [], evd: [], out: [], liga: 0, rv: { d: '', n: 0, l: [], fr: [] }, pubh: '', canto: 0, visto: 0, poc: 5, cs: {}, csd: { d: '', ok: 0 } };
+      feed: [], evd: [], out: [], liga: 0, rv: { d: '', n: 0, l: [], fr: [] }, pubh: '', canto: 0, visto: 0, poc: 5, pb: 0, cs: {}, csd: { d: '', ok: 0 } };
   }
   function cargar() {
     if (st) return st;
@@ -51,6 +51,23 @@
     sanear(); return st;
   }
   function guardar() { try { localStorage.setItem(K, JSON.stringify(st)); } catch (e) {} }
+  /* ---------- puntos de batalla (etapa 3): la moneda de la Arena ----------
+     Viven en st.pb (se guardan en la nube con la partida, como los ◆). Se ganan solo en la Arena y se
+     gastan solo en la Arena. st.pbh = total ganado (para Desafíos). */
+  function pbGet() { cargar(); return Math.max(0, Math.floor(+st.pb || 0)); }
+  function pbAdd(n, why) { cargar(); n = Math.max(0, Math.round(+n || 0)); if (!n) return 0; st.pb = pbGet() + n; st.pbh = (+st.pbh || 0) + n; guardar(); emit('arena:pb', { n: n, why: why || '', saldo: st.pb }); return n; }
+  function pbSpend(n) { cargar(); n = Math.max(0, Math.round(+n || 0)); if (pbGet() < n) return false; st.pb = pbGet() - n; guardar(); emit('arena:pb', { n: -n, saldo: st.pb }); return true; }
+  /* bono de bienvenida, una sola vez: 50 + 1 por cada 4 trofeos + 15 por nivel de Copa (desde el 2), máximo 500.
+     Nadie pierde nada: los ◆, hechizos, pociones y cofres se quedan. */
+  function bono() {
+    cargar(); if (st.pbb) return st.pbb;
+    var lv = 1; try { lv = Math.max(1, +(JSON.parse(localStorage.getItem('a1:nw:torneo') || '{}') || {}).lv || 1); } catch (e) {}
+    var tr = Math.max(0, +st.mx || +st.tr || 0), ptr = Math.floor(tr / 4), plv = 15 * (lv - 1), n = Math.min(500, 50 + ptr + plv);
+    st.pbb = { n: n, base: 50, tr: tr, ptr: ptr, lv: lv, plv: plv, visto: 0, t: Date.now() };
+    st.pb = pbGet() + n; guardar(); emit('arena:pb', { n: n, why: 'Bono de bienvenida', saldo: st.pb });
+    return st.pbb;
+  }
+  function bonoVisto() { cargar(); if (st.pbb) { st.pbb.visto = 1; guardar(); } return true; }
   function dia(o) { var d = hoy(); if (o.d !== d) { o.d = d; if ('n' in o) o.n = 0; if ('m' in o) o.m = {}; } return o; }
   /* que ninguna build use hechizos que no tiene */
   function sanear() {
@@ -204,7 +221,7 @@
   /* ---------- premios ---------- */
   function pagar(n, why) {
     var p = dia(st.pay), dar = Math.max(0, Math.min(n, TOPE - p.n)); if (!dar) return 0;
-    p.n += dar; window.__NW_PAY = 1; try { if (typeof window.walletAdd === 'function') window.walletAdd(dar, why); } catch (e) {} window.__NW_PAY = 0; /* sin el cartel de la app: las Arenas muestran su propio premio */
+    p.n += dar; pbAdd(dar, why); /* puntos de batalla: las Arenas muestran su propio premio */
     return dar;
   }
   function resultado(o) {
@@ -245,14 +262,14 @@
     st.cof -= COF_N; c.n++;
     return sacarDelCofre();
   }
-  /* cofre comprado en la tienda de la Arena: ◆ 90, hasta 2 por día */
+  /* cofre comprado en la tienda de la Arena: 90 puntos de batalla, hasta 2 por día */
   var COF_P = 90, COF_COMPRA = 2;
   function cofreComprar() {
     cargar(); var c = dia(st.cofc || (st.cofc = {}));
     if ((c.n || 0) >= COF_COMPRA) return { no: 'hoy' };
-    var sp = window.walletSpend, bal = saldo();
-    if (typeof sp !== 'function' || bal < COF_P || !sp(COF_P)) return { no: 'faltan', falta: Math.max(0, COF_P - bal) };
-    c.n = (c.n || 0) + 1; emit('economia:diamantes', {});
+    var bal = saldo();
+    if (bal < COF_P || !pbSpend(COF_P)) return { no: 'faltan', falta: Math.max(0, COF_P - bal) };
+    c.n = (c.n || 0) + 1; 
     return sacarDelCofre();
   }
   function cofreTienda() { cargar(); var c = dia(st.cofc || (st.cofc = {})); return { p: COF_P, hoy: c.n || 0, de: COF_COMPRA, poc: st.poc || 0, pocP: POC_P, saldo: saldo() }; }
@@ -268,7 +285,7 @@
     return r;
   }
   /* El Canto: niveles de la Senda (18), desafío del día y sin fin. o = {pts, nivel, est, gano, des, fin} */
-  function silencioso(n, why) { if (!n) return 0; window.__NW_PAY = 1; try { window.walletAdd(n, why); } catch (e) {} window.__NW_PAY = 0; return n; }
+  function silencioso(n, why) { if (!n) return 0; return pbAdd(n, why); }
   function canto(o) {
     cargar(); if (typeof o !== 'object' || !o) o = { pts: o };
     var pts = int(o.pts, 0, 10000000), rec = st.canto, nuevo = pts > rec; if (nuevo) st.canto = pts;
@@ -294,26 +311,25 @@
   function salir() { cargar(); if (!cuenta()) { st.liga = 0; guardar(); return Promise.resolve({ ok: true }); } return A().del().then(function () { st.liga = 0; st.pubh = ''; guardar(); return { ok: true }; }, function () { return { ok: false }; }); }
 
 
-  /* ---------- Grimorio: comprar hechizos con ◆ ---------- */
+  /* ---------- Grimorio: comprar hechizos con puntos de batalla (los mismos precios sirven para regalarlos con ◆) ---------- */
   var PRECIO = { 1: 30, 2: 40, 3: 70, 4: 120, 5: 200, 6: 320, 7: 480 };
   function precio(id) { var x = hx(id); return x ? PRECIO[x.q] || 200 : 0; }
   function comprar(id) {
     cargar(); var x = hx(id); if (!x) return { ok: false, no: 'nada' };
     if (st.h[id]) return { ok: false, no: 'ya' };
-    var p = precio(id), sp = window.walletSpend, bal = 0;
-    try { bal = typeof window.walletGet === 'function' ? walletGet() : 0; } catch (e) {}
-    if (typeof sp !== 'function' || bal < p || !sp(p)) return { ok: false, no: 'faltan', falta: Math.max(0, p - bal) };
-    st.h[id] = 1; guardar(); emit('arena:compra', { id: id, p: p }); emit('economia:diamantes', {});
+    var p = precio(id), bal = saldo();
+    if (bal < p || !pbSpend(p)) return { ok: false, no: 'faltan', falta: Math.max(0, p - bal) };
+    st.h[id] = 1; guardar(); emit('arena:compra', { id: id, p: p }); 
     return { ok: true, id: id, n: x.n, q: x.q, def: x.def, bal: bal - p };
   }
   /* pociones de luz: se usan en el Duelo (2 por duelo como máximo) */
   var POC_P = 25;
   function pocion() {
-    cargar(); var sp = window.walletSpend, bal = saldo();
-    if (typeof sp !== 'function' || bal < POC_P || !sp(POC_P)) return { ok: false, falta: Math.max(0, POC_P - bal) };
+    cargar(); var bal = saldo();
+    if (bal < POC_P || !pbSpend(POC_P)) return { ok: false, falta: Math.max(0, POC_P - bal) };
     st.poc = (st.poc || 0) + 1; guardar(); return { ok: true, poc: st.poc, bal: bal - POC_P };
   }
-  function saldo() { try { return typeof window.walletGet === 'function' ? walletGet() : 0; } catch (e) { return 0; } }
+  function saldo() { return pbGet(); }
 
   /* ---------- misiones del día (mezclan estudio y Arenas) ---------- */
   var MIS = [
@@ -338,13 +354,13 @@
     if (m.ok[k] || (m[k] || 0) < x.de) return { ok: false };
     m.ok[k] = 1; var r = { ok: true };
     if (x.p.cofre) { st.cof += COF_N; st.cofd = dia(st.cofd); r.cofre = 1; }
-    if (x.p.dia) { var b = saldo(); window.__NW_PAY = 1; try { window.walletAdd(x.p.dia, 'Misión de las Arenas'); } catch (e) {} window.__NW_PAY = 0; r.dia = saldo() - b || x.p.dia; }
+    if (x.p.dia) { r.dia = pbAdd(x.p.dia, 'Misión de las Arenas'); }
     guardar(); return r;
   }
   function estado() {
     cargar();
-    var c = dia(st.cofd);
-    return { cuenta: cuenta(), liga: !!st.liga, yo: yo(), b: st.b, sel: st.sel, def: st.def, h: Object.keys(st.h).filter(function (k) { return hx(k); }), hech: hech(),
+    var c = dia(st.cofd), bb = bono();
+    return { bono: bb && !bb.visto ? bb : null, pbHoy: dia(st.pay).n, pbTope: TOPE, cuenta: cuenta(), liga: !!st.liga, yo: yo(), b: st.b, sel: st.sel, def: st.def, h: Object.keys(st.h).filter(function (k) { return hx(k); }), hech: hech(),
       cof: { n: st.cof, de: COF_N, listo: st.cof >= COF_N && c.n < COF_DIA, hoyNo: st.cof >= COF_N && c.n >= COF_DIA },
       feed: st.feed, canto: st.canto, cs: st.cs, csd: st.csd.d === hoy() ? 1 : 0, poc: st.poc || 0, pocP: POC_P, mis: misiones(), saldo: saldo(), precios: PRECIO, pay: { n: dia(st.pay).n, de: TOPE }, ligas: LIGAS.map(function (l) { return { min: l[0], n: l[1], c: l[2] }; }), visto: st.visto };
   }
@@ -359,6 +375,8 @@
   window.addEventListener('pagehide', function () { if (st && st.out && st.out.length) enviar(); });
   /* el Torneo regala hechizos al subir de nivel */
   function dar(id) { cargar(); var x = hx(id); if (!x) return false; st.h[id] = 1; guardar(); return true; }
-  window.NW_ARENA = { cofreComprar: cofreComprar, cofreTienda: cofreTienda, dar: dar, pagar: function (n, why) { cargar(); var r = pagar(n, why); guardar(); return r; }, estado: estado, abrir: abrir, rivales: rivales, arte: arte, resultado: resultado, gg: gg, listo: enviar, cofre: abrirCofre, canto: canto, comprar: comprar, pocion: pocion, mision: mision, reclamar: reclamar, misiones: misiones,
+  window.NW_ARENA = { pb: pbGet, pbAdd: pbAdd, pbSpend: pbSpend, bono: bono, bonoVisto: bonoVisto, precio: precio, tiene: function (id) { cargar(); return !!st.h[id]; }, TOPE: TOPE, cofreComprar: cofreComprar, cofreTienda: cofreTienda, dar: dar, pagar: function (n, why) { cargar(); var r = pagar(n, why); guardar(); return r; }, estado: estado, abrir: abrir, rivales: rivales, arte: arte, resultado: resultado, gg: gg, listo: enviar, cofre: abrirCofre, canto: canto, comprar: comprar, pocion: pocion, mision: mision, reclamar: reclamar, misiones: misiones,
     guardar: guardarBuilds, unirse: unirse, salir: salir, publicar: publicar, eventos: eventos, liga: liga, K: K, _st: function () { return cargar(); } };
 })();
+
+window.NW_PB = { get: function () { return NW_ARENA.pb(); }, add: function (n, w) { return NW_ARENA.pbAdd(n, w); }, spend: function (n) { return NW_ARENA.pbSpend(n); } };

@@ -16,7 +16,7 @@
     abeja: 3, mariquita: 4, hormigas: 4, escarabajo: 5, avispon: 6, libelula: 5, mantis: 7, grillo: 5,
     contra: 4, corteza: 3, aire: 6, furia: 4, hechicera: 5, lince: 4, desarme: 4, manada: 6 };
   var PESO = { 1: 10, 2: 8, 3: 6, 4: 4, 5: 2.2, 6: 1, 7: .45 };
-  /* tienda de la Arena (todo con ◆) */
+  /* tienda de la Arena (todo con puntos de batalla desde la etapa 3) */
   var TIENDA = { peleas: { p: 25, n: 3, dia: 2 }, revancha: { p: 40, dia: 1 } };
   var STATS = ['fu', 'ag', 'ra', 'vi'];
 
@@ -168,8 +168,8 @@
   }
 
   /* ---------- tienda de la Arena: peleas extra y segunda oportunidad en la Copa ---------- */
-  function saldo() { try { return typeof window.walletGet === 'function' ? +walletGet() || 0 : 0; } catch (e) { return 0; } }
-  function cobrar(p) { var sp = window.walletSpend, bal = saldo(); if (typeof sp !== 'function' || bal < p) return { ok: false, falta: Math.max(0, p - bal) }; if (!sp(p)) return { ok: false, falta: 0 }; emit('economia:diamantes', {}); return { ok: true, bal: bal - p }; }
+  function saldo() { try { return window.NW_ARENA && NW_ARENA.pb ? NW_ARENA.pb() : 0; } catch (e) { return 0; } }
+  function cobrar(p) { var bal = saldo(); if (bal < p) return { ok: false, falta: Math.max(0, p - bal) }; if (!(window.NW_ARENA && NW_ARENA.pbSpend && NW_ARENA.pbSpend(p))) return { ok: false, falta: 0 }; return { ok: true, bal: bal - p }; }
   function comprar(que) {
     cargar(); var d = dia(st.dia), x = TIENDA[que]; if (!x) return { ok: false, no: 'nada' };
     if (que === 'peleas') { if ((d.c || 0) >= x.dia) return { ok: false, no: 'hoy' }; var r = cobrar(x.p); if (!r.ok) return r; d.c = (d.c || 0) + 1; guardar(); return Object.assign(r, { estado: estado() }); }

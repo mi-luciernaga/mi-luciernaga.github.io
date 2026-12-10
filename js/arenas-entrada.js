@@ -9,7 +9,7 @@
   var D = document, H = D.documentElement, BOX = null, IF = null, CARGA = null, MOV = matchMedia('(max-width:760px)');
   function $(id) { return D.getElementById(id); }
   function nav() { try { return window.v34Nav ? v34Nav() : ''; } catch (e) { return ''; } }
-  var VER = 'g18';  /* subir este número en cada entrega: así el navegador no usa archivos viejos guardados */
+  var VER = 'g19';  /* subir este número en cada entrega: así el navegador no usa archivos viejos guardados */
   function cargar(src) {
     src += (src.indexOf('?') < 0 ? '?' : '&') + 'v=' + VER;
     return new Promise(function (ok, no) { var s = D.createElement('script'); s.src = src; s.onload = ok; s.onerror = function () { no(new Error('carga ' + src)); }; D.head.appendChild(s); });
@@ -60,6 +60,7 @@
   /* ---------- puente con el iframe ---------- */
   var M = {
     estado: function () { return NW_ARENA.abrir(); },
+    bonoVisto: function () { return NW_ARENA.bonoVisto(); },
     rivales: function (f) { return NW_ARENA.rivales(!!f); },
     arte: function (av, mood, giro) { return NW_ARENA.arte(av, mood, giro); },
     resultado: function (o) { return NW_ARENA.resultado(o); },
@@ -154,14 +155,14 @@
     /* misión «Estudia 10 minutos»: se cuenta aquí (este archivo siempre está cargado) */
   function hoyS() { var d = new Date(), p = function (n) { return (n < 10 ? '0' : '') + n; }; return d.getFullYear() + p(d.getMonth() + 1) + p(d.getDate()); }
   try { if (window.NW_BUS) NW_BUS.on('estudio:minuto', function () { var k = 'a1:nw:arena:est', o = {}; try { o = JSON.parse(localStorage.getItem(k) || '{}') || {}; } catch (e) {} if (o.d !== hoyS()) o = { d: hoyS(), n: 0 }; o.n++; try { localStorage.setItem(k, JSON.stringify(o)); } catch (e) {} }); } catch (e) {}
-  /* acceso desde la Tienda: «Hechizos de arena» abre el Grimorio */
+  /* acceso desde la Tienda: desde la etapa 3, «Hechizos para regalar» abre esa pestaña (el Grimorio se paga con puntos de batalla, dentro de la Arena) */
   function enTienda() {
     var am = $('amigos'), t = am && !am.hidden ? am.querySelector('.v77-tabs') : null, b = $('nwa-grim');
     if (!t) { if (b && !(am && am.contains(b))) b.remove(); return; }
     /* 10/12: va antes de la barra pegajosa (saldo + pestañas), no adentro: así en el teléfono no ocupa media pantalla mientras bajas */
     var ref = t.closest('.nw-pstick') || t;
     if (b && b.nextElementSibling === ref) return;
-    if (!b) { b = D.createElement('button'); b.type = 'button'; b.id = 'nwa-grim'; b.innerHTML = '<span class="g-ic">✦</span><span class="g-t"><b>Hechizos de arena</b><small>Compra hechizos para tu luciérnaga en el Grimorio</small></span><span class="g-go">›</span>'; b.addEventListener('click', function () { PEND = 'grimorio'; abrir(); }); }
+    if (!b) { b = D.createElement('button'); b.type = 'button'; b.id = 'nwa-grim'; b.innerHTML = '<span class="g-ic">✦</span><span class="g-t"><b>Hechizos para regalar</b><small>Regálale a un amigo o amiga un hechizo para su Arena</small></span><span class="g-go">›</span>'; b.addEventListener('click', function () { var t = D.querySelector('#nw-pshop [data-tab="h"]'); if (t) { t.click(); setTimeout(function () { var g = D.querySelector('#nw-pshop .nwh'); if (g) g.scrollIntoView({ behavior: 'smooth', block: 'start' }); }, 250); } else { PEND = 'grimorio'; abrir(); } }); }
     ref.parentNode.insertBefore(b, ref);
   }
   var PEND = '';
@@ -171,5 +172,5 @@
   if (window.NWDOM && NWDOM.watch) NWDOM.watch('arenas', function () { tick(); }, { delay: 150 }); else setInterval(function () { tick(); }, 1200);
   tick(); setTimeout(function () { tick(); }, 600); setTimeout(function () { tick(); }, 1800);
   if (/[?&]arenas\b/.test(location.search)) setTimeout(abrir, 900);
-  window.NW_ARENAS = { abrir: abrir, cerrar: function () { full(false); }, full: full, listo: listo };
+  window.NW_ARENAS = { grimorio: function () { PEND = 'grimorio'; abrir(); }, abrir: abrir, cerrar: function () { full(false); }, full: full, listo: listo };
 })();

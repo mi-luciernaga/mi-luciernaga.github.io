@@ -1,6 +1,6 @@
 'use strict';
 /* =====================================================================
-   Tienda de la Arena (etapa G3): todo se paga con ◆.
+   Tienda de la Arena (etapa G3): desde la etapa 3 todo se paga con puntos de batalla.
    - 3 peleas más con experiencia en la Copa (hasta 2 veces por día).
    - Segunda oportunidad en la Copa del día (si te eliminaron, una vez por día).
    - Poción de luz para el Duelo.
@@ -11,8 +11,8 @@
 const Tienda = (() => {
   let desde = 'menu', ocupado = false;
   const scr = document.createElement('div'); scr.id = 'sTienda'; scr.className = 'scr pg';
-  scr.innerHTML = `<div class="hd"><button type="button" class="back glass" id="tiAtras" aria-label="Volver"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><h1 style="font-size:26px">Tienda de la Arena</h1><span class="saldo glass" id="tiSaldo">◆ 0</span></div>
-<p class="hint" style="margin:-2px 0 0">Todo se paga con ◆, los puntos que ganas estudiando y peleando. Toca el precio y después confirma: nunca se cobra sin querer.</p>
+  scr.innerHTML = `<div class="hd"><button type="button" class="back glass" id="tiAtras" aria-label="Volver"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><h1 style="font-size:26px">Tienda de la Arena</h1><span class="saldo glass pbchip" id="tiSaldo"><i class="pbi"></i> 0</span></div>
+<p class="hint" style="margin:-2px 0 0">Todo se paga con <b style="color:#FFC46B">puntos de batalla</b>, los que ganas peleando. Toca el precio y después confirma: nunca se cobra sin querer.</p>
 <div id="tiList" style="display:flex;flex-direction:column;gap:12px"></div>`;
   PH.appendChild(scr);
 
@@ -28,27 +28,27 @@ const Tienda = (() => {
   /* una fila de la tienda: gema con el ícono, nombre, explicación, estado y el botón del precio */
   function item(o) {
     const btn = o.link ? `<button type="button" class="ti-b alt" data-k="${o.k}">Ver</button>`
-      : o.no ? `<button type="button" class="ti-b off" disabled>${esc(o.no)}</button>`
-        : `<button type="button" class="ti-b" data-k="${o.k}" data-p="${o.p}">◆ ${o.p}</button>`;
+      : o.no ? `<button type="button" class="ti-b off" disabled>${esc(o.no).replace(/§/g, window.PBI)}</button>`
+        : `<button type="button" class="ti-b" data-k="${o.k}" data-p="${o.p}">${window.PBI} ${o.p}</button>`;
     return `<div class="ti-it${o.no && !o.link ? ' apag' : ''}"><span class="gm on q${o.q || 4}" style="--rc:${o.rc || RCOL[o.q || 4]};--ec:${o.ec || '#FFD45A'}" aria-hidden="true">${IC[o.ic]}<i class="rq"></i></span>
 <span class="ti-tx"><b>${esc(o.n)}</b><small>${esc(o.d)}</small>${o.est ? `<em>${esc(o.est)}</em>` : ''}</span>${btn}</div>`;
   }
   async function pintar() {
     let t = null, c = null; try { [t, c] = await Promise.all([api('torneo', 'estado'), api('cofreTienda')]); } catch (e) {}
     const saldo = (c && c.saldo) || (t && t.tienda && t.tienda.saldo) || 0, ti = (t && t.tienda) || null;
-    $('tiSaldo').textContent = '◆ ' + saldo;
+    $('tiSaldo').innerHTML = window.PBI + ' ' + saldo;
     const L = [];
     L.push(sec('Para la Copa del Tocón'));
     if (ti) {
       const pq = ti.peleas, falta = pq.p > saldo;
-      L.push(item({ k: 'peleas', ic: 'peleas', q: 4, ec: '#FFE7B0', n: pq.n + ' peleas más', d: 'Suman experiencia hoy, aunque ya hayas usado las del día.', est: 'Hoy: ' + pq.hoy + ' de ' + pq.de + (t.hoy ? ' · te quedan ' + t.hoy.quedan + ' peleas con experiencia' : ''), p: pq.p, no: pq.hoy >= pq.de ? 'Mañana hay más' : falta ? 'Te faltan ◆ ' + (pq.p - saldo) : '' }));
+      L.push(item({ k: 'peleas', ic: 'peleas', q: 4, ec: '#FFE7B0', n: pq.n + ' peleas más', d: 'Suman experiencia hoy, aunque ya hayas usado las del día.', est: 'Hoy: ' + pq.hoy + ' de ' + pq.de + (t.hoy ? ' · te quedan ' + t.hoy.quedan + ' peleas con experiencia' : ''), p: pq.p, no: pq.hoy >= pq.de ? 'Mañana hay más' : falta ? 'Te faltan § ' + (pq.p - saldo) : '' }));
       const rv = ti.revancha;
-      L.push(item({ k: 'revancha', ic: 'revancha', q: 6, ec: '#FFD45A', n: 'Segunda oportunidad', d: 'Si te eliminaron de la Copa del día, vuelves y sigues desde la ronda en la que quedaste.', est: rv.hoy ? 'Ya la usaste hoy' : rv.puede ? 'Te eliminaron hoy: puedes volver' : 'Se usa solo si te eliminan', p: rv.p, no: rv.hoy ? 'Mañana de nuevo' : !rv.puede ? 'No hace falta' : rv.p > saldo ? 'Te faltan ◆ ' + (rv.p - saldo) : '' }));
+      L.push(item({ k: 'revancha', ic: 'revancha', q: 6, ec: '#FFD45A', n: 'Segunda oportunidad', d: 'Si te eliminaron de la Copa del día, vuelves y sigues desde la ronda en la que quedaste.', est: rv.hoy ? 'Ya la usaste hoy' : rv.puede ? 'Te eliminaron hoy: puedes volver' : 'Se usa solo si te eliminan', p: rv.p, no: rv.hoy ? 'Mañana de nuevo' : !rv.puede ? 'No hace falta' : rv.p > saldo ? 'Te faltan § ' + (rv.p - saldo) : '' }));
     }
     L.push(sec('Para el Duelo'));
-    if (c) L.push(item({ k: 'pocion', ic: 'pocion', q: 3, ec: '#7BE3A6', n: 'Poción de luz', d: 'Te cura 35 de vida en medio de un duelo (hasta 2 por duelo).', est: 'Tienes ' + c.poc, p: c.pocP, no: c.pocP > saldo ? 'Te faltan ◆ ' + (c.pocP - saldo) : '' }));
+    if (c) L.push(item({ k: 'pocion', ic: 'pocion', q: 3, ec: '#7BE3A6', n: 'Poción de luz', d: 'Te cura 35 de vida en medio de un duelo (hasta 2 por duelo).', est: 'Tienes ' + c.poc, p: c.pocP, no: c.pocP > saldo ? 'Te faltan § ' + (c.pocP - saldo) : '' }));
     L.push(sec('Hechizos'));
-    if (c) L.push(item({ k: 'cofre', ic: 'cofre', q: 5, ec: '#B48BFF', n: 'Cofre de hechizos', d: 'Trae un hechizo que no tienes: los raros salen menos. A veces trae una poción de regalo.', est: 'Hoy: ' + c.hoy + ' de ' + c.de, p: c.p, no: c.hoy >= c.de ? 'Mañana hay más' : c.p > saldo ? 'Te faltan ◆ ' + (c.p - saldo) : '' }));
+    if (c) L.push(item({ k: 'cofre', ic: 'cofre', q: 5, ec: '#B48BFF', n: 'Cofre de hechizos', d: 'Trae un hechizo que no tienes: los raros salen menos. A veces trae una poción de regalo.', est: 'Hoy: ' + c.hoy + ' de ' + c.de, p: c.p, no: c.hoy >= c.de ? 'Mañana hay más' : c.p > saldo ? 'Te faltan § ' + (c.p - saldo) : '' }));
     L.push(item({ k: 'grim', ic: 'grim', q: 6, ec: '#FFD45A', n: 'Elegir un hechizo', d: 'En el Grimorio ves los 50 y compras el que quieras.', link: 1 }));
     if (!t && !c) L.push('<p class="vacio">No se pudo cargar la tienda. Prueba de nuevo en un rato.</p>');
     $('tiList').innerHTML = L.join('');
@@ -58,9 +58,9 @@ const Tienda = (() => {
     if (ocupado) return;
     /* primer toque: pide confirmar */
     if (!b.dataset.ok) {
-      document.querySelectorAll('#tiList .ti-b.seg').forEach(x => { delete x.dataset.ok; x.classList.remove('seg'); x.textContent = '◆ ' + x.dataset.p; });
+      document.querySelectorAll('#tiList .ti-b.seg').forEach(x => { delete x.dataset.ok; x.classList.remove('seg'); x.innerHTML = window.PBI + ' ' + x.dataset.p; });
       b.dataset.ok = 1; b.classList.add('seg'); b.textContent = '¿Seguro?';
-      setTimeout(() => { if (b.isConnected && b.dataset.ok) { delete b.dataset.ok; b.classList.remove('seg'); b.textContent = '◆ ' + b.dataset.p; } }, 3200);
+      setTimeout(() => { if (b.isConnected && b.dataset.ok) { delete b.dataset.ok; b.classList.remove('seg'); b.innerHTML = window.PBI + ' ' + b.dataset.p; } }, 3200);
       return;
     }
     ocupado = true; b.disabled = true;
@@ -76,8 +76,8 @@ const Tienda = (() => {
       vib(30); toast({ peleas: '¡3 peleas más para hoy!', revancha: '¡Vuelves a la Copa del día!', pocion: '¡Una poción más! Tienes ' + r.poc }[k] || '¡Listo!');
       await refrescar(); pintar(); return;
     }
-    b.disabled = false; delete b.dataset.ok; b.classList.remove('seg'); b.textContent = '◆ ' + b.dataset.p;
-    toast(r && r.falta ? 'Te faltan ◆ ' + r.falta : r && r.no === 'hoy' ? 'Por hoy ya está' : 'No se pudo comprar');
+    b.disabled = false; delete b.dataset.ok; b.classList.remove('seg'); b.innerHTML = window.PBI + ' ' + b.dataset.p;
+    toast(r && r.falta ? 'Te faltan § ' + r.falta : r && r.no === 'hoy' ? 'Por hoy ya está' : 'No se pudo comprar');
   }
   $('tiList').addEventListener('click', e => { const b = e.target.closest('[data-k]'); if (b && !b.disabled) comprar(b.dataset.k, b); });
   function abrir(de) { desde = de || 'menu'; mostrar('sTienda'); $('tiList').innerHTML = '<p class="hint">Cargando…</p>'; pintar(); }
