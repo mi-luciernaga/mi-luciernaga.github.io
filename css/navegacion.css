@@ -54,3 +54,14 @@ html.nwpr-on:not(.nwpr-off) #nw-pshop{padding-bottom:150px}
   #nw-pshop .nw-pstick .v77-tabs{gap:6px!important}
   #nw-pshop .nw-pstick .v77-tabs button{min-height:40px!important;padding:0 11px!important;font-size:14px!important}
 }
+
+/* El destello que gira en el marco (Mi luciérnaga, perfil) es un círculo adentro del dibujo: mientras gira, la página recalcula
+   estilos 60 veces por segundo (≈100 ms de CPU por segundo con la pantalla quieta). Ahora da 2 vueltas y se queda quieto;
+   vuelve a girar cada vez que el dibujo cambia (al ponerte algo o al volver a la pantalla). */
+.v78-sw{animation-iteration-count:2!important}
+
+/* ---------- respuesta inmediata al tocar ----------
+   - touch-action:manipulation: el iPhone ya no espera a ver si es un doble toque (zoom) antes de responder.
+   - Al apretar, el botón se ilumina apenas: se nota que el toque llegó aunque la pantalla tarde un poco en cambiar. */
+button,a,[role="button"],[data-nav],[data-ltab],.nwk-it,.course-node,label{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+:is(#v34-nav [data-nav],nav [data-nav],#nwnav,#nwarena,#nwmenu,[data-ltab],.nwo-seg button,.nwk-it,.v76-i button,.nw-gt-art,.course-node,.nwd4-go,.nwd4-gh,.nwd4-pff,.am-row,.v77-tabs button,[data-nwk-a]):active{filter:brightness(1.18)}

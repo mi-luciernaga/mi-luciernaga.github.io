@@ -9001,8 +9001,8 @@ NWDOM.watch('gv',put);setInterval(function(){if(!D.hidden)run()},20000);setTimeo
 <script id="nw-orden" src="js/orden-app.js?v=g17"></script>
 <link id="nw-d4-css" rel="stylesheet" href="css/cuadernos-hoy.css?v=d4">
 <script id="nw-d4" src="js/cuadernos-hoy.js?v=d4"></script>
-<link id="nw-nav-css" rel="stylesheet" href="css/navegacion.css?v=n1">
-<script id="nw-nav" src="js/navegacion.js?v=n1"></script>
+<link id="nw-nav-css" rel="stylesheet" href="css/navegacion.css?v=n2">
+<script id="nw-nav" src="js/navegacion.js?v=n2"></script>
 </body>
 </html>
 
@@ -11897,6 +11897,7 @@ function small(){return avatar(76,eqItem(),eqFrame())}
 window.NW_EQUIPPED=function(){return lib()?small():''};
 function sig(){var w=W();return[walletGet(),w.eq,w.fr,w.ti,w.own.length,w.fo.length,w.po.length,w.pe.left,w.pe.right,w.pe.aura,w.pe.pet,w.pe.back,w.bg,w.bgo.length,w.lz,w.lzo.length,LZtry,w.rp,w.ro.length,R3cat,R3try,w.wg,w.wo.length,WGtry,GTry?GTry.t+GTry.id:'',nameGet(),window.__nwEdit?'e':'',tab,P().sg].join('|')}
 function sigNT(){var g=GTry;GTry=null;var r=sig();GTry=g;return r}
+function sigNoTry(){var g=GTry,a=R3try,c=WGtry,d=LZtry;GTry=null;R3try='';WGtry='';LZtry='';var r=sig();GTry=g;R3try=a;WGtry=c;LZtry=d;return r}
 function paint(){if(!lib())return;var SG=sig();
  /* 10/12: la tienda vieja de Aprender ya no se ve (la Tienda vive en #nw-pshop): solo se arma si no está guardada en #v34-stash (escondida). Antes se armaba entera,
     escondida (≈3.800 elementos), cada vez que se dibujaba Aprender o Juegos, y era lo que más trababa los cambios de pestaña. */
@@ -11907,7 +11908,14 @@ function paint(){if(!lib())return;var SG=sig();
  if(ps&&ps.dataset.v77!==SG&&ps.querySelector('.v77-tabs')&&ps.dataset.v77nt===sigNT()){var tb=tab==='b'?'r':tab,gh=gtry(tb,W(),walletGet(),eqItem(),eqFrame()),old=document.querySelector('.nw-try.nw-gtry');
   if(old){if(gh)old.outerHTML=gh;else old.remove()}else if(gh){var anc=ps.querySelector('.nw-pstick')||ps.querySelector('.v77-tabs');if(anc)anc.insertAdjacentHTML('afterend',gh)}
   ps.dataset.v77=SG}
- if(ps&&(ps.dataset.v77!==SG||!ps.querySelector('.v77-tabs'))){ps.innerHTML=shop(true);ps.dataset.v77=SG;ps.dataset.v77nt=sigNT();ps.dataset.v77r=(+ps.dataset.v77r||0)+1;var e1=document.querySelector('.am-shb.p em');if(e1)e1.textContent=walletGet()}
+ /* 10/12: lo mismo para ropa, alas y luces: la Tienda se arma en un template (fuera de la página, sin estilos ni medidas) y solo se
+    cambian el probador y las tarjetas que cambiaron (la que dejás de probar y la que empezás a probar) */
+ if(ps&&ps.dataset.v77!==SG&&ps.querySelector('.v77-tabs')&&ps.dataset.v77nx&&ps.dataset.v77nx===sigNoTry()){var tp=document.createElement('template');tp.innerHTML=shop(true);
+  var nt=tp.content.querySelector('.nw-try'),ot=document.querySelector('.nw-try');
+  if(ot&&nt)ot.replaceWith(nt);else if(ot)ot.remove();else if(nt){var pv=nt.previousElementSibling,an2=(pv&&pv.classList[0]&&ps.querySelector('.'+pv.classList[0]))||ps.querySelector('.nw-pstick')||ps.querySelector('.v77-tabs');if(an2)an2.after(nt)}
+  var CA=ps.querySelectorAll('.v76-i'),CB=tp.content.querySelectorAll('.v76-i');
+  if(CA.length===CB.length){for(var ci=0;ci<CA.length;ci++)if(CA[ci].className!==CB[ci].className)CA[ci].replaceWith(CB[ci]);ps.dataset.v77=SG}}
+ if(ps&&(ps.dataset.v77!==SG||!ps.querySelector('.v77-tabs'))){ps.innerHTML=shop(true);ps.dataset.v77=SG;ps.dataset.v77nt=sigNT();ps.dataset.v77nx=sigNoTry();ps.dataset.v77r=(+ps.dataset.v77r||0)+1;var e1=document.querySelector('.am-shb.p em');if(e1)e1.textContent=walletGet()}
  var t=document.getElementById('v77-titles');if(t&&t.dataset.v77!==SG){t.innerHTML=titles();t.dataset.v77=SG}
  var b=document.querySelector('.v34-banner.gold');if(b&&(!b.classList.contains('v77')||b.dataset.v77!==SG)){hero(b);b.dataset.v77=SG}
  document.querySelectorAll('.v76-me').forEach(function(e){if(e.dataset.v77!==SG){e.innerHTML=small();e.dataset.v77=SG}});

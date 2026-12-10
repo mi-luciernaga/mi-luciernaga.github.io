@@ -112,6 +112,9 @@
     ESP.classList.remove('is-pop'); void ESP.offsetWidth; ESP.classList.add('is-pop');
   });
 
+  /* en el iPhone, :active (el brillo al apretar) solo funciona si la página escucha toques */
+  D.addEventListener('touchstart', function () {}, { passive: true });
+
   /* ---------- vigía liviano ---------- */
   function run() { try { probador(); } catch (e) {} try { espejo(); } catch (e) {} }
   if (window.NWDOM && NWDOM.watch) NWDOM.watch('navegacion', run); else setInterval(run, 500);
