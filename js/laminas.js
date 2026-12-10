@@ -124,7 +124,7 @@
     var c = C.get(cid), si = tiene(cid).indexOf(id) >= 0;
     OV = D.createElement('div'); OV.id = 'nwl-ov'; OV.setAttribute('data-nw-ov', '1'); OV.setAttribute('role', 'dialog'); OV.setAttribute('aria-modal', 'true'); OV.setAttribute('aria-label', si ? nombre(id) : 'Lámina que falta');
     OV.innerHTML = '<div class="nwl-pn"><button type="button" class="nwl-x" data-nwl-x data-nw-close aria-label="Cerrar"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button><div class="nwl-big' + (si ? '' : ' is-sil') + '">' + svg(id, 'nwl-svg') + '</div>' +
-      (si ? '<h2>' + esc(nombre(id)) + '</h2><p>Del álbum de «' + esc(c ? c.n : '') + '».</p>' : '<h2>Todavía no la tenés</h2><p>Completá un Rompecabezas del tema con «' + esc(c ? c.n : '') + '» para ganarla.</p>') + '</div>';
+      (si ? '<h2>' + esc(nombre(id)) + '</h2><p>Del álbum de «' + esc(c ? c.n : '') + '».</p>' : '<h2>Todavía no la tienes</h2><p>Completa un Rompecabezas del tema con «' + esc(c ? c.n : '') + '» para ganarla.</p>') + '</div>';
     OV.addEventListener('click', function (e) { if (e.target === OV || e.target.closest('[data-nwl-x]')) cerrar(); });
     OV.addEventListener('keydown', function (e) { if (e.key === 'Escape') cerrar(); });
     D.body.appendChild(OV); try { OV.querySelector('[data-nwl-x]').focus(); } catch (e) {}

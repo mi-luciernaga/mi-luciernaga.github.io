@@ -1,6 +1,6 @@
 /* Mi Luciérnaga · Etapa D1 · Tus cuadernos (pantallas).
-   - Botón "Alemán A1 ▾" / "<cuaderno> ▾" debajo de "Tu camino" -> hoja "¿Qué estudiás hoy?"
-   - Sumar apuntes (PDF, pegar texto, escribir o dictar tarjeta por tarjeta, copiar de una planilla) -> Leyendo -> Revisá y completá
+   - Botón "Alemán A1 ▾" / "<cuaderno> ▾" debajo de "Tu camino" -> hoja "¿Qué estudias hoy?"
+   - Sumar apuntes (PDF, pegar texto, escribir o dictar tarjeta por tarjeta, copiar de una planilla) -> Leyendo -> Revisa y completa
    - Con un cuaderno elegido, Aprender muestra SU camino (temas = unidades, lecciones de hasta 8 tarjetas) y Estudiar tarjetas.
    Todo en ventanas [data-nw-ov]: el botón/gesto Volver las cierra (NW_HIST). Nada de esto toca el guardado de Alemán A1. */
 (function () {
@@ -56,7 +56,7 @@
       mine.forEach(function (l, k) {
         var idx = ls.indexOf(l), done = l.hecha, now = cur && cur.id === l.id, lock = !done && !now;
         var dx = [0, 56, 0, -56][(idx) % 4];
-        h += '<div class="nwc-nd' + (now ? ' is-now' : '') + '" style="--dx:' + dx + 'px">' + (now ? '<span class="nwc-here">Seguí acá</span>' : '') +
+        h += '<div class="nwc-nd' + (now ? ' is-now' : '') + '" style="--dx:' + dx + 'px">' + (now ? '<span class="nwc-here">Sigue aquí</span>' : '') +
           '<button type="button" class="nwc-node ' + (done ? 'is-done' : now ? 'is-cur' : 'is-lock') + '" data-nwc="lec" data-l="' + l.id + '" aria-label="' + esc(l.n) + (done ? ', hecha' : lock ? ', bloqueada' : '') + '">' +
           (done ? I.check : lock ? I.lock : '<span>' + (k + 1) + '</span>') + '</button><b>' + esc(l.n) + '</b>' + (now ? ff('cheer', 'nwc-side') : '') + '</div>';
       });
@@ -115,16 +115,16 @@
     if (ST.err) { var er = o.querySelector('.nwc-err'), s3 = o.querySelector('.nwc-sc'); if (er && s3) s3.scrollTop = 0; }
     var fo = o.querySelector('[autofocus]'); if (fo) try { fo.focus({ preventScroll: true }); } catch (e) {}
   }
-  var TIT = { sel: '¿Qué estudiás hoy?', sumar: 'Sumar lo que estudiás', ley: 'Leyendo tus apuntes', rev: 'Revisá y completá', est: 'Estudiar', conf: 'Borrar cuaderno' };
+  var TIT = { sel: '¿Qué estudias hoy?', sumar: 'Sumar lo que estudias', ley: 'Leyendo tus apuntes', rev: 'Revisa y completa', est: 'Estudiar', conf: 'Borrar cuaderno' };
   function top(back, label) {
     return '<div class="nwc-top">' + (back ? '<button type="button" class="nwc-ib" data-nwc="' + back + '" aria-label="Volver">' + I.back + '</button>' : '') +
       (label ? '<span class="nwc-step">' + label + '</span>' : '') + '<button type="button" class="nwc-ib nwc-x" data-nwc="close" data-nw-close aria-label="Cerrar">' + I.x + '</button></div>';
   }
 
-  /* ---------- ¿Qué estudiás hoy? ---------- */
+  /* ---------- ¿Qué estudias hoy? ---------- */
   function vSel() {
     var a = C.active(), L = C.list(), cuenta = !!(window.NWACC && NWACC.me && NWACC.me());
-    var h = '<div class="nwc-grab"></div><div class="nwc-hd"><div><h2>¿Qué estudiás hoy?</h2><p>Tu luciérnaga, tus ◆ y tus amigos son los mismos en todos.</p></div><button type="button" class="nwc-ib nwc-x" data-nwc="close" data-nw-close aria-label="Cerrar">' + I.x + '</button></div><div class="nwc-list">';
+    var h = '<div class="nwc-grab"></div><div class="nwc-hd"><div><h2>¿Qué estudias hoy?</h2><p>Tu luciérnaga, tus ◆ y tus amigos son los mismos en todos.</p></div><button type="button" class="nwc-ib nwc-x" data-nwc="close" data-nw-close aria-label="Cerrar">' + I.x + '</button></div><div class="nwc-list">';
     h += '<button type="button" class="nwc-row' + (a === 'a1' ? ' is-on' : '') + '" data-nwc="pick" data-id="a1"><span class="nwc-tile nwc-a1">A1</span><span class="nwc-tx"><b>Alemán A1</b><small>Nicos Weg · curso</small></span>' + (a === 'a1' ? '<em>Ahora</em>' : '') + '</button>';
     L.forEach(function (x) {
       var st = x.st || {}, on = a === x.id;
@@ -135,8 +135,8 @@
     h += '</div>';
     if (ST.cargando) h += '<p class="nwc-mute">Buscando tus cuadernos en la nube…</p>';
     var libre = C.libre();
-    h += libre ? '<button type="button" class="nwc-btn" data-nwc="sumar" data-new="1">' + I.plus + 'Nuevo cuaderno</button>' : '<p class="nwc-mute">Llegaste a ' + C.MAX + ' cuadernos. Borrá uno para sumar otro.</p>';
-    h += '<p class="nwc-mute nwc-c">' + L.length + ' de ' + C.MAX + ' cuadernos propios' + (cuenta ? ' · se guardan en tu cuenta' : ' · se guardan en este celu') + '</p>';
+    h += libre ? '<button type="button" class="nwc-btn" data-nwc="sumar" data-new="1">' + I.plus + 'Nuevo cuaderno</button>' : '<p class="nwc-mute">Llegaste a ' + C.MAX + ' cuadernos. Borra uno para sumar otro.</p>';
+    h += '<p class="nwc-mute nwc-c">' + L.length + ' de ' + C.MAX + ' cuadernos propios' + (cuenta ? ' · se guardan en tu cuenta' : ' · se guardan en este teléfono') + '</p>';
     return h;
   }
   function vConf() {
@@ -149,13 +149,13 @@
   var WAYS = [
     ['pdf', 'PDF', 'Apuntes, resúmenes o fotocopias con texto.', '#FF8576', 'PDF'],
     ['texto', 'Pegar texto', 'De un mensaje, una página o tus notas.', '#B79BFF', 'Aa'],
-    ['escribir', SR ? 'Escribir o dictar' : 'Escribir tarjeta por tarjeta', SR ? 'Palabra y lo que significa. Podés hablar en vez de escribir.' : 'Palabra y lo que significa, rapidito.', '#FFCB3D', '+'],
-    ['lista', 'Copiar de una planilla', 'Dos columnas de Excel o Google Sheets, de una.', '#5AD594', '▦'],
+    ['escribir', SR ? 'Escribir o dictar' : 'Escribir tarjeta por tarjeta', SR ? 'Palabra y lo que significa. Puedes hablar en vez de escribir.' : 'Palabra y lo que significa, rapidito.', '#FFCB3D', '+'],
+    ['lista', 'Copiar de una planilla', 'Dos columnas de Excel o Google Sheets, de una vez.', '#5AD594', '▦'],
     ['foto', 'Fotos', 'Tu carpeta, el pizarrón o el libro.', '#6CCBFF', '▣', 1]
   ];
   function vSumar() {
     var a = ST.dest === 'sumar' ? C.get(ST.id) : null, h = top('sel', '');
-    h += '<div class="nwc-sc"><div class="nwc-hero">' + ff('happy') + '<div><h2>' + (a ? 'Sumar a «' + esc(a.n) + '»' : '¿Cómo lo querés sumar?') + '</h2><p>Como te quede más cómodo. Tus apuntes se leen en tu celu: no salen de acá.</p></div></div>';
+    h += '<div class="nwc-sc"><div class="nwc-hero">' + ff('happy') + '<div><h2>' + (a ? 'Sumar a «' + esc(a.n) + '»' : '¿Cómo lo quieres sumar?') + '</h2><p>Como te quede más cómodo. Tus apuntes se leen en tu teléfono: no salen de aquí.</p></div></div>';
     if (ST.err) h += '<p class="nwc-err" role="alert">' + esc(ST.err) + '</p>';
     h += '<div class="nwc-ways">';
     WAYS.forEach(function (w) {
@@ -169,21 +169,21 @@
       h += '<label class="nwc-lab" for="nwc-n">Nombre del cuaderno</label><input id="nwc-n" class="nwc-in" maxlength="40" placeholder="Ej.: La célula, Fracciones, Inglés" value="' + esc(ST.n || '') + '" data-f="n">';
       h += '<p class="nwc-lab">Color</p><div class="nwc-cols" role="radiogroup" aria-label="Color">' + C.COLS.map(function (c, i) { return '<button type="button" role="radio" aria-checked="' + ((ST.col || C.COLS[0]) === c) + '" aria-label="Color ' + (i + 1) + '" data-nwc="col" data-c="' + c + '" style="background:' + c + '"></button>'; }).join('') + '</div>';
     }
-    h += '</div><div class="nwc-ft"><button type="button" class="nwc-btn" data-nwc="leer">' + (a ? 'Sumar a mi cuaderno' : 'Armar mi cuaderno') + '</button><p class="nwc-mute nwc-c">' + (ST.way === 'pdf' ? 'Hasta ' + 30 + ' páginas y 10 MB. ¿Word o PowerPoint? Guardalo como PDF.' : 'No necesita internet.') + '</p></div>';
+    h += '</div><div class="nwc-ft"><button type="button" class="nwc-btn" data-nwc="leer">' + (a ? 'Sumar a mi cuaderno' : 'Armar mi cuaderno') + '</button><p class="nwc-mute nwc-c">' + (ST.way === 'pdf' ? 'Hasta ' + 30 + ' páginas y 10 MB. ¿Word o PowerPoint? Guárdalo como PDF.' : 'No necesita internet.') + '</p></div>';
     return h;
   }
   var WAYB = {
     pdf: function () {
-      return '<label class="nwc-file"><input type="file" accept="application/pdf,.pdf" data-f="file" title=""><span>' + (ST.file ? '<b>' + esc(ST.file.name) + '</b><small>' + (ST.file.size / 1048576).toFixed(1).replace('.', ',') + ' MB · tocá para cambiarlo</small>' : '<b>Elegir PDF</b><small>Desde tu celu o tu compu</small>') + '</span></label>';
+      return '<label class="nwc-file"><input type="file" accept="application/pdf,.pdf" data-f="file" title=""><span>' + (ST.file ? '<b>' + esc(ST.file.name) + '</b><small>' + (ST.file.size / 1048576).toFixed(1).replace('.', ',') + ' MB · toca para cambiarlo</small>' : '<b>Elegir PDF</b><small>Desde tu teléfono o tu computadora</small>') + '</span></label>';
     },
-    texto: function () { return '<label class="nwc-lab" for="nwc-t">Pegá o escribí lo que estudiás</label><textarea id="nwc-t" class="nwc-in" rows="7" data-f="txt" placeholder="Mitocondria: produce la energía de la célula.&#10;Ribosoma: fabrica proteínas.">' + esc(ST.txt || '') + '</textarea><p class="nwc-mute">Tip: «palabra: lo que significa», una por renglón, y queda perfecto. También sirven títulos, listas y preguntas con su respuesta.</p>'; },
-    lista: function () { return '<label class="nwc-lab" for="nwc-l">Pegá las dos columnas</label><textarea id="nwc-l" class="nwc-in" rows="6" data-f="tab" placeholder="Hund&#9;perro&#10;Katze&#9;gato">' + esc(ST.tab || '') + '</textarea><p class="nwc-mute">Copiá dos columnas de Excel o Google Sheets: a la izquierda la palabra, a la derecha lo que significa.</p>'; },
+    texto: function () { return '<label class="nwc-lab" for="nwc-t">Pega o escribe lo que estudias</label><textarea id="nwc-t" class="nwc-in" rows="7" data-f="txt" placeholder="Mitocondria: produce la energía de la célula.&#10;Ribosoma: fabrica proteínas.">' + esc(ST.txt || '') + '</textarea><p class="nwc-mute">Tip: «palabra: lo que significa», una por renglón, y queda perfecto. También sirven títulos, listas y preguntas con su respuesta.</p>'; },
+    lista: function () { return '<label class="nwc-lab" for="nwc-l">Pega las dos columnas</label><textarea id="nwc-l" class="nwc-in" rows="6" data-f="tab" placeholder="Hund&#9;perro&#10;Katze&#9;gato">' + esc(ST.tab || '') + '</textarea><p class="nwc-mute">Copia dos columnas de Excel o Google Sheets: a la izquierda la palabra, a la derecha lo que significa.</p>'; },
     escribir: function () {
       var rows = ST.rows || (ST.rows = [{ f: '', b: '' }]);
       return rows.map(function (r, i) {
         return '<div class="nwc-pair"><label><span>Palabra o pregunta</span><span class="nwc-inw"><input class="nwc-in" data-f="rf" data-i="' + i + '" value="' + esc(r.f) + '"' + (i === rows.length - 1 && i ? ' autofocus' : '') + '>' + (SR ? '<button type="button" class="nwc-mic" data-nwc="mic" data-i="' + i + '" data-k="f" aria-label="Dictar la palabra">' + I.mic + '</button>' : '') + '</span></label>' +
           '<label><span>Lo que significa</span><span class="nwc-inw"><input class="nwc-in" data-f="rb" data-i="' + i + '" value="' + esc(r.b) + '" enterkeyhint="next">' + (SR ? '<button type="button" class="nwc-mic" data-nwc="mic" data-i="' + i + '" data-k="b" aria-label="Dictar lo que significa">' + I.mic + '</button>' : '') + '</span></label></div>';
-      }).join('') + '<button type="button" class="nwc-btn nwc-alt" data-nwc="fila">' + I.plus + 'Otra tarjeta</button><p class="nwc-mute">Enter en «lo que significa» y pasás a la siguiente. Llevás ' + rows.filter(function (r) { return r.f && r.b; }).length + '.</p>';
+      }).join('') + '<button type="button" class="nwc-btn nwc-alt" data-nwc="fila">' + I.plus + 'Otra tarjeta</button><p class="nwc-mute">Enter en «lo que significa» y pasas a la siguiente. Llevas ' + rows.filter(function (r) { return r.f && r.b; }).length + '.</p>';
     },
     foto: function () { return ''; }
   };
@@ -192,21 +192,21 @@
   function vLey() {
     var p = ST.prog || { pag: 0, de: 0, paso: 0 }, P = ['Sacando el texto', 'Buscando títulos y definiciones', 'Armando tarjetas', 'Preparando el camino'];
     var pct = Math.round(((p.paso) + (p.de ? p.pag / p.de : 0)) / P.length * 100);
-    var h = top('', 'Leyendo en tu celu') + '<div class="nwc-sc nwc-c"><div class="nwc-read">' + ff('happy', 'nwc-big nwc-bob') + '<h2>' + (ST.fin ? '¡Listo! Encontré ' + ST.fin + ' tarjetas' : 'Leyendo tus apuntes…') + '</h2><p>' + esc(ST.fname || '') + '</p>' +
+    var h = top('', 'Leyendo en tu teléfono') + '<div class="nwc-sc nwc-c"><div class="nwc-read">' + ff('happy', 'nwc-big nwc-bob') + '<h2>' + (ST.fin ? '¡Listo! Encontré ' + ST.fin + ' tarjetas' : 'Leyendo tus apuntes…') + '</h2><p>' + esc(ST.fname || '') + '</p>' +
       '<div class="nwc-bar nwc-bigbar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="' + pct + '"><i style="width:' + pct + '%"></i></div><ol class="nwc-steps">';
     P.forEach(function (t, i) { var ok = i < p.paso, now = i === p.paso; h += '<li class="' + (ok ? 'is-ok' : now ? 'is-now' : '') + '"><span>' + (ok ? '✓' : '') + '</span>' + t + (i === 0 && p.de ? '<em>' + p.pag + ' de ' + p.de + ' págs.</em>' : '') + '</li>'; });
-    h += '</ol><p class="nwc-mute">Tus apuntes no salen de tu celu.</p></div></div>';
+    h += '</ol><p class="nwc-mute">Tus apuntes no salen de tu teléfono.</p></div></div>';
     return h;
   }
 
-  /* ---------- Revisá y completá ---------- */
+  /* ---------- Revisa y completa ---------- */
   function vRev() {
     var d = ST.doc, tab = ST.tab || 'cards', T = d.temas, tot = 0;
     ST.dseq = ST.dseq || 0; T.forEach(function (t) { t.cards.forEach(function (k) { if (!k.id) k.id = 'd' + (++ST.dseq); }); });
     T.forEach(function (t) { tot += t.cards.length; });
     var nq = T.reduce(function (s, t) { return s + (t.preguntas || []).length; }, 0);
-    var h = top(ST.edit ? 'close' : 'sumar', ST.edit ? '' : 'Paso final') + '<div class="nwc-sc"><div class="nwc-hero">' + ff('proud') + '<div><h2>' + (ST.edit ? 'Revisá y completá' : 'Esto es lo que encontré') + '</h2><p>' + (ST.edit ? esc(d.n) : 'Completá las que quedaron a medias, corregí o sumá lo que quieras.') + '</p></div></div>';
-    if (!tot && !ST.edit) h += '<div class="nwc-empty">' + ff('sad') + '<p>No encontré tarjetas en esto. Probá escribirlas como «palabra: significado», o armalas una por una.</p><button type="button" class="nwc-btn nwc-alt" data-nwc="way" data-w="escribir" data-go="1">Escribir tarjetas</button></div>';
+    var h = top(ST.edit ? 'close' : 'sumar', ST.edit ? '' : 'Paso final') + '<div class="nwc-sc"><div class="nwc-hero">' + ff('proud') + '<div><h2>' + (ST.edit ? 'Revisa y completa' : 'Esto es lo que encontré') + '</h2><p>' + (ST.edit ? esc(d.n) : 'Completa las que quedaron a medias, corrige o suma lo que quieras.') + '</p></div></div>';
+    if (!tot && !ST.edit) h += '<div class="nwc-empty">' + ff('sad') + '<p>No encontré tarjetas en esto. Prueba escribirlas como «palabra: significado», o ármalas una por una.</p><button type="button" class="nwc-btn nwc-alt" data-nwc="way" data-w="escribir" data-go="1">Escribir tarjetas</button></div>';
     h += '<div class="nwc-tabs" role="tablist">' + [['temas', 'Temas', T.length], ['cards', 'Tarjetas', tot], ['preg', 'Preguntas', nq]].map(function (x) { return '<button type="button" role="tab" aria-selected="' + (tab === x[0]) + '" data-nwc="tab" data-t="' + x[0] + '"><b>' + x[2] + '</b>' + x[1] + '</button>'; }).join('') + '</div>';
     if (tab === 'temas') {
       h += '<p class="nwc-mute">Cada tema es una unidad del camino.</p>' + T.map(function (t, i) {
@@ -225,9 +225,9 @@
       if (t) {
         t.cards.forEach(function (k, ki) {
           var ed = ST.ed === k.id, bad = !k.b || k.revisar;
-          h += '<div class="nwc-card' + (bad ? ' is-warn' : '') + (ed ? ' is-ed' : '') + '">' + (bad && !ed ? '<em class="nwc-flag">' + (!k.b ? 'Falta lo que significa: completala' : 'Revisá esta: quedó muy larga') + '</em>' : '');
+          h += '<div class="nwc-card' + (bad ? ' is-warn' : '') + (ed ? ' is-ed' : '') + '">' + (bad && !ed ? '<em class="nwc-flag">' + (!k.b ? 'Falta lo que significa: complétala' : 'Revisa esta: quedó muy larga') + '</em>' : '');
           if (ed) h += '<label class="nwc-lab" for="nwc-cf">Frente</label><input id="nwc-cf" class="nwc-in" data-f="cf" data-i="' + ki + '" value="' + esc(k.f) + '" autofocus><label class="nwc-lab" for="nwc-cb">Dorso</label><input id="nwc-cb" class="nwc-in" data-f="cb" data-i="' + ki + '" value="' + esc(k.b) + '"><label class="nwc-lab" for="nwc-cx">Detalle (opcional)</label><input id="nwc-cx" class="nwc-in" data-f="cx" data-i="' + ki + '" value="' + esc(k.x || '') + '">';
-          else h += '<b>' + esc(k.f || '(sin frente)') + '</b><span>' + esc(k.b || 'Tocá Editar para completarla') + '</span>' + (k.x ? '<small>' + esc(k.x) + '</small>' : '');
+          else h += '<b>' + esc(k.f || '(sin frente)') + '</b><span>' + esc(k.b || 'Toca Editar para completarla') + '</span>' + (k.x ? '<small>' + esc(k.x) + '</small>' : '');
           h += '<div class="nwc-ca"><button type="button" class="nwc-sm" data-nwc="ed" data-k="' + k.id + '">' + (ed ? 'Listo' : 'Editar') + '</button><button type="button" class="nwc-sm nwc-no" data-nwc="delk" data-i="' + ki + '">Borrar</button></div></div>';
         });
         h += '<button type="button" class="nwc-btn nwc-alt" data-nwc="addk">' + I.plus + 'Agregar una tarjeta</button>';
@@ -249,8 +249,8 @@
     }
     var lang = c.lang || { f: 'es', b: 'es' };
     var h = top('', '') + '<div class="nwc-sc nwc-c"><div class="nwc-ebar"><div class="nwc-bar"><i style="width:' + Math.round(e.i / e.q.length * 100) + '%"></i></div><span>' + (e.i + 1) + '/' + e.q.length + '</span></div><p class="nwc-cap" style="color:' + esc(c.col) + '">' + esc(c.n) + ' · ' + esc(ST.ln) + '</p>' +
-      '<button type="button" class="nwc-flash' + (e.v ? ' is-v' : '') + '" data-nwc="flip" aria-label="' + (e.v ? 'Tarjeta dada vuelta' : 'Tocá para ver lo que significa') + '"><b lang="' + lang.f + '">' + esc(k.f) + '</b>' +
-      (e.v ? '<span lang="' + lang.b + '">' + esc(k.b) + '</span>' + (k.x ? '<small>' + esc(k.x) + '</small>' : '') : '<small>Tocá para ver lo que significa</small>') + '</button>' +
+      '<button type="button" class="nwc-flash' + (e.v ? ' is-v' : '') + '" data-nwc="flip" aria-label="' + (e.v ? 'Tarjeta dada vuelta' : 'Toca para ver lo que significa') + '"><b lang="' + lang.f + '">' + esc(k.f) + '</b>' +
+      (e.v ? '<span lang="' + lang.b + '">' + esc(k.b) + '</span>' + (k.x ? '<small>' + esc(k.x) + '</small>' : '') : '<small>Toca para ver lo que significa</small>') + '</button>' +
       '<button type="button" class="nwc-sm nwc-vol" data-nwc="voz" aria-label="Escuchar">' + I.vol + 'Escuchar</button></div>';
     h += '<div class="nwc-ft">' + (e.v ? '<div class="nwc-two"><button type="button" class="nwc-btn nwc-alt" data-nwc="ans" data-ok="0">Todavía no</button><button type="button" class="nwc-btn nwc-go" data-nwc="ans" data-ok="1">¡La sé!</button></div>' : '<button type="button" class="nwc-btn" data-nwc="flip">Ver lo que significa</button>') + '</div>';
     return h;
@@ -284,26 +284,26 @@
       });
     }
     if (w === 'pdf') {
-      if (!ST.file) { ST.err = 'Elegí un PDF primero.'; return render(); }
+      if (!ST.file) { ST.err = 'Elige un PDF primero.'; return render(); }
       var f = ST.file; ST.v = 'ley'; ST.fname = f.name; ST.prog = { paso: 0, pag: 0, de: 0 }; ST.fin = 0; render();
       cargar('nw-cpdf', 'cuaderno-pdf.js').then(function () {
         return NW_PDF.lineas(f, { alAvanzar: function (p, de) { ST.prog = { paso: 0, pag: p, de: de }; if (ST.v === 'ley') render(); } });
       }).then(function (pags) { return seguir(pags, 'pdf', f.name.replace(/\.pdf$/i, '')); }).catch(function (e) {
         var c = e && e.code;
         ST.v = 'sumar';
-        ST.err = c === 'largo' ? 'Ese PDF tiene ' + e.pags + ' páginas: el máximo es 30. Subilo por partes.' : c === 'grande' ? 'Ese PDF pesa más de 10 MB. Probá con uno más liviano o por partes.' :
-          c === 'imagen' ? 'Ese PDF es un escaneo (fotos de páginas): todavía no puedo leer letras de fotos. Muy pronto. Mientras, pegá el texto o escribí las tarjetas.' :
-          c === 'file' ? 'Abriendo la app desde un archivo de la compu no puedo leer PDF. Entrá desde la web.' : 'No pude abrir ese PDF. Probá con otro o pegá el texto.';
+        ST.err = c === 'largo' ? 'Ese PDF tiene ' + e.pags + ' páginas: el máximo es 30. Súbelo por partes.' : c === 'grande' ? 'Ese PDF pesa más de 10 MB. Prueba con uno más liviano o por partes.' :
+          c === 'imagen' ? 'Ese PDF es un escaneo (fotos de páginas): todavía no puedo leer letras de fotos. Muy pronto. Mientras, pega el texto o escribe las tarjetas.' :
+          c === 'file' ? 'Abriendo la app desde un archivo de la computadora no puedo leer PDF. Entra desde la web.' : 'No pude abrir ese PDF. Prueba con otro o pega el texto.';
         render();
       });
       return;
     }
     var pags = null, fname = '';
-    if (w === 'texto') { if (!(ST.txt || '').trim()) { ST.err = 'Pegá o escribí algo primero.'; return render(); } }
-    if (w === 'lista') { if (!(ST.tab || '').trim()) { ST.err = 'Pegá las dos columnas primero.'; return render(); } }
+    if (w === 'texto') { if (!(ST.txt || '').trim()) { ST.err = 'Pega o escribe algo primero.'; return render(); } }
+    if (w === 'lista') { if (!(ST.tab || '').trim()) { ST.err = 'Pega las dos columnas primero.'; return render(); } }
     if (w === 'escribir') {
       var rows = (ST.rows || []).filter(function (r) { return r.f.trim() || r.b.trim(); });
-      if (!rows.length) { ST.err = 'Escribí al menos una tarjeta.'; return render(); }
+      if (!rows.length) { ST.err = 'Escribe al menos una tarjeta.'; return render(); }
       ST.src = 'escribir';
       ST.doc = { n: nombre || 'Mis tarjetas', col: ST.col || C.COLS[0], lang: { f: 'es', b: 'es' }, titulo: '', temas: [{ n: nombre || 'Mis tarjetas', cards: rows.map(function (r) { return { f: r.f.trim(), b: r.b.trim(), x: '' }; }), frases: [], pasos: [], grupos: [], preguntas: [], huecos: [] }] };
       cargar('nw-clec', 'cuaderno-lector.js').then(function () { var t = ST.doc.temas[0].cards; ST.doc.lang = { f: NW_LECTOR.lang(t.map(function (k) { return k.f; }).join(' ')) || 'es', b: NW_LECTOR.lang(t.map(function (k) { return k.b; }).join(' ')) || 'es' }; }).catch(function () {});
@@ -313,7 +313,7 @@
     cargar('nw-clec', 'cuaderno-lector.js').then(function () {
       pags = w === 'lista' ? NW_LECTOR.desdePlanilla(ST.tab) : NW_LECTOR.desdeTexto(ST.txt);
       return seguir(pags, w === 'lista' ? 'lista' : 'texto', fname);
-    }).catch(function () { ST.v = 'sumar'; ST.err = 'Algo falló al leer. Probá de nuevo.'; render(); });
+    }).catch(function () { ST.v = 'sumar'; ST.err = 'Algo falló al leer. Prueba de nuevo.'; render(); });
   }
   function listo() {
     var d = ST.doc;
@@ -326,7 +326,7 @@
       if (ST.edit) { var c = C.get(ST.id); c.temas = d.temas; c.n = d.n; C.guardar(c); id = c.id; aviso('Guardado'); }
       else if (ST.dest === 'sumar' && ST.id) { C.sumar(ST.id, d); id = ST.id; aviso('Sumado a «' + C.get(id).n + '»'); }
       else { var nc = C.nuevo({ n: d.n, col: d.col, src: ST.src || 'texto', lang: d.lang, titulo: d.titulo, temas: d.temas }); id = nc.id; aviso('¡Tu cuaderno está listo!'); }
-    } catch (e) { if (e.code === 'lleno') aviso('Llegaste a ' + C.MAX + ' cuadernos. Borrá uno para sumar otro.'); return; }
+    } catch (e) { if (e.code === 'lleno') aviso('Llegaste a ' + C.MAX + ' cuadernos. Borra uno para sumar otro.'); return; }
     C.setActive(id); cerrar();
     try { if (window.v34Go && nav() !== 'aprender') v34Go('aprender'); } catch (e) {}
     repintar(); setTimeout(function () { var p = $('nwc-path'); if (p) p.scrollIntoView({ block: 'start', behavior: 'smooth' }); }, 120);
@@ -335,7 +335,7 @@
     var c = C.get(C.active()); if (!c) return;
     var ls = C.lecciones(c), l = ls.filter(function (x) { return x.id === lid; })[0]; if (!l) return;
     var cur = ls.filter(function (x) { return !x.hecha; })[0];
-    if (!l.hecha && cur && cur.id !== l.id) { aviso('Primero completá «' + cur.n + '».'); return; }
+    if (!l.hecha && cur && cur.id !== l.id) { aviso('Primero completa «' + cur.n + '».'); return; }
     var all = {}; c.temas.forEach(function (t) { t.cards.forEach(function (k) { all[k.id] = k; }); });
     var q = l.cards.map(function (id) { return all[id]; }).filter(Boolean);
     var nx = ls[ls.indexOf(l) + 1];
@@ -363,12 +363,12 @@
     if (rec) { try { rec.stop(); } catch (e) {} rec = null; return; }
     try {
       rec = new SR(); rec.lang = navigator.language || 'es-AR'; rec.interimResults = false; rec.maxAlternatives = 1;
-      b.classList.add('is-on'); b.setAttribute('aria-label', 'Escuchando… tocá para parar');
+      b.classList.add('is-on'); b.setAttribute('aria-label', 'Escuchando… toca para parar');
       rec.onresult = function (ev) { var t = ev.results[0][0].transcript || ''; ST.rows[i][k] = (ST.rows[i][k] ? ST.rows[i][k] + ' ' : '') + t; ST._keep = true; render(); };
       rec.onend = function () { rec = null; var m = OV && OV.querySelector('.nwc-mic.is-on'); if (m) m.classList.remove('is-on'); };
-      rec.onerror = function () { aviso('No pude escucharte. Revisá el permiso del micrófono.'); };
+      rec.onerror = function () { aviso('No pude escucharte. Revisa el permiso del micrófono.'); };
       rec.start();
-    } catch (e) { rec = null; aviso('Tu navegador no deja dictar acá.'); }
+    } catch (e) { rec = null; aviso('Tu navegador no deja dictar aquí.'); }
   }
 
   function clic(ev) {
@@ -384,7 +384,7 @@
       case 'borrar': C.borrar(b.dataset.id); repintar(); aviso('Cuaderno borrado'); irSel(); return;
       case 'sumar':
         var sid = b.dataset.id || (b.dataset.new ? '' : (C.active() !== 'a1' ? C.active() : ''));
-        if (!sid && !C.libre()) { aviso('Llegaste a ' + C.MAX + ' cuadernos. Borrá uno para sumar otro.'); return; }
+        if (!sid && !C.libre()) { aviso('Llegaste a ' + C.MAX + ' cuadernos. Borra uno para sumar otro.'); return; }
         if (ST.v === 'rev' && !ST.edit) { ST.v = 'sumar'; render(); return; }
         abrir('sumar', { dest: sid ? 'sumar' : 'nuevo', id: sid, way: 'pdf', col: C.COLS[C.list().length % C.COLS.length] }); return;
       case 'edit': var eid = b.dataset.id || C.active(), ce = C.get(eid); if (!ce) return; abrir('rev', { edit: 1, id: eid, doc: clone({ n: ce.n, col: ce.col, temas: ce.temas, lang: ce.lang }), tab: 'cards', tf: 0 }); return;

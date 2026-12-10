@@ -317,9 +317,9 @@
 
   /* ---------- misiones del día (mezclan estudio y Arenas) ---------- */
   var MIS = [
-    { k: 'est', n: 'Estudiá 10 minutos', d: 'En cualquier juego o lección', de: 10, p: { cofre: 1 } },
-    { k: 'gan', n: 'Ganá 2 duelos', d: 'Contra quien quieras', de: 2, p: { dia: 20 } },
-    { k: 'combo', n: 'Hacé un combo de 3', d: 'Encadená 3 hechizos seguidos', de: 3, p: { cofre: 1 } }
+    { k: 'est', n: 'Estudia 10 minutos', d: 'En cualquier juego o lección', de: 10, p: { cofre: 1 } },
+    { k: 'gan', n: 'Gana 2 duelos', d: 'Contra quien quieras', de: 2, p: { dia: 20 } },
+    { k: 'combo', n: 'Haz un combo de 3', d: 'Encadena 3 hechizos seguidos', de: 3, p: { cofre: 1 } }
   ];
   function misHoy() {
     cargar(); var d = hoy();

@@ -6,7 +6,7 @@
    - El ritmo de un cuaderno va en c.prog.r = {lv, run, calm, t}: viaja con el cuaderno a la nube (cuadernos/{uid}/c/..).
    - El de Alemán A1 va en localStorage 'a1:nw:ritmo' (entra en el guardado de siempre: es chiquito).
    Qué cambia con el ritmo (params): cuántas opciones (2–6), qué tan parecidas son las incorrectas, si a veces hay que
-   escribir la respuesta (solo en lo que ya dominás), cuándo aparece una pista, el tiempo de la Lluvia y cuántas tarjetas por ronda. */
+   escribir la respuesta (solo en lo que ya dominas), cuándo aparece una pista, el tiempo de la Lluvia y cuántas tarjetas por ronda. */
 (function () {
   'use strict';
   var C = window.NW_CUAD, KA = 'a1:nw:ritmo', timers = {};
@@ -144,11 +144,11 @@
   function explicar(cid) {
     var p = params(cid);
     return [
-      { t: 'Velocidad', v: p.calm ? 'Apagada: sin apuro' : 'Las cartas caen en ' + String(p.ll).replace('.', ',') + ' segundos', n: p.calm ? 0 : p.lv },
+      { t: 'Velocidad', v: p.calm ? 'Apagada: sin prisa' : 'Las cartas caen en ' + String(p.ll).replace('.', ',') + ' segundos', n: p.calm ? 0 : p.lv },
       { t: 'Opciones', v: p.op + ' para elegir', n: Math.max(1, p.op - 1) },
       { t: 'Opciones parecidas', v: p.pa < .2 ? 'No: bien distintas' : p.pa < .6 ? 'A veces, para que pienses' : 'Sí: muy parecidas', n: Math.round(p.pa * 5) },
-      { t: 'Escribir la respuesta', v: !p.es ? 'Todavía no: elegís' : 'A veces, en lo que ya dominás', n: Math.round(p.es * 5) + (p.es ? 1 : 0) },
-      { t: 'Pistas', v: p.pi === 1 ? 'En cuanto te equivocás' : p.pi === 2 ? 'Solo si te trabás' : 'Solo si te trabás mucho', n: 6 - p.pi * 2 + 1 }
+      { t: 'Escribir la respuesta', v: !p.es ? 'Todavía no: eliges' : 'A veces, en lo que ya dominas', n: Math.round(p.es * 5) + (p.es ? 1 : 0) },
+      { t: 'Pistas', v: p.pi === 1 ? 'En cuanto te equivocas' : p.pi === 2 ? 'Solo si te trabas' : 'Solo si te trabas mucho', n: 6 - p.pi * 2 + 1 }
     ].map(function (r) { r.n = Math.max(0, Math.min(5, r.n)); return r; });
   }
   /* Alemán A1: solo se mide (escucha las respuestas de sus juegos; no los cambia) */

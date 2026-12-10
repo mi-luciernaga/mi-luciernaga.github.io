@@ -4,7 +4,7 @@
    - 3 peleas más con experiencia en la Copa (hasta 2 veces por día).
    - Segunda oportunidad en la Copa del día (si te eliminaron, una vez por día).
    - Poción de luz para el Duelo.
-   - Cofre de hechizos (hasta 2 por día): trae un hechizo que no tenés.
+   - Cofre de hechizos (hasta 2 por día): trae un hechizo que no tienes.
    - Hechizos a elección: en el Grimorio.
    Se abre desde la portada de las Arenas y desde la Copa del Tocón.
    ===================================================================== */
@@ -12,7 +12,7 @@ const Tienda = (() => {
   let desde = 'menu', ocupado = false;
   const scr = document.createElement('div'); scr.id = 'sTienda'; scr.className = 'scr pg';
   scr.innerHTML = `<div class="hd"><button type="button" class="back glass" id="tiAtras" aria-label="Volver"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><h1 style="font-size:26px">Tienda de la Arena</h1><span class="saldo glass" id="tiSaldo">◆ 0</span></div>
-<p class="hint" style="margin:-2px 0 0">Todo se paga con ◆, los puntos que ganás estudiando y peleando. Tocá el precio y después confirmá: nunca se cobra sin querer.</p>
+<p class="hint" style="margin:-2px 0 0">Todo se paga con ◆, los puntos que ganas estudiando y peleando. Toca el precio y después confirma: nunca se cobra sin querer.</p>
 <div id="tiList" style="display:flex;flex-direction:column;gap:12px"></div>`;
   PH.appendChild(scr);
 
@@ -43,14 +43,14 @@ const Tienda = (() => {
       const pq = ti.peleas, falta = pq.p > saldo;
       L.push(item({ k: 'peleas', ic: 'peleas', q: 4, ec: '#FFE7B0', n: pq.n + ' peleas más', d: 'Suman experiencia hoy, aunque ya hayas usado las del día.', est: 'Hoy: ' + pq.hoy + ' de ' + pq.de + (t.hoy ? ' · te quedan ' + t.hoy.quedan + ' peleas con experiencia' : ''), p: pq.p, no: pq.hoy >= pq.de ? 'Mañana hay más' : falta ? 'Te faltan ◆ ' + (pq.p - saldo) : '' }));
       const rv = ti.revancha;
-      L.push(item({ k: 'revancha', ic: 'revancha', q: 6, ec: '#FFD45A', n: 'Segunda oportunidad', d: 'Si te eliminaron de la Copa del día, volvés y seguís desde la ronda en la que quedaste.', est: rv.hoy ? 'Ya la usaste hoy' : rv.puede ? 'Te eliminaron hoy: podés volver' : 'Se usa solo si te eliminan', p: rv.p, no: rv.hoy ? 'Mañana de nuevo' : !rv.puede ? 'No hace falta' : rv.p > saldo ? 'Te faltan ◆ ' + (rv.p - saldo) : '' }));
+      L.push(item({ k: 'revancha', ic: 'revancha', q: 6, ec: '#FFD45A', n: 'Segunda oportunidad', d: 'Si te eliminaron de la Copa del día, vuelves y sigues desde la ronda en la que quedaste.', est: rv.hoy ? 'Ya la usaste hoy' : rv.puede ? 'Te eliminaron hoy: puedes volver' : 'Se usa solo si te eliminan', p: rv.p, no: rv.hoy ? 'Mañana de nuevo' : !rv.puede ? 'No hace falta' : rv.p > saldo ? 'Te faltan ◆ ' + (rv.p - saldo) : '' }));
     }
     L.push(sec('Para el Duelo'));
-    if (c) L.push(item({ k: 'pocion', ic: 'pocion', q: 3, ec: '#7BE3A6', n: 'Poción de luz', d: 'Te cura 35 de vida en medio de un duelo (hasta 2 por duelo).', est: 'Tenés ' + c.poc, p: c.pocP, no: c.pocP > saldo ? 'Te faltan ◆ ' + (c.pocP - saldo) : '' }));
+    if (c) L.push(item({ k: 'pocion', ic: 'pocion', q: 3, ec: '#7BE3A6', n: 'Poción de luz', d: 'Te cura 35 de vida en medio de un duelo (hasta 2 por duelo).', est: 'Tienes ' + c.poc, p: c.pocP, no: c.pocP > saldo ? 'Te faltan ◆ ' + (c.pocP - saldo) : '' }));
     L.push(sec('Hechizos'));
-    if (c) L.push(item({ k: 'cofre', ic: 'cofre', q: 5, ec: '#B48BFF', n: 'Cofre de hechizos', d: 'Trae un hechizo que no tenés: los raros salen menos. A veces trae una poción de regalo.', est: 'Hoy: ' + c.hoy + ' de ' + c.de, p: c.p, no: c.hoy >= c.de ? 'Mañana hay más' : c.p > saldo ? 'Te faltan ◆ ' + (c.p - saldo) : '' }));
-    L.push(item({ k: 'grim', ic: 'grim', q: 6, ec: '#FFD45A', n: 'Elegir un hechizo', d: 'En el Grimorio ves los 50 y comprás el que quieras.', link: 1 }));
-    if (!t && !c) L.push('<p class="vacio">No se pudo cargar la tienda. Probá de nuevo en un rato.</p>');
+    if (c) L.push(item({ k: 'cofre', ic: 'cofre', q: 5, ec: '#B48BFF', n: 'Cofre de hechizos', d: 'Trae un hechizo que no tienes: los raros salen menos. A veces trae una poción de regalo.', est: 'Hoy: ' + c.hoy + ' de ' + c.de, p: c.p, no: c.hoy >= c.de ? 'Mañana hay más' : c.p > saldo ? 'Te faltan ◆ ' + (c.p - saldo) : '' }));
+    L.push(item({ k: 'grim', ic: 'grim', q: 6, ec: '#FFD45A', n: 'Elegir un hechizo', d: 'En el Grimorio ves los 50 y compras el que quieras.', link: 1 }));
+    if (!t && !c) L.push('<p class="vacio">No se pudo cargar la tienda. Prueba de nuevo en un rato.</p>');
     $('tiList').innerHTML = L.join('');
   }
   async function comprar(k, b) {
@@ -73,7 +73,7 @@ const Tienda = (() => {
     ocupado = false;
     if (k === 'cofre' && r && !r.no) { vib([20, 30, 60]); Cofre.abrirCon(r); await refrescar(); pintar(); return; }
     if (r && r.ok) {
-      vib(30); toast({ peleas: '¡3 peleas más para hoy!', revancha: '¡Volvés a la Copa del día!', pocion: '¡Una poción más! Tenés ' + r.poc }[k] || '¡Listo!');
+      vib(30); toast({ peleas: '¡3 peleas más para hoy!', revancha: '¡Vuelves a la Copa del día!', pocion: '¡Una poción más! Tienes ' + r.poc }[k] || '¡Listo!');
       await refrescar(); pintar(); return;
     }
     b.disabled = false; delete b.dataset.ok; b.classList.remove('seg'); b.textContent = '◆ ' + b.dataset.p;

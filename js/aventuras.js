@@ -18,45 +18,45 @@
   /* ---------- los mundos (plantillas escritas a mano) ---------- */
   var M = [
     { id: 'faroles', n: 'El pueblo de los faroles', s1: '#1B1440', s2: '#3A2A5A', luz: '#FFCB3D', ay: 'un farolero', obj: 'un farol', deco: 'casas',
-      intro: 'El pueblo se quedó a oscuras. Cada tema que repasás vuelve a encender un barrio.',
+      intro: 'El pueblo se quedó a oscuras. Cada tema que repasas vuelve a encender un barrio.',
       L: ['La entrada del pueblo', 'La plaza del reloj', 'El taller del farolero', 'El puente de piedra', 'La fábrica sin luz', 'El mercado nocturno'],
       g: 'El guardián de la torre', gi: 'En lo alto de la torre espera {g}. Solo deja pasar a quien se acuerda de todo el pueblo.', win: '¡Se prendieron las luces de {l}!' },
     { id: 'bosque', n: 'El bosque que susurra', s1: '#0C2A22', s2: '#1E4A3A', luz: '#5AD594', ay: 'una ardilla curiosa', obj: 'un hongo de luz', deco: 'arboles',
       intro: 'Los árboles cuentan secretos, pero solo a quien los escucha. Cada tema es un rincón del bosque.',
       L: ['El claro de los hongos', 'El arroyo cantor', 'El roble anciano', 'La cueva de las raíces', 'El puente de lianas', 'La laguna escondida'],
-      g: 'El búho del bosque', gi: '{g} mira desde la rama más alta: «¿Te acordás de todo lo que te contaron los árboles?».', win: 'El bosque de {l} vuelve a susurrar.' },
+      g: 'El búho del bosque', gi: '{g} mira desde la rama más alta: «¿Te acuerdas de todo lo que te contaron los árboles?».', win: 'El bosque de {l} vuelve a susurrar.' },
     { id: 'mar', n: 'La isla de las mareas', s1: '#0A1E3A', s2: '#1E4A7A', luz: '#6CCBFF', ay: 'un cangrejo charlatán', obj: 'un caracol brillante', deco: 'olas',
       intro: 'La marea se llevó los caminos de la isla. Cada respuesta los hace aparecer de nuevo.',
       L: ['El muelle', 'La playa de caracoles', 'El faro viejo', 'La cueva del eco', 'El barco hundido', 'El arrecife'],
-      g: 'La tortuga sabia', gi: '{g} sale del agua despacito: «Antes de dejarte ver la cima, contame lo que aprendiste».', win: 'La marea bajó y apareció el camino de {l}.' },
+      g: 'La tortuga sabia', gi: '{g} sale del agua despacito: «Antes de dejarte ver la cima, cuéntame lo que aprendiste».', win: 'La marea bajó y apareció el camino de {l}.' },
     { id: 'nubes', n: 'El castillo en las nubes', s1: '#2A2A6E', s2: '#7A5AAA', luz: '#FF85B4', ay: 'un pájaro del viento', obj: 'una nube dormida', deco: 'nubes',
       intro: 'El castillo flota tan alto que solo se llega saltando de nube en nube. Cada tema es un escalón.',
       L: ['La escalera de nubes', 'El jardín flotante', 'La sala de los vientos', 'La biblioteca del cielo', 'El puente de arcoíris', 'La torre de la brújula'],
-      g: 'La reina de los vientos', gi: '{g} te espera en el salón del trono: «Mostrame que las nubes no te marearon».', win: 'Las nubes de {l} quedaron firmes como piedra.' },
+      g: 'La reina de los vientos', gi: '{g} te espera en el salón del trono: «Muéstrame que las nubes no te marearon».', win: 'Las nubes de {l} quedaron firmes como piedra.' },
     { id: 'relojes', n: 'La ciudad de los relojes', s1: '#2A1A10', s2: '#5A3A24', luz: '#FFB86A', ay: 'un engranaje parlante', obj: 'un engranaje', deco: 'engranajes',
       intro: 'Debajo de la tierra hay una ciudad donde todos los relojes se pararon. Cada tema los pone en marcha.',
       L: ['La estación de engranajes', 'El túnel de cristal', 'El taller del relojero', 'La plaza de las campanas', 'El laberinto de péndulos', 'La fuente del tiempo'],
-      g: 'El relojero mayor', gi: '{g} ajusta su lupa: «Un buen reloj no olvida ningún segundo. ¿Y vos?».', win: 'Tic, tac: los relojes de {l} volvieron a andar.' },
+      g: 'El relojero mayor', gi: '{g} ajusta su lupa: «Un buen reloj no olvida ningún segundo. ¿Y tú?».', win: 'Tic, tac: los relojes de {l} volvieron a andar.' },
     { id: 'desierto', n: 'El desierto de las estrellas', s1: '#120A2A', s2: '#6A3A3A', luz: '#FFE07A', ay: 'un camello curioso', obj: 'una estrella caída', deco: 'dunas',
       intro: 'Las estrellas del desierto se cayeron a la arena. Cada tema devuelve algunas al cielo.',
       L: ['El oasis', 'Las dunas cantoras', 'El campamento', 'El templo de arena', 'El cañón rojo', 'El observatorio'],
-      g: 'La esfinge de la noche', gi: '{g} abre un ojo: «Respondé mis preguntas y te abro la puerta de las estrellas».', win: 'Las estrellas de {l} volvieron al cielo.' },
+      g: 'La esfinge de la noche', gi: '{g} abre un ojo: «Responde mis preguntas y te abro la puerta de las estrellas».', win: 'Las estrellas de {l} volvieron al cielo.' },
     { id: 'puerto', n: 'El puerto de los barcos de papel', s1: '#14263A', s2: '#3A5A6E', luz: '#F4EBD8', ay: 'una gaviota de papel', obj: 'un barquito de papel', deco: 'barcos',
       intro: 'En este puerto todo es de papel, y cada respuesta es un pliegue que lo hace más fuerte.',
       L: ['El muelle de papel', 'La tienda de mapas', 'El barco del capitán', 'La isla de los libros', 'El remolino', 'La bahía de las cartas'],
       g: 'El capitán de papel', gi: '{g} despliega su mapa: «Solo navega conmigo quien conoce todas las islas».', win: 'Los barquitos de {l} ya pueden navegar.' },
     { id: 'montana', n: 'La montaña del eco', s1: '#14243A', s2: '#4A6A8A', luz: '#B79BFF', ay: 'una cabra montañesa', obj: 'un cristal', deco: 'picos',
-      intro: 'En esta montaña, todo lo que decís vuelve como un eco. Cada tema te acerca a la cumbre.',
+      intro: 'En esta montaña, todo lo que dices vuelve como un eco. Cada tema te acerca a la cumbre.',
       L: ['El pie de la montaña', 'El puente colgante', 'El refugio', 'El lago helado', 'La cueva de cristales', 'El paso del viento'],
-      g: 'El yeti del eco', gi: '{g} se asoma en la cumbre: «Si de verdad sabés, el eco te lo va a repetir».', win: 'El eco de {l} repite tus respuestas.' }
+      g: 'El yeti del eco', gi: '{g} se asoma en la cumbre: «Si de verdad sabes, el eco te lo va a repetir».', win: 'El eco de {l} repite tus respuestas.' }
   ];
   var BEATS = [
-    'En {l}, {ay} te frena: «Para seguir, respondé esto».',
+    'En {l}, {ay} te frena: «Para seguir, responde esto».',
     'Tu luciérnaga ilumina {obj} en {l} y aparece una pregunta.',
     'Alguien de {l} necesita ayuda con esto. ¿Le das una mano?',
     'Para despertar {obj}, hace falta la respuesta correcta.',
     'Un cartel de {l} se borró con el tiempo. ¿Qué decía?',
-    'Antes de dejarte pasar, {ay} quiere saber si te acordás de esto.',
+    'Antes de dejarte pasar, {ay} quiere saber si te acuerdas de esto.',
     'Un susurro recorre {l}: alguien hace una pregunta en voz baja.',
     'Falta una pieza para seguir el camino. ¿Cuál es?'
   ];
@@ -137,7 +137,7 @@
     var nc = X.nuevaRonda('ave'); if (!nc) return;
     var p = J().p, L = p.lv, nop = L <= 2 ? 3 : 4, n = boss ? 7 : L <= 1 ? 3 : L <= 2 ? 4 : 5;
     var Q = preguntas(c, boss ? null : ls[i].id, n, nop, p.pa, L);
-    if (Q.length < 2) return X.aviso('Este tema tiene pocas tarjetas para una misión. Sumá algunas más.');
+    if (Q.length < 2) return X.aviso('Este tema tiene pocas tarjetas para una misión. Suma algunas más.');
     var beats = R.mezclar(BEATS.slice());
     Q.forEach(function (x, j) { x.b = t(beats[j % beats.length], { l: boss ? 'la torre final' : ls[i].n, ay: m.ay, obj: m.obj }); });
     var r = J().r; J().v = 'ave'; r.modo = 'mision'; r.ls = ls; r.sel = i; r.boss = boss; r.q = Q; r.de = Q.length; r.lugar = boss ? m.g : ls[i].n; r.mundo = m.id;
@@ -169,8 +169,8 @@
   function opMision(i) {
     var r = J().r, x = r.q[r.i]; if (!x || x.hecha || x.fuera[i]) return;
     var bien = x.op[i] === x.a, primera = !x.int; x.int++;
-    if (bien) { x.hecha = 1; X.responder(x.k, primera, true); X.decir(primera ? ['¡Eso!', '¡Bien ahí!', '¡Brillás!'][r.i % 3] : '¡Ahora sí!', primera ? 'Se prendió una luz más.' : 'La luz se prendió igual. La guardo para tu repaso.', primera ? 'cheer' : 'proud'); }
-    else { x.fuera[i] = 1; J().r.err++; X.responder(x.k, false); X.decir('Tu luciérnaga lo intenta de nuevo', 'Esa no era. Probá con otra.', 'frustrated'); }
+    if (bien) { x.hecha = 1; X.responder(x.k, primera, true); X.decir(primera ? ['¡Eso!', '¡Muy bien!', '¡Brillas!'][r.i % 3] : '¡Ahora sí!', primera ? 'Se prendió una luz más.' : 'La luz se prendió igual. La guardo para tu repaso.', primera ? 'cheer' : 'proud'); }
+    else { x.fuera[i] = 1; J().r.err++; X.responder(x.k, false); X.decir('Tu luciérnaga lo intenta de nuevo', 'Esa no era. Prueba con otra.', 'frustrated'); }
     X.render();
   }
   function alTerminar(f) {
@@ -190,8 +190,8 @@
     var a = f.av; if (!a) return {};
     var m = MP[a.mundo] || M[0], l = a.lugar;
     if (!a.gano) return { t: '¡Casi!', s: 'Con 6 de cada 10 a la primera, la misión queda cumplida.', ft: '<button type="button" class="nwj-btn" data-nwj="a-rep">Intentar de nuevo</button>', otra: 'Volver al mapa', sinRep: true };
-    if (a.boss) return { t: '¡Venciste ' + m.g.replace(/^El /, 'al ').replace(/^La /, 'a la ') + '!', s: a.extra ? 'Te llevás +40 ◆' + (a.lam && window.NW_LAM ? ' y la lámina «' + NW_LAM.nombre(a.lam) + '»' : '') + '.' : 'Ya lo habías vencido: igual fue un gran repaso.',
-      arte: a.lam && window.NW_LAM ? '<span class="nw3-lamfin">' + NW_LAM.svg(a.lam, 'nw3-lamb') + '</span>' : null, top: '<p class="nwj-mute">Completaste ' + esc(m.n) + '. Podés cambiar de mundo y jugarlo con otra historia.</p>', otra: 'Volver al mapa', sinRep: true };
+    if (a.boss) return { t: '¡Venciste ' + m.g.replace(/^El /, 'al ').replace(/^La /, 'a la ') + '!', s: a.extra ? 'Te llevas +40 ◆' + (a.lam && window.NW_LAM ? ' y la lámina «' + NW_LAM.nombre(a.lam) + '»' : '') + '.' : 'Ya lo habías vencido: igual fue un gran repaso.',
+      arte: a.lam && window.NW_LAM ? '<span class="nw3-lamfin">' + NW_LAM.svg(a.lam, 'nw3-lamb') + '</span>' : null, top: '<p class="nwj-mute">Completaste ' + esc(m.n) + '. Puedes cambiar de mundo y jugarlo con otra historia.</p>', otra: 'Volver al mapa', sinRep: true };
     return { t: '¡Misión cumplida!', s: t(m.win, { l: l }), ft: a.sig != null ? '<button type="button" class="nwj-btn" data-nwj="a-next" data-i="' + a.sig + '">' + (a.sig >= (J().r.ls || []).length ? 'Ir al desafío final' : 'Siguiente misión') + '</button>' : '', otra: 'Volver al mapa', sinRep: true };
   }
   function v() { var r = J().r, c = cuad(); if (!c || !r) return ''; return r.modo === 'mapa' ? vMapa(r, c) : vMision(r, c); }

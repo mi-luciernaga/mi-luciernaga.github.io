@@ -1,10 +1,10 @@
-/* Mi Luciérnaga · Etapa D3 · «Decilo en voz alta» con tu cuaderno.  window.NW_CVOZ
+/* Mi Luciérnaga · Etapa D3 · «Dilo en voz alta» con tu cuaderno.  window.NW_CVOZ
    Reemplaza a «Voces y frases» cuando hay un cuaderno elegido (Alemán A1 no cambia). Tres modos:
-   - Explicar (cualquier materia): la luciérnaga dice un concepto y lo explicás con tus palabras; la app busca las palabras clave
-     de la tarjeta y te dice cuáles nombraste y cuáles faltaron. Si el navegador no reconoce la voz, lo podés escribir.
-   - Pronunciar (cuadernos de idiomas): escuchás, repetís y te marca qué palabras se entendieron.
-   - Modo oral: te grabás contando un tema entero y te escuchás. La grabación queda SOLO en este celu (IndexedDB), nadie más la ve.
-   El micrófono se usa solo mientras el botón está prendido. Nada de lo que decís sale del celu, salvo el reconocimiento de voz
+   - Explicar (cualquier materia): la luciérnaga dice un concepto y lo explicas con tus palabras; la app busca las palabras clave
+     de la tarjeta y te dice cuáles nombraste y cuáles faltaron. Si el navegador no reconoce la voz, lo puedes escribir.
+   - Pronunciar (cuadernos de idiomas): escuchas, repites y te marca qué palabras se entendieron.
+   - Modo oral: te grabas contando un tema entero y te escuchas. La grabación queda SOLO en este teléfono (IndexedDB), nadie más la ve.
+   El micrófono se usa solo mientras el botón está prendido. Nada de lo que dices sale del teléfono, salvo el reconocimiento de voz
    del navegador (en Chrome y Safari lo hace el servicio de voz del propio navegador). */
 (function () {
   'use strict';
@@ -41,7 +41,7 @@
     };
     r.onerror = function (e) { cb.error && cb.error(e.error || 'error'); };
     r.onend = function () {
-      if (REC === r && cb.continuo && cb.seguir && cb.seguir()) { try { r.start(); return; } catch (e) {} } /* Chrome corta solo a los ~60 s: sigo escuchando mientras grabás */
+      if (REC === r && cb.continuo && cb.seguir && cb.seguir()) { try { r.start(); return; } catch (e) {} } /* Chrome corta solo a los ~60 s: sigo escuchando mientras grabas */
       if (REC === r) REC = null; cb.fin && cb.fin(acum.replace(/\s+/g, ' ').trim());
     };
     try { r.start(); REC = r; } catch (e) { cb.error && cb.error('no'); return null; }
@@ -89,7 +89,7 @@
     if (tab === 'exp') {
       if (X.pocas(c, 1)) return;
       r.q = R.elegir(c, L <= 2 ? 4 : L <= 3 ? 5 : 6).map(function (k) { return { k: k, cl: claves(k), int: 0 }; }); r.de = r.q.length;
-      X.decir('Explicalo con tus palabras', SR ? 'Tocá el micrófono y contá qué es. Te digo qué palabras clave nombraste.' : 'Este navegador no reconoce la voz: escribilo y te digo qué palabras clave nombraste.', 'happy');
+      X.decir('Explícalo con tus palabras', SR ? 'Toca el micrófono y cuenta qué es. Te digo qué palabras clave nombraste.' : 'Este navegador no reconoce la voz: escríbelo y te digo qué palabras clave nombraste.', 'happy');
     } else if (tab === 'pro') {
       if (idioma(c)) {
         var l = lng(c), fr = [];
@@ -97,13 +97,13 @@
         var ks = R.elegir(c, 8).map(function (k) { return { id: k.id, t: k.f, sub: k.b, k: k }; });
         r.q = R.mezclar(fr).slice(0, 2).concat(ks).slice(0, L <= 2 ? 4 : 5).map(function (x) { return { k: x.k || { id: x.id, f: x.t, b: x.sub }, t: x.t, sub: x.sub, int: 0 }; });
         r.q = R.mezclar(r.q); r.de = r.q.length;
-        X.decir('Escuchá y repetí', SR ? 'Tocá ▶ para escuchar y después el micrófono para decirlo.' : 'Escuchalo y repetilo en voz alta. Este navegador no puede corregirte la pronunciación.', 'happy');
-      } else { r.q = []; r.de = 0; X.decir('Pronunciar es para cuadernos de idiomas', 'Con «' + c.n + '» probá Explicar o el Modo oral.', 'happy'); }
+        X.decir('Escucha y repite', SR ? 'Toca ▶ para escuchar y después el micrófono para decirlo.' : 'Escúchalo y repítelo en voz alta. Este navegador no puede corregirte la pronunciación.', 'happy');
+      } else { r.q = []; r.de = 0; X.decir('Pronunciar es para cuadernos de idiomas', 'Con «' + c.n + '» prueba Explicar o el Modo oral.', 'happy'); }
     } else {
       var temas = (c.temas || []).filter(function (t) { return R.todas(c, t.id).length; });
       r.temas = temas.map(function (t) { return { id: t.id, n: t.n }; }); r.tema = o.tema || (temas[0] && temas[0].id); r.de = 0; r.q = [];
       r.lista = null; leerLista(c.id);
-      X.decir('Contalo como si fuera un oral', 'Te dejo una ayudita con los conceptos del tema. La grabación queda solo en tu celu.', 'happy');
+      X.decir('Cuéntalo como si fuera un oral', 'Te dejo una ayudita con los conceptos del tema. La grabación queda solo en tu teléfono.', 'happy');
     }
     render();
   }
@@ -119,7 +119,7 @@
   }
   function v() {
     var r = J().r, c = cuad(); if (!c) return '';
-    var top = r.tab === 'oral' || !r.de ? '<div class="nwj-top"><button type="button" class="nwj-ib" data-nwj="salir" data-nw-close aria-label="Salir">' + I.x + '</button><span class="nwv-tt">Decilo en voz alta</span></div><div class="nwj-sc">'
+    var top = r.tab === 'oral' || !r.de ? '<div class="nwj-top"><button type="button" class="nwj-ib" data-nwj="salir" data-nw-close aria-label="Salir">' + I.x + '</button><span class="nwv-tt">Dilo en voz alta</span></div><div class="nwj-sc">'
       : X.topJ(Math.min(r.i, r.de), r.de) + '<div class="nwj-sc">';
     var h = top + tabs(r, c);
     if (r.tab === 'exp') h += vExp(r, c); else if (r.tab === 'pro') h += vPro(r, c); else h += vOral(r, c);
@@ -127,18 +127,18 @@
   }
   function vExp(r, c) {
     var x = r.q[r.i]; if (!x) return '</div>';
-    var l = lng(c), h = '<div class="nwv-say">' + X.ff('happy') + '<span><small>La luciérnaga dice:</small><b lang="' + l.f + '">' + esc(x.k.f) + '</b><small>' + (idioma(c) ? 'Decí qué significa, con tus palabras.' : 'Explicá con tus palabras qué es.') + '</small></span></div>';
+    var l = lng(c), h = '<div class="nwv-say">' + X.ff('happy') + '<span><small>La luciérnaga dice:</small><b lang="' + l.f + '">' + esc(x.k.f) + '</b><small>' + (idioma(c) ? 'Di qué significa, con tus palabras.' : 'Explica con tus palabras qué es.') + '</small></span></div>';
     if (!x.hecha) {
-      if (SR && !r.escribir) h += micBtn(r, 'Grabar tu explicación') + '<p class="nwv-st">' + (r.oyendo ? 'Te escucho… tocá de nuevo para terminar' : x.int ? 'Tocá para intentar otra vez' : 'Tocá y hablá') + '</p>' + (r.dicho ? '<p class="nwv-live">«' + esc(r.dicho) + '»</p>' : '') + (r.oyendo ? '' : '<button type="button" class="nwv-lnk" data-nwj="v-esc">' + IC.pen + 'Prefiero escribirlo</button>');
-      else h += '<form class="nwj-wr" data-nwj-f="v"><label class="nwj-sr" for="nwj-in">Tu explicación</label><textarea id="nwj-in" class="nwj-in nwv-ta" rows="3" lang="' + l.b + '" placeholder="Escribí con tus palabras qué es" autofocus>' + esc(r.dicho || '') + '</textarea></form>';
+      if (SR && !r.escribir) h += micBtn(r, 'Grabar tu explicación') + '<p class="nwv-st">' + (r.oyendo ? 'Te escucho… toca de nuevo para terminar' : x.int ? 'Toca para intentar otra vez' : 'Toca y habla') + '</p>' + (r.dicho ? '<p class="nwv-live">«' + esc(r.dicho) + '»</p>' : '') + (r.oyendo ? '' : '<button type="button" class="nwv-lnk" data-nwj="v-esc">' + IC.pen + 'Prefiero escribirlo</button>');
+      else h += '<form class="nwj-wr" data-nwj-f="v"><label class="nwj-sr" for="nwj-in">Tu explicación</label><textarea id="nwj-in" class="nwj-in nwv-ta" rows="3" lang="' + l.b + '" placeholder="Escribe con tus palabras qué es" autofocus>' + esc(r.dicho || '') + '</textarea></form>';
     } else {
       var n = x.cl.filter(function (cl) { return x.ok[cl.r]; }).length;
       h += '<div class="nwv-res"><small>' + (x.escrito ? 'Lo que escribiste:' : 'Lo que entendí:') + '</small><p lang="' + l.b + '">«' + marcar(x.dicho, x.cl) + '»</p><small>Palabras clave de tu tarjeta:</small><div class="nwv-keys">' +
         x.cl.map(function (cl) { return x.ok[cl.r] ? '<span class="is-ok">✓ ' + esc(cl.t) + '</span>' : '<span class="is-no">Te faltó: ' + esc(cl.t) + '</span>'; }).join('') + '</div>' +
-        '<b>' + (n === x.cl.length ? '¡Completa! Nombraste todo.' : x.bien ? '¡Muy bien! ' + n + ' de ' + x.cl.length + '.' : n + ' de ' + x.cl.length + '. Sumá lo que faltó y queda completa.') + '</b>' +
+        '<b>' + (n === x.cl.length ? '¡Completa! Nombraste todo.' : x.bien ? '¡Muy bien! ' + n + ' de ' + x.cl.length + '.' : n + ' de ' + x.cl.length + '. Suma lo que faltó y queda completa.') + '</b>' +
         (x.ver ? '<p class="nwv-card"><b>Tu tarjeta:</b> ' + esc(x.k.b) + (x.k.x ? ' · ' + esc(x.k.x) : '') + '</p>' : '') + '</div>';
     }
-    h += X.msgJ() + '<p class="nwj-mute">Nadie más escucha ni ve lo que decís. El micrófono se usa solo mientras está prendido el botón.</p></div><div class="nwj-ft">';
+    h += X.msgJ() + '<p class="nwj-mute">Nadie más escucha ni ve lo que dices. El micrófono se usa solo mientras está prendido el botón.</p></div><div class="nwj-ft">';
     if (x.hecha) h += '<div class="nwj-two"><button type="button" class="nwj-btn nwj-alt" data-nwj="v-otra">Otra vez</button><button type="button" class="nwj-btn" data-nwj="v-sig" autofocus>' + (r.i + 1 >= r.de ? 'Ver cómo me fue' : 'Siguiente') + '</button></div>' + (x.ver ? '' : '<button type="button" class="nwj-btn nwj-alt" data-nwj="v-ver">Ver la tarjeta</button>');
     else if (!SR || r.escribir) h += '<button type="button" class="nwj-btn" data-nwj="v-rev">Revisar</button>' + (SR ? '<button type="button" class="nwj-btn nwj-alt" data-nwj="v-voz">Mejor lo digo en voz alta</button>' : '');
     else h += '<button type="button" class="nwj-btn nwj-alt" data-nwj="v-salto">No me la sé: ver la tarjeta</button>';
@@ -146,15 +146,15 @@
   }
   function vPro(r, c) {
     var l = lng(c);
-    if (!idioma(c)) return '<div class="nwv-empty">' + X.ff('happy', 'nwj-big') + '<p>Pronunciar es para cuadernos de idiomas (por ejemplo, alemán con traducción al español).</p><p class="nwj-mute">Con «' + esc(c.n) + '» probá <b>Explicar</b> o el <b>Modo oral</b>. Las Voces de Alemán A1 siguen como siempre.</p></div></div>';
+    if (!idioma(c)) return '<div class="nwv-empty">' + X.ff('happy', 'nwj-big') + '<p>Pronunciar es para cuadernos de idiomas (por ejemplo, alemán con traducción al español).</p><p class="nwj-mute">Con «' + esc(c.n) + '» prueba <b>Explicar</b> o el <b>Modo oral</b>. Las Voces de Alemán A1 siguen como siempre.</p></div></div>';
     var x = r.q[r.i]; if (!x) return '</div>';
-    var h = '<div class="nwv-pro"><small>Escuchá y repetí</small><b lang="' + l.f + '">' + (x.hecha && x.pal ? x.pal.map(function (p) { return '<span class="' + (p.ok ? 'is-ok' : 'is-no') + '">' + esc(p.t) + '</span>'; }).join(' ') : esc(x.t)) + '</b>' + (x.sub ? '<span lang="' + l.b + '">' + esc(x.sub) + '</span>' : '') +
+    var h = '<div class="nwv-pro"><small>Escucha y repite</small><b lang="' + l.f + '">' + (x.hecha && x.pal ? x.pal.map(function (p) { return '<span class="' + (p.ok ? 'is-ok' : 'is-no') + '">' + esc(p.t) + '</span>'; }).join(' ') : esc(x.t)) + '</b>' + (x.sub ? '<span lang="' + l.b + '">' + esc(x.sub) + '</span>' : '') +
       (hayVoz ? '<div class="nw3-eb"><button type="button" class="nwj-sm" data-nwj="v-oir">' + IC.play + 'Escuchar</button><button type="button" class="nwj-sm" data-nwj="v-oir" data-lento="1">Más lento</button></div>' : '') + '</div>';
     if (!x.hecha) {
-      if (SR) h += micBtn(r, 'Grabar') + '<p class="nwv-st">' + (r.oyendo ? 'Te escucho…' : x.int ? 'Probá otra vez' : 'Tocá y decilo') + '</p>' + (r.dicho ? '<p class="nwv-live" lang="' + l.f + '">«' + esc(r.dicho) + '»</p>' : '');
-      else h += '<p class="nwj-mute nwv-st">Decilo en voz alta y contame: ¿te salió?</p>';
+      if (SR) h += micBtn(r, 'Grabar') + '<p class="nwv-st">' + (r.oyendo ? 'Te escucho…' : x.int ? 'Prueba otra vez' : 'Toca y dilo') + '</p>' + (r.dicho ? '<p class="nwv-live" lang="' + l.f + '">«' + esc(r.dicho) + '»</p>' : '');
+      else h += '<p class="nwj-mute nwv-st">Dilo en voz alta y cuéntame: ¿te salió?</p>';
     } else h += '<p class="nwv-st nwv-fb">' + esc(x.fb) + '</p>' + (x.dicho ? '<p class="nwj-mute nwv-st">Entendí: «' + esc(x.dicho) + '»</p>' : '');
-    h += X.msgJ() + '<p class="nwj-mute">La corrección marca qué palabras se entendieron. No es un profesor de pronunciación: si una palabra queda en amarillo, escuchala de nuevo y repetila más despacio.</p></div><div class="nwj-ft">';
+    h += X.msgJ() + '<p class="nwj-mute">La corrección marca qué palabras se entendieron. No es un profesor de pronunciación: si una palabra queda en amarillo, escúchala de nuevo y repítela más despacio.</p></div><div class="nwj-ft">';
     if (x.hecha) h += '<div class="nwj-two"><button type="button" class="nwj-btn nwj-alt" data-nwj="v-otra">Otra vez</button><button type="button" class="nwj-btn" data-nwj="v-sig" autofocus>' + (r.i + 1 >= r.de ? 'Ver cómo me fue' : 'Siguiente') + '</button></div>';
     else if (!SR) h += '<div class="nwj-two"><button type="button" class="nwj-btn nwj-alt" data-nwj="v-auto" data-ok="0">Todavía no</button><button type="button" class="nwj-btn nwj-go" data-nwj="v-auto" data-ok="1">¡Me salió!</button></div>';
     else h += '<button type="button" class="nwj-btn nwj-alt" data-nwj="v-saltp">Saltar esta</button>';
@@ -166,16 +166,16 @@
     if (!tema) return '<p class="nwj-mute">Tu cuaderno todavía no tiene temas con tarjetas.</p></div>';
     var con = R.todas(c, tema.id).slice(0, 12);
     var h = '<div class="nwv-temas">' + r.temas.map(function (t) { return '<button type="button" class="nwv-tchip' + (t.id === r.tema ? ' on' : '') + '" data-nwj="v-tema" data-t="' + t.id + '"' + (r.grab ? ' disabled' : '') + '>' + esc(t.n) + '</button>'; }).join('') + '</div>';
-    h += '<div class="nwv-oral"><small>Tema</small><b>' + esc(tema.n) + '</b><span>Contalo como si fuera un oral. Te dejo una ayudita con los conceptos del tema' + (SR ? ': se marcan cuando los nombrás.' : '.') + '</span><div class="nwv-ay">' +
+    h += '<div class="nwv-oral"><small>Tema</small><b>' + esc(tema.n) + '</b><span>Cuéntalo como si fuera un oral. Te dejo una ayudita con los conceptos del tema' + (SR ? ': se marcan cuando los nombras.' : '.') + '</span><div class="nwv-ay">' +
       con.map(function (k) { return '<span class="' + (r.nom && r.nom[k.id] ? 'is-ok' : '') + '" data-k="' + k.id + '">' + esc(k.f) + '</span>'; }).join('') + '</div></div>';
-    if (GRABA) h += '<button type="button" class="nwv-recb' + (r.grab ? ' is-on' : '') + '" data-nwj="v-grab" aria-pressed="' + !!r.grab + '"><span class="nwv-dot" aria-hidden="true"></span><b class="nwv-rt">' + (r.grab ? 'Grabando ' + fmt((Date.now() - r.grab.t0) / 1000) : 'Empezar a grabar') + '</b></button>' + (r.grab ? '<p class="nwv-st">Tocá para terminar. Máximo 5 minutos.</p>' : '');
-    else h += '<p class="nwj-hint">' + I.bulb + '<span>Este navegador no deja grabar audio. ' + (SR ? 'Igual podés contarlo en voz alta: te marco los conceptos que nombrás.' : 'Podés contarlo en voz alta mirando los conceptos.') + '</span></p>' + (SR ? micBtn(r, 'Contar el tema') : '');
+    if (GRABA) h += '<button type="button" class="nwv-recb' + (r.grab ? ' is-on' : '') + '" data-nwj="v-grab" aria-pressed="' + !!r.grab + '"><span class="nwv-dot" aria-hidden="true"></span><b class="nwv-rt">' + (r.grab ? 'Grabando ' + fmt((Date.now() - r.grab.t0) / 1000) : 'Empezar a grabar') + '</b></button>' + (r.grab ? '<p class="nwv-st">Toca para terminar. Máximo 5 minutos.</p>' : '');
+    else h += '<p class="nwj-hint">' + I.bulb + '<span>Este navegador no deja grabar audio. ' + (SR ? 'Igual puedes contarlo en voz alta: te marco los conceptos que nombras.' : 'Puedes contarlo en voz alta mirando los conceptos.') + '</span></p>' + (SR ? micBtn(r, 'Contar el tema') : '');
     if (r.aviso) h += '<p class="nwj-mute nwv-st">' + esc(r.aviso) + '</p>';
     var L = (r.lista || []);
-    h += '<div class="nwv-list"><small>Tus grabaciones (quedan solo en tu celu):</small>' + (r.lista === null ? '<p class="nwj-mute">Buscando…</p>' : !L.length ? '<p class="nwj-mute">Todavía no grabaste ninguna.</p>' : L.map(function (g) {
+    h += '<div class="nwv-list"><small>Tus grabaciones (quedan solo en tu teléfono):</small>' + (r.lista === null ? '<p class="nwj-mute">Buscando…</p>' : !L.length ? '<p class="nwj-mute">Todavía no grabaste ninguna.</p>' : L.map(function (g) {
       return '<div class="nwv-g"><button type="button" class="nwv-pl" data-nwj="v-play" data-id="' + g.id + '" aria-label="' + (r.suena === g.id ? 'Pausar' : 'Escuchar') + ' ' + esc(g.n) + '">' + (r.suena === g.id ? IC.pause : IC.play) + '</button><span><b>' + esc(g.n) + ' · ' + cuando(g.t) + '</b><small>' + fmt(g.dur) + (g.de ? ' · nombraste ' + g.nom + ' de ' + g.de + ' conceptos' : '') + '</small></span><button type="button" class="nwv-del" data-nwj="v-del" data-id="' + g.id + '" aria-label="Borrar grabación">' + IC.trash + '</button></div>';
     }).join('')) + '</div>';
-    h += X.msgJ() + '<p class="nwj-mute">Nadie más escucha ni ve lo que decís. Se guardan las últimas 8 grabaciones de cada cuaderno; si borrás los datos del navegador, se borran.</p></div>';
+    h += X.msgJ() + '<p class="nwj-mute">Nadie más escucha ni ve lo que dices. Se guardan las últimas 8 grabaciones de cada cuaderno; si borras los datos del navegador, se borran.</p></div>';
     return h;
   }
   function cuando(t) { var d = Math.floor((Date.now() - t) / 864e5); if (d <= 0) return 'hoy'; if (d === 1) return 'ayer'; return 'hace ' + d + ' días'; }
@@ -184,14 +184,14 @@
   function revisar(dicho, escrito) {
     var r = J().r, x = r.q[r.i]; if (!x || x.hecha) return;
     dicho = String(dicho || '').trim();
-    if (!dicho) { X.decir('No escuché nada', escrito ? 'Escribí tu explicación y tocá Revisar.' : 'Probá de nuevo, un poco más cerca del micrófono.', 'happy'); render(); return; }
+    if (!dicho) { X.decir('No escuché nada', escrito ? 'Escribe tu explicación y toca Revisar.' : 'Prueba de nuevo, un poco más cerca del micrófono.', 'happy'); render(); return; }
     x.int++; x.dicho = dicho; x.escrito = !!escrito; x.ok = {};
     x.cl.forEach(function (cl) { if (nombra(dicho, cl)) x.ok[cl.r] = 1; });
     var n = Object.keys(x.ok).length, nec = Math.max(1, Math.ceil(x.cl.length * (NEC[J().p.lv] || .5)));
     x.bien = n >= nec; x.hecha = 1;
     X.responder(x.k, x.bien, x.int === 1);
     if (x.bien) X.decir(n === x.cl.length ? '¡Explicación completa!' : '¡Muy bien!', n === x.cl.length ? 'Nombraste todas las palabras clave.' : 'Nombraste lo importante.', 'cheer');
-    else X.decir('Vas bien', 'Mirá lo que faltó y probá otra vez.', 'happy');
+    else X.decir('Vas bien', 'Mira lo que faltó y prueba otra vez.', 'happy');
     render();
   }
   function micExp() {
@@ -205,7 +205,7 @@
   }
   function errMic(e) {
     var perm = e === 'not-allowed' || e === 'service-not-allowed';
-    X.decir(perm ? 'No tengo permiso para el micrófono' : e === 'no-speech' ? 'No escuché nada' : 'No te pude escuchar', perm ? 'Podés darlo en la configuración del navegador. Mientras, escribilo.' : 'Probá de nuevo o escribilo.', 'happy');
+    X.decir(perm ? 'No tengo permiso para el micrófono' : e === 'no-speech' ? 'No escuché nada' : 'No te pude escuchar', perm ? 'Puedes darlo en la configuración del navegador. Mientras, escríbelo.' : 'Prueba de nuevo o escríbelo.', 'happy');
     if (perm) J().r.escribir = 1;
     render();
   }
@@ -232,12 +232,12 @@
     var n = x.pal.filter(function (p) { return p.ok; }).length, tot = x.pal.length, s = n / Math.max(1, tot);
     x.int++; x.dicho = dicho; x.hecha = 1; x.bien = s >= (PRO[J().p.lv] || .7);
     X.responder(x.k, x.bien, x.int === 1);
-    x.fb = s === 1 ? '¡Perfecto! Se entendió todo.' : x.bien ? 'Casi perfecto. Las palabras en amarillo no se entendieron bien.' : 'Se entendieron ' + n + ' de ' + tot + ' palabras. Escuchala otra vez y repetila más despacio.';
-    X.decir(s === 1 ? '¡Perfecto!' : x.bien ? '¡Muy bien!' : 'Vamos de nuevo', x.bien ? 'Seguimos.' : 'Sin apuro: escuchá y repetí.', x.bien ? 'cheer' : 'happy');
+    x.fb = s === 1 ? '¡Perfecto! Se entendió todo.' : x.bien ? 'Casi perfecto. Las palabras en amarillo no se entendieron bien.' : 'Se entendieron ' + n + ' de ' + tot + ' palabras. Escúchala otra vez y repítela más despacio.';
+    X.decir(s === 1 ? '¡Perfecto!' : x.bien ? '¡Muy bien!' : 'Vamos de nuevo', x.bien ? 'Seguimos.' : 'Sin prisa: escucha y repite.', x.bien ? 'cheer' : 'happy');
     render();
   }
 
-  /* ---------- Modo oral: grabar (MediaRecorder) y guardar solo en el celu (IndexedDB) ---------- */
+  /* ---------- Modo oral: grabar (MediaRecorder) y guardar solo en el teléfono (IndexedDB) ---------- */
   var DBN = 'nw-oral', db = null;
   function abrirDB() {
     if (db) return Promise.resolve(db);
@@ -279,7 +279,7 @@
         var nom = Object.keys(r.nom || {}).length, g = { id: 'g' + Date.now(), cid: c.id, n: r.grab.tema, t: Date.now(), dur: dur, nom: nom, de: SR ? r.grab.con.length : 0, blob: blob, mime: mime };
         r.grab = null; callar();
         if (dur < 1.5 || !blob.size) { r.aviso = 'La grabación fue muy cortita: no la guardé.'; render(); return; }
-        guardarG(g).then(function () { X.decir('¡Grabado!', 'Escuchate: te vas a sorprender de todo lo que sabés.', 'proud'); leerLista(c.id); },
+        guardarG(g).then(function () { X.decir('¡Grabado!', 'Escúchate: te vas a sorprender de todo lo que sabes.', 'proud'); leerLista(c.id); },
           function () { r.aviso = 'No pude guardar la grabación en este navegador.'; render(); });
         X.emit('estudio:oral', { cuaderno: c.id, dur: Math.round(dur), nom: nom });
       };
@@ -287,10 +287,10 @@
       X.every(function () { if (!r.grab || J().r !== r) return; var e = X.ov() && X.ov().querySelector('.nwv-rt'); if (e) e.textContent = 'Grabando ' + fmt((Date.now() - r.grab.t0) / 1000); if (Date.now() - r.grab.t0 > 300000) terminarGrab(); }, 1000);
       if (SR) escuchar(lng(c).b, { continuo: true, seguir: function () { return J().r === r && !!r.grab; },
         texto: function (t) { if (!r.grab) return; r.grab.con.forEach(function (k) { if (!r.nom[k.id] && conceptoDicho(t, k.f)) { r.nom[k.id] = 1; var e = X.ov() && X.ov().querySelector('.nwv-ay [data-k="' + k.id + '"]'); if (e) e.classList.add('is-ok'); } }); },
-        error: function (e) { if (r.grab && e !== 'no-speech' && e !== 'aborted') r.aviso = 'Mientras grabás, este navegador no me deja marcar los conceptos. La grabación sigue igual.'; } });
+        error: function (e) { if (r.grab && e !== 'no-speech' && e !== 'aborted') r.aviso = 'Mientras grabas, este navegador no me deja marcar los conceptos. La grabación sigue igual.'; } });
       render();
     }, function (e) {
-      r.aviso = e && e.name === 'NotAllowedError' ? 'No tengo permiso para usar el micrófono. Podés darlo en la configuración del navegador.' : 'No pude usar el micrófono en este navegador.'; render();
+      r.aviso = e && e.name === 'NotAllowedError' ? 'No tengo permiso para usar el micrófono. Puedes darlo en la configuración del navegador.' : 'No pude usar el micrófono en este navegador.'; render();
     });
   }
   function conceptoDicho(t, f) {
@@ -331,11 +331,11 @@
       case 'v-voz': r.escribir = 0; render(); return;
       case 'v-rev': var ta = X.ov().querySelector('#nwj-in'); if (ta) r.dicho = ta.value; revisar(r.dicho, true); return;
       case 'v-ver': if (x) { x.ver = 1; render(); } return;
-      case 'v-salto': if (x) { callar(); r.oyendo = 0; x.int++; x.dicho = '(no me la sabía)'; x.ok = {}; x.hecha = 1; x.bien = false; x.ver = 1; X.responder(x.k, false); X.decir('Está bien no saberla', 'Leela, y después probá explicarla.', 'happy'); render(); } return;
+      case 'v-salto': if (x) { callar(); r.oyendo = 0; x.int++; x.dicho = '(no me la sabía)'; x.ok = {}; x.hecha = 1; x.bien = false; x.ver = 1; X.responder(x.k, false); X.decir('Está bien no saberla', 'Leela, y después prueba explicarla.', 'happy'); render(); } return;
       case 'v-sig': sig(); return;
       case 'v-otra': otra(); return;
       case 'v-oir': if (x) hablar(x.t, lng(cuad()).f, b.dataset.lento ? .55 : .9); return;
-      case 'v-auto': if (x) { x.int++; x.hecha = 1; x.bien = b.dataset.ok === '1'; x.fb = x.bien ? '¡Bien!' : 'Escuchala de nuevo y repetila despacio.'; X.responder(x.k, x.bien, x.int === 1); render(); } return;
+      case 'v-auto': if (x) { x.int++; x.hecha = 1; x.bien = b.dataset.ok === '1'; x.fb = x.bien ? '¡Bien!' : 'Escúchala de nuevo y repítela despacio.'; X.responder(x.k, x.bien, x.int === 1); render(); } return;
       case 'v-saltp': if (x) { callar(); r.oyendo = 0; x.int++; x.hecha = 1; x.bien = false; x.fb = 'La dejamos para otra vuelta.'; X.responder(x.k, false); render(); } return;
       case 'v-tema': if (!r.grab) { r.tema = b.dataset.t; r.nom = {}; render(); } return;
       case 'v-grab': grabar(); return;

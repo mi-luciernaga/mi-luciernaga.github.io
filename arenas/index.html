@@ -311,7 +311,7 @@ html.emb #salirApp{display:none}
     <div id="hero"><canvas id="hv" aria-hidden="true"></canvas><div class="cap"><span><b id="hLn">Tu luciérnaga</b><small id="hSub">nivel 1</small></span><span class="liga" id="hLiga"><b>Liga Chispa</b><i></i><small id="hLigaN"></small></span></div></div>
     <div id="hCta"></div>
     <h3 class="sec">Jugar</h3>
-    <button type="button" class="duelo" id="goDuelo"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 19 19 5M14 5h5v5M5 5l14 14M5 14v5h5" fill="none" stroke="#0E1A1F" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg><span><b>Duelo</b>Vos tirás tus hechizos · la otra luciérnaga pelea sola</span></button>
+    <button type="button" class="duelo" id="goDuelo"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 19 19 5M14 5h5v5M5 5l14 14M5 14v5h5" fill="none" stroke="#0E1A1F" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg><span><b>Duelo</b>Tú tiras tus hechizos · la otra luciérnaga pelea sola</span></button>
     <button type="button" class="cofre canto" id="goCanto"><span class="ic" aria-hidden="true"><svg viewBox="0 0 46 34"><ellipse cx="22" cy="20" rx="12" ry="9" fill="#FFCB3D"/><path d="M14 16h16M13 21h18M15 26h14" stroke="#2A2050" stroke-width="2.6"/><ellipse cx="17" cy="8" rx="7" ry="5" fill="#E8F6FF" opacity=".8"/><ellipse cx="28" cy="8" rx="7" ry="5" fill="#E8F6FF" opacity=".8"/><circle cx="34" cy="18" r="5" fill="#2A2050"/><circle cx="35.5" cy="17" r="1.4" fill="#fff"/></svg></span><span style="flex:1;min-width:0"><b>El Canto</b><small id="hCantoN">18 niveles, 4 jefes y modo sin fin</small></span><span style="font-size:22px;color:var(--ink2)">›</span></button>
     <button type="button" class="cofre torneo" id="goTorneo"><span class="ic" aria-hidden="true"><svg viewBox="0 0 24 24" width="34" height="34"><path d="M7 4h10v4a5 5 0 0 1-10 0zM7 6H4a3 3 0 0 0 3 4M17 6h3a3 3 0 0 1-3 4M12 13v4M8 20h8" fill="none" stroke="#0E1A1F" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span style="flex:1;min-width:0"><b>Copa del Tocón</b><small id="hTzN">Tu luciérnaga pelea sola, con armas y compañeros</small></span><span class="pill nw">Nuevo</span></button>
     <h3 class="sec">Tu colección</h3>
@@ -325,10 +325,10 @@ html.emb #salirApp{display:none}
     <div class="feed" id="hFeed"></div>
   </div>
 
-  <!-- ===== ELEGÍ RIVAL ===== -->
+  <!-- ===== ELIGE RIVAL ===== -->
   <div id="sRiv" class="scr pg">
-    <div class="hd"><button type="button" class="back glass" data-go="menu" aria-label="Volver"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><h1 style="font-size:24px">Elegí rival</h1></div>
-    <p style="margin:0;color:var(--ink2);font-size:14px;line-height:1.45">Vos tirás tus hechizos. La otra luciérnaga pelea sola, con la defensa que dejó armada: nadie tiene que estar conectado.</p>
+    <div class="hd"><button type="button" class="back glass" data-go="menu" aria-label="Volver"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><h1 style="font-size:24px">Elige rival</h1></div>
+    <p style="margin:0;color:var(--ink2);font-size:14px;line-height:1.45">Tú tiras tus hechizos. La otra luciérnaga pelea sola, con la defensa que dejó armada: nadie tiene que estar conectado.</p>
     <div id="rivCta"></div>
     <div id="rivList" style="display:flex;flex-direction:column;gap:16px"></div>
     <button type="button" class="btn alt" id="rivMore">Buscar otras luciérnagas</button>
@@ -340,8 +340,8 @@ html.emb #salirApp{display:none}
     <div class="seg glass" id="bPres" role="tablist" aria-label="Tus builds"></div>
     <div class="slots5" id="bSlots" style="margin-bottom:14px"></div>
     <div class="info glass" id="bInfo"></div>
-    <div class="sw glass"><span id="bDefT">Esta build defiende<small>Cuando alguien te desafía, tu luciérnaga pelea sola con ella. En tus duelos usás la build elegida arriba.</small></span><button type="button" class="tg" role="switch" id="bDef" aria-checked="true" aria-labelledby="bDefT"><i></i></button></div>
-    <div style="display:flex;justify-content:space-between;align-items:baseline"><b style="font:800 16px 'Bricolage Grotesque'" id="bGridT">Tus hechizos</b><small style="color:var(--ink3)">Tocá un lugar y después un hechizo</small></div>
+    <div class="sw glass"><span id="bDefT">Esta build defiende<small>Cuando alguien te desafía, tu luciérnaga pelea sola con ella. En tus duelos usas la build elegida arriba.</small></span><button type="button" class="tg" role="switch" id="bDef" aria-checked="true" aria-labelledby="bDefT"><i></i></button></div>
+    <div style="display:flex;justify-content:space-between;align-items:baseline"><b style="font:800 16px 'Bricolage Grotesque'" id="bGridT">Tus hechizos</b><small style="color:var(--ink3)">Toca un lugar y después un hechizo</small></div>
     <div class="cgrid" id="bGrid"></div>
     <button type="button" class="linkb" id="bGrim">Conseguir más hechizos</button>
     <button type="button" class="linkb" id="bSalir" hidden>Salir de la liga</button>
@@ -350,17 +350,17 @@ html.emb #salirApp{display:none}
   <!-- ===== GRIMORIO ===== -->
   <div id="sGrim" class="scr pg">
     <div class="hd"><button type="button" class="back glass" data-go="menu" aria-label="Volver"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><h1 style="font-size:24px">Grimorio</h1><span class="saldo glass" id="gSaldo">◆ 0</span></div>
-    <p class="hint" id="gHint">Los hechizos se ganan en los cofres (cada 3 victorias y con las misiones del día) o se compran con ◆. Lo que tenés sirve en todos los modos de las Arenas.</p>
+    <p class="hint" id="gHint">Los hechizos se ganan en los cofres (cada 3 victorias y con las misiones del día) o se compran con ◆. Lo que tienes sirve en todos los modos de las Arenas.</p>
     <div id="gList" style="display:flex;flex-direction:column;gap:10px"></div>
   </div>
 
   <!-- ===== EL CANTO · LA SENDA ===== -->
   <div id="sSenda" class="scr pg">
     <div class="hd"><button type="button" class="back glass" data-go="menu" aria-label="Volver"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><h1 style="font-size:24px">El Canto</h1><span class="trof glass" aria-label="Estrellas"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l2.6 6.4 6.9.5-5.3 4.4 1.7 6.7L12 16.4 6.1 20l1.7-6.7L2.5 8.9l6.9-.5z" fill="#FFCB3D"/></svg><span id="sdEst">0 / 54</span></span></div>
-    <p class="hint" style="margin:-4px 0 0">Volá, esquivá avispas y elegí mejoras. Cada nivel tiene 3 estrellas: terminarlo, terminarlo con la mitad de los corazones y terminarlo sin que te toquen.</p>
+    <p class="hint" style="margin:-4px 0 0">Vuela, esquiva avispas y elige mejoras. Cada nivel tiene 3 estrellas: terminarlo, terminarlo con la mitad de los corazones y terminarlo sin que te toquen.</p>
     <button type="button" class="sdc" id="sdDes"></button>
     <div id="sdMapa" style="display:flex;flex-direction:column;gap:18px"></div>
-    <button type="button" class="sdc fin" id="sdFin"><span class="ic2" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M6 12a3 3 0 1 0 6 0 3 3 0 1 0 6 0 3 3 0 1 0-6 0 3 3 0 1 0-6 0" fill="none" stroke="#0E1A1F" stroke-width="2.4"/></svg></span><span class="tx"><b>Sin fin</b><small>Las avispas no paran y cada 2 minutos llega un jefe. ¿Cuánto aguantás?</small><em>Tu récord: <span id="sdRec">0</span></em></span></button>
+    <button type="button" class="sdc fin" id="sdFin"><span class="ic2" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M6 12a3 3 0 1 0 6 0 3 3 0 1 0 6 0 3 3 0 1 0-6 0 3 3 0 1 0-6 0" fill="none" stroke="#0E1A1F" stroke-width="2.4"/></svg></span><span class="tx"><b>Sin fin</b><small>Las avispas no paran y cada 2 minutos llega un jefe. ¿Cuánto aguantas?</small><em>Tu récord: <span id="sdRec">0</span></em></span></button>
   </div>
 
   <!-- ===== CANTO ===== -->
@@ -371,9 +371,9 @@ html.emb #salirApp{display:none}
       <div id="cHud" class="glass"><div class="r1"><span id="cScore">0</span><span id="cWave">Oleada 1 de 3</span><span id="cHearts"></span></div><div class="r1"><span id="cLv">Nv 1</span><div id="cXp" style="flex:1"><i></i></div></div></div>
     </div>
     <div id="pop"></div>
-    <div id="tutor"><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M20 44V22a4 4 0 0 1 8 0v8l8 2a4 4 0 0 1 3 4.5L37 44" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/><circle cx="24" cy="10" r="5" fill="none" stroke="#FFCB3D" stroke-width="2.4"/></svg><span class="glass">Arrastrá para volar</span></div>
+    <div id="tutor"><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M20 44V22a4 4 0 0 1 8 0v8l8 2a4 4 0 0 1 3 4.5L37 44" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/><circle cx="24" cy="10" r="5" fill="none" stroke="#FFCB3D" stroke-width="2.4"/></svg><span class="glass">Arrastra para volar</span></div>
     <div id="canto" class="glass"><div class="lbl"><b>Tu Canto</b><span id="cBeatTxt">canta uno por latido</span></div><div id="slots"></div></div>
-    <div class="ov" id="ovUp"><span class="tag" id="upLv">NIVEL 2</span><h2>Elegí una mejora</h2><p class="sub">El juego espera hasta que elijas.</p><div id="upList" style="display:flex;flex-direction:column;gap:10px"></div><button type="button" class="btn alt" id="upRe">Ver otras 3 · te queda 1</button></div>
+    <div class="ov" id="ovUp"><span class="tag" id="upLv">NIVEL 2</span><h2>Elige una mejora</h2><p class="sub">El juego espera hasta que elijas.</p><div id="upList" style="display:flex;flex-direction:column;gap:10px"></div><button type="button" class="btn alt" id="upRe">Ver otras 3 · te queda 1</button></div>
     <div class="ov" id="ovPause"><h2>Pausa</h2><button type="button" class="btn" id="psGo">Seguir</button><button type="button" class="btn alt" id="psOut">Salir</button></div>
     <div class="ov" id="ovEnd"><span class="tag" id="endTag">¡GANASTE!</span><h2 id="endT">Venciste a la Reina avispa</h2><div class="estr" id="eStars" role="img"></div><div class="stats"><div class="glass"><b id="eS">0</b><span>puntos</span></div><div class="glass"><b id="eK">0</b><span>avispas</span></div><div class="glass"><b id="eD" style="color:var(--cielo)">+0 ◆</b><span>premio</span></div></div><p class="sub" id="eRec"></p><button type="button" class="btn" id="eNext">Siguiente nivel</button><button type="button" class="btn alt" id="eAgain">Otra partida</button><button type="button" class="btn alt" id="eOut">Volver</button></div>
   </div>
@@ -383,11 +383,11 @@ html.emb #salirApp{display:none}
     <canvas id="bv"></canvas>
     <div class="top"><button type="button" class="ib glass" id="bOut" aria-label="Rendirse y salir"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button><span class="b" style="flex:1;font-size:15px;color:var(--ink2)" id="bTime">Duelo</span><button type="button" class="dTg glass" id="dAuto" aria-pressed="false" aria-label="Pelea automática">AUTO</button><button type="button" class="dTg glass" id="dVel" aria-label="Velocidad">×1</button></div>
     <div class="plate glass" id="pRival" style="left:12px;top:calc(env(safe-area-inset-top) + 64px)"><div class="n"><span id="rvN">Rival</span><small id="rvL"></small></div><div class="hp"><i class="lag" id="hrL"></i><i class="fill" id="hrF"></i><i class="sh" id="hrS"></i></div><div class="m"><span id="hrT"></span><span class="st" id="stR"></span></div><div class="ultmini" id="rvU"><span>Definitivo</span><i></i></div></div>
-    <div class="plate glass" id="pYo"><div class="n"><span id="yoN">Vos</span><small>· vos</small></div><div class="hp"><i class="lag" id="hyL"></i><i class="fill" id="hyF"></i><i class="sh" id="hyS"></i></div><div class="m"><span id="hyT"></span><span class="st" id="stY"></span></div></div>
+    <div class="plate glass" id="pYo"><div class="n"><span id="yoN">Tú</span><small>· tú</small></div><div class="hp"><i class="lag" id="hyL"></i><i class="fill" id="hyF"></i><i class="sh" id="hyS"></i></div><div class="m"><span id="hyT"></span><span class="st" id="stY"></span></div></div>
     <div id="cnt" aria-hidden="true"><b>×2</b><small>COMBO</small></div>
     <div id="dCall"></div><div id="dFl" aria-hidden="true"></div><div id="bBanner"></div><div id="combo"><b></b><small></small></div>
     <div id="dEsq" role="group" aria-label="Esquivar"><button type="button" data-d="-1" aria-label="Esquivar a la izquierda"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 6l-6 6 6 6" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button><span class="eq" aria-hidden="true"></span><button type="button" data-d="1" aria-label="Esquivar a la derecha"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button></div>
-    <button type="button" id="dPoc" aria-label="Tomar una poción de luz"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 3h6M10 3v5L5.5 16a4 4 0 0 0 3.5 6h6a4 4 0 0 0 3.5-6L14 8V3" fill="none" stroke="#EDF4F0" stroke-width="1.8" stroke-linejoin="round"/><path d="M7 15h10l1 2a3 3 0 0 1-2.6 4.4H8.6A3 3 0 0 1 6 17z" fill="#7BE3A6"/><path d="M12 13.5s-2-1.2-2-2.4a1.1 1.1 0 0 1 2-.6 1.1 1.1 0 0 1 2 .6c0 1.2-2 2.4-2 2.4z" fill="#FF85B4"/></svg><b id="dPocN">2</b></button><div id="dBar" class="glass"><div id="dSp"></div><button type="button" id="dUlt" aria-label="Definitivo"><span id="dUltI"></span><b id="dUltT">¡TOCÁ!</b></button></div>
+    <button type="button" id="dPoc" aria-label="Tomar una poción de luz"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 3h6M10 3v5L5.5 16a4 4 0 0 0 3.5 6h6a4 4 0 0 0 3.5-6L14 8V3" fill="none" stroke="#EDF4F0" stroke-width="1.8" stroke-linejoin="round"/><path d="M7 15h10l1 2a3 3 0 0 1-2.6 4.4H8.6A3 3 0 0 1 6 17z" fill="#7BE3A6"/><path d="M12 13.5s-2-1.2-2-2.4a1.1 1.1 0 0 1 2-.6 1.1 1.1 0 0 1 2 .6c0 1.2-2 2.4-2 2.4z" fill="#FF85B4"/></svg><b id="dPocN">2</b></button><div id="dBar" class="glass"><div id="dSp"></div><button type="button" id="dUlt" aria-label="Definitivo"><span id="dUltI"></span><b id="dUltT">¡TOCA!</b></button></div>
     <div id="ultCin" aria-hidden="true"><i class="vg"></i><i class="lb t"></i><i class="lb b"></i><div class="tt"><span id="ucI"></span><span><small id="ucW">DEFINITIVO</small><b id="ucN"></b></span></div></div>
     <div id="flash"></div><div id="dIntro"></div>
     <div class="ov" id="ovSur"><h2>¿Rendirte?</h2><p class="sub">Cuenta como derrota.</p><button type="button" class="btn" id="surNo">Seguir peleando</button><button type="button" class="btn alt" id="surSi">Rendirme</button></div>
@@ -395,7 +395,7 @@ html.emb #salirApp{display:none}
   </div>
 
   <!-- cofre y hojas -->
-  <div class="ov" id="ovCofre"><span class="tag">COFRE DE HECHIZOS</span><div class="box" id="cfBox"><i class="rayos" id="cfRay"></i><svg viewBox="0 0 120 120" aria-hidden="true"><defs><linearGradient id="cfg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#B48BFF"/><stop offset="1" stop-color="#5A3AA8"/></linearGradient></defs><ellipse cx="60" cy="104" rx="44" ry="8" fill="#000" opacity=".35"/><path d="M16 52h88v44a6 6 0 0 1-6 6H22a6 6 0 0 1-6-6z" fill="url(#cfg)" stroke="#1E1438" stroke-width="3"/><path d="M16 52a44 26 0 0 1 88 0z" fill="#C9A6FF" stroke="#1E1438" stroke-width="3"/><path d="M16 60h88M30 52v50M90 52v50" stroke="#FFCB3D" stroke-width="5"/><rect x="50" y="56" width="20" height="22" rx="4" fill="#FFCB3D" stroke="#1E1438" stroke-width="3"/><circle cx="60" cy="66" r="3.5" fill="#1E1438"/><path d="M40 34l4 4M80 34l-4 4M60 24v6" stroke="#FFE9A0" stroke-width="3" stroke-linecap="round"/></svg></div><div class="prem" id="cfPrem"><span class="md" id="cfMd"></span><small id="cfQ"></small><b id="cfN"></b><p class="sub" id="cfD"></p></div><p class="sub" id="cfHint">Tocá el cofre</p><button type="button" class="btn" id="cfOk" hidden>¡Genial!</button></div>
+  <div class="ov" id="ovCofre"><span class="tag">COFRE DE HECHIZOS</span><div class="box" id="cfBox"><i class="rayos" id="cfRay"></i><svg viewBox="0 0 120 120" aria-hidden="true"><defs><linearGradient id="cfg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#B48BFF"/><stop offset="1" stop-color="#5A3AA8"/></linearGradient></defs><ellipse cx="60" cy="104" rx="44" ry="8" fill="#000" opacity=".35"/><path d="M16 52h88v44a6 6 0 0 1-6 6H22a6 6 0 0 1-6-6z" fill="url(#cfg)" stroke="#1E1438" stroke-width="3"/><path d="M16 52a44 26 0 0 1 88 0z" fill="#C9A6FF" stroke="#1E1438" stroke-width="3"/><path d="M16 60h88M30 52v50M90 52v50" stroke="#FFCB3D" stroke-width="5"/><rect x="50" y="56" width="20" height="22" rx="4" fill="#FFCB3D" stroke="#1E1438" stroke-width="3"/><circle cx="60" cy="66" r="3.5" fill="#1E1438"/><path d="M40 34l4 4M80 34l-4 4M60 24v6" stroke="#FFE9A0" stroke-width="3" stroke-linecap="round"/></svg></div><div class="prem" id="cfPrem"><span class="md" id="cfMd"></span><small id="cfQ"></small><b id="cfN"></b><p class="sub" id="cfD"></p></div><p class="sub" id="cfHint">Toca el cofre</p><button type="button" class="btn" id="cfOk" hidden>¡Genial!</button></div>
   <div class="sheet" id="sh" role="dialog" aria-modal="true"><div class="in" id="shIn"></div></div>
 </div>
 
@@ -655,10 +655,10 @@ const Canto = (() => {
   }
   const MODS = [
     { k: 'rapidas', n: 'Avispas apuradas', d: 'Todas vuelan un 35 % más rápido.' },
-    { k: 'uno', n: 'Un solo corazón', d: 'Empezás con 1 corazón (y 3 cambios de mejora).' },
+    { k: 'uno', n: 'Un solo corazón', d: 'Empiezas con 1 corazón (y 3 cambios de mejora).' },
     { k: 'enjambre', n: 'Enjambre', d: 'Salen el doble de avispas, pero más débiles.' },
     { k: 'jefazo', n: 'Jefe sorpresa', d: 'Al final aparece un jefe más fuerte.' },
-    { k: 'polen', n: 'Lluvia de polen', d: 'El doble de polen: subís de nivel volando.' }
+    { k: 'polen', n: 'Lluvia de polen', d: 'El doble de polen: subes de nivel volando.' }
   ];
   function desafioCfg() {
     const d = new Date(), seed = d.getFullYear() * 400 + d.getMonth() * 32 + d.getDate(), lv = 4 + seed % 9, mod = MODS[seed % MODS.length], c = nivelCfg(lv);
@@ -683,8 +683,8 @@ const Canto = (() => {
     { id: 'nova', n: 'Onda de luz', d: 'Cada 8 s sale una onda que empuja y lastima.', el: 'agua', q: 5 },
     { id: 'echo', n: 'Eco', d: '12 % de chance de cantar dos veces.', el: 'rayo', q: 7 },
     { id: 'xp', n: 'Polen dorado', d: 'Cada polen vale un 30 % más.', el: 'iman', q: 3 },
-    { id: 'magnet', n: 'Imán de polen', d: 'Juntás el polen desde más lejos.', el: 'iman', q: 3 },
-    { id: 'vamp', n: 'Néctar', d: 'Cada 30 avispas, recuperás un corazón (menos por nivel).', el: 'corazon', q: 6 },
+    { id: 'magnet', n: 'Imán de polen', d: 'Juntas el polen desde más lejos.', el: 'iman', q: 3 },
+    { id: 'vamp', n: 'Néctar', d: 'Cada 30 avispas, recuperas un corazón (menos por nivel).', el: 'corazon', q: 6 },
     { id: 'heart', n: 'Corazón de luz', d: 'Un corazón más (y te cura uno).', el: 'corazon', q: 6, max: 3 },
     { id: 'shield', n: 'Escudo de rocío', d: 'Cada 8 s te cubre de un picotazo.', el: 'escudo', q: 6, max: 1 }
   ];
@@ -957,7 +957,7 @@ const Canto = (() => {
     g.globalAlpha = 1;
     for (const f of S.fogs) { g.globalAlpha = .5 * (1 - f.t / 3.5); g.drawImage(glow('#CFE3FF', 64), f.x - f.r, f.y - f.r, f.r * 2, f.r * 2); }
     g.globalAlpha = 1; g.globalCompositeOperation = 'source-over';
-    /* enredaderas con rosas que bajan por los costados mientras volás */
+    /* enredaderas con rosas que bajan por los costados mientras vuelas */
     if (window.TEMA) { TEMA.costado(g, 0, -40, H + 40, 40, 1, S.t * 38, .95); TEMA.costado(g, W, -40, H + 40, 40, -1, S.t * 38 + 90, .95); }
     /* zonas marcadas por la polilla: aviso antes del rayo */
     for (const z of S.zones) { if (z.hit) continue; const k = z.t / z.dur; g.globalAlpha = .25 + .35 * k; g.fillStyle = 'rgba(201,166,255,.25)'; g.strokeStyle = '#C9A6FF'; g.lineWidth = 3; g.beginPath(); g.arc(z.x, z.y, z.r, 0, 6.283); g.fill(); g.stroke(); g.beginPath(); g.arc(z.x, z.y, z.r * k, 0, 6.283); g.stroke(); g.globalAlpha = 1; }
@@ -993,7 +993,7 @@ const Canto = (() => {
   }
   function pintarSlots() { $('slots').innerHTML = SLOTS.map((e, i) => `<span class="sl${i === S.slot ? ' on' : ''}" style="--c:${EL[e]}">${ICO[e](EL[e])}</span>`).join(''); }
   function pop(t, c) { const p = $('pop'); p.textContent = t; p.style.color = c; p.classList.remove('go'); void p.offsetWidth; p.classList.add('go'); }
-  /* ---------- mejoras (elegí 1 de 3) ---------- */
+  /* ---------- mejoras (elige 1 de 3) ---------- */
   function nivelUp(id) { return S.ups[id] || 0; }
   function subirNivel(regalo) { paused = true; vib(25); ofrecer(); $('upLv').textContent = regalo ? 'REGALO DE ÉLITE' : 'NIVEL ' + S.lv; $('ovUp').classList.add('on'); }
   function ofrecer() {
@@ -1052,12 +1052,12 @@ const Senda = (() => {
   function pintar() {
     if (!YO) return; const cs = YO.cs || {}, tot = Object.keys(cs).reduce((a, k) => a + (cs[k] || 0), 0), des = Canto.desafioCfg();
     $('sdEst').textContent = tot + ' / 54'; $('sdRec').textContent = (YO.canto || 0).toLocaleString('es-AR');
-    $('sdDes').innerHTML = `<span class="ic2" aria-hidden="true">${ICO.rayo('#0E1A1F')}</span><span class="tx"><b>Desafío del día${YO.csd ? ' · superado' : ''}</b><small>Nivel ${des.n} · ${esc(des.des.n)}: ${esc(des.des.d)}</small><em>${YO.csd ? 'Volvé mañana por uno nuevo' : 'Premio: ◆ 15 y +1 al cofre'}</em></span>`;
+    $('sdDes').innerHTML = `<span class="ic2" aria-hidden="true">${ICO.rayo('#0E1A1F')}</span><span class="tx"><b>Desafío del día${YO.csd ? ' · superado' : ''}</b><small>Nivel ${des.n} · ${esc(des.des.n)}: ${esc(des.des.d)}</small><em>${YO.csd ? 'Vuelve mañana por uno nuevo' : 'Premio: ◆ 15 y +1 al cofre'}</em></span>`;
     $('sdDes').classList.toggle('ok', !!YO.csd);
     let h = '';
     Canto.MUNDOS.forEach((m, mi) => {
       const abierto = mi === 0 || (cs[mi * 6] || 0) > 0, est = [1, 2, 3, 4, 5, 6].reduce((a, i) => a + (cs[mi * 6 + i] || 0), 0);
-      h += `<section class="mundo${abierto ? '' : ' cerrado'}" style="--mc:${m.c}"><div class="mh"><b>${mi + 1} · ${esc(m.n)}</b><small>${abierto ? est + ' de 18 ★' : 'Terminá el nivel ' + mi * 6 + ' para abrirlo'}</small></div><div class="ruta">`;
+      h += `<section class="mundo${abierto ? '' : ' cerrado'}" style="--mc:${m.c}"><div class="mh"><b>${mi + 1} · ${esc(m.n)}</b><small>${abierto ? est + ' de 18 ★' : 'Termina el nivel ' + mi * 6 + ' para abrirlo'}</small></div><div class="ruta">`;
       for (let i = 1; i <= 6; i++) {
         const n = mi * 6 + i, s = cs[n] || 0, puede = n === 1 || (cs[n - 1] || 0) > 0, j = Canto.JEFE_NIVEL[n];
         h += `<button type="button" class="nodo${s ? ' hecho' : ''}${puede ? '' : ' lk'}${j ? ' jefe' : ''}" data-n="${n}" ${puede ? '' : 'disabled'} aria-label="Nivel ${n}${j ? ', jefe' : ''}${s ? ', ' + s + ' estrellas' : puede ? '' : ', bloqueado'}" style="--i:${i}"><span class="num">${j ? '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 18h18l-2-10-5 4-2-7-2 7-5-4z" fill="currentColor"/></svg>' : n}</span><span class="st">${[1, 2, 3].map(k => `<i class="${k <= s ? 'on' : ''}"></i>`).join('')}</span>${j ? `<small>${esc(Canto.JEFES[j[0]].replace(/^(la|el) /, ''))}</small>` : ''}</button>`;
@@ -1075,7 +1075,7 @@ const Senda = (() => {
 
 /* =====================================================================
    HECHIZOS y DUELO MANUAL
-   Vos tocás tus 4 hechizos (recarga de 10, 20 o 40 s) y tu Definitivo una sola vez por duelo.
+   Tú tocas tus 4 hechizos (recarga de 10, 20 o 40 s) y tu Definitivo una sola vez por duelo.
    La otra luciérnaga pelea sola con la defensa que dejó armada.
    Combos: los hechizos dejan marcas y otros las rompen con un efecto más fuerte; encadenar sube el multiplicador.
    ===================================================================== */
@@ -1104,7 +1104,7 @@ const SIC = {
 const RCOL = { 1: '#A3AEB2', 2: '#C48E63', 3: '#55C27C', 4: '#6FA3FF', 5: '#B48BFF', 6: '#FFCB3D', 7: '#FF6FA0' }, RNOM = { 1: 'Común', 2: 'Poco común', 3: 'Especial', 4: 'Rara', 5: 'Épica', 6: 'Legendaria', 7: 'Mítica' };
 const SP = {
   confeti: { n: 'Tormenta de confeti', q: 2, cd: 10, c: '#FF85B4', d: '8 de daño y lo deja ciego 3 s: falla 1 de cada 3.' },
-  abrazo: { n: 'Abrazo de luz', q: 2, cd: 10, c: '#FF85B4', d: 'Te curás 18 de luz.' },
+  abrazo: { n: 'Abrazo de luz', q: 2, cd: 10, c: '#FF85B4', d: 'Te curas 18 de luz.' },
   rayo: { n: 'Rayo del cielo', q: 3, cd: 10, c: '#FFE14D', d: '12 de daño y lo deja cargado 5 s.' },
   burbuja: { n: 'Burbuja', q: 3, cd: 20, c: '#4FB3FF', d: 'Te cubre una burbuja de 24 y lo salpica: queda mojado 6 s.' },
   hongo: { n: 'Hongo gigante', q: 3, cd: 10, c: '#FF6B6B', d: 'Le cae un hongo enorme que rebota: 15.' },
@@ -1123,7 +1123,7 @@ const SP = {
 const ULT = {
   cometa: { n: 'Cometa', q: 6, c: '#FFCB3D', d: 'Un cometa gigante cae del cielo: 50 de daño.' },
   luna: { n: 'Luna llena', q: 6, c: '#DDE6FF', d: 'Sale la luna: 26 de daño y se duerme 4 s.' },
-  fenix: { n: 'Renacer de Fénix', q: 7, c: '#FFB13D', d: 'Te curás 50 y lo quemás 5 s.' },
+  fenix: { n: 'Renacer de Fénix', q: 7, c: '#FFB13D', d: 'Te curas 50 y lo quemas 5 s.' },
   dragon: { n: 'Dragón de papel', q: 7, c: '#FF6B6B', d: 'Un dragón de papel lo atraviesa: 40 y lo quema.' }
 };
 const ST = { frozen: ['Congelada', '#9FDFFF'], wet: ['Mojada', '#4FB3FF'], burn: ['Quemada', '#FF8A5B'], sleep: ['Dormida', '#B79BFF'], frog: ['Sapo', '#5AD594'], spin: ['Girando', '#6FE3C1'], laugh: ['Tentada', '#FF85B4'], blind: ['Ciega', '#FFCB3D'], charged: ['Cargada', '#FFE14D'] };
@@ -1149,7 +1149,7 @@ function elemDe(av) { const w = (String(av || '').split('~')[1] || '').split('^'
 const NUEVOS = {
   chispa: { n: 'Chispa veloz', q: 2, cd: 10, c: '#FFE14D', ic: 'rayo', d: 'Una chispa rápida: 10.', fx: { k: 'rayo', d: 10 } },
   petalos: { n: 'Lluvia de pétalos', q: 2, cd: 10, c: '#FF9AC0', ic: 'petalo', d: 'Cuatro pétalos: 4 × 3 y lo deja ciego 2 s.', fx: { k: 'lluvia', n: 4, d: 3, m: 'blind', ms: 2 } },
-  rocio: { n: 'Gota de rocío', q: 2, cd: 10, c: '#8FD4FF', ic: 'gota', d: 'Te curás 12 y te sacás una marca.', fx: { k: 'yo', heal: 12, limpia: 1 } },
+  rocio: { n: 'Gota de rocío', q: 2, cd: 10, c: '#8FD4FF', ic: 'gota', d: 'Te curas 12 y te sacas una marca.', fx: { k: 'yo', heal: 12, limpia: 1 } },
   polen: { n: 'Nube de polen', q: 2, cd: 10, c: '#FFE9A0', ic: 'nube', d: '6 y lo deja ciego 3 s.', fx: { k: 'proy', d: 6, m: 'blind', ms: 3 } },
   semilla: { n: 'Semilla saltarina', q: 2, cd: 10, c: '#A8E05A', ic: 'hoja', d: 'Una semilla que rebota: 12.', fx: { k: 'proy', n: 3, d: 12 } },
   zarza: { n: 'Zarza', q: 3, cd: 20, c: '#5AD594', ic: 'hoja', d: '10 y lo enreda 1,5 s: no puede lanzar.', fx: { k: 'chorro', d: 10, m: 'frozen', ms: 1.5 } },
@@ -1163,7 +1163,7 @@ const NUEVOS = {
   raices: { n: 'Raíces', q: 4, cd: 20, c: '#8FCB4A', ic: 'raiz', d: '8 y lo atrapa 2 s.', fx: { k: 'chorro', d: 8, m: 'frozen', ms: 2 } },
   ola: { n: 'Ola del lago', q: 4, cd: 20, c: '#4FB3FF', ic: 'agua', d: '14 y queda mojado 6 s.', fx: { k: 'chorro', d: 14, m: 'wet', ms: 6 } },
   musgo: { n: 'Manto de musgo', q: 4, cd: 20, c: '#6FBF5A', ic: 'escudo', d: 'Un manto que frena 30 de daño.', fx: { k: 'yo', sh: 30 } },
-  farol: { n: 'Farol de cura', q: 4, cd: 20, c: '#FFCB3D', ic: 'sol', d: 'Te curás 26.', fx: { k: 'yo', heal: 26 } },
+  farol: { n: 'Farol de cura', q: 4, cd: 20, c: '#FFCB3D', ic: 'sol', d: 'Te curas 26.', fx: { k: 'yo', heal: 26 } },
   meteoros: { n: 'Lluvia de meteoros', q: 5, cd: 20, c: '#FF8A5B', ic: 'cometa', d: 'Cuatro meteoros: 4 × 7 y quema 2 s.', fx: { k: 'lluvia', n: 4, d: 7, m: 'burn', ms: 2 } },
   vendaval: { n: 'Vendaval', q: 5, cd: 20, c: '#6FE3C1', ic: 'tornado', d: '16 y lo hace girar 2 s.', fx: { k: 'chorro', d: 16, m: 'spin', ms: 2 } },
   ortigas: { n: 'Ortigas', q: 5, cd: 20, c: '#A8E05A', ic: 'hoja', d: '10 y lo quema 5 s.', fx: { k: 'proy', d: 10, m: 'burn', ms: 5 } },
@@ -1172,12 +1172,12 @@ const NUEVOS = {
   trueno: { n: 'Trueno', q: 6, cd: 20, c: '#FFE14D', ic: 'rayo', d: '24 y queda cargado 5 s.', fx: { k: 'rayo', d: 24, m: 'charged', ms: 5 } },
   girasol: { n: 'Girasol solar', q: 6, cd: 20, c: '#FFCB3D', ic: 'sol', d: '20 y te carga el Definitivo.', fx: { k: 'chorro', d: 20, carga: .2 } },
   sombra: { n: 'Paso de sombra', q: 6, cd: 20, c: '#9A8ACB', ic: 'clones', d: 'Tres sombras tuyas se comen 3 golpes.', fx: { k: 'yo', cl: 3 } },
-  hada: { n: 'Polvo de hada', q: 6, cd: 40, c: '#FFC2F0', ic: 'estrellas', d: 'Te curás 20 y te sacás todas las marcas.', fx: { k: 'yo', heal: 20, limpia: 9 } },
+  hada: { n: 'Polvo de hada', q: 6, cd: 40, c: '#FFC2F0', ic: 'estrellas', d: 'Te curas 20 y te sacas todas las marcas.', fx: { k: 'yo', heal: 20, limpia: 9 } },
   arcoiris: { n: 'Arcoíris', q: 7, cd: 40, c: '#FF85B4', ic: 'arcoiris', d: '30 y lo deja ciego 3 s.', fx: { k: 'chorro', d: 30, m: 'blind', ms: 3 } },
   cristal: { n: 'Lanza de cristal', q: 7, cd: 40, c: '#B8D2FF', ic: 'cristal', d: 'Una lanza de cristal: 34.', fx: { k: 'proy', n: 5, d: 34 } }
 };
 const NUEVOS_U = {
-  aurora: { n: 'Aurora boreal', q: 7, c: '#6FE3C1', ic: 'arcoiris', d: 'El cielo se enciende: 36 de daño y te curás 20.', fx: { k: 'chorro', d: 36, heal: 20 } },
+  aurora: { n: 'Aurora boreal', q: 7, c: '#6FE3C1', ic: 'arcoiris', d: 'El cielo se enciende: 36 de daño y te curas 20.', fx: { k: 'chorro', d: 36, heal: 20 } },
   arbol: { n: 'Árbol ancestral', q: 7, c: '#5AD594', ic: 'raiz', d: 'Te cubre con 40, le pega 24 y lo atrapa 3 s.', fx: { k: 'chorro', d: 24, sh: 40, m: 'frozen', ms: 3 } }
 };
 Object.assign(SIC, {
@@ -1263,7 +1263,7 @@ const Duelo = (() => {
   }
   function intro() {
     S.pausa = 1; const el = $('dIntro'); let n = 3;
-    const f = () => { el.textContent = n ? n : '¡A volar!'; el.style.animation = 'none'; void el.offsetWidth; el.style.animation = 'callin .8s ease-out forwards'; if (n-- > 0) setTimeout(f, 600); else setTimeout(() => { el.textContent = ''; S.pausa = 0; if (!localStorage.getItem('nwp:tut2')) { call('Tocá tus hechizos · los dorados hacen combo', '#FFCB3D', 'yo'); try { localStorage.setItem('nwp:tut2', '1'); } catch (e) {} } let t3 = null; try { t3 = localStorage.getItem('nwp:tut3'); } catch (e) {} if (!t3) { setTimeout(() => { if (S && !S.fin) call('Tocá la arena para aletear · cuando brille ◀ ▶, esquivá', '#6CCBFF', 'yo', true); }, 2600); try { localStorage.setItem('nwp:tut3', '1'); } catch (e) {} } }, 450); };
+    const f = () => { el.textContent = n ? n : '¡A volar!'; el.style.animation = 'none'; void el.offsetWidth; el.style.animation = 'callin .8s ease-out forwards'; if (n-- > 0) setTimeout(f, 600); else setTimeout(() => { el.textContent = ''; S.pausa = 0; if (!localStorage.getItem('nwp:tut2')) { call('Toca tus hechizos · los dorados hacen combo', '#FFCB3D', 'yo'); try { localStorage.setItem('nwp:tut2', '1'); } catch (e) {} } let t3 = null; try { t3 = localStorage.getItem('nwp:tut3'); } catch (e) {} if (!t3) { setTimeout(() => { if (S && !S.fin) call('Toca la arena para aletear · cuando brille ◀ ▶, esquiva', '#6CCBFF', 'yo', true); }, 2600); try { localStorage.setItem('nwp:tut3', '1'); } catch (e) {} } }, 450); };
     f();
   }
   const pos = side => side === 'el' ? { x: W * .7, y: H * .25 } : { x: W * .3, y: H * .5 };
@@ -1390,7 +1390,7 @@ const Duelo = (() => {
   /* ---------- automático y ×2 (se recuerdan) ---------- */
   let AUTO = false, VEL = 1; try { AUTO = localStorage.getItem('nwp:auto') === '1'; VEL = localStorage.getItem('nwp:vel') === '2' ? 2 : 1; } catch (e) {}
   function pintarTg() { const a = $('dAuto'), v = $('dVel'); a.setAttribute('aria-pressed', String(AUTO)); a.textContent = AUTO ? 'AUTO ✓' : 'AUTO'; v.textContent = '×' + VEL; v.classList.toggle('x2', VEL === 2); }
-  $('dAuto').addEventListener('click', () => { AUTO = !AUTO; try { localStorage.setItem('nwp:auto', AUTO ? '1' : '0'); } catch (e) {} pintarTg(); if (S && !S.fin) call(AUTO ? 'Pelea sola · tocá un hechizo cuando quieras' : 'Ahora peleás vos', '#FFCB3D', 'yo', true); });
+  $('dAuto').addEventListener('click', () => { AUTO = !AUTO; try { localStorage.setItem('nwp:auto', AUTO ? '1' : '0'); } catch (e) {} pintarTg(); if (S && !S.fin) call(AUTO ? 'Pelea sola · toca un hechizo cuando quieras' : 'Ahora peleas tú', '#FFCB3D', 'yo', true); });
   $('dVel').addEventListener('click', () => { VEL = VEL === 1 ? 2 : 1; try { localStorage.setItem('nwp:vel', String(VEL)); } catch (e) {} pintarTg(); });
   pintarTg();
   /* ---------- preparar un hechizo: se ve venir (barra arriba de la luciérnaga) ---------- */
@@ -1415,7 +1415,7 @@ const Duelo = (() => {
     }
   }
   function cortar(f, txt) { if (!f.cast) return; const id = f.cast.id; f.cast = null; call(txt, '#B1C4BC', f.side); P.burst(pos(f.side).x, pos(f.side).y - 30, (SP[id] || {}).c || '#fff', 14, 160, .4, 8); if (f === S.el) S.aviso = 0; }
-  /* hechizos de defensa: salen al instante; si los usás justo antes de que te llegue, es defensa perfecta */
+  /* hechizos de defensa: salen al instante; si los usas justo antes de que te llegue, es defensa perfecta */
   function defender(f, id) {
     const o = otro(f), perfecta = o.cast && o.cast.d - o.cast.t < .55;
     lanzar(f, id);
@@ -1435,12 +1435,12 @@ const Duelo = (() => {
     if (!S || S.fin || S.pausa) return;
     const s = S.yo.sp[i], e = $('cd' + i); if (!s) return;
     if (s.t > 0) { e.classList.remove('nope'); void e.offsetWidth; e.classList.add('nope'); return; }
-    if (!libre(S.yo)) { e.classList.remove('nope'); void e.offsetWidth; e.classList.add('nope'); call('No podés: estás ' + porque(S.yo), '#B1C4BC', 'yo', true); return; }
+    if (!libre(S.yo)) { e.classList.remove('nope'); void e.offsetWidth; e.classList.add('nope'); call('No puedes: estás ' + porque(S.yo), '#B1C4BC', 'yo', true); return; }
     if (S.yo.cast) { e.classList.remove('nope'); void e.offsetWidth; e.classList.add('nope'); return; }
     s.t = SP[s.id].cd; vib(12);
     if (DEFENSA[s.id]) defender(S.yo, s.id); else if (s.id === 'abrazo') lanzar(S.yo, s.id); else preparar(S.yo, s.id);
   }
-  /* ataque básico a mano: tocás la arena y aletea */
+  /* ataque básico a mano: tocas la arena y aletea */
   function aletear() {
     const f = S.yo; if (!S || S.fin || S.pausa || f.bcd > 0 || f.cast || !libre(f)) return;
     f.bcd = .8; aletazo(f); cadena(f, 0);
@@ -1455,7 +1455,7 @@ const Duelo = (() => {
   const NEG = { frozen: 1, wet: 1, burn: 1, sleep: 1, frog: 1, spin: 1, laugh: 1, blind: 1 }, ESQ_CD = 8;
   function esquivar(f, dir) {
     if (!S || S.fin || S.pausa || f.esqCd > 0 || f.esq) return false;
-    if (!libre(f)) { if (f === S.yo) call('No podés: estás ' + porque(f), '#B1C4BC', 'yo', true); return false; }
+    if (!libre(f)) { if (f === S.yo) call('No puedes: estás ' + porque(f), '#B1C4BC', 'yo', true); return false; }
     f.esq = { t: 0, d: .55, dir: dir < 0 ? -1 : 1, ok: 0 }; f.esqCd = ESQ_CD; f.boost = .4;
     const p = pos(f.side); for (let i = 0; i < 10; i++) P.add({ x: p.x + rnd(-20, 20), y: p.y + rnd(-10, 30), vx: -dir * rnd(80, 220), vy: rnd(-40, 20), life: rnd(.25, .5), size: rnd(4, 8), color: '#CFF3FF', alpha: .7, drag: 3 });
     if (f === S.yo) { vib(15); S.aviso = 0; }
@@ -1466,7 +1466,7 @@ const Duelo = (() => {
   }
   function usarUlt(f) {
     if (f.usada || f.ch < 1 || S.fin || S.pausa || f.cast) return false;
-    if (!libre(f)) { if (f === S.yo) call('No podés: estás ' + porque(f), '#B1C4BC', 'yo', true); return false; }
+    if (!libre(f)) { if (f === S.yo) call('No puedes: estás ' + porque(f), '#B1C4BC', 'yo', true); return false; }
     f.usadas++; f.usada = f.usadas >= 2; f.ch = 0; f.ultV = S.t + 4; const u = ULT[f.ult];
     const marcas = Object.keys(otro(f).st).filter(k => otro(f).st[k] > 0).length;
     cine(u, f === S.yo, marcas >= 2); S.ulT = 1.5; S.ulC = u.c;
@@ -1516,7 +1516,7 @@ const Duelo = (() => {
     else { tr.textContent = '0'; const f = () => { if (n === to) return; n += Math.sign(to); tr.textContent = (to > 0 ? '+' : '') + n; setTimeout(f, 26); }; f(); }
     $('wD').textContent = '+' + (r.dia || 0) + ' ◆';
     const cof = r.cof || 0, de = r.cofN || 3; $('wCof').style.setProperty('--p', Math.min(100, cof / de * 100) + '%'); $('wCofN').textContent = Math.min(cof, de) + '/' + de; $('wCof').querySelector('i').style.setProperty('--p', Math.min(100, cof / de * 100) + '%');
-    $('wNota').textContent = r.cofre ? '¡Tenés un cofre de hechizos para abrir!' : r.nota || (r.tope ? 'Hoy ya juntaste todos los ◆ de las Arenas (40). Los trofeos siguen contando.' : '');
+    $('wNota').textContent = r.cofre ? '¡Tienes un cofre de hechizos para abrir!' : r.nota || (r.tope ? 'Hoy ya juntaste todos los ◆ de las Arenas (40). Los trofeos siguen contando.' : '');
     estadoYo(r);
   }
   function estadoYo(r) { if (r && r.trTotal != null && YO.yo) { YO.yo.tr = r.trTotal; YO.yo.liga = r.liga; } if (r && r.mis) YO.mis = r.mis; }
@@ -1702,7 +1702,7 @@ const Duelo = (() => {
   $('dPoc').addEventListener('click', () => { if (S && !pocion(S.yo)) { const b = $('dPoc'); b.classList.remove('nope'); void b.offsetWidth; } });
   $('wAgain').addEventListener('click', () => { $('ovWin').classList.remove('on'); $('dCall').innerHTML = ''; $('dFl').innerHTML = ''; api('listo').catch(() => {}); nuevo(R0); });
   $('wOut').addEventListener('click', () => { $('ovWin').classList.remove('on'); api('listo').catch(() => {}); salir(); });
-  $('wGG').addEventListener('click', e => { const b = e.currentTarget; b.disabled = true; api('gg', R0.key).then(r => { b.textContent = r && r.h ? '¡Enviado! +1 ♥ para vos' : '¡Enviado!'; }).catch(() => { b.textContent = '¡Enviado!'; }); });
+  $('wGG').addEventListener('click', e => { const b = e.currentTarget; b.disabled = true; api('gg', R0.key).then(r => { b.textContent = r && r.h ? '¡Enviado! +1 ♥ para ti' : '¡Enviado!'; }).catch(() => { b.textContent = '¡Enviado!'; }); });
   $('bOut').addEventListener('click', () => { if (!S || S.fin) return salir(); S.pausa = 2; $('ovSur').classList.add('on'); });
   $('surNo').addEventListener('click', () => { $('ovSur').classList.remove('on'); if (S && S.pausa === 2) S.pausa = 0; });
   $('surSi').addEventListener('click', () => { $('ovSur').classList.remove('on'); if (S) { S.pausa = 0; S.yo.hp = 0; terminar(S.el); } });
@@ -1752,13 +1752,13 @@ function pintarHub() {
   { const cs = YO.cs || {}, est = Object.keys(cs).reduce((a, k) => a + (cs[k] || 0), 0), hechos = Object.keys(cs).filter(k => cs[k] > 0).map(Number), sig = Math.min(18, (hechos.length ? Math.max(...hechos) : 0) + 1); $('hCantoN').textContent = est ? 'Nivel ' + sig + ' de 18 · ' + est + ' de 54 ★' + (YO.csd ? '' : ' · desafío del día') : '18 niveles, 4 jefes y modo sin fin'; }
   const c = YO.cof, cf = $('hCofre');
   cf.classList.toggle('listo', !!c.listo);
-  cf.innerHTML = COFRE + '<span style="flex:1;min-width:0"><b>' + (c.listo ? '¡Abrí tu cofre de hechizos!' : 'Cofre de hechizos') + '</b><small>' + (c.listo ? 'Tocá para abrirlo' : c.hoyNo ? 'Ya abriste los cofres de hoy · mañana hay más' : 'Ganá ' + Math.max(0, c.de - c.n) + ' duelo' + (c.de - c.n === 1 ? '' : 's') + ' más para abrirlo') + '</small><div class="bar"><i style="width:' + Math.min(100, c.n / c.de * 100) + '%"></i></div></span>';
+  cf.innerHTML = COFRE + '<span style="flex:1;min-width:0"><b>' + (c.listo ? '¡Abre tu cofre de hechizos!' : 'Cofre de hechizos') + '</b><small>' + (c.listo ? 'Toca para abrirlo' : c.hoyNo ? 'Ya abriste los cofres de hoy · mañana hay más' : 'Gana ' + Math.max(0, c.de - c.n) + ' duelo' + (c.de - c.n === 1 ? '' : 's') + ' más para abrirlo') + '</small><div class="bar"><i style="width:' + Math.min(100, c.n / c.de * 100) + '%"></i></div></span>';
   /* misiones */
   $('hMis').innerHTML = (YO.mis || []).map(m => `<div class="mi glass${m.hecha ? ' hecha' : ''}"><span class="ok">${m.cobrada ? '✓' : m.hecha ? '!' : m.v + '/' + m.de}</span><span>${esc(m.n)}<small>${esc(m.d)} · ${m.p.cofre ? 'premio: un cofre' : 'premio: ◆ ' + m.p.dia}</small><span class="pb"><i style="width:${m.v / m.de * 100}%"></i></span></span>${m.hecha && !m.cobrada ? `<button type="button" data-mis="${m.k}">Cobrar</button>` : m.cobrada ? '<em>Cobrada</em>' : m.k === 'est' ? '<button type="button" data-est="1" style="background:transparent;border:1px solid var(--line);color:var(--ink)">Estudiar</button>' : ''}</div>`).join('');
   /* cuenta / liga */
   let cta = '';
-  if (!YO.cuenta) cta = '<div class="card"><b>Peleá contra luciérnagas de verdad</b><p>Con tu cuenta, tu luciérnaga entra a la liga: otras personas la desafían y vos a ellas. Sin cuenta podés jugar con las luciérnagas de práctica.</p><div class="row"><button type="button" class="btn" data-cta="cuenta">Crear cuenta o entrar</button></div></div>';
-  else if (!YO.liga) cta = '<div class="card"><b>Entrá a la liga</b><p>Tu luciérnaga (con su look y su defensa), tu nombre y tus trofeos se van a ver en la liga para que te desafíen. Podés salir cuando quieras desde «Tu defensa».</p><div class="row"><button type="button" class="btn" data-cta="unirse">Entrar a la liga</button></div></div>';
+  if (!YO.cuenta) cta = '<div class="card"><b>Pelea contra luciérnagas de verdad</b><p>Con tu cuenta, tu luciérnaga entra a la liga: otras personas la desafían y tú a ellas. Sin cuenta puedes jugar con las luciérnagas de práctica.</p><div class="row"><button type="button" class="btn" data-cta="cuenta">Crear cuenta o entrar</button></div></div>';
+  else if (!YO.liga) cta = '<div class="card"><b>Entra a la liga</b><p>Tu luciérnaga (con su look y su defensa), tu nombre y tus trofeos se van a ver en la liga para que te desafíen. Puedes salir cuando quieras desde «Tu defensa».</p><div class="row"><button type="button" class="btn" data-cta="unirse">Entrar a la liga</button></div></div>';
   $('hCta').innerHTML = cta;
   /* mientras no estabas */
   const fd = YO.feed || [];
@@ -1767,7 +1767,7 @@ function pintarHub() {
     const t = f.k === 'entreno' ? quien + ' entrenó con ' + esc(y.ln) : quien + ' desafió a ' + esc(y.ln);
     const s = f.k === 'entreno' ? (f.g === 'd' ? 'Ganó tu luciérnaga' : 'Ganó ' + esc(f.ln)) : f.g === 'd' ? 'Tu defensa ganó' : 'Ganó ' + esc(f.ln) + ' · defender nunca resta';
     return `<div class="fi glass"><span class="av0" aria-hidden="true">${esc((f.ln || '?').charAt(0))}</span><span>${t}<small>${s}${f.h ? ' · te mandó «¡Buena batalla!» +1 ♥' : ''}</small></span><em style="color:${f.gan ? 'var(--hoja)' : 'var(--ink2)'}">${f.gan ? '+' + f.gan : '0'}</em></div>`;
-  }).join('') : (YO.liga ? '<div class="feed"><h3>Mientras no estabas</h3><div class="vacio">Cuando alguien desafíe a tu luciérnaga, te aviso acá cómo le fue a tu defensa.</div></div>' : '');
+  }).join('') : (YO.liga ? '<div class="feed"><h3>Mientras no estabas</h3><div class="vacio">Cuando alguien desafíe a tu luciérnaga, te aviso aquí cómo le fue a tu defensa.</div></div>' : '');
 }
 $('hMis').addEventListener('click', async e => {
   const b = e.target.closest('[data-mis]'); if (b) { b.disabled = true; const r = await api('reclamar', b.dataset.mis).catch(() => null); if (r && r.ok) { toast(r.cofre ? '¡Ganaste un cofre de hechizos!' : '+' + (r.dia || 0) + ' ◆'); vib(20); } await refrescar(); return; }
@@ -1778,7 +1778,7 @@ $('hCta').addEventListener('click', async e => {
   if (b.dataset.cta === 'cuenta') { api('cuenta').catch(() => {}); return; }
   b.disabled = true; b.textContent = 'Entrando…';
   const r = await api('unirse').catch(() => null);
-  if (r && r.ok) { toast('¡Tu luciérnaga ya está en la liga!'); vib(30); } else { toast('No pude conectar. Probá de nuevo.'); }
+  if (r && r.ok) { toast('¡Tu luciérnaga ya está en la liga!'); vib(30); } else { toast('No pude conectar. Prueba de nuevo.'); }
   await refrescar();
 });
 $('hCofre').addEventListener('click', () => { if (YO && YO.cof.listo) Cofre.abrir(); else { mostrar('sRiv'); pintarRivales(); } });
@@ -1790,18 +1790,18 @@ async function pintarRivales(forzar) {
   if (!forzar) lista.innerHTML = '<div class="vacio">Buscando luciérnagas…</div>';
   let R = null; try { R = await api('rivales', !!forzar); } catch (e) {}
   if (n !== rivCarga) return;
-  if (!R) { lista.innerHTML = '<div class="vacio">No pude cargar las luciérnagas. Revisá la conexión.</div>'; return; }
+  if (!R) { lista.innerHTML = '<div class="vacio">No pude cargar las luciérnagas. Revisa la conexión.</div>'; return; }
   $('rivCta').innerHTML = !R.cuenta ? '<div class="card"><b>Por ahora, práctica</b><p>Con tu cuenta vas a poder desafiar a las luciérnagas de otras personas y ganar trofeos.</p><div class="row"><button type="button" class="btn" data-cta="cuenta">Crear cuenta o entrar</button></div></div>'
-    : !R.liga ? '<div class="card"><b>Entrá a la liga</b><p>Para desafiar a otras luciérnagas, la tuya también tiene que estar en la liga (con su look y su defensa).</p><div class="row"><button type="button" class="btn" data-cta="unirse">Entrar a la liga</button></div></div>' : '';
+    : !R.liga ? '<div class="card"><b>Entra a la liga</b><p>Para desafiar a otras luciérnagas, la tuya también tiene que estar en la liga (con su look y su defensa).</p><div class="row"><button type="button" class="btn" data-cta="unirse">Entrar a la liga</button></div></div>' : '';
   RIVS = []; let h = '';
   R.grupos.forEach(gr => {
     if (gr.k === 'liga' && !R.liga) return;
     if (gr.k === 'amigo' && !gr.l.length) return;
     h += `<div class="grp"><h3>${esc(gr.t)}</h3>`;
-    if (!gr.l.length) h += '<div class="vacio">' + (gr.k === 'liga' ? 'Todavía no hay otras luciérnagas cerca de tus trofeos. ¡Invitá a tus amigos a las Arenas!' : '') + '</div>';
+    if (!gr.l.length) h += '<div class="vacio">' + (gr.k === 'liga' ? 'Todavía no hay otras luciérnagas cerca de tus trofeos. ¡Invita a tus amigos a las Arenas!' : '') + '</div>';
     gr.l.forEach(r => {
       RIVS.push(r); const i = RIVS.length - 1, L = liga(r.tr);
-      const rw = r.tipo === 'liga' ? (r.gana ? `<span class="rw">+${r.gana} trofeos si ganás · −${r.pierde} si perdés</span>` : '<span class="rw no">Hoy ya no da trofeos (3 por día con la misma)</span>') : r.tipo === 'amigo' ? '<span class="rw no">Entrenamiento · sin trofeos · le llega tu aviso</span>' : '<span class="rw no">Práctica · sin trofeos</span>';
+      const rw = r.tipo === 'liga' ? (r.gana ? `<span class="rw">+${r.gana} trofeos si ganas · −${r.pierde} si pierdes</span>` : '<span class="rw no">Hoy ya no da trofeos (3 por día con la misma)</span>') : r.tipo === 'amigo' ? '<span class="rw no">Entrenamiento · sin trofeos · le llega tu aviso</span>' : '<span class="rw no">Práctica · sin trofeos</span>';
       h += `<button type="button" class="riv glass" data-r="${i}"><span class="r1"><span class="ffw" data-k="${esc(r.key)}" style="width:120px;height:90px;flex:none;display:grid;place-items:center"></span><span style="flex:1;min-width:0"><b>${esc(r.ln)}${r.tipo === 'practica' ? '<span class="tag2">PRÁCTICA</span>' : ''}</b><small>${r.p ? 'La luciérnaga de ' + esc(r.p) + ' · ' : ''}nivel ${r.lv}</small><br><span class="lg" style="--lc:${L.c}">${TROF}${r.tr} · Liga ${esc(L.n)}</span><br>${rw}</span></span>
         <span style="display:flex;align-items:center;gap:8px"><small style="color:var(--ink3)">Su defensa:</small><span class="bld">${r.b.map(id => SP[id] ? `<span style="--rc:${RCOL[SP[id].q]}" title="${esc(SP[id].n)}">${ico(id)}</span>` : '').join('')}<span class="def" style="--rc:${RCOL[(ULT[r.u] || ULT.cometa).q]}" title="${esc((ULT[r.u] || ULT.cometa).n)}">${ico(r.u)}</span></span></span></button>`;
     });
@@ -1825,14 +1825,14 @@ $('rivList').addEventListener('click', async e => {
   if (!FF.yo) await registrar('yo', YO.yo.av);
   await caras(r.key, r.av);
   b.style.opacity = '';
-  if (!FF[r.key] || !FF.yo) { toast('No pude dibujar las luciérnagas. Probá de nuevo.'); return; }
+  if (!FF[r.key] || !FF.yo) { toast('No pude dibujar las luciérnagas. Prueba de nuevo.'); return; }
   await full(true); mostrar('sBat'); Duelo.abrir(r);
 });
 $('rivCta').addEventListener('click', async e => {
   const b = e.target.closest('[data-cta]'); if (!b) return;
   if (b.dataset.cta === 'cuenta') { api('cuenta').catch(() => {}); return; }
   b.disabled = true; b.textContent = 'Entrando…'; const r = await api('unirse').catch(() => null);
-  toast(r && r.ok ? '¡Tu luciérnaga ya está en la liga!' : 'No pude conectar. Probá de nuevo.'); await refrescar(); pintarRivales();
+  toast(r && r.ok ? '¡Tu luciérnaga ya está en la liga!' : 'No pude conectar. Prueba de nuevo.'); await refrescar(); pintarRivales();
 });
 $('rivMore').addEventListener('click', () => pintarRivales(true));
 $('goDuelo').addEventListener('click', () => { mostrar('sRiv'); pintarRivales(); });
@@ -1846,7 +1846,7 @@ function pintarBuild() {
     `<button type="button" class="sk def${selSlot === 4 ? ' sel' : ''}" data-s="4" style="--rc:${RCOL[ULT[b.u].q]}" aria-label="Definitivo: ${esc(ULT[b.u].n)}">${ico(b.u)}<em>Definitivo</em></button>`;
   const id = selSlot === 4 ? b.u : b.s[selSlot], d = selSlot === 4 ? ULT[id] : SP[id];
   const cbs = combosCon(id).slice(0, 4);
-  $('bInfo').innerHTML = `${ico(id)}<span><b>${esc(d.n)}</b><span>${esc(d.d)} ${selSlot === 4 ? 'Se carga durante el duelo y lo usás una sola vez.' : 'Recarga: ' + SP[id].cd + ' s.'}</span>${cbs.length ? '<span class="combos">' + cbs.map(c => `<span><b>${esc(c[2])}</b> ${esc(c[3])}</span>`).join('') + '</span>' : ''}</span>`;
+  $('bInfo').innerHTML = `${ico(id)}<span><b>${esc(d.n)}</b><span>${esc(d.d)} ${selSlot === 4 ? 'Se carga durante el duelo y lo usas una sola vez.' : 'Recarga: ' + SP[id].cd + ' s.'}</span>${cbs.length ? '<span class="combos">' + cbs.map(c => `<span><b>${esc(c[2])}</b> ${esc(c[3])}</span>`).join('') + '</span>' : ''}</span>`;
   $('bDef').setAttribute('aria-checked', YO.sel === YO.def);
   $('bDefT').firstChild.textContent = 'Esta build defiende a ' + YO.yo.ln;
   const lista = selSlot === 4 ? Object.keys(ULT) : Object.keys(SP); $('bGridT').textContent = selSlot === 4 ? 'Definitivos' : 'Hechizos';
@@ -1868,8 +1868,8 @@ $('bDef').addEventListener('click', () => { YO.def = YO.sel; pintarBuild(); guar
 $('goBuild').addEventListener('click', () => { pintarBuild(); mostrar('sBuild'); });
 $('bGrim').addEventListener('click', () => { Grim.pintar(); mostrar('sGrim'); });
 $('bSalir').addEventListener('click', async () => {
-  Hoja.abrir(`<b style="font:800 22px 'Bricolage Grotesque'">¿Salir de la liga?</b><p>Tu luciérnaga deja de aparecer para que la desafíen. Tus trofeos y hechizos quedan guardados y podés volver cuando quieras.</p><button type="button" class="btn" data-x="si">Salir de la liga</button><button type="button" class="btn alt" data-x="no">Me quedo</button>`, async a => {
-    if (a !== 'si') return; const r = await api('salir').catch(() => null); toast(r && r.ok ? 'Saliste de la liga' : 'No pude conectar. Probá de nuevo.'); await refrescar(); pintarBuild();
+  Hoja.abrir(`<b style="font:800 22px 'Bricolage Grotesque'">¿Salir de la liga?</b><p>Tu luciérnaga deja de aparecer para que la desafíen. Tus trofeos y hechizos quedan guardados y puedes volver cuando quieras.</p><button type="button" class="btn" data-x="si">Salir de la liga</button><button type="button" class="btn alt" data-x="no">Me quedo</button>`, async a => {
+    if (a !== 'si') return; const r = await api('salir').catch(() => null); toast(r && r.ok ? 'Saliste de la liga' : 'No pude conectar. Prueba de nuevo.'); await refrescar(); pintarBuild();
   });
 });
 
@@ -1887,15 +1887,15 @@ const Grim = (() => {
   function pintar() {
     $('gSaldo').textContent = '◆ ' + (YO.saldo || 0).toLocaleString('es-AR');
     const por = {}; YO.hech.forEach(x => { (por[x.q] = por[x.q] || []).push(x); });
-    const POC = `<div class="pocc"><span class="pi"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 3h6M10 3v5L5.5 16a4 4 0 0 0 3.5 6h6a4 4 0 0 0 3.5-6L14 8V3" fill="none" stroke="#EDF4F0" stroke-width="1.6" stroke-linejoin="round"/><path d="M7 15h10l1 2a3 3 0 0 1-2.6 4.4H8.6A3 3 0 0 1 6 17z" fill="#7BE3A6"/><path d="M12 13.5s-2-1.2-2-2.4a1.1 1.1 0 0 1 2-.6 1.1 1.1 0 0 1 2 .6c0 1.2-2 2.4-2 2.4z" fill="#FF85B4"/></svg></span><span class="pt"><b>Pociones de luz · tenés ${YO.poc || 0}</b><small>En cada duelo podés tomar hasta 2: +35 de vida. También salen en los cofres.</small></span><button type="button" data-poc="1" ${(YO.saldo || 0) >= (YO.pocP || 25) ? '' : 'disabled'}>◆ ${YO.pocP || 25}</button></div>`;
+    const POC = `<div class="pocc"><span class="pi"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 3h6M10 3v5L5.5 16a4 4 0 0 0 3.5 6h6a4 4 0 0 0 3.5-6L14 8V3" fill="none" stroke="#EDF4F0" stroke-width="1.6" stroke-linejoin="round"/><path d="M7 15h10l1 2a3 3 0 0 1-2.6 4.4H8.6A3 3 0 0 1 6 17z" fill="#7BE3A6"/><path d="M12 13.5s-2-1.2-2-2.4a1.1 1.1 0 0 1 2-.6 1.1 1.1 0 0 1 2 .6c0 1.2-2 2.4-2 2.4z" fill="#FF85B4"/></svg></span><span class="pt"><b>Pociones de luz · tienes ${YO.poc || 0}</b><small>En cada duelo puedes tomar hasta 2: +35 de vida. También salen en los cofres.</small></span><button type="button" data-poc="1" ${(YO.saldo || 0) >= (YO.pocP || 25) ? '' : 'disabled'}>◆ ${YO.pocP || 25}</button></div>`;
     $('gList').innerHTML = POC + Object.keys(por).sort((a, b) => a - b).map(q => `<div class="rq" style="--rc:${RCOL[q]}">${RNOM[q]} · ◆ ${(YO.precios || {})[q] || ''}</div><div class="cgrid">` + por[q].map(x => { const t = tiene(x.id);
-      return `<button type="button" class="cbtn" data-k="${x.id}" aria-label="${esc(x.n)}${t ? ', lo tenés' : ', cuesta ' + ((YO.precios || {})[x.q] || '') + ' puntos'}">${carta(x.id, { tiene: t, lk: !t, precio: t ? 0 : (YO.precios || {})[x.q] })}</button>`; }).join('') + '</div>').join('');
+      return `<button type="button" class="cbtn" data-k="${x.id}" aria-label="${esc(x.n)}${t ? ', lo tienes' : ', cuesta ' + ((YO.precios || {})[x.q] || '') + ' puntos'}">${carta(x.id, { tiene: t, lk: !t, precio: t ? 0 : (YO.precios || {})[x.q] })}</button>`; }).join('') + '</div>').join('');
   }
   function detalle(k) {
     const x = hx(k) || { id: k, q: (SP[k] || ULT[k]).q, n: (SP[k] || ULT[k]).n }, d = SP[k] || ULT[k], t = tiene(k), p = (YO.precios || {})[x.q] || 0, alc = (YO.saldo || 0) >= p;
     const cbs = combosCon(k).slice(0, 5);
     Hoja.abrir(`<div style="display:flex;justify-content:center;padding:6px 0 4px">${carta(k, { w: 170, tiene: t, lk: false })}</div><p style="text-align:center">${esc(d.d)}</p>${cbs.length ? '<div class="combos">' + cbs.map(c => `<span><b>${esc(c[2])}</b> ${esc(c[3])}</span>`).join('') + '</div>' : ''}
-      ${t ? '<button type="button" class="btn alt" data-x="ok">Ya lo tenés</button>' : `<button type="button" class="btn" data-x="buy" ${alc ? '' : 'disabled'}>Comprar · ◆ ${p}</button>${alc ? '' : `<p style="text-align:center;font-size:13px">Te faltan ◆ ${p - (YO.saldo || 0)}. También sale en los cofres.</p>`}<button type="button" class="btn alt" data-x="no">Cerrar</button>`}`, async a => {
+      ${t ? '<button type="button" class="btn alt" data-x="ok">Ya lo tienes</button>' : `<button type="button" class="btn" data-x="buy" ${alc ? '' : 'disabled'}>Comprar · ◆ ${p}</button>${alc ? '' : `<p style="text-align:center;font-size:13px">Te faltan ◆ ${p - (YO.saldo || 0)}. También sale en los cofres.</p>`}<button type="button" class="btn alt" data-x="no">Cerrar</button>`}`, async a => {
       if (a !== 'buy') return;
       const r = await api('comprar', k).catch(() => null);
       if (r && r.ok) { vib(30); await refrescar(); Cofre.mostrarPremio({ id: k, n: d.n, q: x.q, def: !!ULT[k] }, '¡Nuevo hechizo!'); if ($('sGrim').classList.contains('on')) pintar(); if ($('sBuild').classList.contains('on')) pintarBuild(); }
@@ -1903,7 +1903,7 @@ const Grim = (() => {
     });
   }
   $('gList').addEventListener('click', async e => {
-    const pb = e.target.closest('[data-poc]'); if (pb) { pb.disabled = true; const r = await api('pocion').catch(() => null); if (r && r.ok) { toast('¡Una poción más! Tenés ' + r.poc); vib(20); } else toast(r && r.falta ? 'Te faltan ◆ ' + r.falta : 'No se pudo comprar'); await refrescar(); pintar(); return; }
+    const pb = e.target.closest('[data-poc]'); if (pb) { pb.disabled = true; const r = await api('pocion').catch(() => null); if (r && r.ok) { toast('¡Una poción más! Tienes ' + r.poc); vib(20); } else toast(r && r.falta ? 'Te faltan ◆ ' + r.falta : 'No se pudo comprar'); await refrescar(); pintar(); return; }
     const b = e.target.closest('[data-k]'); if (b) detalle(b.dataset.k); });
   $('goGrim').addEventListener('click', () => { pintar(); mostrar('sGrim'); });
   return { pintar, detalle };
@@ -1913,7 +1913,7 @@ const Grim = (() => {
 const Cofre = (() => {
   let fase = 0, pre = null;
   function abrirCon(r) { pre = r; abrir(); }   /* cofre comprado en la tienda: el premio ya viene sorteado */
-  function abrir() { fase = 1; $('cfPrem').classList.remove('on'); $('cfRay').classList.remove('on'); $('cfBox').className = 'box tiembla'; $('cfBox').hidden = false; $('cfHint').hidden = false; $('cfHint').textContent = 'Tocá el cofre'; $('cfOk').hidden = true; $('ovCofre').classList.add('on'); }
+  function abrir() { fase = 1; $('cfPrem').classList.remove('on'); $('cfRay').classList.remove('on'); $('cfBox').className = 'box tiembla'; $('cfBox').hidden = false; $('cfHint').hidden = false; $('cfHint').textContent = 'Toca el cofre'; $('cfOk').hidden = true; $('ovCofre').classList.add('on'); }
   async function romper() {
     if (fase !== 1) return; fase = 2; vib([20, 30, 60]); $('cfHint').textContent = '…';
     let r = pre; pre = null; if (!r) try { r = await api('cofre'); } catch (e) {}
@@ -1921,7 +1921,7 @@ const Cofre = (() => {
     $('cfBox').className = 'box abre';
     setTimeout(() => {
       $('cfBox').hidden = true; $('cfHint').hidden = true;
-      if (r.id) premio(r, '¡Nuevo hechizo!'); else { premio({ id: 'estrellas', n: '+' + (r.dia || 0) + ' ◆', q: 4, diaOnly: 1 }, 'Ya tenés todos los hechizos'); }
+      if (r.id) premio(r, '¡Nuevo hechizo!'); else { premio({ id: 'estrellas', n: '+' + (r.dia || 0) + ' ◆', q: 4, diaOnly: 1 }, 'Ya tienes todos los hechizos'); }
       refrescar();
     }, 420);
   }

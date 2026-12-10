@@ -13,18 +13,18 @@
   var VOZ = { de: 'de-DE', es: 'es-ES', en: 'en-US', pt: 'pt-BR', fr: 'fr-FR', it: 'it-IT' };
   var GJ = {
     est: { n: 'Estudiar', d: 'Tus tarjetas, con más repaso de lo que te cuesta.', c: '#B79BFF', i: '≡' },
-    par: { n: 'Cadena de parejas', d: 'Uní cada palabra con lo que significa.', c: '#5AD594', i: '⇄' },
-    pre: { n: 'Preguntas', d: 'Las preguntas de tu cuaderno, de a una.', c: '#FFCB3D', i: '?' },
-    llu: { n: 'Lluvia de cartas', d: 'Atrapá la respuesta antes de que caiga.', c: '#6CCBFF', i: '↓' }
+    par: { n: 'Cadena de parejas', d: 'Une cada palabra con lo que significa.', c: '#5AD594', i: '⇄' },
+    pre: { n: 'Preguntas', d: 'Las preguntas de tu cuaderno, una a una.', c: '#FFCB3D', i: '?' },
+    llu: { n: 'Lluvia de cartas', d: 'Atrapa la respuesta antes de que caiga.', c: '#6CCBFF', i: '↓' }
   };
   /* Etapa D3: los juegos nuevos viven en sus propios archivos y se descargan recién al abrirlos (f = archivo) */
   var J3 = 'js/cuaderno-juegos3.js';
-  GJ.car = { n: 'Cartas misteriosas', d: 'Dalas vuelta y encontrá los pares.', c: '#FF85B4', i: '?', f: J3 };
-  GJ.esc = { n: 'Escuchá tus apuntes', d: 'La luciérnaga te lee la pregunta y vos respondés.', c: '#6CCBFF', i: '♪', f: J3 };
+  GJ.car = { n: 'Cartas misteriosas', d: 'Dalas vuelta y encuentra los pares.', c: '#FF85B4', i: '?', f: J3 };
+  GJ.esc = { n: 'Escucha tus apuntes', d: 'La luciérnaga te lee la pregunta y tú respondes.', c: '#6CCBFF', i: '♪', f: J3 };
   GJ.due = { n: 'Duelo de preguntas', d: 'Verdadero o falso y opción múltiple contra Chispa.', c: '#FF8576', i: '⚡', f: J3 };
-  GJ.ord = { n: 'Ordená la idea', d: 'Armá una definición o los pasos de un proceso.', c: '#5AD594', i: '↕', f: J3 };
-  GJ.rom = { n: 'Rompecabezas del tema', d: 'Ubicá cada concepto en su tema y ganá una lámina.', c: '#FF85B4', i: '◧', f: J3 };
-  GJ.dec = { n: 'Decilo en voz alta', d: 'Explicá, pronunciá o grabate como en un oral.', c: '#6CCBFF', i: '◉', f: 'js/cuaderno-voz.js' };
+  GJ.ord = { n: 'Ordena la idea', d: 'Arma una definición o los pasos de un proceso.', c: '#5AD594', i: '↕', f: J3 };
+  GJ.rom = { n: 'Rompecabezas del tema', d: 'Ubica cada concepto en su tema y gana una lámina.', c: '#FF85B4', i: '◧', f: J3 };
+  GJ.dec = { n: 'Dilo en voz alta', d: 'Explica, pronuncia o grábate como en un oral.', c: '#6CCBFF', i: '◉', f: 'js/cuaderno-voz.js' };
   GJ.ave = { n: 'Aventuras', d: 'Misiones con tu luciérnaga, armadas con tus temas.', c: '#B79BFF', i: '★', f: 'js/aventuras.js' };
   var ORDEN = ['est', 'par', 'pre', 'llu'];
   var GRUPOS = [['Memoria y repaso', ['est', 'par', 'car', 'esc']], ['Rapidez', ['llu', 'due']], ['Entender', ['pre', 'ord', 'rom']], ['En voz alta', ['dec']], ['Historias', ['ave']]];
@@ -58,7 +58,7 @@
   function ff(mood, cls) { var s = ''; try { s = window.NW_firefly ? NW_firefly(0, { mood: mood || 'happy' }) : ''; } catch (e) {} return '<span class="nwj-ff ' + (cls || '') + '" aria-hidden="true">' + s + '</span>'; }
   function hablar(t, lang) { try { var u = new SpeechSynthesisUtterance(t); u.lang = VOZ[lang] || 'es-ES'; u.rate = 0.9; speechSynthesis.cancel(); speechSynthesis.speak(u); } catch (e) {} }
   function nav() { try { return window.v34Nav ? v34Nav() : ''; } catch (e) { return ''; } }
-  /* TMP: jugar con un cuaderno sin cambiar lo que tenés elegido (desde «Con tus cuadernos» con Alemán A1 elegido) */
+  /* TMP: jugar con un cuaderno sin cambiar lo que tienes elegido (desde «Con tus cuadernos» con Alemán A1 elegido) */
   var TMP = '';
   function actReal() { var id = C.active(); return id && id !== 'a1' ? C.get(id) : null; }
   function act() { if (TMP) { var t = C.get(TMP); if (t) return t; TMP = ''; } return actReal(); }
@@ -75,12 +75,12 @@
   /* ================= Juegos: la pantalla de siempre, con tu cuaderno arriba ================= */
   function secH(c) {
     var e = R.estado(c.id), h = '<button type="button" class="nwj-chip" data-nwj="sel" style="--cc:' + esc(c.col) + '" aria-label="Jugando con ' + esc(c.n) + '. Cambiar"><i></i>Con ' + esc(c.n) + I.down + '</button>';
-    h += '<button type="button" class="nwj-rcard" data-nwj="rit">' + ff('happy') + '<span><b>Todos estos juegos usan tu cuaderno</b><small>Y se ponen más difíciles a medida que acertás. Ver tu ritmo →</small></span></button>';
+    h += '<button type="button" class="nwj-rcard" data-nwj="rit">' + ff('happy') + '<span><b>Todos estos juegos usan tu cuaderno</b><small>Y se ponen más difíciles a medida que aciertas. Ver tu ritmo →</small></span></button>';
     GRUPOS.forEach(function (gr) {
       h += '<h3 class="nwj-gh">' + gr[0] + '</h3><div class="nwj-grid">' + gr[1].map(function (k) { var g = GJ[k]; return '<button type="button" class="nwj-gc" data-nwj="go" data-g="' + k + '"><span class="nwj-tile" style="background:' + g.c + '">' + g.i + '</span><span class="nwj-gt"><b>' + g.n + '</b><small>' + g.d + '</small></span><span class="nwj-gl">' + barras(e.lv) + '<small>' + (e.calm ? 'Tranquilo' : 'Ritmo ' + e.lv) + '</small></span></button>'; }).join('') + '</div>';
     });
     h += '<p class="nwj-more">Vienen más juegos: cada uno nuevo va a funcionar con cualquier cuaderno.</p>';
-    h += '<p class="nwj-a1">Los de abajo son solo de <b>Alemán A1</b> (verbos y frases en alemán). Para volver al curso, elegí «Alemán A1» arriba.</p>';
+    h += '<p class="nwj-a1">Los de abajo son solo de <b>Alemán A1</b> (verbos y frases en alemán). Para volver al curso, elige «Alemán A1» arriba.</p>';
     return h;
   }
   function pintar() {
@@ -144,8 +144,8 @@
     if (primera !== false && k) { if (!J.r.vistas[k.id]) { J.r.vistas[k.id] = 1; J.r.res.push({ id: k.id, ok: ok }); if (!ok) J.r.malas.push(k); } }
     if (ok) {
       J.racha = (J.racha || 0) + 1;
-      if (r.sube) decir('¡Venís de racha!', 'Subí al ritmo ' + r.lv + ': ' + queCambia(r.lv), 'cheer');
-      else decir(['¡Eso!', '¡Muy bien!', '¡Así se hace!', '¡Me hacés brillar!'][J.racha % 4], r.run === 2 ? 'Una más seguida y subo el ritmo.' : 'Seguimos.', 'happy');
+      if (r.sube) decir('¡Vienes de racha!', 'Sube al ritmo ' + r.lv + ': ' + queCambia(r.lv), 'cheer');
+      else decir(['¡Eso!', '¡Muy bien!', '¡Así se hace!', '¡Me haces brillar!'][J.racha % 4], r.run === 2 ? 'Una más seguida y subo el ritmo.' : 'Seguimos.', 'happy');
     } else {
       J.racha = 0;
       decir('Uff, esta costó', (r.baja ? 'Bajo un poco el ritmo. ' : '') + 'La guardo para repasar. Nadie más la ve.', 'frustrated');
@@ -173,20 +173,20 @@
     var q = R.elegir(c, solo ? solo.length : J.p.n, solo ? { solo: solo } : null);
     J.r.q = q.map(function (k) { var d = (c.prog.k || {})[k.id]; return { k: k, esc: !!(J.p.es && d && d.ok >= 2 && Math.random() < J.p.es) }; });
     J.r.de = J.r.q.length; J.r.repaso = !!solo;
-    decir(solo ? 'Repasamos lo que te cuesta' : 'Tocá la tarjeta para darla vuelta', solo ? 'Sin apuro: de a una.' : 'Después me contás si la sabías.', 'happy');
+    decir(solo ? 'Repasamos lo que te cuesta' : 'Toca la tarjeta para darla vuelta', solo ? 'Sin prisa: una a una.' : 'Después me cuentas si la sabías.', 'happy');
     render();
   }
   function vEst() {
     var r = J.r, it = r.q[r.i], c = C.get(J.cid); if (!it) return '';
     var k = it.k, lang = c.lang || { f: 'es', b: 'es' }, h = topJ(Math.min(r.i, r.de), r.de) + '<div class="nwj-sc">' + capJ();
     if (it.esc) {
-      h += '<div class="nwj-flash is-w"><b lang="' + lang.f + '">' + esc(k.f) + '</b>' + (r.vis ? '<span lang="' + lang.b + '">' + esc(k.b) + '</span>' + (k.x ? '<small>' + esc(k.x) + '</small>' : '') : '<small>Escribí lo que significa</small>') + '</div>';
+      h += '<div class="nwj-flash is-w"><b lang="' + lang.f + '">' + esc(k.f) + '</b>' + (r.vis ? '<span lang="' + lang.b + '">' + esc(k.b) + '</span>' + (k.x ? '<small>' + esc(k.x) + '</small>' : '') : '<small>Escribe lo que significa</small>') + '</div>';
       if (!r.vis) h += '<form class="nwj-wr" data-nwj-f="est"><label class="nwj-sr" for="nwj-in">Tu respuesta</label><input id="nwj-in" class="nwj-in" autocomplete="off" autocapitalize="off" spellcheck="false" lang="' + lang.b + '" placeholder="Tu respuesta" autofocus>' +
         (r.pista ? '<p class="nwj-hint">' + I.bulb + '<span><b>Pista:</b> empieza con «' + esc(pistaDe(k.b)) + '»</span></p>' : '') + '</form>';
       else h += '<p class="nwj-res ' + (r.ok ? 'is-ok' : 'is-no') + '">' + (r.ok ? (r.casi ? '¡Bien! (con un detalle de tipeo)' : '¡Bien escrita!') : 'Era: «' + esc(k.b) + '»') + '</p>';
     } else {
-      h += '<button type="button" class="nwj-flash' + (r.vis ? ' is-v' : '') + '" data-nwj="flip" aria-label="' + (r.vis ? 'Tarjeta dada vuelta' : 'Tocá para ver lo que significa') + '"><b lang="' + lang.f + '">' + esc(k.f) + '</b>' +
-        (r.vis ? '<span lang="' + lang.b + '">' + esc(k.b) + '</span>' + (k.x ? '<small>' + esc(k.x) + '</small>' : '') : '<small>Tocá para ver lo que significa</small>') + '</button>';
+      h += '<button type="button" class="nwj-flash' + (r.vis ? ' is-v' : '') + '" data-nwj="flip" aria-label="' + (r.vis ? 'Tarjeta dada vuelta' : 'Toca para ver lo que significa') + '"><b lang="' + lang.f + '">' + esc(k.f) + '</b>' +
+        (r.vis ? '<span lang="' + lang.b + '">' + esc(k.b) + '</span>' + (k.x ? '<small>' + esc(k.x) + '</small>' : '') : '<small>Toca para ver lo que significa</small>') + '</button>';
     }
     h += '<button type="button" class="nwj-sm" data-nwj="voz">' + I.vol + 'Escuchar</button>' + msgJ() + '</div><div class="nwj-ft">';
     if (it.esc) h += r.vis ? '<button type="button" class="nwj-btn" data-nwj="sig" autofocus>Seguir</button>' : '<div class="nwj-two"><button type="button" class="nwj-btn nwj-alt" data-nwj="pista"' + (r.pista ? ' disabled' : '') + '>' + I.bulb + 'Pista</button><button type="button" class="nwj-btn" data-nwj="comp">Comprobar</button></div>';
@@ -211,12 +211,12 @@
       while (sel.length < n && resto.length) { resto.sort(function (a, b) { return R.parecido(b.b, sel[0].b) - R.parecido(a.b, sel[0].b); }); sel.push(resto.shift()); }
     } else sel = base.slice(0, n);
     J.r.k = sel; J.r.izq = R.mezclar(sel); J.r.der = R.mezclar(sel); J.r.ok = {}; J.r.sel = null; J.r.mal = null; J.r.fallos = {}; J.r.de = sel.length;
-    decir('Tocá una palabra', 'Después, lo que significa a la derecha.', 'happy');
+    decir('Toca una palabra', 'Después, lo que significa a la derecha.', 'happy');
     render();
   }
   function vPar() {
     var r = J.r, c = C.get(J.cid), lang = c.lang || { f: 'es', b: 'es' }, n = Object.keys(r.ok).length;
-    var h = topJ(n, r.de) + '<div class="nwj-sc">' + capJ() + '<h2 class="nwj-h">Uní cada palabra con lo que significa</h2><div class="nwj-pairs"><div>';
+    var h = topJ(n, r.de) + '<div class="nwj-sc">' + capJ() + '<h2 class="nwj-h">Une cada palabra con lo que significa</h2><div class="nwj-pairs"><div>';
     r.izq.forEach(function (k) { var st = r.ok[k.id] ? 'is-ok' : r.sel === k.id ? 'is-sel' : ''; h += '<button type="button" class="nwj-pc ' + st + '" data-nwj="pi" data-id="' + k.id + '" aria-pressed="' + (r.sel === k.id) + '"' + (r.ok[k.id] ? ' disabled' : '') + ' lang="' + lang.f + '">' + esc(k.f) + '</button>'; });
     h += '</div><div>';
     r.der.forEach(function (k) { var st = r.ok[k.id] ? 'is-ok' : r.mal === k.id ? 'is-no' : ''; h += '<button type="button" class="nwj-pc ' + st + '" data-nwj="pd" data-id="' + k.id + '"' + (r.ok[k.id] ? ' disabled' : '') + ' lang="' + lang.b + '">' + esc(k.b) + '</button>'; });
@@ -263,14 +263,14 @@
       if (x.op.length < 2) x.esc = true;
     });
     J.r.q = Q; J.r.de = Q.length;
-    decir('Elegí la respuesta', p.lv >= 3 ? 'Ojo: algunas se parecen.' : 'Sin apuro.', 'happy');
+    decir('Elige la respuesta', p.lv >= 3 ? 'Ojo: algunas se parecen.' : 'Sin prisa.', 'happy');
     render();
   }
   function vPre() {
     var r = J.r, x = r.q[r.i], c = C.get(J.cid), lang = c.lang || { f: 'es', b: 'es' }; if (!x) return '';
     var h = topJ(r.i, r.de) + '<div class="nwj-sc">' + capJ() + '<h2 class="nwj-q">' + esc(x.q) + '</h2>';
     if (x.esc) {
-      if (!x.hecha) h += '<form class="nwj-wr" data-nwj-f="pre"><label class="nwj-sr" for="nwj-in">Tu respuesta</label><input id="nwj-in" class="nwj-in" autocomplete="off" autocapitalize="off" spellcheck="false" lang="' + (x.lado === 'f' ? lang.f : lang.b) + '" placeholder="Escribí la respuesta" autofocus>' + (x.pista ? '<p class="nwj-hint">' + I.bulb + '<span><b>Pista:</b> empieza con «' + esc(pistaDe(x.a)) + '»</span></p>' : '') + '</form>';
+      if (!x.hecha) h += '<form class="nwj-wr" data-nwj-f="pre"><label class="nwj-sr" for="nwj-in">Tu respuesta</label><input id="nwj-in" class="nwj-in" autocomplete="off" autocapitalize="off" spellcheck="false" lang="' + (x.lado === 'f' ? lang.f : lang.b) + '" placeholder="Escribe la respuesta" autofocus>' + (x.pista ? '<p class="nwj-hint">' + I.bulb + '<span><b>Pista:</b> empieza con «' + esc(pistaDe(x.a)) + '»</span></p>' : '') + '</form>';
       else h += '<p class="nwj-res ' + (x.bien ? 'is-ok' : 'is-no') + '">' + (x.bien ? '¡Bien escrita!' : 'Era: «' + esc(x.a) + '»') + '</p>';
     } else {
       h += '<div class="nwj-ops n' + x.op.length + '">' + x.op.map(function (o, i) {
@@ -299,7 +299,7 @@
     var p = J.p, ks = R.elegir(c, p.n), no = Math.max(3, Math.min(4, p.op));
     J.r.q = ks.map(function (k) { var vis = {}, op = [k.b]; vis[R.norm(k.b)] = 1; R.distractores(c, k, no + 2, p.pa, 'b').forEach(function (d) { if (op.length < no && !vis[R.norm(d)]) { vis[R.norm(d)] = 1; op.push(d); } }); return { k: k, op: R.mezclar(op), fuera: {}, int: 0 }; });
     J.r.de = ks.length; J.r.vidas = p.calm ? 0 : 3; vigilarUff();
-    decir(p.calm ? 'Modo tranquilo' : 'Atrapá la que va', p.calm ? 'Las cartas no caen: elegí con calma.' : 'Antes de que llegue abajo.', 'happy');
+    decir(p.calm ? 'Modo tranquilo' : 'Atrapa la que va', p.calm ? 'Las cartas no caen: elige con calma.' : 'Antes de que llegue abajo.', 'happy');
     render();
   }
   function vLlu() {
@@ -319,7 +319,7 @@
     OV.querySelectorAll('.nwj-drop:not([disabled])').forEach(function (b, i) {
       var t0 = x.t0 || 0, desde = 0;
       try {
-        var a = b.animate([{ transform: 'translateY(' + desde + 'px)' }, { transform: 'translateY(' + Math.max(0, hgt - b.offsetHeight - 8) + 'px)' }], { duration: dur, easing: 'linear', fill: 'forwards' });
+        var a = b.anímate([{ transform: 'translateY(' + desde + 'px)' }, { transform: 'translateY(' + Math.max(0, hgt - b.offsetHeight - 8) + 'px)' }], { duration: dur, easing: 'linear', fill: 'forwards' });
         if (t0) a.currentTime = Math.min(dur - 50, t0);
         if (D.hidden) a.pause();
         J.anims.push(a);
@@ -383,17 +383,17 @@
     var c = C.get(J.cid); if (!c) return '';
     var e = R.estado(c.id), rs = R.resumen(c), cu = R.cuesta(c, 3), ex = R.explicar(c.id), a1 = R.estado('a1');
     var h = '<div class="nwj-top"><button type="button" class="nwj-ib" data-nwj="' + (J.volver ? 'volver' : 'salir') + '" aria-label="Volver">' + I.back + '</button><button type="button" class="nwj-chip is-s" data-nwj="sel" style="--cc:' + esc(c.col) + '"><i></i>' + esc(c.n) + I.down + '</button></div><div class="nwj-sc">';
-    h += '<div class="nwj-rhd">' + ff('happy') + '<div><h2>Tu ritmo</h2><p>Cuanto más acertás, más desafío. Si algo cuesta, voy más despacio.</p></div></div>';
+    h += '<div class="nwj-rhd">' + ff('happy') + '<div><h2>Tu ritmo</h2><p>Cuanto más aciertas, más desafío. Si algo cuesta, voy más despacio.</p></div></div>';
     var tot = Math.max(1, rs.total);
-    h += '<div class="nwj-box"><div class="nwj-bh"><b>Tus ' + rs.total + ' tarjetas</b><small>cambia cada vez que jugás</small></div><div class="nwj-stack" role="img" aria-label="' + rs.dominadas + ' dominadas, ' + rs.aprendiendo + ' aprendiendo, ' + rs.nuevas + ' nuevas"><i style="flex:' + rs.dominadas + ';background:var(--nwj-hoja)"></i><i style="flex:' + rs.aprendiendo + ';background:var(--nwj-luz)"></i><i style="flex:' + rs.nuevas + ';background:var(--nwj-line)"></i>' + (rs.total ? '' : '<i style="flex:1;background:var(--nwj-line)"></i>') + '</div>' +
+    h += '<div class="nwj-box"><div class="nwj-bh"><b>Tus ' + rs.total + ' tarjetas</b><small>cambia cada vez que juegas</small></div><div class="nwj-stack" role="img" aria-label="' + rs.dominadas + ' dominadas, ' + rs.aprendiendo + ' aprendiendo, ' + rs.nuevas + ' nuevas"><i style="flex:' + rs.dominadas + ';background:var(--nwj-hoja)"></i><i style="flex:' + rs.aprendiendo + ';background:var(--nwj-luz)"></i><i style="flex:' + rs.nuevas + ';background:var(--nwj-line)"></i>' + (rs.total ? '' : '<i style="flex:1;background:var(--nwj-line)"></i>') + '</div>' +
       '<div class="nwj-3"><span><b style="color:var(--nwj-hoja)">' + rs.dominadas + '</b>Dominadas</span><span><b style="color:var(--nwj-luz)">' + rs.aprendiendo + '</b>Aprendiendo</span><span><b style="color:var(--nwj-ink2)">' + rs.nuevas + '</b>Nuevas</span></div></div>';
     h += '<div class="nwj-box"><div class="nwj-bh"><b>Lo que ajusto ahora</b><small>' + (e.calm ? 'modo tranquilo' : 'ritmo ' + e.lv + ' de 5') + '</small></div>' + ex.map(function (x) {
       var d = ''; for (var i = 1; i <= 5; i++) d += '<i class="' + (i <= x.n ? 'on' : '') + '"></i>';
       return '<div class="nwj-row"><span><b>' + x.t + '</b><small>' + x.v + '</small></span><span class="nwj-dots" aria-label="' + x.n + ' de 5">' + d + '</span></div>';
     }).join('') + '</div>';
     h += '<div class="nwj-box nwj-sw"><span><b>Modo tranquilo</b><small>Sin reloj ni velocidad. Igual se adapta, pero a tu tiempo.</small></span><button type="button" role="switch" class="nwj-switch" aria-checked="' + e.calm + '" aria-label="Modo tranquilo" data-nwj="calm"><i></i></button></div>';
-    if (cu.length) h += '<div class="nwj-box nwj-cuesta"><div class="nwj-bh"><b>Lo que te cuesta</b><small>solo lo ves vos</small></div>' + cu.map(function (k) { return '<span class="nwj-ck">' + esc(k.f) + '</span>'; }).join('') + '<button type="button" class="nwj-btn nwj-pink" data-nwj="repc">Repasar ahora</button></div>';
-    else h += '<div class="nwj-box"><div class="nwj-bh"><b>Lo que te cuesta</b><small>solo lo ves vos</small></div><p class="nwj-mute">Todavía nada. Cuando algo te cueste, aparece acá para repasarlo.</p></div>';
+    if (cu.length) h += '<div class="nwj-box nwj-cuesta"><div class="nwj-bh"><b>Lo que te cuesta</b><small>solo lo ves tú</small></div>' + cu.map(function (k) { return '<span class="nwj-ck">' + esc(k.f) + '</span>'; }).join('') + '<button type="button" class="nwj-btn nwj-pink" data-nwj="repc">Repasar ahora</button></div>';
+    else h += '<div class="nwj-box"><div class="nwj-bh"><b>Lo que te cuesta</b><small>solo lo ves tú</small></div><p class="nwj-mute">Todavía nada. Cuando algo te cueste, aparece aquí para repasarlo.</p></div>';
     h += '<p class="nwj-mute nwj-c">El ritmo es de cada cuaderno: en Alemán A1 vas por el ritmo ' + a1.lv + '.</p></div>';
     return h;
   }
@@ -411,7 +411,7 @@
     if (!base && !EXT[g]) {
       var gj = GJ[g]; if (!gj || !gj.f) return false;
       J = { v: 'carga', g: g }; render();
-      Promise.all([cargar(gj.f), cargarCss(CSS3)]).then(function () { if (OV && J.v === 'carga' && J.g === g && EXT[g]) abrir(g, o); }, function () { if (OV && J.v === 'carga') abrirAviso('No pude abrir el juego. Revisá la conexión y probá de nuevo.'); });
+      Promise.all([cargar(gj.f), cargarCss(CSS3)]).then(function () { if (OV && J.v === 'carga' && J.g === g && EXT[g]) abrir(g, o); }, function () { if (OV && J.v === 'carga') abrirAviso('No pude abrir el juego. Revisa la conexión y prueba de nuevo.'); });
       return true;
     }
     emit('nav:pantalla', { de: 'hub:' + (nav() || ''), a: 'cuaderno:' + g, juego: true });
@@ -492,11 +492,11 @@
   function elegido() { var L = C.list(), id = ''; try { id = localStorage.getItem(KPICK) || ''; } catch (e) {} var c = id && C.get(id); return c || (L[0] ? C.get(L[0].id) : null); }
   function a1H() {
     var L = C.list(), c = elegido(), h = '<div class="nwj-a1h"><h3 class="nwj-gh">Con tus cuadernos</h3>';
-    if (!c) return h + '</div><button type="button" class="nwj-rcard" data-nwj="nuevo">' + ff('happy') + '<span><b>Estudiá tus propios apuntes, jugando</b><small>Subí un PDF o pegá texto y todos estos juegos lo usan: cartas, duelo de preguntas, rompecabezas, aventuras y más →</small></span></button>';
+    if (!c) return h + '</div><button type="button" class="nwj-rcard" data-nwj="nuevo">' + ff('happy') + '<span><b>Estudia tus propios apuntes, jugando</b><small>Sube un PDF o pega texto y todos estos juegos lo usan: cartas, duelo de preguntas, rompecabezas, aventuras y más →</small></span></button>';
     h += '<button type="button" class="nwj-vlos" data-nwj="todos" data-cid="' + esc(c.id) + '">Ver los ' + Object.keys(GJ).filter(function (k) { return GJ[k] && GJ[k].n && k !== 'rit'; }).length + '</button></div>';
     h += '<button type="button" class="nwj-chip" data-nwj="pick" style="--cc:' + esc(c.col) + '" aria-label="Cuaderno: ' + esc(c.n) + '. Cambiar"' + (L.length > 1 ? '' : ' disabled') + '><i></i>' + esc(c.n) + (L.length > 1 ? I.down : '') + '</button>';
     h += '<div class="nwj-grid nwj-dest">' + DEST.filter(function (k) { return GJ[k]; }).map(function (k) { var g = GJ[k]; return '<button type="button" class="nwj-gc" data-nwj="goc" data-g="' + k + '" data-cid="' + esc(c.id) + '"><span class="nwj-tile" style="background:' + g.c + '">' + g.i + '</span><span class="nwj-gt"><b>' + g.n + '</b><small>' + g.d + '</small></span></button>'; }).join('') + '</div>';
-    h += '<p class="nwj-a1row"><b>Alemán A1 · Nicos Weg</b> · Duelo de verbos, frases y los de siempre, acá abajo.</p>';
+    h += '<p class="nwj-a1row"><b>Alemán A1 · Nicos Weg</b> · Duelo de verbos, frases y los de siempre, aquí abajo.</p>';
     return h;
   }
   function conA1(v, on) {
@@ -518,11 +518,11 @@
   if (window.NWDOM && NWDOM.watch) NWDOM.watch('cjuegos', pintar, { delay: 120 }); else setInterval(pintar, 1500);
   if (window.NW_BUS) ['cuaderno:sync', 'cuaderno:activo', 'cuaderno:borra', 'cuaderno:guarda', 'ritmo:cambia'].forEach(function (n) { NW_BUS.on(n, function () { if (!OV) repintar(); }); });
   pintar();
-  /* Voces y frases → «Decilo en voz alta» con un cuaderno elegido (Alemán A1 no cambia) */
+  /* Voces y frases → «Dilo en voz alta» con un cuaderno elegido (Alemán A1 no cambia) */
   function vocesAviso() {
     var m = $('voces'), c = actReal(), on = !!(c && m && !m.hidden), a = $('nwj-voz');
     if (!on) { if (a) a.remove(); return; }
-    var html = '<span class="nwj-tile" style="background:#6CCBFF">◉</span><span class="nwj-gt"><b>Con «' + esc(c.n) + '»: Decilo en voz alta</b><small>Explicá con tus palabras, pronunciá o grabate como en un oral. Lo de abajo es de Alemán A1.</small></span>';
+    var html = '<span class="nwj-tile" style="background:#6CCBFF">◉</span><span class="nwj-gt"><b>Con «' + esc(c.n) + '»: Dilo en voz alta</b><small>Explica con tus palabras, pronuncia o grábate como en un oral. Lo de abajo es de Alemán A1.</small></span>';
     if (!a) { a = D.createElement('button'); a.type = 'button'; a.id = 'nwj-voz'; a.className = 'nwj-gc nwj-vozb'; a.setAttribute('data-nwj', 'go'); a.setAttribute('data-g', 'dec'); }
     if (a.parentNode !== m || m.firstElementChild !== a) m.insertBefore(a, m.firstChild);
     if (a.dataset.h !== html) { a.innerHTML = html; a.dataset.h = html; }

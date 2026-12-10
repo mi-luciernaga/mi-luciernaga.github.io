@@ -1,5 +1,5 @@
 /* Mi Luciérnaga · Etapa D3 · Más juegos con tu cuaderno.  window.NW_CJ3
-   Cartas misteriosas · Duelo de preguntas (contra Chispa y tu récord) · Ordená la idea · Rompecabezas del tema · Escuchá tus apuntes.
+   Cartas misteriosas · Duelo de preguntas (contra Chispa y tu récord) · Ordena la idea · Rompecabezas del tema · Escucha tus apuntes.
    - Usan la ventana, el ritmo, los ◆ y el fin de ronda de la D2 (NW_CJUEGOS.h). Se descarga recién al abrir uno de estos juegos.
    - Sirven para cualquier materia: con cuadernos de idiomas cambian solo los textos y la voz.
    - Lo que guardan va dentro del cuaderno (c.prog): viaja a la nube con él, sin tocar las reglas de Firestore. */
@@ -83,7 +83,7 @@
   /* =====================================================================
      CARTAS MISTERIOSAS: memoria con palabra ↔ significado
      Ritmo: más pares (4→8), menos tiempo para mirar (1,8→0,8 s), textos parecidos y, en ritmo 5, dos cartas que se mezclan.
-     Modo tranquilo: las cartas quedan dadas vuelta hasta que tocás otra. Equivocarse de lugar no es un error de estudio. */
+     Modo tranquilo: las cartas quedan dadas vuelta hasta que tocas otra. Equivocarse de lugar no es un error de estudio. */
   var CAR = { 1: [4, 1800], 2: [6, 1500], 3: [6, 1200], 4: [8, 1000], 5: [8, 800] };
   function iniCar() {
     var c = X.nuevaRonda('car'); if (!c || X.pocas(c, 3)) return;
@@ -100,7 +100,7 @@
   }
   function vCar() {
     var r = J().r, c = cuad(), lg = lng(c), n = Object.keys(r.done).length, cols = r.deck.length <= 8 ? 2 : r.deck.length <= 12 ? 3 : 4, L = lv();
-    var h = cabecera(n, r.de) + '<h2 class="nwj-h">Encontrá cada palabra con su pareja</h2><div class="nw3-mem c' + cols + '">';
+    var h = cabecera(n, r.de) + '<h2 class="nwj-h">Encuentra cada palabra con su pareja</h2><div class="nw3-mem c' + cols + '">';
     r.deck.forEach(function (d, i) {
       var hecha = r.done[d.k.id], abierta = hecha || r.up.indexOf(i) >= 0, t = d.l === 'f' ? d.k.f : d.k.b;
       var vis = abierta && !r.anim[i] || r.cierra[i];
@@ -108,7 +108,7 @@
         '<span class="nw3-ci' + (vis ? ' is-up' : '') + '" data-ci="' + i + '"><span class="nw3-cf" aria-hidden="true"><svg viewBox="0 0 44 44"><circle cx="22" cy="22" r="17" class="nw3-cg"/><text x="22" y="30" text-anchor="middle">?</text></svg></span>' +
         '<span class="nw3-cb ' + (hecha ? 'is-ok ' : d.l === 'f' ? 'is-w ' : 'is-d ') + tam(t) + '" lang="' + (d.l === 'f' ? lg.f : lg.b) + '">' + esc(abierta || r.cierra[i] ? t : '') + '</span></span></button>';
     });
-    h += '</div><p class="nwj-mute">' + (calma() ? 'Modo tranquilo: las cartas quedan a la vista hasta que tocás otra.' : 'Ritmo ' + L + ': ' + r.de + ' pares' + (L >= 3 ? ', textos parecidos' : '') + (L >= 5 ? ' y cada tanto se mezclan dos cartas' : '') + '.') + '</p>';
+    h += '</div><p class="nwj-mute">' + (calma() ? 'Modo tranquilo: las cartas quedan a la vista hasta que tocas otra.' : 'Ritmo ' + L + ': ' + r.de + ' pares' + (L >= 3 ? ', textos parecidos' : '') + (L >= 5 ? ' y cada tanto se mezclan dos cartas' : '') + '.') + '</p>';
     h += X.msgJ() + '</div><div class="nwj-ft"><button type="button" class="nwj-btn nwj-alt" data-nwj="otra">Mezclar de nuevo</button></div>';
     return h;
   }
@@ -137,7 +137,7 @@
       X.responder(k, true, false); J().r.res.push({ id: k.id, ok: bien }); if (!bien) J().r.malas.push(k);
       var n = Object.keys(r.done).length, vr = R.estado(J().cid);
       if (n >= r.de) { X.decir('¡Tablero limpio!', 'Lo hiciste en ' + r.vueltas + ' vueltas.', 'cheer'); X.render(); ret(function () { if (J().r === r) X.terminar(); }, 1100); return; }
-      if (J().m && /racha/.test(J().m.t || '')) X.decir('¡Qué memoria!', 'Subí al ritmo ' + vr.lv + ': la próxima ronda, más cartas.', 'cheer');
+      if (J().m && /racha/.test(J().m.t || '')) X.decir('¡Qué memoria!', 'Sube al ritmo ' + vr.lv + ': la próxima ronda, más cartas.', 'cheer');
       else X.decir(['¡Pareja!', '¡Eso es!', '¡Te acordaste!'][n % 3], 'Quedan ' + (r.de - n) + ' pares.', 'happy');
       X.render(); return;
     }
@@ -151,7 +151,7 @@
     if (falla) J().r.err++;
     r.seen[i] = 1; r.seen[r.up[0]] = 1;
     X.son('tick');
-    X.decir('Casi', 'Mirá bien dónde quedaron: van a seguir ahí.', 'happy');
+    X.decir('Casi', 'Mira bien dónde quedaron: van a seguir ahí.', 'happy');
     if (lv() >= 5 && !calma() && r.vueltas % 6 === 0) mezclarDos(r);
     X.render();
     if (!calma()) r.tv = ret(function () { if (J().r !== r || r.up.length !== 2) return; cerrarPar(r); X.render(); }, r.ver);
@@ -161,7 +161,7 @@
     if (libres.length < 2) return;
     libres = R.mezclar(libres); var a = libres[0], b = libres[1], t = r.deck[a]; r.deck[a] = r.deck[b]; r.deck[b] = t;
     var sa = r.seen[a]; r.seen[a] = r.seen[b]; r.seen[b] = sa; r.mx[a] = 1; r.mx[b] = 1;
-    X.decir('¡Se mezclaron dos cartas!', 'Mirá cuáles se movieron.', 'happy');
+    X.decir('¡Se mezclaron dos cartas!', 'Mira cuáles se movieron.', 'happy');
   }
   function finCar(f) {
     var r = J().r;
@@ -171,8 +171,8 @@
 
   /* =====================================================================
      DUELO DE PREGUNTAS: contra Chispa (luciérnaga de práctica que juega a tu ritmo) y contra tu propio récord.
-     Al mejor de 7: gana quien llega a 4. Si acertás antes que Chispa, el punto es tuyo; si te equivocás, es de Chispa.
-     Modo tranquilo: sin reloj; Chispa responde después que vos y pueden sumar los dos. */
+     Al mejor de 7: gana quien llega a 4. Si aciertas antes que Chispa, el punto es tuyo; si te equivocas, es de Chispa.
+     Modo tranquilo: sin reloj; Chispa responde después que tú y pueden sumar los dos. */
   var DUE = { 1: [14000, .5], 2: [12000, .58], 3: [10000, .66], 4: [8000, .74], 5: [6500, .82] };
   function iniDue() {
     var c = X.nuevaRonda('due'); if (!c || X.pocas(c, 3)) return;
@@ -182,21 +182,21 @@
       if (vf) {
         var cierto = Math.random() < .5, otra = cierto ? k.b : (R.distractores(c, k, 1, p.pa, 'b')[0] || k.b); if (otra === k.b) cierto = true;
         Q.push({ k: k, t: 'vf', kind: 'Verdadero o falso', txt: k.f, sub: otra, op: ['Verdadero', 'Falso'], a: cierto ? 'Verdadero' : 'Falso', por: cierto ? '' : '«' + k.f + '» es: ' + k.b });
-      } else if (L >= 3 && i % 3 === 2) Q.push({ k: k, t: 'mc', kind: 'Elegí la correcta', txt: '¿Cuál es «' + corto(k.b, 90) + '»?', op: opcionesDe(c, k, 'f', nop, p.pa), a: k.f, lado: 'f' });
-      else Q.push({ k: k, t: 'mc', kind: 'Elegí la correcta', txt: '¿Qué significa «' + k.f + '»?', op: opcionesDe(c, k, 'b', nop, p.pa), a: k.b, lado: 'b' });
+      } else if (L >= 3 && i % 3 === 2) Q.push({ k: k, t: 'mc', kind: 'Elige la correcta', txt: '¿Cuál es «' + corto(k.b, 90) + '»?', op: opcionesDe(c, k, 'f', nop, p.pa), a: k.f, lado: 'f' });
+      else Q.push({ k: k, t: 'mc', kind: 'Elige la correcta', txt: '¿Qué significa «' + k.f + '»?', op: opcionesDe(c, k, 'b', nop, p.pa), a: k.b, lado: 'b' });
     });
     prs.forEach(function (q) { Q.splice(1 + rnd(Q.length), 0, { k: { id: q.id, f: q.q, b: q.a }, t: 'mc', kind: 'Pregunta de tu cuaderno', txt: q.q, op: opsPregunta(c, q, nop, p.pa), a: q.a, lado: 'b' }); });
     Q = Q.filter(function (x) { return x.op.length >= 2; }).slice(0, 7);
     var r = J().r; r.q = Q; r.de = Q.length; r.yo = 0; r.el = 0; r.T = cfg[0]; r.pc = cfg[1]; r.ms = []; r.t0 = 0;
     var rec = ((c.prog || {}).du || {}).rec;
-    X.decir('¡Rápido, pero tranqui!', p.calm ? 'Sin reloj: Chispa responde después que vos.' : 'Si acertás antes que Chispa, el punto es tuyo.' + (rec ? ' Tu récord: ' + rec.yo + '–' + rec.el + '.' : ''), 'happy');
+    X.decir('¡Rápido, pero con calma!', p.calm ? 'Sin reloj: Chispa responde después que tú.' : 'Si aciertas antes que Chispa, el punto es tuyo.' + (rec ? ' Tu récord: ' + rec.yo + '–' + rec.el + '.' : ''), 'happy');
     X.render();
   }
   function chispa(cls) { return '<span class="nw3-chispa ' + (cls || '') + '">' + X.ff('happy') + '</span>'; }
   function vDue() {
     var r = J().r, x = r.q[r.i], c = cuad(), lg = lng(c); if (!x) return '';
     var h = '<div class="nwj-top"><button type="button" class="nwj-ib" data-nwj="salir" data-nw-close aria-label="Salir del juego">' + I.x + '</button><span class="nw3-dt">Duelo de preguntas · ' + esc(c ? c.n : '') + '</span></div><div class="nwj-sc">';
-    h += '<div class="nw3-sb" role="group" aria-label="Marcador: vos ' + r.yo + ', Chispa ' + r.el + '"><div class="nw3-pl">' + X.ff(x.hecha && x.gane ? 'cheer' : 'happy') + '<b>Vos</b></div><div class="nw3-sc2"><span class="is-yo">' + r.yo + '</span><i>–</i><span class="is-el">' + r.el + '</span></div><div class="nw3-pl">' + chispa(x.hecha && x.chispa ? 'is-win' : '') + '<b>Chispa</b></div></div>';
+    h += '<div class="nw3-sb" role="group" aria-label="Marcador: tú ' + r.yo + ', Chispa ' + r.el + '"><div class="nw3-pl">' + X.ff(x.hecha && x.gane ? 'cheer' : 'happy') + '<b>Tú</b></div><div class="nw3-sc2"><span class="is-yo">' + r.yo + '</span><i>–</i><span class="is-el">' + r.el + '</span></div><div class="nw3-pl">' + chispa(x.hecha && x.chispa ? 'is-win' : '') + '<b>Chispa</b></div></div>';
     h += '<div class="nw3-dm"><span>Pregunta ' + (r.i + 1) + ' de ' + r.de + ' · gana quien llega a 4</span><span>' + (calma() ? 'Sin reloj' : x.hecha ? 'Listo' : 'Chispa está pensando<i class="nw3-dot"></i>') + '</span></div>';
     if (!calma()) h += '<div class="nw3-tm"><i class="nw3-tmi"' + (x.hecha ? ' style="transform:scaleX(' + (x.resto || 0).toFixed(3) + ')"' : '') + '></i></div>';
     h += '<div class="nw3-qc"><span>' + esc(x.kind) + '</span><b lang="' + (x.t === 'vf' ? lg.f : x.lado === 'f' ? lg.b : lg.f) + '">' + esc(x.txt) + '</b>' + (x.sub ? '<em lang="' + lg.b + '">→ ' + esc(x.sub) + '</em>' : '') + '</div>';
@@ -215,7 +215,7 @@
     if (!x.t0) x.t0 = Date.now();
     var J0 = J(); J0.anims = J0.anims || [];
     try {
-      var a = bar.animate([{ transform: 'scaleX(1)' }, { transform: 'scaleX(0)' }], { duration: r.T, easing: 'linear', fill: 'forwards' });
+      var a = bar.anímate([{ transform: 'scaleX(1)' }, { transform: 'scaleX(0)' }], { duration: r.T, easing: 'linear', fill: 'forwards' });
       a.currentTime = Math.min(r.T - 30, Date.now() - x.t0);
       if (D.hidden || D.getElementById('nw-uff')) a.pause();
       J0.anims.push(a); x.anim = a;
@@ -237,8 +237,8 @@
     X.responder(x.k, bien);
     if (bien) {
       r.yo++; x.gane = 1; r.ms.push(ms);
-      if (calma()) { var ch = Math.random() < r.pc; if (ch) { r.el++; x.chispa = 1; } X.decir('¡Punto para vos!', ch ? 'Chispa también acertó: suman los dos.' : 'Chispa se equivocó en esta.', 'cheer'); }
-      else X.decir('¡Punto para vos!', 'Le ganaste por ' + (Math.max(.1, (r.T - ms) / 1000)).toFixed(1).replace('.', ',') + ' s.', 'cheer');
+      if (calma()) { var ch = Math.random() < r.pc; if (ch) { r.el++; x.chispa = 1; } X.decir('¡Punto para ti!', ch ? 'Chispa también acertó: suman los dos.' : 'Chispa se equivocó en esta.', 'cheer'); }
+      else X.decir('¡Punto para ti!', 'Le ganaste por ' + (Math.max(.1, (r.T - ms) / 1000)).toFixed(1).replace('.', ',') + ' s.', 'cheer');
     } else {
       r.err++; r.el++; x.chispa = 1; X.decir('Punto para Chispa', x.por || 'La correcta queda marcada en verde. Va a tu repaso.', 'frustrated');
     }
@@ -267,7 +267,7 @@
   }
 
   /* =====================================================================
-     ORDENÁ LA IDEA: pasos de un proceso (salen de las listas numeradas del cuaderno) o armar una idea
+     ORDENA LA IDEA: pasos de un proceso (salen de las listas numeradas del cuaderno) o armar una idea
      (una definición en partes; en cuadernos de idiomas, una frase). Ritmo: más partes y, desde el 4, se cuela una que no va. */
   var PART = { 1: 3, 2: 4, 3: 5, 4: 6, 5: 7 }, VENT = { 1: 4, 2: 4, 3: 5, 4: 6, 5: 6 };
   function fuentesOrd(c) {
@@ -291,17 +291,17 @@
   function itemOrd(c, modo, src, L) {
     if (modo === 'pasos') {
       var p = src, W = Math.min(VENT[L] || 4, p.items.length), ini = p.items.length > W ? rnd(p.items.length - W + 1) : 0;
-      return { id: p.id + ':' + ini, k: { id: p.id, f: p.n, b: p.items.join(' → ') }, h: 'Ordená: ' + p.n, sub: 'Del primero al último.', partes: p.items.slice(ini, ini + W), modo: 'pasos', tema: p.tema };
+      return { id: p.id + ':' + ini, k: { id: p.id, f: p.n, b: p.items.join(' → ') }, h: 'Ordena: ' + p.n, sub: 'Del primero al último.', partes: p.items.slice(ini, ini + W), modo: 'pasos', tema: p.tema };
     }
     var it = src, partes;
     if (it.frase) partes = partir(it.s, Math.min(8, (PART[L] || 4) + 1));
     else partes = [it.k.f].concat(partir(it.s, (PART[L] || 4) - 1));
-    return { id: it.id, k: it.k || { id: it.id, f: it.s, b: it.s }, h: it.frase ? 'Armá la frase' : 'Armá la idea', sub: it.frase ? (it.sub ? 'Quiere decir: «' + it.sub + '»' : 'En el orden correcto.') : 'El concepto y lo que significa, en orden.', partes: partes, modo: 'idea', lang: it.frase ? lng(c).f : lng(c).b };
+    return { id: it.id, k: it.k || { id: it.id, f: it.s, b: it.s }, h: it.frase ? 'Arma la frase' : 'Arma la idea', sub: it.frase ? (it.sub ? 'Quiere decir: «' + it.sub + '»' : 'En el orden correcto.') : 'El concepto y lo que significa, en orden.', partes: partes, modo: 'idea', lang: it.frase ? lng(c).f : lng(c).b };
   }
   function iniOrd(o) {
     var c = X.nuevaRonda('ord'); if (!c) return;
     var F = fuentesOrd(c), L = lv();
-    if (!F.pasos.length && !F.ideas.length) return X.aviso(idioma(c) ? 'Para «Ordená la idea» tu cuaderno necesita frases de 3 palabras o más, o pasos numerados.' : 'Para «Ordená la idea» tu cuaderno necesita definiciones de 2 palabras o más, o pasos numerados (1., 2., 3.…).');
+    if (!F.pasos.length && !F.ideas.length) return X.aviso(idioma(c) ? 'Para «Ordena la idea» tu cuaderno necesita frases de 3 palabras o más, o pasos numerados.' : 'Para «Ordena la idea» tu cuaderno necesita definiciones de 2 palabras o más, o pasos numerados (1., 2., 3.…).');
     var modo = (o && o.modo) || J().r.modo || (F.pasos.length ? 'pasos' : 'idea');
     if (modo === 'pasos' && !F.pasos.length) modo = 'idea'; if (modo === 'idea' && !F.ideas.length) modo = 'pasos';
     var pool = R.mezclar(modo === 'pasos' ? F.pasos : F.ideas), n = Math.min(3, pool.length), Q = [];
@@ -318,7 +318,7 @@
       x.slots = x.partes.map(function () { return null; }); x.pila = []; x.res = null; x.int = 0;
     });
     var r = J().r; r.q = Q; r.de = Q.length; r.modo = modo; r.hay = { pasos: F.pasos.length, idea: F.ideas.length };
-    X.decir('Tocá en orden', modo === 'pasos' ? 'Sale de los pasos numerados de tu cuaderno.' : idioma(c) ? 'Sale de las frases de tu cuaderno.' : 'Sale de una definición de tu cuaderno.', 'happy');
+    X.decir('Toca en orden', modo === 'pasos' ? 'Sale de los pasos numerados de tu cuaderno.' : idioma(c) ? 'Sale de las frases de tu cuaderno.' : 'Sale de una definición de tu cuaderno.', 'happy');
     X.render();
   }
   function vOrd() {
@@ -329,7 +329,7 @@
     h += '<h2 class="nwj-h">' + esc(x.h) + '</h2><p class="nwj-mute nw3-osub">' + esc(x.sub) + '</p><ol class="nw3-slots">';
     x.slots.forEach(function (s, i) {
       var ch = s !== null ? x.chips.filter(function (q) { return q.id === s; })[0] : null, cls = !ch ? 'is-empty' : x.res && x.res !== 'ok' ? (ok2(ch.t) === ok2(x.partes[i]) ? 'is-ok' : 'is-no') : x.res === 'ok' ? 'is-ok' : 'is-in';
-      h += '<li><button type="button" class="nw3-slot ' + cls + '" data-nwj="o-out" data-i="' + i + '"' + (!ch || x.res === 'ok' ? ' disabled' : '') + (x.lang ? ' lang="' + x.lang + '"' : '') + ' aria-label="Lugar ' + (i + 1) + (ch ? ': ' + esc(ch.t) + '. Tocá para sacarla' : ', vacío') + '"><span class="nw3-sn">' + (i + 1) + '</span><span class="nw3-st">' + (ch ? esc(ch.t) : '') + '</span></button></li>';
+      h += '<li><button type="button" class="nw3-slot ' + cls + '" data-nwj="o-out" data-i="' + i + '"' + (!ch || x.res === 'ok' ? ' disabled' : '') + (x.lang ? ' lang="' + x.lang + '"' : '') + ' aria-label="Lugar ' + (i + 1) + (ch ? ': ' + esc(ch.t) + '. Toca para sacarla' : ', vacío') + '"><span class="nw3-sn">' + (i + 1) + '</span><span class="nw3-st">' + (ch ? esc(ch.t) : '') + '</span></button></li>';
     });
     h += '</ol><div class="nw3-chips">';
     x.mix.forEach(function (id) { if (x.slots.indexOf(id) >= 0) return; var ch = x.chips.filter(function (q) { return q.id === id; })[0]; h += '<button type="button" class="nw3-chip" data-nwj="o-in" data-id="' + id + '"' + (x.res === 'ok' ? ' disabled' : '') + (x.lang ? ' lang="' + x.lang + '"' : '') + '>' + esc(ch.t) + '</button>'; });
@@ -349,7 +349,7 @@
     else {
       x.res = 'mal'; r.err++; X.responder(x.k, false, x.int === 1 ? undefined : false);
       var malas = x.slots.filter(function (s, i) { var ch = x.chips.filter(function (q) { return q.id === s; })[0]; return !ch || ok2(ch.t) !== ok2(x.partes[i]); }).length;
-      X.decir(malas === 1 ? 'Casi: hay una fuera de lugar' : 'Casi: hay ' + malas + ' fuera de lugar', 'Las verdes ya están bien. Tocá una roja para sacarla.', 'frustrated');
+      X.decir(malas === 1 ? 'Casi: hay una fuera de lugar' : 'Casi: hay ' + malas + ' fuera de lugar', 'Las verdes ya están bien. Toca una roja para sacarla.', 'frustrated');
     }
     X.render();
   }
@@ -364,7 +364,7 @@
     }
     X.render();
   }
-  function ordSig() { var r = J().r; r.i++; if (r.i >= r.de) return X.terminar(); X.decir('Tocá en orden', 'Otra más.', 'happy'); X.render(); }
+  function ordSig() { var r = J().r; r.i++; if (r.i >= r.de) return X.terminar(); X.decir('Toca en orden', 'Otra más.', 'happy'); X.render(); }
 
   /* =====================================================================
      ROMPECABEZAS DEL TEMA: cada concepto a su tema (o a su grupo); cada acierto pone una pieza del dibujo.
@@ -392,7 +392,7 @@
     items = R.mezclar(items).slice(0, 9);
     var r = J().r; r.q = items; r.de = items.length; r.g = grupos; r.cnt = grupos.map(function () { return 0; }); r.ok = 0; r.orden = R.mezclar([0, 1, 2, 3, 4, 5, 6, 7, 8]); r.tipo = F.tipo;
     r.lam = window.NW_LAM ? NW_LAM.proxima(c.id) : null;
-    X.decir('Ubicá cada concepto', F.tipo === 'temas' ? 'Los grupos son los temas de tu cuaderno.' : 'Los grupos son las listas de tu cuaderno.', 'happy');
+    X.decir('Ubica cada concepto', F.tipo === 'temas' ? 'Los grupos son los temas de tu cuaderno.' : 'Los grupos son las listas de tu cuaderno.', 'happy');
     X.render();
   }
   function lamArte(r, cls) { return window.NW_LAM && r.lam ? NW_LAM.svg(r.lam, cls) : '<svg viewBox="0 0 120 120" class="' + (cls || '') + '"><rect width="120" height="120" fill="#1C2F37"/></svg>'; }
@@ -411,7 +411,7 @@
     var r = J().r, x = r.q[r.i]; if (!x || r.mal) return;
     if (gi === x.g) {
       r.cnt[gi]++; r.ok++; r.mal = 0; X.responder(x.k, true, !x.vuelta);
-      X.decir(r.ok >= r.de ? '¡Rompecabezas completo!' : '¡Una pieza más!', r.ok >= r.de ? 'Mirá el dibujo.' : 'Ya se va viendo el dibujo.', 'happy');
+      X.decir(r.ok >= r.de ? '¡Rompecabezas completo!' : '¡Una pieza más!', r.ok >= r.de ? 'Mira el dibujo.' : 'Ya se va viendo el dibujo.', 'happy');
       r.i++;
       if (r.i >= r.q.length) { X.render(); ret(function () { if (J().r === r) X.terminar(); }, 1300); return; }
     } else {
@@ -432,13 +432,13 @@
   function finRom(f) {
     var r = J().r;
     if (f.lam) return { t: '¡Rompecabezas completo!', arte: '<span class="nw3-lamfin">' + NW_LAM.svg(f.lam, 'nw3-lamb') + '</span>', s: 'Ganaste la lámina «' + NW_LAM.nombre(f.lam) + '».', top: '<p class="nwj-mute">Queda en tu Colección › Láminas, en el álbum de este cuaderno.</p>', otra: 'Otro rompecabezas' };
-    if (f.gano) return { t: '¡Rompecabezas completo!', arte: '<span class="nw3-lamfin">' + lamArte(r, 'nw3-lamb') + '</span>', s: 'Ya tenés todas las láminas de este cuaderno.', otra: 'Otro rompecabezas' };
-    return { t: 'Casi lo completás', arte: '<span class="nw3-lamfin is-dim">' + lamArte(r, 'nw3-lamb') + '</span>', s: f.bien + ' de ' + f.n + ' a la primera.', top: '<p class="nwj-mute">Con 6 de cada 10 a la primera, la lámina es tuya.</p>', otra: 'Probar de nuevo' };
+    if (f.gano) return { t: '¡Rompecabezas completo!', arte: '<span class="nw3-lamfin">' + lamArte(r, 'nw3-lamb') + '</span>', s: 'Ya tienes todas las láminas de este cuaderno.', otra: 'Otro rompecabezas' };
+    return { t: 'Casi lo completas', arte: '<span class="nw3-lamfin is-dim">' + lamArte(r, 'nw3-lamb') + '</span>', s: f.bien + ' de ' + f.n + ' a la primera.', top: '<p class="nwj-mute">Con 6 de cada 10 a la primera, la lámina es tuya.</p>', otra: 'Probar de nuevo' };
   }
 
   /* =====================================================================
-     ESCUCHÁ TUS APUNTES: la luciérnaga lee en voz alta (en el idioma del cuaderno) y respondés tocando o diciéndolo.
-     Ritmo: más opciones y, desde el 3, el texto queda oculto (podés mostrarlo como pista). */
+     ESCUCHA TUS APUNTES: la luciérnaga lee en voz alta (en el idioma del cuaderno) y respondes tocando o diciéndolo.
+     Ritmo: más opciones y, desde el 3, el texto queda oculto (puedes mostrarlo como pista). */
   function iniEsc() {
     var c = X.nuevaRonda('esc'); if (!c || X.pocas(c, 3)) return;
     var p = J().p, l = lng(c), nop = Math.min(4, Math.max(2, p.op)), ks = R.elegir(c, p.n), prs = R.mezclar(preguntasDe(c)).slice(0, Math.ceil(p.n / 4)), Q = [];
@@ -450,7 +450,7 @@
     Q = Q.filter(function (x) { return x.op.length >= 2; }).slice(0, p.n);
     Q.forEach(function (x) { x.fuera = {}; x.int = 0; });
     var r = J().r; r.q = Q; r.de = Q.length; r.oculto = p.lv >= 3 && !p.calm; r.habla = -1;
-    X.decir(hayVoz ? 'Escuchá y elegí' : 'Este navegador no tiene voz', hayVoz ? (r.oculto ? 'Con tu ritmo, el texto queda oculto. Si lo necesitás, tocá «Ver el texto».' : 'Tocá «Repetir» las veces que quieras.') : 'Te muestro el texto para que igual puedas jugar.', 'happy');
+    X.decir(hayVoz ? 'Escucha y elige' : 'Este navegador no tiene voz', hayVoz ? (r.oculto ? 'Con tu ritmo, el texto queda oculto. Si lo necesitas, toca «Ver el texto».' : 'Toca «Repetir» las veces que quieras.') : 'Te muestro el texto para que igual puedas jugar.', 'happy');
     X.render();
   }
   function vEsc() {
@@ -464,7 +464,7 @@
       var st = x.hecha && o === x.a ? 'is-ok' : x.fuera[i] ? 'is-no' : '';
       return '<button type="button" class="nwj-op ' + st + '" data-nwj="e-op" data-i="' + i + '"' + (x.hecha || x.fuera[i] ? ' disabled' : '') + ' lang="' + x.ol + '">' + esc(o) + '</button>';
     }).join('') + '</div>';
-    if (SR && !x.hecha) h += '<button type="button" class="nw3-mic' + (r.oyendo ? ' is-on' : '') + '" data-nwj="e-mic" aria-pressed="' + !!r.oyendo + '">' + IC.mic + (r.oyendo ? 'Te escucho… tocá para terminar' : 'O decilo en voz alta') + '</button>';
+    if (SR && !x.hecha) h += '<button type="button" class="nw3-mic' + (r.oyendo ? ' is-on' : '') + '" data-nwj="e-mic" aria-pressed="' + !!r.oyendo + '">' + IC.mic + (r.oyendo ? 'Te escucho… toca para terminar' : 'O dilo en voz alta') + '</button>';
     if (r.oido) h += '<p class="nwj-mute nw3-oido">Escuché: «' + esc(r.oido) + '»</p>';
     h += X.msgJ() + '<p class="nwj-mute">' + (idioma(cuad()) ? 'La voz habla en el idioma de tu cuaderno.' : 'La voz lee tus apuntes con la voz del navegador.') + ' En Alemán A1 siguen sonando las voces grabadas.</p></div><div class="nwj-ft">';
     h += x.hecha ? '<button type="button" class="nwj-btn" data-nwj="e-sig" autofocus>' + (r.i + 1 >= r.de ? 'Ver cómo me fue' : 'Siguiente') + '</button>' : '<button type="button" class="nwj-btn nwj-alt" data-nwj="e-pista"' + (x.op.length <= 2 || x.pista ? ' disabled' : '') + '>' + I.bulb + 'Pista: sacar opciones</button>';
@@ -492,12 +492,12 @@
     r.oyendo = 1; r.oido = ''; X.render();
     escuchar(x.ol, {
       texto: function (t) { if (J().r !== r) return; r.oido = t; var e = X.ov() && X.ov().querySelector('.nw3-oido'); if (e) e.textContent = 'Escuché: «' + t + '»'; },
-      error: function (e) { if (J().r !== r) return; r.oyendo = 0; X.decir(e === 'not-allowed' || e === 'service-not-allowed' ? 'No tengo permiso para el micrófono' : 'No te pude escuchar', e === 'not-allowed' || e === 'service-not-allowed' ? 'Podés darlo en la configuración del navegador. Mientras, tocá la respuesta.' : 'Probá de nuevo o tocá la respuesta.', 'happy'); X.render(); },
+      error: function (e) { if (J().r !== r) return; r.oyendo = 0; X.decir(e === 'not-allowed' || e === 'service-not-allowed' ? 'No tengo permiso para el micrófono' : 'No te pude escuchar', e === 'not-allowed' || e === 'service-not-allowed' ? 'Puedes darlo en la configuración del navegador. Mientras, toca la respuesta.' : 'Prueba de nuevo o toca la respuesta.', 'happy'); X.render(); },
       fin: function (t) {
         if (J().r !== r || r.q[r.i] !== x || x.hecha) return; r.oyendo = 0;
         if (!t) { X.render(); return; }
         var best = -1, sc = 0; x.op.forEach(function (o, i) { if (x.fuera[i]) return; var s = R.corregir(t, o).ok ? 1 : Math.max(R.parecido(t, o), ok2(t).indexOf(ok2(o)) >= 0 && ok2(o).length > 2 ? .9 : 0); if (s > sc) { sc = s; best = i; } });
-        if (best >= 0 && sc >= .55) opEsc(best); else { X.decir('No te entendí del todo', 'Escuché «' + t + '». Probá de nuevo o tocá la respuesta.', 'happy'); X.render(); }
+        if (best >= 0 && sc >= .55) opEsc(best); else { X.decir('No te entendí del todo', 'Escuché «' + t + '». Prueba de nuevo o toca la respuesta.', 'happy'); X.render(); }
       }
     });
   }

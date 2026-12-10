@@ -1,6 +1,6 @@
-/* Orden de la app (9/12/2026): las mismas 5 secciones en celu y PC, nada escondido, nada repetido.
+/* Orden de la app (9/12/2026): las mismas 5 secciones en teléfono y PC, nada escondido, nada repetido.
    Aprender = Camino · Estudiar · Voces  |  Juegos  |  Mi luciérnaga  |  Arenas  |  Amigos = Amigos · Ranking
-   Menú ≡ (celu) y abajo del menú (PC): Tienda, Mi progreso y Más (Desafíos, tu cuenta, sonido).
+   Menú ≡ (teléfono) y abajo del menú (PC): Tienda, Mi progreso y Más (Desafíos, tu cuenta, sonido).
    Arriba de Aprender: «de qué va» la app, con 3 botones redondos (tus apuntes · corazón · recreo).
    No cambia nada adentro de los juegos: solo el orden de afuera. Todo en este archivo; si se borra, la app queda como antes. */
 (function () {
@@ -82,12 +82,12 @@
     var ya = v.querySelector('.nwo-intro'), chica = !!rj(K_INTRO, 0);
     if (ya) return;
     var c = D.createElement('section'); c.className = 'nwo-intro' + (chica ? ' chica' : ''); c.setAttribute('aria-label', 'De qué va Mi Luciérnaga');
-    c.innerHTML = '<h2>Estudiá lo que quieras, jugando</h2>' +
-      '<p>Subí tus apuntes (un PDF o un texto) y la app los convierte en juegos: cartas, duelos, preguntas y aventuras con <b>tu</b> contenido. Ya viene con el curso de alemán A1.</p>' +
+    c.innerHTML = '<h2>Estudia lo que quieras, jugando</h2>' +
+      '<p>Sube tus apuntes (un PDF o un texto) y la app los convierte en juegos: cartas, duelos, preguntas y aventuras con <b>tu</b> contenido. Ya viene con el curso de alemán A1.</p>' +
       '<div class="nwo-tres">' +
-      '<button type="button" class="nwo-c" data-o="apuntes" style="--c:#FFCB3D"><span class="nwo-o">' + IC.apuntes + '</span><b>Tus apuntes</b><span class="nwo-d">Subí un PDF y se vuelve juego</span></button>' +
+      '<button type="button" class="nwo-c" data-o="apuntes" style="--c:#FFCB3D"><span class="nwo-o">' + IC.apuntes + '</span><b>Tus apuntes</b><span class="nwo-d">Sube un PDF y se vuelve juego</span></button>' +
       '<button type="button" class="nwo-c" data-o="corazon" style="--c:#FF85B4"><span class="nwo-o">' + IC.corazon + '</span><b>Corazón</b><span class="nwo-d">Tus amigos te regalan marcos y ropa para alentarte</span></button>' +
-      '<button type="button" class="nwo-c" data-o="recreo" style="--c:#6CCBFF"><span class="nwo-o">' + IC.recreo + '</span><b>Recreo</b><span class="nwo-d">Las Arenas: peleá con tu luciérnaga</span></button>' +
+      '<button type="button" class="nwo-c" data-o="recreo" style="--c:#6CCBFF"><span class="nwo-o">' + IC.recreo + '</span><b>Recreo</b><span class="nwo-d">Las Arenas: pelea con tu luciérnaga</span></button>' +
       '</div>' +
       '<button type="button" class="nwo-x" data-o="chica" aria-label="' + (chica ? 'Ver la explicación' : 'Achicar la explicación') + '">' + (chica ? '?' : '–') + '</button>';
     c.addEventListener('click', function (e) {
@@ -116,16 +116,16 @@
   var APR = [['camino', 'Camino', function () { go('aprender'); }], ['estudiar', 'Estudiar', function () { go('estudiar'); }], ['voces', 'Voces', function () { go('voces'); }]];
   var AMI = [['home', 'Amigos', function () { amigos('home'); }], ['rank', 'Ranking', function () { amigos('rank'); }]];
 
-  /* ---------- Juegos: «Cómo ganás puntos» → botón «?» ---------- */
+  /* ---------- Juegos: «Cómo ganas puntos» → botón «?» ---------- */
   function juegosQ() {
     var v = $('v34-view'); if (!v || navActual() !== 'juegos') return;
     /* 10/12: si ya está armado no se vuelve a buscar (antes leía el texto de todos los recuadros cada 350 ms) */
     var h0 = v.querySelector('h1'); if (h0 && h0.querySelector('.nwo-q') && v.querySelector('.nwo-qcard')) return;
-    var card = [].filter.call(v.querySelectorAll('div,section,details'), function (e) { return !e.classList.contains('nwo-qcard') && e.children.length < 6 && /^\s*◆?\s*Cómo ganás puntos/.test(e.innerText || '') && (e.innerText || '').length < 400; }).pop();
+    var card = [].filter.call(v.querySelectorAll('div,section,details'), function (e) { return !e.classList.contains('nwo-qcard') && e.children.length < 6 && /^\s*◆?\s*Cómo gan(?:á|a)s puntos/.test(e.innerText || '') && (e.innerText || '').length < 400; }).pop();
     if (card) card.classList.add('nwo-qcard');
     var h = v.querySelector('h1'); if (!h || h.querySelector('.nwo-q') || !v.querySelector('.nwo-qcard')) return;
     D.documentElement.classList.add('nwo-qcerr');
-    var q = D.createElement('button'); q.type = 'button'; q.className = 'nwo-q'; q.textContent = '?'; q.setAttribute('aria-label', 'Cómo ganás puntos'); q.setAttribute('aria-expanded', 'false');
+    var q = D.createElement('button'); q.type = 'button'; q.className = 'nwo-q'; q.textContent = '?'; q.setAttribute('aria-label', 'Cómo ganas puntos'); q.setAttribute('aria-expanded', 'false');
     q.addEventListener('click', function () { var on = D.documentElement.classList.toggle('nwo-qcerr'); q.setAttribute('aria-expanded', String(!on)); });
     h.appendChild(q);
   }

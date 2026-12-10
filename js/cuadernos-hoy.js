@@ -91,14 +91,14 @@
 
   /* ---------------- Misión de hoy ---------------- */
   var ACT = {
-    est: ['Estudiá tus tarjetas', 'Con lo que hace rato no ves', 'est'],
-    par: ['Una Cadena de parejas', 'Uní cada concepto con lo suyo', 'par'],
+    est: ['Estudia tus tarjetas', 'Con lo que hace rato no ves', 'est'],
+    par: ['Una Cadena de parejas', 'Une cada concepto con lo suyo', 'par'],
     pre: ['Una ronda de Preguntas', 'Las de tu cuaderno y otras armadas con tus tarjetas', 'pre'],
-    car: ['Cartas misteriosas', 'Encontrá los pares', 'car'],
-    llu: ['Lluvia de cartas', 'Atrapá la respuesta antes de que caiga', 'llu'],
+    car: ['Cartas misteriosas', 'Encuentra los pares', 'car'],
+    llu: ['Lluvia de cartas', 'Atrapa la respuesta antes de que caiga', 'llu'],
     due: ['Duelo de preguntas', 'Contra Chispa, a tu ritmo', 'due'],
-    dec: ['Explicá en voz alta', 'Si no tenés micrófono, podés escribirlo', 'dec'],
-    esc: ['Escuchá tus apuntes', 'La luciérnaga te lee y vos respondés', 'esc']
+    dec: ['Explica en voz alta', 'Si no tienes micrófono, puedes escribirlo', 'dec'],
+    esc: ['Escucha tus apuntes', 'La luciérnaga te lee y tú respondes', 'esc']
   };
   function posibles(c) {
     var n = R.todas(c).length, o = ['pre', 'dec', 'esc'];
@@ -256,18 +256,18 @@
       '<div class="nwd4-chips"><b>' + (n >= 3 ? 'Cobraste:' : 'Al terminar:') + '</b><span class="nwd4-chip t-cielo">◆ +15</span>' + (cuenta() ? '<span class="nwd4-chip t-rosa">♥ +3</span>' : '') + '<span class="nwd4-chip t-hoja">cuenta para tu racha</span></div>';
     var sw = !m.sw && n < 3 ? '<button type="button" class="nwd4-lnk" data-nwd4="swap" data-c="' + c.id + '" data-g="' + (on || '') + '">Cambiar una actividad (1 por día)</button>' : '';
     var h = '<div class="nwd4-prog"><span class="nwd4-bar is-l"><i style="width:' + Math.round(n / 3 * 100) + '%"></i></span><b>' + n + ' de 3</b></div>' + rows + premio + sw +
-      '<p class="nwd4-note">La misión sigue lo que estás estudiando. Si cambiás a Alemán A1, vuelve la misión de siempre. Se cobra <b>una vez por día</b>, con el cuaderno o con A1.</p>';
+      '<p class="nwd4-note">La misión sigue lo que estás estudiando. Si cambias a Alemán A1, vuelve la misión de siempre. Se cobra <b>una vez por día</b>, con el cuaderno o con A1.</p>';
     return { t: n >= 3 ? '¡Misión de hoy lista!' : 'Misión de hoy', s: 'Con «' + esc(c.n) + '» · se renueva a medianoche', m: n >= 3 ? 'proud' : 'joy', h: h };
   };
   VW.con = function () {
     var c = C.get(VIEW.cid) || act(); if (!c) return null;
     var cu = R.cuesta(c, 6), st = R.estado(c.id), h = '';
-    h += '<div class="nwd4-card"><b class="nwd4-ct">Lo que te cuesta<small>solo lo ves vos</small></b>' + (cu.length ?
+    h += '<div class="nwd4-card"><b class="nwd4-ct">Lo que te cuesta<small>solo lo ves tú</small></b>' + (cu.length ?
       '<div class="nwd4-tags">' + cu.map(function (k) { return '<span>' + esc(k.f) + '</span>'; }).join('') + '</div><button type="button" class="nwd4-go" data-nwd4="rep" data-c="' + c.id + '">Repasar ' + (cu.length === 1 ? 'esta' : 'estas ' + cu.length) + '</button>' :
       '<p class="nwd4-p">Ahora nada te está costando. ¡Bien!</p>') + '</div>';
-    var TX = ['', 'arrancamos tranqui', 'vas tomando ritmo', 'vas parejo', 'vas rápido', 'vas a toda luz'];
+    var TX = ['', 'empezamos con calma', 'vas tomando ritmo', 'vas constante', 'vas rápido', 'vas a toda luz'];
     h += '<div class="nwd4-card"><b class="nwd4-ct">Tu ritmo: ' + st.lv + ' de 5 · ' + TX[st.lv] + '</b><span class="nwd4-dots">' + [1, 2, 3, 4, 5].map(function (i) { return '<i' + (i <= st.lv ? ' class="is-on"' : '') + '></i>'; }).join('') + '</span><p class="nwd4-p">' +
-      (st.calm ? 'Tenés el Modo tranquilo: sin reloj ni apuro. Igual me voy adaptando.' : 'Con 3 aciertos seguidos subo un poco la dificultad; con un error, bajo. Si preferís sin reloj, activá el Modo tranquilo.') + '</p><button type="button" class="nwd4-gh" data-nwd4="rit" data-c="' + c.id + '">Ver tu ritmo</button></div>';
+      (st.calm ? 'Tienes el Modo tranquilo: sin reloj ni prisa. Igual me voy adaptando.' : 'Con 3 aciertos seguidos subo un poco la dificultad; con un error, bajo. Si prefieres sin reloj, activa el Modo tranquilo.') + '</p><button type="button" class="nwd4-gh" data-nwd4="rit" data-c="' + c.id + '">Ver tu ritmo</button></div>';
     var now = Date.now(), best = null;
     temasDe(c).forEach(function (t) { var v = visto(c, t); if (!v) return; var d = Math.floor((now - v) / 864e5); if (d >= 3 && (!best || d > best.d)) best = { t: t, d: d }; });
     if (best) {
@@ -277,12 +277,12 @@
     var sg = sugerencia(c);
     h += '<div class="nwd4-card nwd4-flex">' + ic(sg.g, 'hoja') + '<div class="nwd4-tx"><b>' + esc(sg.t) + '</b><small>' + esc(sg.s) + '</small></div><button type="button" class="nwd4-gh is-sm" data-nwd4="jugar" data-g="' + sg.g + '" data-c="' + c.id + '">Jugar</button></div>';
     h += '<p class="nwd4-note is-c">Lo que te cuesta nunca lo ve nadie más: ni amigos ni comunidad.</p>';
-    return { t: 'Consejos de ' + nm(), s: 'Para «' + esc(c.n) + '», según cómo venís', m: 'thinking', h: h };
+    return { t: 'Consejos de ' + nm(), s: 'Para «' + esc(c.n) + '», según cómo vienes', m: 'thinking', h: h };
   };
   VW.lam = function () {
     var s = S(), tod = resumenTodos().lam, sel = s.lm || tod.slice(-6);
     if (!window.NW_LAM) { cargarLam(render); return { t: 'Mis láminas', s: 'Preparando…', m: 'wink', h: '<p class="nwd4-p">Un segundo…</p>' }; }
-    var h = tod.length ? '<p class="nwd4-p">Tocá para elegir cuáles se ven en tu perfil (hasta 6).</p><div class="nwd4-lg">' + tod.map(function (id) {
+    var h = tod.length ? '<p class="nwd4-p">Toca para elegir cuáles se ven en tu perfil (hasta 6).</p><div class="nwd4-lg">' + tod.map(function (id) {
       var on = sel.indexOf(id) >= 0;
       return '<button type="button" class="nwd4-lb' + (on ? ' is-on' : '') + '" data-nwd4="lsel" data-id="' + esc(id) + '" aria-pressed="' + on + '">' + NW_LAM.svg(id, 'nwd4-lsvg') + '<span>' + esc(NW_LAM.nombre(id)) + '</span>' + (on ? '<em>' + I.ok + '</em>' : '') + '</button>';
     }).join('') + '</div><p class="nwd4-note">' + sel.length + ' de 6 elegidas.</p>' : '<p class="nwd4-p">Todavía no ganaste láminas. Salen al terminar un Rompecabezas del tema o al vencer al guardián de las Aventuras.</p>';
@@ -301,7 +301,7 @@
   function planH(c) {
     var s = S(), cu = R.cuesta(c, 8), l = proxLeccion(c), m = misDe(s, c), n = hechas(m), cob = cobrada(s), st = [];
     if (cu.length) st.push({ k: 'rep', b: 'Repasar lo que te cuesta', s: cu.length + (cu.length === 1 ? ' tarjeta' : ' tarjetas') + ' · unos minutos', go: 'Repasar ' + cu.length + (cu.length === 1 ? ' tarjeta' : ' tarjetas') });
-    if (l) { var ti = 0; (c.temas || []).forEach(function (t, i) { if (t.id === l.tema) ti = i; }); st.push({ k: 'lec', id: l.id, b: 'Lección · ' + l.n, s: 'Seguís donde quedaste', go: 'Seguir con ' + l.n }); }
+    if (l) { var ti = 0; (c.temas || []).forEach(function (t, i) { if (t.id === l.tema) ti = i; }); st.push({ k: 'lec', id: l.id, b: 'Lección · ' + l.n, s: 'Sigues donde quedaste', go: 'Seguir con ' + l.n }); }
     st.push({ k: 'mis', b: 'Misión de hoy con «' + c.n + '»', s: n + ' de 3 actividades' + (cob && !(s.mis.paid && n >= 3) ? ' · ya cobraste la de hoy' : ' · ◆ +15' + (cuenta() ? ' · ♥ +3' : '')), go: n ? 'Seguir la misión' : 'Hacer la misión', done: n >= 3 });
     var first = st.filter(function (x) { return !x.done; })[0] || null;
     var hi = cu.length && l ? 'Antes de seguir con <b>' + esc(l.n) + '</b>, repasemos ' + cu.length + (cu.length === 1 ? ' tarjeta que te costó' : ' tarjetas que te costaron') + '. Es un ratito.' :
@@ -336,11 +336,11 @@
   function progH(c) {
     var s = S(), rs = R.resumen(c), st = C.stats(c), pct = rs.total ? Math.round(rs.dominadas / rs.total * 100) : 0, h = '';
     h += '<section class="nwd4-pap"><div class="nwd4-av"><b>Avance de «' + esc(c.n) + '»</b><strong>' + pct + '%</strong></div>' + bar(pct, 'hoja') + '<small class="nwd4-sm">' + rs.dominadas + ' de ' + rs.total + ' tarjetas dominadas · ' + st.hechas + ' de ' + st.lec + ' lecciones</small></section>';
-    var T = temasDe(c).map(function (t) { var q = domTema(c, t), r = q.n ? q.d / q.n : 0, vis = visto(c, t); return { t: t, q: q, r: r, s: q.d === q.n ? ['Dominado', 'hoja'] : r >= .5 ? ['Lo vas dominando', 'hoja'] : vis ? ['Recién empezás', 'luz'] : ['Sin empezar', 'gris'] }; });
+    var T = temasDe(c).map(function (t) { var q = domTema(c, t), r = q.n ? q.d / q.n : 0, vis = visto(c, t); return { t: t, q: q, r: r, s: q.d === q.n ? ['Dominado', 'hoja'] : r >= .5 ? ['Lo vas dominando', 'hoja'] : vis ? ['Recién empiezas', 'luz'] : ['Sin empezar', 'gris'] }; });
     h += '<section class="nwd4-pap"><b class="nwd4-ct">Por tema</b>' + T.map(function (x) { return '<div class="nwd4-tema"><div><b>' + esc(x.t.n) + '</b><span>' + x.q.d + ' de ' + x.q.n + '</span></div>' + bar(x.r * 100, x.s[1]) + '<small class="t-' + x.s[1] + '">' + x.s[0] + '</small></div>'; }).join('') + '</section>';
     var fu = T.filter(function (x) { return x.r >= .5; }), cu = R.cuesta(c, 5);
-    h += '<section class="nwd4-pap"><b class="nwd4-ct">Mis fuertes</b><p class="nwd4-p">' + (fu.length ? fu.map(function (x) { return esc(x.t.n) + ': ' + x.q.d + ' de ' + x.q.n; }).join(' · ') : 'Todavía no hay: jugá unas rondas y vas a ver acá lo que mejor te sale.') + '</p>' +
-      '<b class="nwd4-ct">Qué falta mejorar<small>solo lo ves vos</small></b><p class="nwd4-p">' + (cu.length ? cu.map(function (k) { return esc(k.f); }).join(', ') + '.' : 'Nada por ahora.') + '</p>';
+    h += '<section class="nwd4-pap"><b class="nwd4-ct">Mis fuertes</b><p class="nwd4-p">' + (fu.length ? fu.map(function (x) { return esc(x.t.n) + ': ' + x.q.d + ' de ' + x.q.n; }).join(' · ') : 'Todavía no hay: juega unas rondas y vas a ver aquí lo que mejor te sale.') + '</p>' +
+      '<b class="nwd4-ct">Qué falta mejorar<small>solo lo ves tú</small></b><p class="nwd4-p">' + (cu.length ? cu.map(function (k) { return esc(k.f); }).join(', ') + '.' : 'Nada por ahora.') + '</p>';
     var flojo = T.filter(function (x) { return x.r < 1; }).sort(function (a, b) { return a.r - b.r; })[0];
     h += cu.length ? '<button type="button" class="nwd4-go is-wide" data-nwd4="rep" data-c="' + c.id + '">Qué jugar ahora: repasar lo que te cuesta</button>' :
       flojo ? '<button type="button" class="nwd4-go is-wide" data-nwd4="jugar" data-g="par" data-c="' + c.id + '">Qué jugar ahora: Cadena de parejas</button>' : '';
@@ -405,7 +405,7 @@
     if (self) {
       if (!C.list().length) return '';
       var s = S(), o = resumenTodos(), sel = (s.lm || o.lam.slice(-6)).filter(function (id) { return o.lam.indexOf(id) >= 0; }).slice(0, 6);
-      h += '<h3 class="nw-h2">Mis láminas</h3><div class="nwd4-pap nwd4-prof">' + (o.lam.length ? '<p class="nwd4-p">Elegí hasta 6 para mostrar. Tus amigos las ven en tu perfil.</p><div class="nwd4-lams is-g3" data-l="' + esc(sel.join(',')) + '" data-sil="' + (6 - sel.length) + '"></div>' : '<p class="nwd4-p">Todavía no ganaste láminas: salen al terminar un Rompecabezas del tema o al vencer al guardián de las Aventuras.</p>') +
+      h += '<h3 class="nw-h2">Mis láminas</h3><div class="nwd4-pap nwd4-prof">' + (o.lam.length ? '<p class="nwd4-p">Elige hasta 6 para mostrar. Tus amigos las ven en tu perfil.</p><div class="nwd4-lams is-g3" data-l="' + esc(sel.join(',')) + '" data-sil="' + (6 - sel.length) + '"></div>' : '<p class="nwd4-p">Todavía no ganaste láminas: salen al terminar un Rompecabezas del tema o al vencer al guardián de las Aventuras.</p>') +
         '<div class="nwd4-flex"><small class="nwd4-sm">' + o.lam.length + ' de 12 ganadas · ' + sel.length + ' a la vista</small>' + (o.lam.length ? '<button type="button" class="nwd4-gh is-sm" data-nwd4="lam">Elegir</button>' : '') + '</div></div>';
       h += '<h3 class="nw-h2">Qué ven tus amigos de tus apuntes</h3><div class="nwd4-pap nwd4-prof">' + [['l', 'Mis láminas', 'Las que elegiste arriba'], ['n', 'Qué estudio', 'El nombre del cuaderno elegido. Si está apagado, ven «sus apuntes».'], ['e', 'Cuánto estudio', 'Tarjetas dominadas, temas terminados y guardianes. Nunca tus errores.']].map(function (x) {
         var on = !!s.sh[x[0]];
@@ -426,7 +426,7 @@
     if (e.s === 'lam') return { ic: window.NW_LAM ? '<span class="nwd4-avl">' + NW_LAM.svg(e.id, 'nwd4-lsvg') + '</span>' : ic('lam', 'luz'), t: 'Ganaste la lámina <b>«' + esc(window.NW_LAM ? NW_LAM.nombre(e.id) : 'nueva') + '»</b>', s: 'Con «' + esc(e.cn) + '» · ya está en tu álbum', a: '<button type="button" class="amb sm ghost" data-nwd4="lam">Mostrar en mi perfil</button>' };
     if (e.s === 'tema') return { ic: ic('hoja', 'hoja'), t: 'Dominaste todo <b>«' + esc(e.tn) + '»</b>', s: e.n + ' de ' + e.n + ' tarjetas de «' + esc(e.cn) + '» · ' + esc(n) + ' está orgullosa', a: '' };
     if (e.s === 'rit') return { ic: ic('due', 'cielo'), t: 'Tu ritmo subió a <b>' + e.lv + '</b> en «' + esc(e.cn) + '»', s: 'Ahora hay un poco más de desafío', a: '' };
-    if (e.s === 'esp') return { ic: ic('rel', 'luz'), t: '<b>«' + esc(e.tn) + '»</b> te espera', s: 'Hace ' + e.d + ' días que no lo repasás: ' + e.n + (e.n === 1 ? ' tarjeta' : ' tarjetas') + ' por repasar', a: '<button type="button" class="amb sm ghost" data-nwd4="aprender">Repasar</button>' };
+    if (e.s === 'esp') return { ic: ic('rel', 'luz'), t: '<b>«' + esc(e.tn) + '»</b> te espera', s: 'Hace ' + e.d + ' días que no lo repasas: ' + e.n + (e.n === 1 ? ' tarjeta' : ' tarjetas') + ' por repasar', a: '<button type="button" class="amb sm ghost" data-nwd4="aprender">Repasar</button>' };
     return null;
   }
 
@@ -439,11 +439,11 @@
       { id: 'gua', n: 'Aventurera/o', d: 'Guardianes vencidos en Aventuras', g: [1, 3, 5], r: [{ p: 15 }, { p: 40 }, { p: 100 }], v: function () { return resumenTodos().g; }, ic: I.ave },
       { id: 'voz', n: 'Lo digo en voz alta', d: 'Explicaciones aprobadas', g: [5, 25, 100], r: [{ p: 15 }, { p: 40 }, { p: 100 }], v: function () { return S().c.dec || 0; }, ic: I.dec }
     );
-    /* «Buena puntería» también cuenta lo que acertás con tus cuadernos */
+    /* «Buena puntería» también cuenta lo que aciertas con tus cuadernos */
     M.forEach(function (m) { if (m.id === 'pun' && !m.__d4) { var v0 = m.v; m.v = function () { var a = 0; try { a = +v0() || 0; } catch (e) {} return a + (S().c.ok || 0); }; m.__d4 = 1; } });
   }
 
-  /* ---------------- desafío de regalo con cuaderno («Gracias a vos») ---------------- */
+  /* ---------------- desafío de regalo con cuaderno («Gracias a ti») ---------------- */
   var GV = {
     pick: function () {
       var c = act(); if (!c) return null;
@@ -454,7 +454,7 @@
     },
     cur: function (c2) { var c = C.get(c2.cid); if (!c) return c2.b; var t = (c.temas || []).filter(function (x) { return x.id === c2.tema; })[0]; return t ? domTema(c, t).d : c2.b; },
     what: function (c2) { return '«' + c2.tn + '»'; },
-    goal: function (c2) { var n = c2.goal - c2.b; return 'Dominá ' + n + (n === 1 ? ' tarjeta más' : ' tarjetas más') + ' de «' + c2.tn + '»'; },
+    goal: function (c2) { var n = c2.goal - c2.b; return 'Domina ' + n + (n === 1 ? ' tarjeta más' : ' tarjetas más') + ' de «' + c2.tn + '»'; },
     won: function (c2) { var n = (c2.now == null ? c2.goal : c2.now) - c2.b; return 'Dominaste ' + n + (n === 1 ? ' tarjeta más' : ' tarjetas más') + ' de «' + c2.tn + '»'; },
     go: function (c2) {
       var c = C.get(c2.cid); if (!c) { try { v34Go('aprender'); } catch (e) {} return; }
@@ -552,7 +552,7 @@
       case 'aprender': cerrarCuenta(); try { v34Go('aprender'); } catch (x) {} return;
       case 'lsel':
         var s = S(), id = b.getAttribute('data-id'), o = resumenTodos(), sel = (s.lm || o.lam.slice(-6)).slice(), i = sel.indexOf(id);
-        if (i >= 0) sel.splice(i, 1); else { if (sel.length >= 6) { toast('Podés mostrar hasta 6. Sacá una para sumar otra.'); return; } sel.push(id); }
+        if (i >= 0) sel.splice(i, 1); else { if (sel.length >= 6) { toast('Puedes mostrar hasta 6. Saca una para sumar otra.'); return; } sel.push(id); }
         s.lm = sel; save(s); render(); publicar();
         [].forEach.call(D.querySelectorAll('.nwd4-lams.is-g3'), function (x) { x.setAttribute('data-l', sel.join(',')); x.setAttribute('data-sil', String(6 - sel.length)); x.removeAttribute('data-ok'); });
         [].forEach.call(D.querySelectorAll('.nwd4-prof .nwd4-sm'), function (x) { if (/a la vista/.test(x.textContent)) x.textContent = x.textContent.replace(/\d+ a la vista/, sel.length + ' a la vista'); });

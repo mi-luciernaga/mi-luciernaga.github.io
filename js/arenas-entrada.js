@@ -1,5 +1,5 @@
 /* Mi Luciérnaga · Etapa G · Entrada a las Arenas (entrega 2).
-   - Pestaña propia «Arenas» en el menú (celu: Aprender · Juegos · Mi luciérnaga · Arenas · Amigos; «Más» pasa al botón ≡ de arriba.
+   - Pestaña propia «Arenas» en el menú (teléfono: Aprender · Juegos · Mi luciérnaga · Arenas · Amigos; «Más» pasa al botón ≡ de arriba.
      PC: debajo de Juegos).
    - Las Arenas (arenas/index.html) viven en un iframe dentro de la sección <main id="arenas">; en los duelos y en El Canto
      ocupan toda la pantalla.
@@ -9,7 +9,7 @@
   var D = document, H = D.documentElement, BOX = null, IF = null, CARGA = null, MOV = matchMedia('(max-width:760px)');
   function $(id) { return D.getElementById(id); }
   function nav() { try { return window.v34Nav ? v34Nav() : ''; } catch (e) { return ''; } }
-  var VER = 'g17';  /* subir este número en cada entrega: así el navegador no usa archivos viejos guardados */
+  var VER = 'g18';  /* subir este número en cada entrega: así el navegador no usa archivos viejos guardados */
   function cargar(src) {
     src += (src.indexOf('?') < 0 ? '?' : '&') + 'v=' + VER;
     return new Promise(function (ok, no) { var s = D.createElement('script'); s.src = src; s.onload = ok; s.onerror = function () { no(new Error('carga ' + src)); }; D.head.appendChild(s); });
@@ -151,17 +151,17 @@
   (D.body || D.head).appendChild(st);
 
   var tick = function () { try { menu(); cartel(); var ar = $('arenas'); if (ar && !ar.hidden) { var j = D.querySelector('#v34-nav .v34-ni.on:not(#nwarena)'); if (j || !$('nwarena').classList.contains('on')) marcar(true); } } catch (e) {} };
-    /* misión «Estudiá 10 minutos»: se cuenta acá (este archivo siempre está cargado) */
+    /* misión «Estudia 10 minutos»: se cuenta aquí (este archivo siempre está cargado) */
   function hoyS() { var d = new Date(), p = function (n) { return (n < 10 ? '0' : '') + n; }; return d.getFullYear() + p(d.getMonth() + 1) + p(d.getDate()); }
   try { if (window.NW_BUS) NW_BUS.on('estudio:minuto', function () { var k = 'a1:nw:arena:est', o = {}; try { o = JSON.parse(localStorage.getItem(k) || '{}') || {}; } catch (e) {} if (o.d !== hoyS()) o = { d: hoyS(), n: 0 }; o.n++; try { localStorage.setItem(k, JSON.stringify(o)); } catch (e) {} }); } catch (e) {}
   /* acceso desde la Tienda: «Hechizos de arena» abre el Grimorio */
   function enTienda() {
     var am = $('amigos'), t = am && !am.hidden ? am.querySelector('.v77-tabs') : null, b = $('nwa-grim');
     if (!t) { if (b && !(am && am.contains(b))) b.remove(); return; }
-    /* 10/12: va antes de la barra pegajosa (saldo + pestañas), no adentro: así en el celu no ocupa media pantalla mientras bajás */
+    /* 10/12: va antes de la barra pegajosa (saldo + pestañas), no adentro: así en el teléfono no ocupa media pantalla mientras bajas */
     var ref = t.closest('.nw-pstick') || t;
     if (b && b.nextElementSibling === ref) return;
-    if (!b) { b = D.createElement('button'); b.type = 'button'; b.id = 'nwa-grim'; b.innerHTML = '<span class="g-ic">✦</span><span class="g-t"><b>Hechizos de arena</b><small>Comprá hechizos para tu luciérnaga en el Grimorio</small></span><span class="g-go">›</span>'; b.addEventListener('click', function () { PEND = 'grimorio'; abrir(); }); }
+    if (!b) { b = D.createElement('button'); b.type = 'button'; b.id = 'nwa-grim'; b.innerHTML = '<span class="g-ic">✦</span><span class="g-t"><b>Hechizos de arena</b><small>Compra hechizos para tu luciérnaga en el Grimorio</small></span><span class="g-go">›</span>'; b.addEventListener('click', function () { PEND = 'grimorio'; abrir(); }); }
     ref.parentNode.insertBefore(b, ref);
   }
   var PEND = '';
