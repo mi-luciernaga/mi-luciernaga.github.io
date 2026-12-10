@@ -1,0 +1,72 @@
+/* Mi Luciérnaga · Orden nuevo, paso 3 · biblioteca «Cursos listos» (js/cursos.js). Misma hoja que el camino (pergamino sobre la noche). */
+#nwcu-ov { position: fixed; inset: 0; z-index: 2147482000; display: flex; align-items: flex-end; justify-content: center; }
+#nwcu-ov * { -webkit-text-fill-color: currentColor; }
+#nwcu-ov .nwcm-scrim { position: absolute; inset: 0; background: rgba(6, 14, 10, .66); }
+#nwcu-ov .nwcu-sh { position: relative; width: 100%; max-width: 600px; max-height: 94vh; overflow-y: auto; overscroll-behavior: contain; box-sizing: border-box;
+  padding: 10px 18px calc(24px + env(safe-area-inset-bottom)); border-radius: 26px 26px 0 0; background: linear-gradient(175deg, #FFF8E4, #F6E6BE); border: 2px solid #C9A66B; border-bottom: 0;
+  color: #3B1F0C; font-family: var(--font-ui, "Atkinson Hyperlegible Next", system-ui, sans-serif); display: flex; flex-direction: column; gap: 12px; }
+#nwcu-ov .nwcu-sh > * { flex-shrink: 0; }
+@media (min-width: 761px) { #nwcu-ov { align-items: center; } #nwcu-ov .nwcu-sh { border-radius: 24px; border-bottom: 2px solid #C9A66B; max-height: 88vh; } #nwcu-ov .nwcu-cats { flex-wrap: wrap; overflow: visible; } #nwcu-ov .nwcm-grab { display: none; } }
+#nwcu-ov .nwcm-grab { align-self: center; width: 44px; height: 5px; border-radius: 3px; background: #C9A66B; }
+#nwcu-ov .nwcu-hd { display: flex; align-items: flex-start; gap: 10px; }
+#nwcu-ov .nwcu-hd > div { flex: 1; min-width: 0; }
+#nwcu-ov h2 { margin: 6px 0 0; font: 800 23px/1.15 var(--font-display, "Bricolage Grotesque", system-ui); color: #3B1F0C; }
+#nwcu-ov h2:focus { outline: none; }
+#nwcu-ov .nwcu-hd p { margin: 4px 0 0; font-size: 14.5px; line-height: 1.4; color: #6E4D2C; }
+#nwcu-ov .nwcm-x { width: 44px; height: 44px; border-radius: 50%; flex: none; display: grid; place-items: center; cursor: pointer; border: 2px solid #C9A66B; background: #FFFBEF; color: #6E4D2C; }
+#nwcu-ov button:focus-visible, #nwcu-ov input:focus-visible, #nwcu-ov textarea:focus-visible { outline: 3px solid #E2A92B; outline-offset: 2px; }
+
+#nwcu-ov .nwcu-search { display: flex; align-items: center; gap: 8px; min-height: 50px; padding: 0 14px; border-radius: 14px; border: 2px solid #C9A66B; background: #FFFBEF; color: #8A6A44; }
+#nwcu-ov .nwcu-search input { flex: 1; min-width: 0; min-height: 46px; border: 0; background: none; color: #3B1F0C; font: 500 16px var(--font-ui, system-ui); outline: none; }
+#nwcu-ov .nwcu-cats { display: flex; gap: 8px; overflow-x: auto; padding: 2px 0 4px; scrollbar-width: none; }
+#nwcu-ov .nwcu-cats::-webkit-scrollbar { display: none; }
+#nwcu-ov .nwcu-cats.is-wrap { flex-wrap: wrap; overflow: visible; }
+#nwcu-ov .nwcu-cats button { flex: none; min-height: 42px; padding: 0 15px; border-radius: 999px; cursor: pointer; font: 700 14.5px var(--font-ui, system-ui); background: #FFFBEF; border: 1.5px solid #D9BF8E; color: #5A3A1A; }
+#nwcu-ov .nwcu-cats button[aria-selected="true"], #nwcu-ov .nwcu-cats button[aria-pressed="true"] { background: #3B1F0C; border-color: #3B1F0C; color: #FFE7A0; }
+
+#nwcu-ov .nwcu-sec { margin: 8px 0 0; font-size: 12.5px; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; color: #8A5A22; }
+#nwcu-ov .nwcu-mute { margin: 0; font-size: 14px; line-height: 1.45; color: #6E4D2C; }
+#nwcu-ov .nwcu-card { display: flex; gap: 12px; align-items: center; width: 100%; padding: 12px; border-radius: 16px; cursor: pointer; text-align: left; background: #FFFBEF; border: 1.5px solid #D9BF8E; color: inherit; font: inherit; }
+#nwcu-ov .nwcu-card:hover { border-color: #B8925A; }
+#nwcu-ov .nwcu-sq { width: 52px; height: 52px; border-radius: 14px; flex: none; box-shadow: inset 0 -4px 0 rgba(0, 0, 0, .14); }
+#nwcu-ov .nwcu-ct { display: flex; flex-direction: column; gap: 3px; min-width: 0; flex: 1; }
+#nwcu-ov .nwcu-ct b { font-size: 16.5px; line-height: 1.25; color: #3B1F0C; }
+#nwcu-ov .nwcu-ct small { font-size: 13.5px; color: #6E4D2C; }
+#nwcu-ov .nwcu-tags { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 3px; }
+#nwcu-ov .nwcu-tags i { font-style: normal; font-size: 12px; font-weight: 700; padding: 3px 8px; border-radius: 999px; background: #F1E2BF; color: #5A3A1A; }
+#nwcu-ov .nwcu-tags i.is-of { background: #FFE7A0; color: #5A3A00; }
+#nwcu-ov .nwcu-tags i.is-us { background: #E6DDF8; color: #3D2A72; }
+#nwcu-ov .nwcu-tags i.is-id { background: #D9EEFB; color: #1F4F7A; }
+#nwcu-ov .nwcu-tags i.is-ya { background: #DDF1CC; color: #2E5E14; }
+#nwcu-ov .nwcu-note { display: flex; gap: 10px; align-items: center; padding: 12px 14px; border-radius: 14px; border: 1.5px dashed #C9A66B; }
+#nwcu-ov .nwcu-note p { margin: 0; flex: 1; font-size: 14px; line-height: 1.4; color: #5A3A1A; }
+#nwcu-ov .nwcu-mio { display: flex; gap: 10px; align-items: center; justify-content: space-between; padding: 10px 12px; border-radius: 14px; background: #FFFBEF; border: 1.5px solid #D9BF8E; }
+#nwcu-ov .nwcu-mio b { font-size: 15px; min-width: 0; }
+
+#nwcu-ov .nwcu-desc { margin: 0; font-size: 15.5px; line-height: 1.5; color: #4A2C12; }
+#nwcu-ov .nwcu-stats { display: flex; gap: 8px; }
+#nwcu-ov .nwcu-stats span { flex: 1; padding: 10px 6px; border-radius: 14px; text-align: center; background: #FFFBEF; border: 1.5px solid #D9BF8E; font-size: 13px; color: #6E4D2C; }
+#nwcu-ov .nwcu-stats b { display: block; font: 800 21px/1.1 var(--font-display, system-ui); color: #3B1F0C; }
+#nwcu-ov .nwcu-units { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
+#nwcu-ov .nwcu-units li { display: flex; gap: 12px; align-items: center; padding: 10px 12px; border-radius: 14px; background: #FFFBEF; border: 1.5px solid #E0C79A; }
+#nwcu-ov .nwcu-units li > span { width: 32px; height: 32px; border-radius: 50%; flex: none; display: grid; place-items: center; font: 800 15px var(--font-display, system-ui); border: 2px solid #B8925A; color: #6E4D2C; }
+#nwcu-ov .nwcu-units b { display: block; font-size: 15.5px; }
+#nwcu-ov .nwcu-units small { display: block; font-size: 13px; color: #6E4D2C; }
+#nwcu-ov .nwcu-hint { padding: 12px 14px; border-radius: 14px; background: rgba(255, 201, 61, .18); border: 1.5px solid #E2C27A; }
+#nwcu-ov .nwcu-hint b { font-size: 14.5px; }
+#nwcu-ov .nwcu-hint p { margin: 4px 0 0; font-size: 14px; line-height: 1.45; color: #5A3A1A; }
+#nwcu-ov .nwcm-ft { display: flex; flex-direction: column; gap: 10px; margin-top: 4px; }
+#nwcu-ov .nwcu-dbtn { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 6px; }
+#nwcu-ov .nwcu-dbtn button { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; padding: 0 12px; border-radius: 12px; cursor: pointer; font: 700 13.5px var(--font-ui, system-ui); background: none; border: 1.5px solid #D9BF8E; color: #6E4D2C; }
+
+#nwcu-ov .nwcu-lab { display: block; margin: 4px 0 -4px; font-size: 14.5px; font-weight: 800; color: #4A2C12; }
+#nwcu-ov .nwcu-in { width: 100%; box-sizing: border-box; min-height: 50px; padding: 12px 14px; border-radius: 14px; border: 2px solid #C9A66B; background: #FFFBEF; color: #3B1F0C; font: 500 16px/1.4 var(--font-ui, system-ui); resize: vertical; }
+#nwcu-ov .nwcu-chk { display: flex; gap: 12px; align-items: flex-start; padding: 12px 14px; border-radius: 14px; background: #FFFBEF; border: 2px solid #E2A92B; cursor: pointer; font-size: 14.5px; line-height: 1.45; color: #4A2C12; }
+#nwcu-ov .nwcu-chk input { width: 24px; height: 24px; flex: none; margin: 1px 0 0; accent-color: #5FAE2E; }
+#nwcu-ov .nwcu-err { margin: 0; padding: 10px 12px; border-radius: 12px; background: #FBE1DC; color: #8A2A1A; font-size: 14.5px; font-weight: 700; }
+
+/* Aprender › Estudiar › Temas: compartir como curso */
+#nwc-path .nwcm-share { display: flex; gap: 12px; align-items: center; flex-wrap: wrap; padding: 12px 14px; border-radius: 14px; border: 1.5px dashed #C9A66B; margin-top: 4px; }
+#nwc-path .nwcm-share > div { flex: 1; min-width: 180px; }
+#nwc-path .nwcm-share b { display: block; font-size: 15px; color: #FFE7A0 !important; -webkit-text-fill-color: currentColor; }
+#nwc-path .nwcm-share small { display: block; font-size: 13.5px; line-height: 1.4; color: #D8CCAA !important; -webkit-text-fill-color: currentColor; }

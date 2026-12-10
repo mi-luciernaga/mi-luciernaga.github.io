@@ -118,6 +118,7 @@
       h += '<p class="nwcm-mute">Escucha cada palabra y repítela en voz alta. Usa la voz del navegador en el idioma de tu materia.</p>' + all.slice(0, 200).map(function (x) {
         return '<div class="nwcm-card is-pr"><button type="button" class="nwcm-play" data-nwcm="voz" data-k="' + x.k.id + '" aria-label="Escuchar ' + esc(x.k.f) + '">' + svg(I.vol, 20) + '</button><div><b lang="' + esc(c.lang.f) + '">' + esc(x.k.f) + '</b><span>' + esc(x.k.b) + '</span></div></div>'; }).join('');
     }
+    if (ETAB === 'temas' && window.NW_CURSOS && !c.curso && all.length >= 6) h += '<div class="nwcm-share"><div><b>' + (c.pub ? 'Compartida como curso' : '¿Te quedó buena esta materia?') + '</b><small>' + (c.pub ? 'Otras personas la ven en Cursos listos. Puedes actualizarla con lo nuevo.' : 'Compártela en Cursos listos para que otras personas estudien con ella.') + '</small></div><button type="button" class="nwcm-btn is-gh is-s" data-nwcm="compartir">' + (c.pub ? 'Actualizar' : 'Compartir como curso') + '</button></div>';
     return h;
   }
   function pathH(c) { return seg() + '<div class="nwcm-body">' + (TAB === 'estudiar' ? estudiarH(c) : caminoH(c)) + '</div>'; }
@@ -291,6 +292,7 @@
     if (k === 'des' || k === 'salto') { examen(k, b.getAttribute('data-t')); return; }
     if (k === 'fin') { examen('fin'); return; }
     if (k === 'tab') { TAB = b.getAttribute('data-t'); pintarYa(); return; }
+    if (k === 'compartir') { if (window.NW_CURSOS) NW_CURSOS.publicar(C.active()); return; }
     if (k === 'etab') { ETAB = b.getAttribute('data-t'); pintarYa(); return; }
     if (k === 'est' && c) { var t = b.getAttribute('data-t'); try { NW_CJUEGOS.abrir('est', { cid: c.id, solo: R.todas(c, t).map(function (x) { return x.id; }) }); } catch (x) {} return; }
     if (k === 'esterr' && c) { try { NW_CJUEGOS.abrir('est', { cid: c.id, solo: R.cuesta(c, 12).map(function (x) { return x.id; }) }); } catch (x) {} return; }

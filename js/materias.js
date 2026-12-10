@@ -83,7 +83,7 @@
   function vacioH() {
     return '<div class="nwmt-top">' + ff(84, 'joy') + '<div><h1>¿Qué quieres aprender?</h1><p>La app se adapta a cualquier materia.</p></div></div>' +
       '<div class="nwmt-elige">' +
-      '<button type="button" class="nwmt-op" data-nwm="cursos"><span class="nwmt-ic" style="background:#E4F2D2;color:#2E5E14">' + svg(I.libros) + '</span><span><b>Elegir un curso listo<span class="nwmt-tag">PRONTO</span></b><small>Biología, Psicología, Inglés… Empiezas ya, sin subir nada.</small></span></button>' +
+      '<button type="button" class="nwmt-op" data-nwm="cursos"><span class="nwmt-ic" style="background:#E4F2D2;color:#2E5E14">' + svg(I.libros) + '</span><span><b>Elegir un curso listo</b><small>Biología, Psicología, Inglés… Empiezas ya, sin subir nada.</small></span></button>' +
       '<button type="button" class="nwmt-op" data-nwm="subir"><span class="nwmt-ic" style="background:#FDE1EC;color:#9A2D57">' + svg(I.subir) + '</span><span><b>Subir mis apuntes</b><small>PDF, fotos o texto. Cada tema se vuelve parte de tu camino.</small></span></button>' +
       '</div>' + apoyoGrande() + recreo() + '<p class="nwmt-foot">Puedes tener hasta 5 materias y cambiar entre ellas cuando quieras.</p>';
   }
@@ -132,7 +132,7 @@
     var b = e.target.closest && e.target.closest('[data-nwm]'); if (!b) return;
     var k = b.getAttribute('data-nwm');
     if (k === 'subir') { try { NW_CUADUI.sumar(); } catch (x) { try { NW_CUADUI.abrir(); } catch (y) {} } }
-    else if (k === 'cursos') toast('Muy pronto: cursos listos de Biología, Psicología, Inglés y más. Por ahora, sube tus apuntes.');
+    else if (k === 'cursos') { if (window.NW_CURSOS) NW_CURSOS.abrir(); }
     else if (k === 'arenas') { var a = $('nwarena'); if (a) a.click(); }
     else if (k === 'amigos') { var m = $('nwnav'); if (m) m.click(); }
     else if (k === 'avisos') { var bl = $('nwbell'); if (bl) bl.click(); }

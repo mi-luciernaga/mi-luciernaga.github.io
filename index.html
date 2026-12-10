@@ -45,7 +45,7 @@ window.NWDOM={watch:watch,attr:attr,text:text,hidden:hidden,cls:cls,html:html,st
  nu=!L.getItem('a1:acc:meta')&&!L.getItem('a1:portal:v1')&&!L.getItem('a1:wallet:v1')&&!L.getItem('a1:v26-learning')&&!L.getItem('a1:nicosweg:course:v38')&&!L.getItem('a1:prog')&&!L.getItem('a1:v76:wardrobe');
  if(nu){L.setItem('a1:v76:wardrobe',JSON.stringify({ro:['natural'],rp:'natural'}))}
  if(!nu&&!f)return;var h=document.documentElement;h.classList.add('nw-pw');setTimeout(function(){h.classList.remove('nw-pw')},4000);
- document.addEventListener('DOMContentLoaded',function(){var s=document.createElement('script');s.id='nw-portal-js';s.src='js/portal.js';s.onerror=function(){h.classList.remove('nw-pw')};document.body.appendChild(s)})}catch(e){}})();
+ document.addEventListener('DOMContentLoaded',function(){var s=document.createElement('script');s.id='nw-portal-js';s.src='js/portal.js?v=o3';s.onerror=function(){h.classList.remove('nw-pw')};document.body.appendChild(s)})}catch(e){}})();
 </script>
 <style id="nw-portal-wait">html.nw-pw::after{content:"";position:fixed;inset:0;z-index:2147483600;background:#0E1A1F}html.nw-pt-open,html.nw-pt-open body{overflow:hidden}</style>
 <script id="nw-bus" src="js/eventos.js"></script>
@@ -59,6 +59,7 @@ window.NWDOM={watch:watch,attr:attr,text:text,hidden:hidden,cls:cls,html:html,st
 <script>/* orden nuevo: sin curso de alemán; sin materia → «¿Qué quieres aprender?» (antes de pintar, sin parpadeos) */try{(function(){var d=document.documentElement,i=JSON.parse(localStorage.getItem("nwc:idx")||"[]");d.classList.add("nw-sin-a1");if(!i||!i.length)d.classList.add("nw-vacio")})()}catch(e){}</script>
 <link id="nw-mat-css" rel="stylesheet" href="css/materias.css?v=o1">
 <link id="nw-cam-css" rel="stylesheet" href="css/camino.css?v=o2">
+<link id="nw-cu-css" rel="stylesheet" href="css/cursos.css?v=o3">
 <meta name="description" content="Juegos, aventuras y una luciérnaga que crece contigo. Con amigos que te animan. Gratis.">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Mi Luciérnaga">
@@ -2194,7 +2195,7 @@ function celebrateCombo(n,kind){
  let msg='';
  if(num>=15){
   banner.classList.add('tier-15');
-  msg=`¡${lbl} ×${num}! ¡Modo imparable en Alemán A1!`;
+  msg=`¡${lbl} ×${num}! ¡Modo imparable!`;
  }else if(num>=10){
   banner.classList.add('tier-10');
   msg=`¡${lbl} ×${num}! ¡Tremenda racha, sigue así!`;
@@ -5590,6 +5591,13 @@ function real(){var M=null;
    async listCuad(uid){var m=await init(),s=await m.Fs.getDocs(m.Fs.collection(m.db,'cuadernos',uid,'c'));return s.docs.map(function(d){var x=d.data();x.id=d.id;return x})},
    async putCuad(uid,cid,o){var m=await init();await m.Fs.setDoc(m.Fs.doc(m.db,'cuadernos',uid,'c',cid),{n:o.n,col:o.col,v:o.v,t:o.t,d:o.d,src:o.src})},
    async delCuad(uid,cid){var m=await init();await m.Fs.deleteDoc(m.Fs.doc(m.db,'cuadernos',uid,'c',cid))},
+   /* Orden nuevo · paso 3: cursos de la comunidad. cursos/{uid}_{1..5} = ficha chica; cursos/{id}/c/d = contenido; cursos/{id}/den/{uid} = denuncias */
+   async listCursos(n){var m=await init(),F=m.Fs,s=await F.getDocs(F.query(F.collection(m.db,'cursos'),F.orderBy('t','desc'),F.limit(n||40)));return s.docs.map(function(d){var x=d.data();x.id=d.id;return x})},
+   async listMisCursos(uid){var m=await init(),F=m.Fs,s=await F.getDocs(F.query(F.collection(m.db,'cursos'),F.where('by','==',uid)));return s.docs.map(function(d){var x=d.data();x.id=d.id;return x})},
+   async getCurso(id){var m=await init(),s=await m.Fs.getDoc(m.Fs.doc(m.db,'cursos',id,'c','d'));return s.exists()?s.data():null},
+   async putCurso(id,o,d){var m=await init(),F=m.Fs,b=F.writeBatch(m.db);b.set(F.doc(m.db,'cursos',id),o);b.set(F.doc(m.db,'cursos',id,'c','d'),{d:d,t:o.t});await b.commit()},
+   async delCurso(id){var m=await init(),F=m.Fs,b=F.writeBatch(m.db);b.delete(F.doc(m.db,'cursos',id,'c','d'));b.delete(F.doc(m.db,'cursos',id));await b.commit()},
+   async denCurso(id,uid,mo){var m=await init();await m.Fs.setDoc(m.Fs.doc(m.db,'cursos',id,'den',uid),{m:mo,t:Date.now()})},
    /* Etapa G · Arenas: arena/{uid} = foto pública de la luciérnaga (build que defiende); arena/{uid}/ev/{id} = avisos al defensor */
    async getArena(uid){var m=await init(),s=await m.Fs.getDoc(m.Fs.doc(m.db,'arena',uid));return s.exists()?s.data():null},
    async putArena(uid,o){var m=await init();await m.Fs.setDoc(m.Fs.doc(m.db,'arena',uid),o)},
@@ -5916,7 +5924,7 @@ async function loadFr(force,ttl){if(!meta||!meta.uid||meta.exp||fr.busy)return;i
   var p=await API.getPubs(fr.list.map(function(f){return f.uid}));Object.keys(p).forEach(function(k){parseSm(p[k])});fr.pubs=p;try{loadProfs(fr.list.map(function(f){return f.uid}));if(!fr.pme){fr.pme=1;API.getProfile(meta.uid).then(function(d){if(d){localStorage.setItem(PME,JSON.stringify({real:d.real||'',cc:d.cc||'',ph:d.ph||''}));PFC[meta.uid]={d:d,t:Date.now()};pfSave();paint();try{var e1=amEl();if(e1&&!e1.hidden&&am.v!=='me')amRender(false)}catch(e){}}}).catch(function(){})}}catch(e){}
   fr.t=Date.now();fr.tn=fr.t;fr.err=nerr?loadErr(nerr,'los mensajes'):'';fr.cnt={n:fr.notes.filter(function(n){return!n.r}).length,r:fr.inbox.length};fr.list.forEach(function(f){delete fr.sent[f.uid]});saveSent();cacheSave()}catch(e){fr.err=loadErr(e,'tus amigos')}
  fr.busy=false;paint();drawAll()}
-async function loadFeed(force){if(!meta||meta.exp||fr.fbusy)return;if(!force&&fr.tf&&Date.now()-fr.tf<600000)return;fr.fbusy=true;try{var l=await API.listFeed();fr.feed=l.filter(function(x){return x.uid!==meta.uid&&!isFriend(x.uid)&&Date.now()-x.t<3*864e5}).slice(0,20);fr.tf=Date.now();fr.ferr=''}catch(e){fr.ferr=loadErr(e,'la comunidad')}fr.fbusy=false;drawAll()}
+async function loadFeed(force){if(!meta||meta.exp||fr.fbusy)return;if(!force&&fr.tf&&Date.now()-fr.tf<600000)return;fr.fbusy=true;try{var l=await API.listFeed();fr.feed=l.filter(function(x){return x.uid!==meta.uid&&!isFriend(x.uid)&&Date.now()-x.t<3*864e5}).slice(0,20);fr.tf=Date.now();fr.tfe=0;fr.ferr=''}catch(e){fr.tfe=Date.now();fr.ferr=loadErr(e,'la comunidad')}fr.fbusy=false;drawAll()}
 async function refreshCount(now){if(!meta||!meta.uid||meta.exp||document.hidden||fr.busy)return;if(!now&&(Date.now()-fr.tc<420000||Date.now()-fr.t<120000))return;fr.tc=Date.now();try{var c=await API.countNew(meta.uid),un=fr.notes.filter(function(n){return!n.r}).length,ch=c.r!==fr.inbox.length||c.n!==un;fr.cnt=c;paint();if(ch)loadFr(true)}catch(e){}}
 function isFriend(u){return fr.list.some(function(f){return f.uid===u})}
 function inboxOf(u){return fr.inbox.filter(function(f){return f.uid===u})[0]}
@@ -6145,7 +6153,7 @@ function aprHtml(){var P=pendList().slice(0,3),h='',n=0;
 function aprClick(e){var b=e.target.closest('[data-a]');if(!b)return;openAm('home');if(b.dataset.a!=='amg')act(b)}
 function aprInject(){var v=$('v34-view'),c=$('nw-aprc'),on=meta&&!meta.exp;
  if(!v||!on||!v.querySelector('.course-heading')){if(c)c.remove();return}
- if(meta.comm&&(!fr.tf||Date.now()-fr.tf>18e5)&&!fr.fbusy&&!document.hidden)loadFeed(true);
+ if(meta.comm&&(!fr.tf||Date.now()-fr.tf>18e5)&&!fr.fbusy&&!document.hidden&&(!fr.tfe||Date.now()-fr.tfe>6e4))loadFeed(true);/* 10/12: tfe evita un bucle sin fin si la comunidad falla al instante (sin internet o file://) */
  var html=aprHtml();if(!html){if(c)c.remove();return}
  var pl=v.querySelector('.v71-plan')||v.querySelector('.course-heading');
  if(!c){c=document.createElement('section');c.id='nw-aprc';c.className='nwaprc';c.addEventListener('click',aprClick);pl.insertAdjacentElement('afterend',c)}
@@ -6457,6 +6465,12 @@ NWACC.google=function(){mode='new';openAuth();gStart()};
 NWACC.cuad={list:function(){if(!meta||meta.exp||!meta.uid||!API.listCuad)return Promise.reject(new Error('sin cuenta'));return API.listCuad(meta.uid)},
  put:function(id,o){if(!meta||meta.exp||!meta.uid||!API.putCuad)return Promise.reject(new Error('sin cuenta'));return API.putCuad(meta.uid,id,o)},
  del:function(id){if(!meta||meta.exp||!meta.uid||!API.delCuad)return Promise.reject(new Error('sin cuenta'));return API.delCuad(meta.uid,id)}};
+/* Orden nuevo · paso 3: cursos de la comunidad (solo con sesión). La lógica vive en js/cursos.js. */
+NWACC.cursos=(function(){function ok(){return !!(meta&&!meta.exp&&meta.uid&&API.listCursos)}function no(){return Promise.reject(new Error('sin cuenta'))}
+ return{ok:ok,me:function(){return ok()?{uid:meta.uid,name:meta.name}:null},
+  list:function(n){return ok()?API.listCursos(n):no()},mios:function(){return ok()?API.listMisCursos(meta.uid):no()},get:function(id){return ok()?API.getCurso(id):no()},
+  put:function(slot,o,d){if(!ok())return no();var id=meta.uid+'_'+slot;o.by=meta.uid;o.name=meta.name;return API.putCurso(id,o,d).then(function(){return id})},
+  del:function(id){return ok()?API.delCurso(id):no()},den:function(id,mo){return ok()?API.denCurso(id,meta.uid,mo):no()}}})();
 /* Etapa G · Arenas (solo con sesión). La lógica vive en js/arenas-datos.js; aquí solo el acceso a Firestore. */
 NWACC.arena=(function(){function ok(){return !!(meta&&!meta.exp&&meta.uid&&API.getArena)}function no(){return Promise.reject(new Error('sin cuenta'))}
  return{ok:ok,me:function(){return ok()?{uid:meta.uid,name:meta.name,id:meta.id}:null},
@@ -8996,16 +9010,17 @@ NWDOM.watch('gv',put);setInterval(function(){if(!D.hidden)run()},20000);setTimeo
 <script id="nw-cat" src="js/catalogo.js"></script>
 <link id="nw-cuad-css" rel="stylesheet" href="css/cuadernos.css">
 <script id="nw-cuad" src="js/cuadernos.js"></script>
-<script id="nw-cuadui" src="js/cuadernos-ui.js"></script>
+<script id="nw-cuadui" src="js/cuadernos-ui.js?v=o3"></script>
 <script id="nw-ritmo" src="js/ritmo.js"></script>
 <link id="nw-cj-css" rel="stylesheet" href="css/cuaderno-juegos.css">
 <script id="nw-cj" src="js/cuaderno-juegos.js"></script>
-<script id="nw-cam" src="js/camino.js?v=o2"></script>
+<script id="nw-cam" src="js/camino.js?v=o3"></script>
+<script id="nw-cu" src="js/cursos.js?v=o3"></script>
 <script id="nw-arenas" src="js/arenas-entrada.js?v=g18"></script>
 <script id="nw-orden" src="js/orden-app.js?v=o1"></script>
 <link id="nw-d4-css" rel="stylesheet" href="css/cuadernos-hoy.css?v=d4">
 <script id="nw-d4" src="js/cuadernos-hoy.js?v=o1"></script>
-<script id="nw-mat" src="js/materias.js?v=o1"></script>
+<script id="nw-mat" src="js/materias.js?v=o3"></script>
 <link id="nw-nav-css" rel="stylesheet" href="css/navegacion.css?v=n2">
 <script id="nw-nav" src="js/navegacion.js?v=n2"></script>
 </body>

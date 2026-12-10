@@ -136,7 +136,7 @@
     h += '</div>';
     if (ST.cargando) h += '<p class="nwc-mute">Buscando tus materias en la nube…</p>';
     var libre = C.libre();
-    h += libre ? '<button type="button" class="nwc-btn" data-nwc="sumar" data-new="1">' + I.plus + 'Nueva materia</button>' : '<p class="nwc-mute">Llegaste a ' + C.MAX + ' materias. Borra una para sumar otra.</p>';
+    h += libre ? '<div class="nwc-two"><button type="button" class="nwc-btn" data-nwc="sumar" data-new="1">' + I.plus + 'Con mis apuntes</button><button type="button" class="nwc-btn nwc-alt" data-nwc="cursos">Curso listo</button></div>' : '<p class="nwc-mute">Llegaste a ' + C.MAX + ' materias. Borra una para sumar otra.</p>';
     h += '<p class="nwc-mute nwc-c">' + L.length + ' de ' + C.MAX + ' materias propias' + (cuenta ? ' · se guardan en tu cuenta' : ' · se guardan en este teléfono') + '</p>';
     return h;
   }
@@ -385,7 +385,8 @@
       case 'menu': ST.menu = ST.menu === b.dataset.id ? '' : b.dataset.id; render(); return;
       case 'pick': C.setActive(b.dataset.id); cerrar(); try { if (window.v34Go && nav() !== 'aprender') v34Go('aprender'); } catch (e) {} repintar(); aviso(b.dataset.id === 'a1' ? 'Estudiando Alemán A1' : 'Estudiando «' + (C.get(b.dataset.id) || {}).n + '»'); return;
       case 'conf': abrir('conf', { id: b.dataset.id }); return;
-      case 'borrar': C.borrar(b.dataset.id); repintar(); aviso('Materia borrado'); irSel(); return;
+      case 'borrar': C.borrar(b.dataset.id); repintar(); aviso('Materia borrada'); irSel(); return;
+      case 'cursos': cerrar(); if (window.NW_CURSOS) NW_CURSOS.abrir(); return;
       case 'sumar':
         var sid = b.dataset.id || (b.dataset.new ? '' : (C.active() !== 'a1' ? C.active() : ''));
         if (!sid && !C.libre()) { aviso('Llegaste a ' + C.MAX + ' materias. Borra una para sumar otra.'); return; }
