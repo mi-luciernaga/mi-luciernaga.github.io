@@ -9,7 +9,7 @@
   var D = document, H = D.documentElement, BOX = null, IF = null, CARGA = null, MOV = matchMedia('(max-width:760px)');
   function $(id) { return D.getElementById(id); }
   function nav() { try { return window.v34Nav ? v34Nav() : ''; } catch (e) { return ''; } }
-  var VER = 'g16';  /* subir este número en cada entrega: así el navegador no usa archivos viejos guardados */
+  var VER = 'g17';  /* subir este número en cada entrega: así el navegador no usa archivos viejos guardados */
   function cargar(src) {
     src += (src.indexOf('?') < 0 ? '?' : '&') + 'v=' + VER;
     return new Promise(function (ok, no) { var s = D.createElement('script'); s.src = src; s.onload = ok; s.onerror = function () { no(new Error('carga ' + src)); }; D.head.appendChild(s); });
@@ -158,9 +158,11 @@
   function enTienda() {
     var am = $('amigos'), t = am && !am.hidden ? am.querySelector('.v77-tabs') : null, b = $('nwa-grim');
     if (!t) { if (b && !(am && am.contains(b))) b.remove(); return; }
-    if (b && b.nextElementSibling === t) return;
+    /* 10/12: va antes de la barra pegajosa (saldo + pestañas), no adentro: así en el celu no ocupa media pantalla mientras bajás */
+    var ref = t.closest('.nw-pstick') || t;
+    if (b && b.nextElementSibling === ref) return;
     if (!b) { b = D.createElement('button'); b.type = 'button'; b.id = 'nwa-grim'; b.innerHTML = '<span class="g-ic">✦</span><span class="g-t"><b>Hechizos de arena</b><small>Comprá hechizos para tu luciérnaga en el Grimorio</small></span><span class="g-go">›</span>'; b.addEventListener('click', function () { PEND = 'grimorio'; abrir(); }); }
-    t.parentNode.insertBefore(b, t);
+    ref.parentNode.insertBefore(b, ref);
   }
   var PEND = '';
   st.textContent += '#nwa-grim{display:flex;align-items:center;gap:12px;width:100%;margin:0 0 12px;padding:12px 14px;border-radius:18px;cursor:pointer;text-align:left;color:#EDF4F0;font-family:inherit;background:linear-gradient(120deg,#2A1E5E,#15242B 70%);border:1px solid #B48BFF66}#nwa-grim .g-ic{flex:none;width:40px;height:40px;border-radius:12px;display:grid;place-items:center;background:#B48BFF;color:#0E1A1F;font-size:20px}#nwa-grim .g-t{flex:1;display:flex;flex-direction:column;gap:2px}#nwa-grim b{font:800 16px "Bricolage Grotesque",system-ui}#nwa-grim small{font-size:13px;color:#B1C4BC}#nwa-grim .g-go{font-size:22px;color:#B1C4BC}';

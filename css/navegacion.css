@@ -1,0 +1,56 @@
+/* Mi Luciérnaga · navegación cómoda (js/navegacion.js) */
+
+/* Mi luciérnaga: las pestañas quedan pegadas arriba también en «Hoy» (en Armario, Colección y Logros ya lo estaban) */
+/* El encabezado de madera no queda fijo (se va al bajar): lo pegajoso va arriba de todo. Antes quedaba a 64 px y se veía
+   el contenido pasando por encima de las pestañas. */
+#v34-view.nw-luci .nw-ltabs{position:sticky!important;top:env(safe-area-inset-top,0px)!important;z-index:5}
+#nw-pshop .nw-pstick,#amigos .nw-cstick{top:env(safe-area-inset-top,0px)!important}
+
+/* ---------- Tienda: probador flotante ---------- */
+#nw-pshop{overflow-anchor:none}
+#nwpr-flot .nw-try.nw-try{position:fixed;z-index:60;left:10px;right:10px;bottom:calc(env(safe-area-inset-bottom,0px) + 88px);margin:0 auto;max-width:520px;box-sizing:border-box;
+  display:flex!important;flex-direction:row!important;align-items:center!important;text-align:left!important;gap:12px!important;padding:10px 46px 10px 10px!important;
+  border-radius:20px;border:2px solid #C9A66B;background:radial-gradient(circle at 18% 50%,rgba(255,212,90,.2),transparent 62%),#12261D;box-shadow:0 12px 34px rgba(0,0,0,.55),0 0 0 1px rgba(255,212,90,.15);
+  animation:nwprIn .2s ease-out}
+#nwpr-flot .nw-try.nw-try .nw-try-av{flex:0 0 96px!important;width:96px!important;height:96px!important;margin:0!important}
+#nwpr-flot .nw-try.nw-try .nw-try-av .v77-av{--s:96px!important;width:96px!important;height:96px!important}
+#nwpr-flot .nw-try.nw-try .nw-try-av svg{max-width:100%;max-height:100%}
+#nwpr-flot .nw-try.nw-try .nw-try-tx{align-items:flex-start!important;text-align:left!important;gap:4px!important;min-width:0}
+#nwpr-flot .nw-try.nw-try .nw-try-tx b{font-size:16px!important;line-height:1.2!important}
+#nwpr-flot .nw-try.nw-try .nw-try-tx small{font-size:12.5px!important;line-height:1.3!important}
+#nwpr-flot .nw-try.nw-try :is(.nw-try-b,.nw-try-lock,.nw-try-ok){align-self:flex-start!important;margin:2px 0 0!important}
+#nwpr-flot .nw-try.nw-try .nw-try-b{min-height:44px}
+.nwpr-x{position:absolute;top:8px;right:8px;width:34px;height:34px;padding:0;border-radius:50%;border:1.5px solid rgba(201,166,107,.6);background:rgba(10,22,16,.85);color:#F6F1DC;display:grid;place-items:center;cursor:pointer}
+.nwpr-x::before{content:"";position:absolute;inset:-5px}
+.nwpr-x:focus-visible{outline:3px solid #FFD45A;outline-offset:2px}
+html.nwpr-off #nwpr-flot{display:none!important}
+/* que la última fila de la tienda no quede tapada por el probador */
+html.nwpr-on:not(.nwpr-off) #nw-pshop{padding-bottom:150px}
+@media (min-width:761px){
+  #nwpr-flot .nw-try.nw-try{left:auto;right:24px;bottom:24px;width:400px;max-width:calc(100vw - 48px)}
+  #nwpr-flot .nw-try.nw-try .nw-try-av{flex-basis:120px!important;width:120px!important;height:120px!important}
+  #nwpr-flot .nw-try.nw-try .nw-try-av .v77-av{--s:120px!important;width:120px!important;height:120px!important}
+  html.nwpr-on:not(.nwpr-off) #nw-pshop{padding-bottom:40px}
+}
+
+/* ---------- Armario: espejito ---------- */
+#nwpr-esp{position:fixed;z-index:55;right:12px;bottom:calc(env(safe-area-inset-bottom,0px) + 92px);display:flex;flex-direction:column;align-items:center;gap:2px;
+  width:96px;padding:8px 6px 6px;border-radius:22px;border:2px solid #C9A66B;background:radial-gradient(circle at 50% 38%,rgba(255,212,90,.24),transparent 66%),#12261D;
+  box-shadow:0 10px 28px rgba(0,0,0,.5);color:#FFF2D0;cursor:pointer;opacity:0;transform:translateY(16px) scale(.92);pointer-events:none;transition:opacity .18s,transform .18s}
+#nwpr-esp.is-on{opacity:1;transform:none;pointer-events:auto}
+#nwpr-esp .v76-me{display:block;width:76px;height:76px}
+#nwpr-esp .v76-me svg,#nwpr-esp .v76-me .v77-av{max-width:76px;max-height:76px}
+#nwpr-esp b{font:700 11.5px/1.1 var(--font-text,system-ui);color:#FFE7A0;white-space:nowrap}
+#nwpr-esp:focus-visible{outline:3px solid #FFD45A;outline-offset:2px}
+#nwpr-esp.is-pop{animation:nwprPop .45s ease-out}
+@media (min-width:761px){#nwpr-esp{right:28px;bottom:28px;width:118px}#nwpr-esp .v76-me{width:96px;height:96px}}
+@keyframes nwprIn{from{opacity:0;transform:translateY(14px)}}
+@keyframes nwprPop{0%{transform:scale(1)}35%{transform:scale(1.12)}100%{transform:scale(1)}}
+@media (prefers-reduced-motion:reduce){#nwpr-flot .nw-try.nw-try,#nwpr-esp.is-pop{animation:none}#nwpr-esp{transition:none}}
+
+/* Tienda en el celu: la barra pegajosa (saldo + pestañas) más compacta, para ver más objetos mientras bajás */
+@media (max-width:760px){
+  #nw-pshop .nw-pstick{gap:6px!important;padding:6px 0 8px!important}
+  #nw-pshop .nw-pstick .v77-tabs{gap:6px!important}
+  #nw-pshop .nw-pstick .v77-tabs button{min-height:40px!important;padding:0 11px!important;font-size:14px!important}
+}

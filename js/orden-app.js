@@ -119,6 +119,8 @@
   /* ---------- Juegos: «Cómo ganás puntos» → botón «?» ---------- */
   function juegosQ() {
     var v = $('v34-view'); if (!v || navActual() !== 'juegos') return;
+    /* 10/12: si ya está armado no se vuelve a buscar (antes leía el texto de todos los recuadros cada 350 ms) */
+    var h0 = v.querySelector('h1'); if (h0 && h0.querySelector('.nwo-q') && v.querySelector('.nwo-qcard')) return;
     var card = [].filter.call(v.querySelectorAll('div,section,details'), function (e) { return !e.classList.contains('nwo-qcard') && e.children.length < 6 && /^\s*◆?\s*Cómo ganás puntos/.test(e.innerText || '') && (e.innerText || '').length < 400; }).pop();
     if (card) card.classList.add('nwo-qcard');
     var h = v.querySelector('h1'); if (!h || h.querySelector('.nwo-q') || !v.querySelector('.nwo-qcard')) return;

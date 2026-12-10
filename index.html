@@ -7282,14 +7282,18 @@ function first(c){var m=(c.backgroundColor||'').match(RX),g=(c.backgroundImage||
  if(m&&(m[4]===undefined||+m[4]>0.4))pick=m;else if(g&&(g[4]===undefined||+g[4]>0.4))pick=g;return pick?[+pick[1],+pick[2],+pick[3]]:null}
 function scan(){var main=[].filter.call(document.querySelectorAll('.v34-center main'),function(m){return!m.hidden})[0];if(!main)return;
  var els=main.querySelectorAll('div:not([data-nws]),section:not([data-nws]),article:not([data-nws]),button:not([data-nws]),aside:not([data-nws]),details:not([data-nws]),h2:not([data-nws]),h3:not([data-nws]),b:not([data-nws]),strong:not([data-nws])'),n=0;
- for(var i=0;i<els.length&&n<900;i++){var e=els[i];n++;e.setAttribute('data-nws','1');
+ var add=[];
+ for(var i=0;i<els.length&&n<900;i++){var e=els[i];n++;
   if(e.closest('.course-unit-head,.v34-banner.v77,#nw-pshop .v76-i,.ml-app,.v65-fig,svg,.nw-mis,.am-pc,.am-rrow,.am-me,.v77-ti,.course-node'))continue;
   var c=getComputedStyle(e),t=e.tagName;
-  if(t==='H2'||t==='H3'||t==='B'||t==='STRONG'){var k=(c.color||'').match(RX);if(k&&parseFloat(c.fontSize)>=19){var r=+k[1],g=+k[2],b=+k[3];if((r>200&&g>140&&b<130)||(r>200&&g<120))e.classList.add('nw-ink')}continue}
+  if(t==='H2'||t==='H3'||t==='B'||t==='STRONG'){var k=(c.color||'').match(RX);if(k&&parseFloat(c.fontSize)>=19){var r=+k[1],g=+k[2],b=+k[3];if((r>200&&g>140&&b<130)||(r>200&&g<120))add.push(e,'nw-ink')}continue}
   var col=first(c);if(!col)continue;var r=col[0],g=col[1],b=col[2],L=(0.2126*r+0.7152*g+0.0722*b)/255;
-  if(t==='BUTTON'&&r>200&&g>150&&b<120){e.classList.add('nw-cta');continue}
-  if(L<0.16&&r>=b-2&&!(r<20&&g>30)&&parseFloat(c.borderTopLeftRadius)>=8){e.classList.add('nw-sf')}
- }}
+  if(t==='BUTTON'&&r>200&&g>150&&b<120){add.push(e,'nw-cta');continue}
+  if(L<0.16&&r>=b-2&&!(r<20&&g>30)&&parseFloat(c.borderTopLeftRadius)>=8){add.push(e,'nw-sf')}
+ }
+ /* 10/12: las marcas y las clases se escriben todas juntas al final (leer y escribir intercalado forzaba recalcular estilos en cada elemento) */
+ for(var j=0;j<Math.min(els.length,900);j++)els[j].setAttribute('data-nws','1');
+ for(var a=0;a<add.length;a+=2)add[a].classList.add(add[a+1])}
 NWDOM.watch('s3-scan',scan,{delay:120});
 })();
 </script>
@@ -7790,11 +7794,16 @@ var SEL='.v76-i.nwr:not(.nw-wi),.am-st,.am-gt:not(.nw-wi),.nw-p3-ga,.nw-p3-vit>d
 function tierOf(el){for(var n=el,i=0;n&&n.nodeType===1&&i<4;n=n.parentElement,i++){var st=n.getAttribute('style')||'',m=st.match(/--rc:\s*(#[0-9a-fA-F]{6})/);if(m)return TIER[m[1].toUpperCase()]||'';m=st.match(/--rc:\s*var\(--rar-(\d)\)/);if(m)return RV[m[1]]||''}return''}
 function back(t){return'<x-mv class="nwmv-b" aria-hidden="true"><x-mv class="nwmv-gl"></x-mv>'+(t!=='e'?'<x-mv class="nwmv-ry"></x-mv>':'')+(t==='m'?'<x-mv class="nwmv-ry r2"></x-mv><x-mv class="nwmv-mo"></x-mv>':'')+'</x-mv>'}
 function front(t){var s='<x-mv class="nwmv-s" aria-hidden="true">';s+='<x-mv class="sa"></x-mv>'+(t!=='e'?'<x-mv class="sb"></x-mv>':'')+(t==='m'?'<x-mv class="su"></x-mv>':'');return s+'</x-mv>'}
-var io=('IntersectionObserver' in window)?new IntersectionObserver(function(es){es.forEach(function(e){var x=e.target;if(!x.isConnected){io.unobserve(x);return}x.classList.toggle('nwmv-off',!e.isIntersecting)})},{rootMargin:'60px'}):null;
-function deco(tile){var t=tierOf(tile);if(!t){tile.dataset.nwmv='-';if(io)io.observe(tile);return}
+var io=('IntersectionObserver' in window)?new IntersectionObserver(function(es){var re=[];es.forEach(function(e){var x=e.target;if(!x.isConnected){io.unobserve(x);return}x.classList.toggle('nwmv-off',!e.isIntersecting);if(e.isIntersecting&&x.dataset.nwmv==='p'){delete x.dataset.nwmv;re.push(x)}});if(re.length)batch(re)},{rootMargin:'60px'}):null;
+/* 10/12: primero se leen todas las medidas y después se escribe (antes cada tarjeta forzaba un layout nuevo, y las ocultas
+   se volvían a medir en cada cuadro: era lo que más trababa la navegación). Las ocultas esperan al IntersectionObserver. */
+function prep(tile){var t=tierOf(tile);if(!t){tile.dataset.nwmv='-';if(io)io.observe(tile);return null}
  var host=tile.querySelector('.nw-ri-art .v65-fig')||tile.querySelector(':scope>.v65-fig')||tile.querySelector(':scope>.v77-av')||tile.querySelector('.avw')||tile.querySelector('.am-art')||tile,
-  art=host===tile?(tile.querySelector(':scope>svg')||tile):host,r=tile.getBoundingClientRect(),q=art.getBoundingClientRect();
- if(!r.height||!q.height)return; /* todavía oculta: se vuelve a intentar */
+  art=host===tile?(tile.querySelector(':scope>svg')||tile):host;return{tile:tile,t:t,host:host,art:art}}
+function batch(L){var P=[],i,x;for(i=0;i<L.length;i++){x=prep(L[i]);if(x)P.push(x)}
+ for(i=0;i<P.length;i++){x=P[i];x.r=x.tile.getBoundingClientRect();x.q=x.art.getBoundingClientRect()}
+ for(i=0;i<P.length;i++){x=P[i];if(!x.r.height||!x.q.height){x.tile.dataset.nwmv='p';if(io)io.observe(x.tile);continue}deco(x)}}
+function deco(o){var tile=o.tile,t=o.t,host=o.host,art=o.art,r=o.r,q=o.q;
  tile.dataset.nwmv=t;if(io)io.observe(tile);
  var k=host===tile?1.25:1.7,pos='left:'+((q.left-r.left+q.width/2)/r.width*100).toFixed(1)+'%;top:'+((q.top-r.top+q.height/2)/r.height*100).toFixed(1)+'%;width:'+(q.width*k/r.width*100).toFixed(1)+'%';
  tile.classList.add('nwmv-t','nwmv-'+t);host.classList.add('nwmv-h');if(host===tile){tile.classList.add('nwmv-self');/* el <svg> no se mueve en la GPU: se envuelve en una capa HTML que sí */if(art!==tile&&art.tagName.toLowerCase()==='svg'){var w=document.createElement('x-mv');w.className='nwmv-w';art.parentNode.insertBefore(w,art);w.appendChild(art)}}
@@ -7802,7 +7811,8 @@ function deco(tile){var t=tierOf(tile);if(!t){tile.dataset.nwmv='-';if(io)io.obs
  tile.insertAdjacentHTML('afterbegin','<x-mv class="nwmv-k" aria-hidden="true">'+back(t).replace('<x-mv class="nwmv-b" aria-hidden="true">','<x-mv class="nwmv-b" style="'+pos+'">')+'</x-mv>');
  host.insertAdjacentHTML('beforeend',front(t));
  tile.insertAdjacentHTML('beforeend','<x-mv class="nwmv-c" aria-hidden="true"><x-mv class="nwmv-sh"></x-mv>'+(t!=='e'?'<x-mv class="nwmv-rg"><x-mv></x-mv></x-mv>':'')+'</x-mv>')}
-function run(){var L=document.querySelectorAll(SEL);for(var i=0;i<L.length;i++)if(!L[i].dataset.nwmv)deco(L[i])}
+var SELN=SEL.split(',').map(function(x){return x+':not([data-nwmv])'}).join(',');
+function run(){var L=document.querySelectorAll(SELN);if(L.length)batch(L)}
 window.NW_RARMV={run:run,tier:tierOf};
 if(window.NWDOM&&NWDOM.watch)NWDOM.watch('s9',run);else document.addEventListener('DOMContentLoaded',run);
 run();
@@ -8904,7 +8914,9 @@ function put(id,html,anchor,how,nwt){var e=D.getElementById(id);if(!anchor){if(e
 function sigOf(){var p=P();return JSON.stringify([p,wal(),fireOk(),studiedToday(),state().sum,tk()])}
 var last='';
 function run(){if(!window.NW_SOCIAL||!window.NW_BOX)return;var v=D.getElementById('v34-view'),sg=sigOf();
- if(v&&v.classList.contains('nw-luci')){var an=v.querySelector('.v78-claim')||v.querySelector('.nw-mis');if(an){put('nwp-hoy',hoyH(),an,'before','hoy')}
+ if(v&&v.classList.contains('nw-luci')){var an=v.querySelector('.v78-claim')||v.querySelector('.nw-mis');if(an){
+  /* 10/12: «Premios de hoy» se vuelve a armar solo si cambió algo (sus cajitas generan ids nuevos en cada armado, así que antes se reescribía en cada cuadro) */
+  var hy=D.getElementById('nwp-hoy');if(hy&&hy.dataset.sg===sg){if(an.previousElementSibling!==hy)an.before(hy)}else{put('nwp-hoy',hoyH(),an,'before','hoy');hy=D.getElementById('nwp-hoy');if(hy)hy.dataset.sg=sg}}
   var tt=v.querySelector('#v77-titles');if(tt){put('nwp-med',medH(),tt,'before','log')}
   var th=v.querySelector('.nw-ltabs [data-ltab="hoy"]');if(th){var hd=th.querySelector('.nwp-dot'),need=hoyNeed();if(need&&!hd){hd=D.createElement('span');hd.className='nwp-dot';hd.setAttribute('aria-label','Tenés premios para abrir');th.appendChild(hd)}else if(!need&&hd)hd.remove()}
   var tb=v.querySelector('.nw-ltabs [data-ltab="log"]'),n=state().sum.n;if(tb){var bd=tb.querySelector('.nwp-bd');if(n){if(!bd){bd=D.createElement('span');bd.className='nwp-bd';tb.appendChild(bd)}if(bd.textContent!==String(n))bd.textContent=n}else if(bd)bd.remove()}}
@@ -8985,10 +8997,12 @@ NWDOM.watch('gv',put);setInterval(function(){if(!D.hidden)run()},20000);setTimeo
 <script id="nw-ritmo" src="js/ritmo.js"></script>
 <link id="nw-cj-css" rel="stylesheet" href="css/cuaderno-juegos.css">
 <script id="nw-cj" src="js/cuaderno-juegos.js"></script>
-<script id="nw-arenas" src="js/arenas-entrada.js?v=g16"></script>
-<script id="nw-orden" src="js/orden-app.js?v=g16"></script>
+<script id="nw-arenas" src="js/arenas-entrada.js?v=g17"></script>
+<script id="nw-orden" src="js/orden-app.js?v=g17"></script>
 <link id="nw-d4-css" rel="stylesheet" href="css/cuadernos-hoy.css?v=d4">
 <script id="nw-d4" src="js/cuadernos-hoy.js?v=d4"></script>
+<link id="nw-nav-css" rel="stylesheet" href="css/navegacion.css?v=n1">
+<script id="nw-nav" src="js/navegacion.js?v=n1"></script>
 </body>
 </html>
 
@@ -11882,16 +11896,25 @@ function hero(b){b.classList.add('v77');b.innerHTML='<div class="t"><h2>Mi luci�
 function small(){return avatar(76,eqItem(),eqFrame())}
 window.NW_EQUIPPED=function(){return lib()?small():''};
 function sig(){var w=W();return[walletGet(),w.eq,w.fr,w.ti,w.own.length,w.fo.length,w.po.length,w.pe.left,w.pe.right,w.pe.aura,w.pe.pet,w.pe.back,w.bg,w.bgo.length,w.lz,w.lzo.length,LZtry,w.rp,w.ro.length,R3cat,R3try,w.wg,w.wo.length,WGtry,GTry?GTry.t+GTry.id:'',nameGet(),window.__nwEdit?'e':'',tab,P().sg].join('|')}
-function paint(){if(!lib())return;
- var box=document.getElementById('v32-rewards');if(box&&box.closest('#v34-slot,.v34-q,#hub')&&(box.dataset.v77!==sig()||!box.querySelector('.v77-tabs'))){box.innerHTML=shop();box.dataset.v77=sig()}
- var ps=document.getElementById('nw-pshop');if(ps&&(ps.dataset.v77!==sig()||!ps.querySelector('.v77-tabs'))){ps.innerHTML=shop(true);ps.dataset.v77=sig();var e1=document.querySelector('.am-shb.p em');if(e1)e1.textContent=walletGet()}
- var t=document.getElementById('v77-titles');if(t&&t.dataset.v77!==sig()){t.innerHTML=titles();t.dataset.v77=sig()}
- var b=document.querySelector('.v34-banner.gold');if(b&&(!b.classList.contains('v77')||b.dataset.v77!==sig())){hero(b);b.dataset.v77=sig()}
- document.querySelectorAll('.v76-me').forEach(function(e){if(e.dataset.v77!==sig()){e.innerHTML=small();e.dataset.v77=sig()}});
-  var nb=document.querySelector('#v34-nav .v34-ni[data-nav="recompensas"]');if(nb&&nb.dataset.v78!==sig()){var ff=nb.querySelector('.v78-nff'),lb=nb.querySelector('span:last-child');
+function sigNT(){var g=GTry;GTry=null;var r=sig();GTry=g;return r}
+function paint(){if(!lib())return;var SG=sig();
+ /* 10/12: la tienda vieja de Aprender ya no se ve (la Tienda vive en #nw-pshop): solo se arma si no está guardada en #v34-stash (escondida). Antes se armaba entera,
+    escondida (≈3.800 elementos), cada vez que se dibujaba Aprender o Juegos, y era lo que más trababa los cambios de pestaña. */
+ var box=document.getElementById('v32-rewards');if(box&&box.closest('#v34-slot,.v34-q,#hub')&&(box.dataset.v77!==SG||!box.querySelector('.v77-tabs'))&&!box.closest('#v34-stash')){box.innerHTML=shop();box.dataset.v77=SG}
+ var ps=document.getElementById('nw-pshop');
+ /* 10/12: «Probar» solo cambia el probador; antes se volvía a armar la Tienda entera (≈4.000 elementos) en cada prueba y tardaba
+    tanto que parecía que había que tocar dos veces. Si lo único que cambió es lo que te estás probando, se cambia solo el probador. */
+ if(ps&&ps.dataset.v77!==SG&&ps.querySelector('.v77-tabs')&&ps.dataset.v77nt===sigNT()){var tb=tab==='b'?'r':tab,gh=gtry(tb,W(),walletGet(),eqItem(),eqFrame()),old=document.querySelector('.nw-try.nw-gtry');
+  if(old){if(gh)old.outerHTML=gh;else old.remove()}else if(gh){var anc=ps.querySelector('.nw-pstick')||ps.querySelector('.v77-tabs');if(anc)anc.insertAdjacentHTML('afterend',gh)}
+  ps.dataset.v77=SG}
+ if(ps&&(ps.dataset.v77!==SG||!ps.querySelector('.v77-tabs'))){ps.innerHTML=shop(true);ps.dataset.v77=SG;ps.dataset.v77nt=sigNT();ps.dataset.v77r=(+ps.dataset.v77r||0)+1;var e1=document.querySelector('.am-shb.p em');if(e1)e1.textContent=walletGet()}
+ var t=document.getElementById('v77-titles');if(t&&t.dataset.v77!==SG){t.innerHTML=titles();t.dataset.v77=SG}
+ var b=document.querySelector('.v34-banner.gold');if(b&&(!b.classList.contains('v77')||b.dataset.v77!==SG)){hero(b);b.dataset.v77=SG}
+ document.querySelectorAll('.v76-me').forEach(function(e){if(e.dataset.v77!==SG){e.innerHTML=small();e.dataset.v77=SG}});
+  var nb=document.querySelector('#v34-nav .v34-ni[data-nav="recompensas"]');if(nb&&nb.dataset.v78!==SG){var ff=nb.querySelector('.v78-nff'),lb=nb.querySelector('span:last-child');
    if(!ff){var ic=nb.firstElementChild;ff=document.createElement('span');ff.className='v78-nff';if(ic&&ic!==lb)nb.replaceChild(ff,ic);else nb.insertBefore(ff,nb.firstChild)}
    ff.innerHTML=avatar(36,eqItem(),eqFrame());if(lb&&lb.textContent!=='Mi luciérnaga')lb.textContent='Mi luciérnaga';
-   var tx='Mi luciérnaga: tus puntos, tu tienda, tus logros y tus novedades';nb.setAttribute('aria-label',tx);nb.title=tx;nb.dataset.v78=sig()}}
+   var tx='Mi luciérnaga: tus puntos, tu tienda, tus logros y tus novedades';nb.setAttribute('aria-label',tx);nb.title=tx;nb.dataset.v78=SG}}
 document.addEventListener('click',function(e){var nmb=e.target.closest('[data-nm]');if(nmb){setName(nmb.dataset.nm);return}var g=e.target.closest('[data-go]');if(g){if(g.dataset.go==='v32-rewards'&&window.NWACC&&NWACC.shop){NWACC.shop('p');return}var el=document.getElementById(g.dataset.go);if(el)el.scrollIntoView({behavior:'smooth',block:'start'});return}var b=e.target.closest('[data-w],[data-fb],[data-fe],[data-tab],[data-ti],[data-pb],[data-pe],[data-pc],[data-bb],[data-be],[data-rb],[data-re],[data-rt],[data-rc],[data-wgb],[data-wge],[data-wgt],[data-gt],[data-lzb],[data-lze],[data-lzt]');if(!b||b.disabled)return;var w=W(),D=b.dataset;
  if(D.tab){tab=D.tab}  else if(D.rc){R3cat=D.rc}  else if(D.rt){R3try=D.rt}  else if(D.rb!==undefined){var r3=((window.NWART3&&NWART3.ropa)||[]).filter(function(x){return x[0]===D.rb})[0];if(r3&&w.ro.indexOf(r3[0])<0&&walletSpend(r3[4])){w.ro.push(r3[0]);w.rp=r3[0]}}  else if(D.re!==undefined){w.rp=D.re==='alemania'?'':D.re}
  else if(D.wgt){WGtry=D.wgt}
