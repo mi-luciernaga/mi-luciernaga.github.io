@@ -5,7 +5,7 @@
      Solo toca el color del texto, y nunca el de los chips o botones que tienen su propio fondo. */
 (function () {
   'use strict';
-  var V = 'i1', D = document, L = null;
+  var V = 'i2', D = document, L = null;
   function poner() {
     if (!L) { L = D.createElement('link'); L.id = 'nwi-css'; L.rel = 'stylesheet'; L.href = 'css/identidad.css?v=' + V; }
     var b = D.body || D.head; if (b && b.lastElementChild !== L) b.appendChild(L);

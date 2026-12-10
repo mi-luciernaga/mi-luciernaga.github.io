@@ -56,3 +56,7 @@ html body .nwi-tenue{color:#6A4A26!important}
 html body .nwi-clv::after{content:"";position:absolute;inset:6px;pointer-events:none;border-radius:inherit;z-index:1;background:radial-gradient(circle at 0 0,#FFF6C8 1.6px,#FFD45A 2.6px,rgba(255,212,90,.35) 4.5px,transparent 7px),radial-gradient(circle at 100% 0,#FFF6C8 1.6px,#FFD45A 2.6px,rgba(255,212,90,.35) 4.5px,transparent 7px),radial-gradient(circle at 0 100%,#FFF6C8 1.6px,#FFD45A 2.6px,rgba(255,212,90,.35) 4.5px,transparent 7px),radial-gradient(circle at 100% 100%,#FFF6C8 1.6px,#FFD45A 2.6px,rgba(255,212,90,.35) 4.5px,transparent 7px)}
 /* dentro de un juego o una lección (no es una pestaña de inicio): sin la enredadera del encabezado */
 html:not(.nwo-raiz) body #bar::after{display:none}
+
+/* Sin bandera de Alemania (10/12/2026): las franjas negra-roja-dorada de pantallas viejas pasan a los colores del atardecer */
+html .hub-hero:before,html #p53-prep .p53-dialog:before,html #p53-prep .p53-progress i,html #v32-forest .p53-progress i{background:linear-gradient(90deg,#FF8F7E,#FFB070,#FFD36E)!important}
+html body #v32-forest .p53-start{background:linear-gradient(100deg,#2C4A2A,#3E6A34 60%,#6B8F3A)!important}
