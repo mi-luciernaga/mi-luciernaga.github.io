@@ -22,8 +22,8 @@
     '@media(min-width:761px){',
     'html nav#v34-nav>[data-nav="aprender"]{order:1!important}html nav#v34-nav>[data-nav="juegos"]{order:2!important}html nav#v34-nav>[data-nav="recompensas"]{order:3!important}',
     'html nav#v34-nav>#nwarena{order:4!important}html nav#v34-nav>#nwnav{order:5!important}',
-    'html nav#v34-nav>#nwshop{order:7!important}html nav#v34-nav>[data-nav="progreso"]{order:8!important;display:flex!important}html nav#v34-nav>#nwmas{order:9!important}',
-    'html body nav#v34-nav>#nwrank.v34-ni,html body nav#v34-nav>.v34-ni.nw-hid[data-nav="aventuras"]{display:none!important}',
+    'html nav#v34-nav>#nwshop{order:7!important}html nav#v34-nav>#nwrank{order:8!important;display:flex!important}html nav#v34-nav>[data-nav="progreso"]{order:9!important;display:flex!important}html nav#v34-nav>#nwmas{order:10!important}',
+    'html body nav#v34-nav>.v34-ni.nw-hid[data-nav="aventuras"]{display:none!important}',
     'html nav#v34-nav>#nwshop{margin-top:18px!important;position:relative}html nav#v34-nav>#nwshop::before{content:"";position:absolute;left:10px;right:10px;top:-10px;height:1px;background:rgba(255,255,255,.08)}',
     /* la columna derecha («Para hoy») solo en Aprender: en el resto, más lugar */
     'html.nwo-sinrail #v34-right{display:none!important}html.nwo-sinrail .v34-app{grid-template-columns:210px minmax(0,1fr)!important}',
@@ -31,7 +31,7 @@
     /* sin «Volver» en las pestañas principales */
     'html.nwo-raiz.nwo-raiz #bar#bar>#homeb.quit{display:none!important}',
     /* Más: solo lo que no está en otra pestaña */
-    '#amigos .am-more[data-k="nwrank"],#amigos .am-more[data-k="estudiar"],#amigos .am-more[data-k="voces"],#amigos .am-more[data-k="aventuras"]{display:none!important}',
+    '#amigos .am-more[data-k="estudiar"],#amigos .am-more[data-k="voces"],#amigos .am-more[data-k="aventuras"]{display:none!important}',
     /* pestañas de arriba (Camino · Estudiar · Voces, Amigos · Ranking) */
     '.nwo-seg{display:flex;gap:4px;padding:4px;margin:0 0 16px;border-radius:16px;background:var(--card,#15242B);border:1px solid var(--line,#2B434D);max-width:560px}',
     '.nwo-seg button{flex:1;min-height:42px;border:0;border-radius:12px;background:transparent;color:var(--ink-2,#B1C4BC);font:800 15px/1 var(--font-display,"Bricolage Grotesque",system-ui);cursor:pointer;position:relative}',
@@ -141,14 +141,17 @@
       html.classList.toggle('nwo-raiz', !!raiz);
       html.classList.toggle('nwo-sinrail', !(enHub && n === 'aprender'));
       /* Aprender: Camino · Estudiar · Voces */
-      if (enHub && n === 'aprender') { seg($('v34-view'), APR, 'camino'); intro(); }
-      if (vis(es)) seg(es, APR, 'estudiar');
-      if (vis(vo)) seg(vo, APR, 'voces');
+      /* 10/12 (orden nuevo): sin curso de alemán no hay Camino · Estudiar · Voces ni la tarjeta «de qué va» */
+      var a1 = !html.classList.contains('nw-sin-a1');
+      if (a1 && enHub && n === 'aprender') { seg($('v34-view'), APR, 'camino'); intro(); }
+      if (a1 && vis(es)) seg(es, APR, 'estudiar');
+      if (a1 && vis(vo)) seg(vo, APR, 'voces');
       if (vis(es) || vis(vo)) { var ap = D.querySelector('#v34-nav [data-nav="aprender"]'); if (ap && !ap.classList.contains('on')) { [].forEach.call(D.querySelectorAll('#v34-nav .v34-ni.on'), function (x) { x.classList.remove('on'); }); ap.classList.add('on'); } }
       /* Amigos · Ranking */
       if (enAm && amd === 0 && (amv === 'home' || amv === 'rank')) {
-        var t = am.querySelector('.am-title'); if (t) seg(t.parentNode, AMI, amv, t);
-        if (amv === 'rank') { var a2 = $('nwnav'); if (a2 && !a2.classList.contains('on')) { [].forEach.call(D.querySelectorAll('#v34-nav .v34-ni.on'), function (x) { x.classList.remove('on'); }); a2.classList.add('on'); } }
+        /* 10/12: el Ranking tiene su propia entrada en el menú; Amigos ya no lleva pestañas */
+        var sg = am.querySelector('.nwo-seg'); if (sg) sg.remove();
+        if (amv === 'rank') { var a2 = $('nwrank') || $('nwnav'); if (a2 && !a2.classList.contains('on')) { [].forEach.call(D.querySelectorAll('#v34-nav .v34-ni.on'), function (x) { x.classList.remove('on'); }); a2.classList.add('on'); } }
       }
       /* Mi luciérnaga: cabecera chica fuera de «Hoy» */
       var chica = false;
@@ -158,6 +161,13 @@
     } catch (e) {}
   }
   setInterval(tick, 350);
-  D.addEventListener('click', function () { setTimeout(tick, 30); setTimeout(tick, 200); }, true);
+  /* 10/12: al cambiar de sección se acomoda en el mismo cuadro (antes, la columna derecha aparecía un instante después y la página «titilaba») */
+  (function () { var g = window.v34Go; if (typeof g === 'function' && !g.__nwo) { window.v34Go = function () { entra(); var r = g.apply(this, arguments); try { tick(); } catch (e) {} return r; }; window.v34Go.__nwo = 1; } })();
+  function entra() { var h = D.documentElement; h.classList.add('nw-entra'); clearTimeout(window.__nwEntra); window.__nwEntra = setTimeout(function () { h.classList.remove('nw-entra'); }, 170); }
+  D.addEventListener('click', function (e) {
+    /* 10/12: al tocar una sección del menú, la pantalla se muestra recién armada (sin el «titileo» de los módulos acomodándola) */
+    try { var b = e.target.closest && e.target.closest('#v34-nav .v34-ni, nav [data-nav]'); if (b && !b.classList.contains('on') && b.getAttribute('aria-current') !== 'page') entra(); } catch (x) {}
+    setTimeout(tick, 30); setTimeout(tick, 200);
+  }, true);
   window.NW_ORDEN = { tick: tick, intro: function (on) { wj(K_INTRO, on ? 0 : 1); var c = D.querySelector('.nwo-intro'); if (c) c.remove(); tick(); } };
 })();

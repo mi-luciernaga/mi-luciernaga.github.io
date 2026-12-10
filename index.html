@@ -55,11 +55,13 @@ window.NWDOM={watch:watch,attr:attr,text:text,hidden:hidden,cls:cls,html:html,st
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#0E1A1F">
 <script>/* tema antes de pintar: evita el destello oscuro→claro */try{(function(){var t=localStorage.getItem('a1:theme');t=(t==='light'||t==='dark')?t:'auto';document.documentElement.setAttribute('data-theme','dark');document.documentElement.setAttribute('data-theme-mode','dark')})()}catch(e){}</script>
-<title>Mi Luciérnaga · Alemán A1 (Nicos Weg)</title>
+<title>Mi Luciérnaga · Aprende lo que quieras, jugando</title>
+<script>/* orden nuevo: sin curso de alemán; sin materia → «¿Qué quieres aprender?» (antes de pintar, sin parpadeos) */try{(function(){var d=document.documentElement,i=JSON.parse(localStorage.getItem("nwc:idx")||"[]");d.classList.add("nw-sin-a1");if(!i||!i.length)d.classList.add("nw-vacio")})()}catch(e){}</script>
+<link id="nw-mat-css" rel="stylesheet" href="css/materias.css?v=o1">
 <meta name="description" content="Juegos, aventuras y una luciérnaga que crece contigo. Con amigos que te animan. Gratis.">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Mi Luciérnaga">
-<meta property="og:title" content="Mi Luciérnaga · Aprende alemán jugando">
+<meta property="og:title" content="Mi Luciérnaga · Aprende lo que quieras, jugando">
 <meta property="og:description" content="Juegos, aventuras y una luciérnaga que crece contigo. Con amigos que te animan. Gratis.">
 <meta property="og:url" content="https://mi-luciernaga.github.io/">
 <meta property="og:image" content="https://mi-luciernaga.github.io/img/compartir.jpg">
@@ -68,7 +70,7 @@ window.NWDOM={watch:watch,attr:attr,text:text,hidden:hidden,cls:cls,html:html,st
 <meta property="og:image:alt" content="La luciérnaga de Mi Luciérnaga con alas de luz">
 <meta property="og:locale" content="es_AR">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="Mi Luciérnaga · Aprende alemán jugando">
+<meta name="twitter:title" content="Mi Luciérnaga · Aprende lo que quieras, jugando">
 <meta name="twitter:description" content="Juegos, aventuras y una luciérnaga que crece contigo. Con amigos que te animan. Gratis.">
 <meta name="twitter:image" content="https://mi-luciernaga.github.io/img/compartir.jpg">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='32' r='30' fill='%230E1A1F'/%3E%3Ccircle cx='32' cy='38' r='16' fill='%23FFCB3D' opacity='.35'/%3E%3Cellipse cx='32' cy='40' rx='9' ry='8' fill='%23FFE45C'/%3E%3Ccircle cx='32' cy='24' r='10' fill='%2352B56C'/%3E%3Ccircle cx='28.5' cy='24' r='2.4' fill='%23fff'/%3E%3Ccircle cx='35.5' cy='24' r='2.4' fill='%23fff'/%3E%3C/svg%3E">
@@ -5796,11 +5798,11 @@ function rarByPrice(p){return p<=15?1:p<=30?2:p<=60?3:p<=100?4:p<=160?5:p<=260?6
 var COST={p:1,t:RP};
 function skSvg(id,px){var f=SK[id];if(!f)return'';var u='sk'+(++SKC);return'<svg class="sksv" width="'+px+'" height="'+px+'" viewBox="0 0 64 64" aria-hidden="true">'+f(u)+'</svg>'}
 function skCost(id){var s=STK[id];return s?(s[6]||COST.t[s[1]]):0}
-var PCAT={a:['💬','Ánimo'],k:['📅','Constancia'],g:['🔤','Alemán'],f:['🎉','Festejo'],c:['💛','Cariño']};
+var PCAT={a:['💬','Ánimo'],k:['📅','Constancia'],g:['📚','Estudio'],f:['🎉','Festejo'],c:['💛','Cariño']};
 var PH={
  a01:['¡Tú puedes!','a'],a02:['Ese verbo no te va a ganar','a'],a03:['¡No te rindas, ya casi!','a'],a04:['¡Con todo! Sé cómo eres, sé que puedes','a'],a05:['Hoy te toca brillar','a'],a06:['Respira hondo y de nuevo','a'],a07:['Confío en ti','a'],a08:['Un error más y ya lo sabes','a'],
  k01:['Paso a paso se llega lejos','k'],k02:['Un poquito cada día suma mucho','k'],k03:['Lo importante es no soltar la racha','k'],k04:['La práctica hace al maestro','k'],k05:['Mañana lo haces mejor','k'],k06:['Vuelve a intentarlo, vale la pena','k'],k07:['Cada día que practicas, ganas','k'],
- g01:['Los verbos son difíciles, pero tú eres más','g'],g02:['Ese verbo ya casi lo tienes','g'],g03:['Repasemos juntos los verbos','g'],g04:['Las frases se arman palabra a palabra','g'],g05:['Con las parejas de palabras vas a poder','g'],g06:['El alemán se aprende practicando','g'],g07:['Equivocarse es aprender','g'],g08:['Cada error te acerca al acierto','g'],
+ g01:['Ese tema es difícil, pero tú eres más','g'],g02:['Ese tema ya casi lo tienes','g'],g03:['Repasemos juntos','g'],g04:['Cada concepto que entiendes suma','g'],g05:['Con práctica, vas a poder','g'],g06:['Se aprende practicando','g'],g07:['Equivocarse es aprender','g'],g08:['Cada error te acerca al acierto','g'],
  f01:['¡Qué racha! Eres increíble','f'],f02:['¡Lo lograste! Qué orgullo','f'],f03:['¡Imparable! Sigue así','f'],f04:['¡Muy bien, luciérnaga brillante!','f'],f05:['Eso se merece un festejo','f'],f06:['¡Vas volando! Felicitaciones','f'],f07:['¡Sabía que podías!','f'],f08:['¡Qué nivel! Me inspiras','f'],
  c01:['Cuenta conmigo','c'],c02:['Estoy para lo que necesites','c'],c03:['Qué suerte tenerte cerca','c'],c04:['Me alegra verte por aquí','c'],c05:['Tu esfuerzo se nota','c'],c06:['Gracias por acompañarme','c'],c07:['Te mando un abrazo grande','c']};
 /* ---------- puntos de cariño 💛 ---------- */
@@ -6341,7 +6343,7 @@ async function act(b){var a=b.dataset.a,u=b.dataset.u,n=b.dataset.n;
  if(a==='af'){am.af=b.dataset.v;return amRender()}
  if(a==='avall'){await avSeen(true);am.avNew={};return amRender()}
  if(a==='thx'){return go2('cat',{to:u,cat:'p',rc:0,it:null})}
- if(a==='avlg'){try{v34Go('recompensas');window.NW_LTAB&&NW_LTAB('log')}catch(e){}return}  if(a==='avlv'){try{v34Go('recompensas');window.NW_LTAB&&NW_LTAB('hoy')}catch(e){}return}
+ if(a==='avlg'){var nlg=0;try{nlg=NW_PREM.state().sum.n}catch(e){}if(nlg){try{NW_PREM.claimAll()}catch(e){}try{amRender()}catch(e){}}else{try{v34Go('recompensas');window.NW_LTAB&&NW_LTAB('log')}catch(e){}}return}  if(a==='avlv'){try{v34Go('recompensas');window.NW_LTAB&&NW_LTAB('hoy')}catch(e){}return}
  if(a==='golearn'){try{v34Go('aprender')}catch(e){try{show('hub')}catch(x){}}return}
  if(a==='me')am.pedit=0;
  if(a==='more'&&b.dataset.k==='cuenta'){try{v34Go('recompensas')}catch(e){}setTimeout(function(){try{window.NW_LTAB&&NW_LTAB('hoy')}catch(e){}var c=document.getElementById('nwacc-card');if(c)c.scrollIntoView({block:'start'})},350);return}
@@ -8744,8 +8746,8 @@ function next(){if(cur||!Q.length)return;if(!calm()){wait();return}var o=Q.shift
 var wt=0;function wait(){if(wt)return;wt=setInterval(function(){if(!Q.length){clearInterval(wt);wt=0;return}if(!cur&&calm()){clearInterval(wt);wt=0;next()}},1500)}
 window.NW_CER={box:box,show:function(o){tot=1;idx=0;Q=[];show(o)},queue:function(list){list=(list||[]).filter(Boolean);if(!list.length)return;Q=Q.concat(list);tot=(cur?idx+1:0)+Q.length;if(!cur)next()},busy:function(){return !!cur||Q.length>0},close:close,rar:RC,calm:calm};
 /* frases: lo que dice tu amigo al regalarte algo */
-var LN={phones:'Ahora sí que vas a entender todos los audios.',glass:'Ahora sí que vas a leer el alemán con fluidez.',sun:'Con este estilo, ningún verbo te gana.',grad:'Ahora sí que te gradúas en alemán.',crown:'Ahora reinas en el alemán.',ffcrown:'Ahora reinas en el alemán.',stars:'Con esto brillas en cada lección.',halo:'Con esto, ni los errores te asustan.',magic:'Con esta magia, los verbos salen solos.',ninja:'Con esto, ningún verbo se te escapa.',chef:'Ahora cocinas frases en alemán.',night:'Para repasar con calma antes de dormir.',owl:'Ahora estudias con un búho sabio al lado.',bug:'Ahora estudias con compañía.',wand:'Con esta varita, los artículos salen solos.',sword:'Con esto, ningún verbo te gana.',shield:'Con esto, los errores rebotan.',aura:'Ahora brillas mientras aprendes.',comet:'Ahora aprendes a la velocidad de un cometa.'};
-var LC={o:['Con esto en la cabeza, el alemán entra solo.','Ahora sí que ningún verbo te gana.'],r:['Así, ningún artículo te gana: der, die, das.','Con este look, a aprender con todo.'],f:['Con este marco, tu luciérnaga brilla en el ranking.'],p:['Ahora sí que ningún verbo te gana.'],w:['Con estas alas, tu alemán va a volar.'],b:['Un lugar nuevo para estudiar con calma.'],s:['Para que sepas que alguien te apoya.','Para que estudiar sea más lindo.']};
+var LN={phones:'Ahora sí que vas a entender cada tema.',glass:'Ahora sí que vas a leer tus apuntes como un experto.',sun:'Con este estilo, ningún examen te gana.',grad:'Ahora sí que te gradúas.',crown:'Ahora reinas en tu materia.',ffcrown:'Ahora reinas en tu materia.',stars:'Con esto brillas en cada lección.',halo:'Con esto, ni los errores te asustan.',magic:'Con esta magia, las respuestas salen solas.',ninja:'Con esto, ningún tema se te escapa.',chef:'Ahora cocinas ideas como nadie.',night:'Para repasar con calma antes de dormir.',owl:'Ahora estudias con un búho sabio al lado.',bug:'Ahora estudias con compañía.',wand:'Con esta varita, los conceptos salen solos.',sword:'Con esto, ningún tema te gana.',shield:'Con esto, los errores rebotan.',aura:'Ahora brillas mientras aprendes.',comet:'Ahora aprendes a la velocidad de un cometa.'};
+var LC={o:['Con esto en la cabeza, todo entra solo.','Ahora sí que ningún tema te gana.'],r:['Así, ningún concepto se te resiste.','Con este look, a aprender con todo.'],f:['Con este marco, tu luciérnaga brilla en el ranking.'],p:['Ahora sí que ningún tema te gana.'],w:['Con estas alas, vas a volar en tus estudios.'],b:['Un lugar nuevo para estudiar con calma.'],s:['Para que sepas que alguien te apoya.','Para que estudiar sea más lindo.']};
 var FOOD={cafe:1,mate:1,chocolate:1,choco:1,cupcake:1,pastel:1,bombones:1,torta:1};
 function line(code,why,seed){var k=String(code||''),p=k.split(':'),t=p.length>1?p[0]:'s',id=p.length>1?p[1]:k,a=LN[id]?[LN[id]]:FOOD[id]?['Con esto, estudiar es más rico.']:(LC[t]||LC.s),l=a[Math.abs(seed||0)%a.length];
  var w=wclass(why);return(w==='c'?'¡Te lo ganaste! ':w==='s'?'Mañana sale mejor. ':'')+l}
@@ -8888,7 +8890,7 @@ function hoyH(){var p=P(),t=tk(),st=state(),day=p.day===t?'done':studiedToday()?
  function b(t,k,attr){return'<button type="button" class="nwp-b '+k+'" '+attr+'>'+t+'</button>'}
  rows+='<div class="nwp-row"><span class="nwp-ic">'+NW_BOX('day',46)+'</span><div class="nwp-tx"><b>Regalo del día</b><small>'+(day==='done'?'Ya lo abriste. Mañana hay otro.':day==='ready'?'Gratis. Puede traer puntos, cariño o algo para tu luciérnaga.':'Haz una actividad y se abre.')+'</small></div>'+(day==='ready'?b('Abrir',pri==='day'?'p':'c','data-nwp="day"'):day==='wait'?b('Jugar','s','data-nwp="play"'):'<span class="nwp-ok">✓</span>')+'</div>';
  rows+='<div class="nwp-row"><span class="nwp-ic nwp-fi">'+I('<path d="M12 21c-3.9 0-6.5-2.6-6.5-6.2 0-3.3 2.4-5.4 4-7.6.6 1.6 1.6 2.6 2.8 3.1C12.3 7.4 13.5 4.6 15.8 3c-.3 2.6.7 4.4 1.9 6.1 1 1.4 1.8 3 1.8 5.1C19.5 18.2 16 21 12 21z"/>',26)+'</span><div class="nwp-tx"><b>Fuego de tu racha</b><small>'+(fire?'+'+fr+' ◆ por mantener la racha encendida.':'Ya lo avivaste. Vuelve en 24 horas.')+'</small></div>'+(fire?b('Reclamar +'+fr,pri==='fire'?'p':'c','data-claim="1"'):'<span class="nwp-ok">✓</span>')+'</div>';
- if(st.sum.n)rows+='<div class="nwp-row"><span class="nwp-ic gold">'+I('<path d="M7 4h10v4a5 5 0 0 1-10 0zM7 6H4a3 3 0 0 0 3 4M17 6h3a3 3 0 0 1-3 4M12 13v4M8 21h8M9 17h6"/>',26)+'</span><div class="nwp-tx"><b>'+st.sum.n+(st.sum.n===1?' logro listo':' logros listos')+'</b><small>Tienes '+[st.sum.p?'◆ '+st.sum.p:'',st.sum.b?(st.sum.b===1?'1 caja':st.sum.b+' cajas'):''].filter(Boolean).join(' y ')+' para reclamar.</small></div>'+b('Ver ›',pri==='lg'?'p':'s','data-nwp="log"')+'</div>';
+ if(st.sum.n)rows+='<div class="nwp-row"><span class="nwp-ic gold">'+I('<path d="M7 4h10v4a5 5 0 0 1-10 0zM7 6H4a3 3 0 0 0 3 4M17 6h3a3 3 0 0 1-3 4M12 13v4M8 21h8M9 17h6"/>',26)+'</span><div class="nwp-tx"><b>'+st.sum.n+(st.sum.n===1?' logro listo':' logros listos')+'</b><small>Tienes '+[st.sum.p?'◆ '+st.sum.p:'',st.sum.b?(st.sum.b===1?'1 caja':st.sum.b+' cajas'):''].filter(Boolean).join(' y ')+' para reclamar.</small></div>'+b('Reclamar',pri==='lg'?'p':'s','data-nwp="all"')+'</div>';
  if(p.fb)rows+='<div class="nwp-row"><span class="nwp-ic">'+NW_BOX('luck',46)+'</span><div class="nwp-tx"><b>'+(p.fb===1?'1 caja de la suerte gratis':p.fb+' cajas de la suerte gratis')+'</b><small>Te sale algo de la tienda que no tienes.</small></div>'+b('Abrir',pri==='box'?'p':'c','data-nwp="boxf"')+'</div>';
  return'<h2 class="nwp-h">Premios de hoy</h2><div class="nwp-card">'+rows+'</div>'}
 function medH(){var st=state(),h='';
@@ -8947,7 +8949,7 @@ function lessons(){var c=0;try{var g=window.v38GetProgress&&v38GetProgress();for
 function snap(){var b={};try{b=NW_SOCIAL.base()}catch(e){}return{gp:b.gp||{},ac:b.ac||{},ls:lessons()}}
 function cur(c,s){if(c.k==='C')return window.NW_D4?NW_D4.gv.cur(c):c.b;s=s||snap();if(c.k==='g')return Math.round(+s.gp[c.g]||0);if(c.k==='a'){var a=s.ac[c.g];return a==null?c.b:Math.round(a)}return s.ls}
 /* qué te cuesta más: juego con el que te frustraste, el de menos aciertos, el menos avanzado o la próxima lección */
-function pick(){if(window.NW_D4&&NW_D4.gv){var cq=null;try{cq=NW_D4.gv.pick()}catch(e){}if(cq)return cq}var s=snap(),md=rj('a1:v95:mood',null),fg=0;try{if(md&&md.m==='frustrated'&&Date.now()-md.t<3*DAY)Object.keys(GN).forEach(function(k){if(String(md.g||'').indexOf(GN[k].replace(/^(el|la|las) /,''))>=0)fg=+k})}catch(e){}
+function pick(){if(window.NW_D4&&NW_D4.gv){var cq=null;try{cq=NW_D4.gv.pick()}catch(e){}if(cq)return cq}if(D.documentElement.classList.contains('nw-sin-a1'))return null;var s=snap(),md=rj('a1:v95:mood',null),fg=0;try{if(md&&md.m==='frustrated'&&Date.now()-md.t<3*DAY)Object.keys(GN).forEach(function(k){if(String(md.g||'').indexOf(GN[k].replace(/^(el|la|las) /,''))>=0)fg=+k})}catch(e){}
  if(fg){var a0=s.ac[fg];if(a0!=null&&a0<90)return{k:'a',g:fg,b:Math.round(a0),goal:Math.min(95,Math.round(a0)+8)};var p0=Math.round(+s.gp[fg]||0);if(p0<100)return{k:'g',g:fg,b:p0,goal:Math.min(100,p0+15)}}
  var wa=null;[1,2,6,7].forEach(function(g){var a=s.ac[g];if(a!=null&&a<75&&(!wa||a<wa.b))wa={k:'a',g:g,b:Math.round(a),goal:Math.min(95,Math.round(a)+8)}});if(wa)return wa;
  var wp=null;[1,2,6,7,8,9].forEach(function(g){var p=Math.round(+s.gp[g]||0);if(p>0&&p<100&&(!wp||p<wp.b))wp={k:'g',g:g,b:p,goal:Math.min(100,p+15)}});if(wp)return wp;
@@ -8984,7 +8986,7 @@ function hoyH(){var g=G(),now=Date.now(),a=g.a.filter(function(c){return c.end>n
 function put(){var v=D.getElementById('v34-view');if(!v||!v.classList.contains('nw-luci'))return;var an=D.getElementById('nwp-hoy');if(!an)return;var h=hoyH(),e=D.getElementById('gv-hoy');if(!h){if(e)e.remove();return}if(!e){e=D.createElement('section');e.id='gv-hoy';e.setAttribute('data-nwt','hoy')}if(an.nextElementSibling!==e)an.after(e);if(e.dataset.h!==h){e.dataset.h=h;e.innerHTML=h}}
 function run(){try{check()}catch(e){}try{put()}catch(e){}}
 D.addEventListener('click',function(e){var b=e.target.closest('[data-gv-go]');if(!b)return;var s=b.getAttribute('data-gv-go');try{if(window.NW_CER)NW_CER.close()}catch(x){}if(s==='C'){var gi=b.getAttribute('data-gv-id'),gc=G().a.filter(function(x){return x.id===gi})[0];if(gc&&window.NW_D4)NW_D4.gv.go(gc);return}try{if(s==='L')v34Go('aprender');else show(s)}catch(x){}});
-window.NW_GV={preview:preview,create:create,check:check,state:G,what:what,GN:GN,stories:function(){return G().s},pick:pick};
+window.NW_GV={preview:preview,create:create,check:check,state:G,what:what,goal:goalTxt,cur:cur,GN:GN,stories:function(){return G().s},pick:pick};
 NWDOM.watch('gv',put);setInterval(function(){if(!D.hidden)run()},20000);setTimeout(run,2500);
 })();
 </script>
@@ -8998,9 +9000,10 @@ NWDOM.watch('gv',put);setInterval(function(){if(!D.hidden)run()},20000);setTimeo
 <link id="nw-cj-css" rel="stylesheet" href="css/cuaderno-juegos.css">
 <script id="nw-cj" src="js/cuaderno-juegos.js"></script>
 <script id="nw-arenas" src="js/arenas-entrada.js?v=g18"></script>
-<script id="nw-orden" src="js/orden-app.js?v=g18"></script>
+<script id="nw-orden" src="js/orden-app.js?v=o1"></script>
 <link id="nw-d4-css" rel="stylesheet" href="css/cuadernos-hoy.css?v=d4">
-<script id="nw-d4" src="js/cuadernos-hoy.js?v=es1"></script>
+<script id="nw-d4" src="js/cuadernos-hoy.js?v=o1"></script>
+<script id="nw-mat" src="js/materias.js?v=o1"></script>
 <link id="nw-nav-css" rel="stylesheet" href="css/navegacion.css?v=n2">
 <script id="nw-nav" src="js/navegacion.js?v=n2"></script>
 </body>
@@ -9678,7 +9681,7 @@ function pathView(){
    <span class="course-node">${x.n}</span><span class="course-copy"><b>${esc(window.NW_DE?NW_DE(x.t):x.t)}</b><small>${esc(x.s)}</small></span><span class="course-pages">PDF ${esc(x.p)}</span><span class="course-arrow">›</span>
   </button>`).join('')}</div>
  </section>`).join('');
- return `<div class="course-heading">${head('Tu camino','Las 12 lecciones de Nicos Weg A1, en orden.')}</div>${cont}<div class="course-key"><span><i></i> Lecciones del recorrido oficial</span><span>Selecciona una parada para ver su contenido</span></div>${groupHtml}`;
+ return `<div class="course-heading">${head('Tu camino',document.documentElement.classList.contains('nw-sin-a1')?'':'Las 12 lecciones de Nicos Weg A1, en orden.')}</div>${cont}<div class="course-key"><span><i></i> Lecciones del recorrido oficial</span><span>Selecciona una parada para ver su contenido</span></div>${groupHtml}`;
 }
 const GPTS={duelo:'◆ +8 a +16 por nivel nuevo',frases:'◆ +8 a +16 por nivel nuevo',parejas:'◆ +8 a +16 por nivel nuevo',cartas:'◆ +8 a +16 por nivel nuevo',lluvia:'◆ +8 a +16 por nivel nuevo',puzzle:'◆ +12 la primera vez'};
 const gc=(sc,t,d,g,tone)=>{const p=gPct(g);return `<button class="v34-gc" onclick="show('${sc}')"><div class="art" style="--bgc:${BG[tone]}">${stk(sc,76)}</div><div class="bd"><b>${t}</b><span class="d">${d}</span>${bar(p,`${p}%`)}${GPTS[sc]?`<span class="v82-pts">${GPTS[sc]}</span>`:''}</div></button>`};
@@ -11872,7 +11875,7 @@ function shop(T){var w=W(),bal=walletGet(),it=eqItem(),fr=eqFrame(),h='';functio
   return'<div class="v76-i nwr '+st+'"'+(i.r?' style="--rc:'+NWRC[i.r]+'"':'')+'>'+(i.gift?'<span class="v87-tag">🎁 Regalo</span>':'')+'<button type="button" class="nw-gt-art" data-gt="a:'+i.id+'" aria-label="Probar '+i.n+'">'+figOf(i)+'</button><b>'+i.n+'</b>'+(i.r?'<span class="nwrar" style="--rc:'+NWRC[i.r]+'"><i></i>'+RN(i.r)+'</span>':'')+btn(st,i.p,'data-w="'+(own?'eq':'buy')+'" data-id="'+i.id+'"')+(i.gift?'':gb('o:'+i.id))+'</div>'}).join('')+'</div>'}
  else if(tab==='f'){h+='<div class="v76-g v77-gf"><div class="v76-i '+(w.fr?'own':'eq')+'">'+avatar(86,it,null)+'<b>Sin marco</b><button type="button" data-fe="">'+(w.fr?'Ponerme':'Puesto')+'</button></div>'+FR.map(function(f){var own=w.fo.indexOf(f.id)>-1,on=w.fr===f.id,can=bal>=f.p,st=on?'eq':own?'own':can?'buy':'no';
   return'<div class="v76-i nwr '+st+'"'+(f.r?' style="--rc:'+NWRC[f.r]+'"':'')+'>'+(f.gift?'<span class="v87-tag">🎁 Regalo</span>':'')+'<button type="button" class="nw-gt-art" data-gt="f:'+f.id+'" aria-label="Probar marco '+f.n+'">'+avatar(86,it,f)+'</button><b>'+f.n+'</b>'+(f.r?'<span class="nwrar" style="--rc:'+NWRC[f.r]+'"><i></i>'+RN(f.r)+'</span>':'')+btn(st,f.p,(own?'data-fe="'+f.id+'"':'data-fb="'+f.id+'"'))+(f.gift?'':gb('f:'+f.id))+'</div>'}).join('')+'</div>'}
-  else if(tab==='r'){var R3=(window.NWART3&&NWART3.ropa)||[],RC=NWART3.rar,cats=['Todo','Remeras','Buzos','Camperas','De fiesta','Trajes'],cur=R3cat||'Todo',tr=R3try&&R3.filter(function(r){return r[0]===R3try})[0];
+  else if(tab==='r'){var R3=(window.NWART3&&NWART3.ropa)||[],RC=NWART3.rar,cats=['Todo','Camisetas','Sudaderas','Chaquetas','De fiesta','Trajes'],cur=R3cat||'Todo',tr=R3try&&R3.filter(function(r){return r[0]===R3try})[0];
  if(tr){var tOwn=tr[0]==='alemania'||w.ro.indexOf(tr[0])>-1,tOn=(w.rp||'alemania')===tr[0],tCan=bal>=tr[4];h+='<div class="nw-try"><div class="nw-try-av">'+avatar(120,it,fr,undefined,undefined,undefined,undefined,tr[0]==='alemania'?'':tr[0])+'</div><div class="nw-try-tx"><b>Probándote: '+tr[1]+'</b><small>Toca una prenda para verla puesta antes de comprar.</small>'+(tOn?'<span class="nw-try-ok">Ya la tienes puesta</span>':tOwn?'<button type="button" class="nw-try-b" data-re="'+tr[0]+'">Ponérmela</button>':'<button type="button" class="nw-try-b" data-rb="'+tr[0]+'"'+(tCan?'':' disabled')+'>Comprar · ◆ '+tr[4]+'</button>'+(tCan?'':'<small class="nw-falta">Te faltan ◆ '+(tr[4]-bal)+'</small>'))+'</div></div>'}
  h+='<div class="nw-rcats" role="tablist">'+cats.map(function(c){return'<button type="button" role="tab" aria-selected="'+(c===cur)+'" class="'+(c===cur?'on':'')+'" data-rc="'+c+'">'+c+'</button>'}).join('')+'</div><div class="v76-g nw-rg">'+R3.filter(function(r){return cur==='Todo'||r[2]===cur}).map(function(r){var id=r[0],free=id==='alemania',own=free||w.ro.indexOf(id)>-1,on=(w.rp||'alemania')===id,can=bal>=r[4],st=on?'eq':own?'own':can?'buy':'no',rc=RC[r[3]];
   return'<div class="v76-i nwr nw-ri '+st+(R3try===id?' try':'')+'" style="--rc:'+rc[1]+'"><button type="button" class="nw-ri-art" data-rt="'+id+'" aria-label="Probar '+r[1]+'">'+figOf(null,'happy',free?'':id)+'</button><b>'+r[1]+'</b><span class="nwrar" style="--rc:'+rc[1]+'"><i></i>'+rc[0]+'</span>'+(R3try===id?'<span class="nw-ri-tag">Probándote</span>':'')+btn(st,r[4],own?'data-re="'+id+'"':'data-rb="'+id+'"')+(free?'':gb('r:'+id))+'</div>'}).join('')+'</div>'}

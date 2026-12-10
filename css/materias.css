@@ -1,0 +1,119 @@
+/* Mi Luciérnaga · Orden nuevo, paso 1 (10/12/2026)
+   La app ya no trae el curso de alemán: todo sale de la materia que elige cada persona.
+   html.nw-sin-a1 → se esconde todo lo que era solo de Alemán A1 (desde el primer pintado: sin parpadeos).
+   html.nw-vacio  → todavía no hay materia: Aprender muestra «¿Qué quieres aprender?». */
+
+/* ---------- lo que era solo del curso de alemán ---------- */
+html.nw-sin-a1 #v34-view > .nwo-seg,
+html.nw-sin-a1 #v34-view > .nwo-intro,
+html.nw-sin-a1 #v34-view > .course-start,
+html.nw-sin-a1 #v34-view > #v38-course-progress,
+html.nw-sin-a1 #v34-view > h2.nw-sec,
+html.nw-sin-a1 #v34-view > .v71-plan,
+html.nw-sin-a1 #v34-view > .nw-mis,
+html.nw-sin-a1 #v34-view > .nw-avrow,
+html.nw-sin-a1 #v34-view > #nw-aprc,
+html.nw-sin-a1 #v34-view > .course-key,
+html.nw-sin-a1 #v34-view > .course-unit,
+html.nw-sin-a1 #v34-view > .nw-avcard,
+html.nw-sin-a1 #v34-view > .v34-cat,
+html.nw-sin-a1 #v34-view > .v34-grid,
+html.nw-sin-a1 #v34-view > .v82-legend,
+html.nw-sin-a1 #v34-view > .v34-sm,
+html.nw-sin-a1 #nwj-sec .nwj-a1,
+html.nw-sin-a1 #v34-right > .rp,
+html.nw-sin-a1 #nwd4-right .nwd4-lnk,
+html.nw-sin-a1 [data-nwc="pick"][data-id="a1"],
+html.nw-sin-a1 #nwd4-psel [data-id="a1"],
+html.nw-sin-a1 .nwo-qcard,
+html.nw-sin-a1 #v34-view h1 .nwo-q { display: none !important; }
+
+/* sin materia: tampoco el encabezado del curso ni la columna de la derecha */
+html.nw-vacio #v34-view > .course-heading,
+html.nw-vacio #v34-view > #nwc-path,
+html.nw-vacio #v34-view > .nwmt-apoyo { display: none !important; }
+html.nw-vacio.nw-vacio #v34-right { display: none !important; }
+@media (min-width: 761px) { html.nw-vacio .v34-app { grid-template-columns: 210px minmax(0, 1fr) !important; } }
+
+/* ---------- pantallas propias ---------- */
+.nwmt { --nwm-ink: #3B1F0C; --nwm-ink2: #6E4D2C; font-family: var(--font-ui, "Atkinson Hyperlegible Next", system-ui, sans-serif); max-width: 640px; }
+.nwmt-top { display: flex; align-items: center; gap: 12px; margin: 4px 0 18px; }
+.nwmt-ff { display: block; width: 84px; height: 84px; flex: none; margin: -8px -4px -8px -8px; }
+.nwmt-ff.is-s { width: 64px; height: 64px; margin: -6px -4px -6px -8px; }
+.nwmt-ff svg { display: block; width: 100% !important; height: 100% !important; }
+.nwmt-top h1 { margin: 0; font: 800 clamp(26px, 6vw, 34px)/1.1 var(--font-display, "Bricolage Grotesque", system-ui); color: #FFF2D0 !important; }
+.nwmt-top p { margin: 6px 0 0 !important; font-size: 16px !important; line-height: 1.4 !important; color: #E8DDBE !important; }
+.nwmt-elige { display: grid; gap: 12px; margin-bottom: 18px; }
+@media (min-width: 761px) { .nwmt-elige { grid-template-columns: 1fr 1fr; } }
+.nwmt-op { position: relative; display: flex; align-items: center; gap: 14px; width: 100%; min-height: 96px; padding: 16px; text-align: left; cursor: pointer; border-radius: 18px;
+  background: linear-gradient(175deg, #FFF8E4, #F6E6BE); border: 2px solid #C9A66B; box-shadow: 0 3px 0 #9C7440, 0 8px 18px rgba(0,0,0,.28); color: var(--nwm-ink); font: inherit; }
+.nwmt-op:hover { filter: brightness(1.04); }
+.nwmt-op:focus-visible, .nwmt-btn:focus-visible, .nwmt-link:focus-visible { outline: 3px solid #FFCB3D; outline-offset: 3px; }
+.nwmt-ic { width: 56px; height: 56px; border-radius: 16px; display: grid; place-items: center; flex: none; }
+.nwmt-ic svg { width: 28px; height: 28px; }
+.nwmt-op b { display: block; font: 800 19px/1.2 var(--font-display, "Bricolage Grotesque", system-ui); color: var(--nwm-ink) !important; }
+.nwmt-op small { display: block; margin-top: 3px; font-size: 14.5px; line-height: 1.4; color: var(--nwm-ink2) !important; }
+.nwmt-tag { display: inline-block; vertical-align: 2px; margin-left: 6px; padding: 2px 8px; border-radius: 999px; background: #3E2410; color: #FFD86A !important; font: 800 11.5px/1.4 system-ui; letter-spacing: .03em; }
+
+.nwmt-pap { padding: 16px; border-radius: 18px; background: linear-gradient(175deg, #FFF8E4, #F6E6BE); border: 2px solid #E39AB8; box-shadow: 0 3px 0 #B5587F, 0 8px 18px rgba(0,0,0,.28); color: var(--nwm-ink); margin-bottom: 16px; }
+.nwmt-ey { display: flex; align-items: center; gap: 6px; font: 800 12.5px/1.2 system-ui; letter-spacing: .04em; color: #9A2D57 !important; }
+.nwmt-pap h2 { margin: 2px 0 0 !important; font: 800 22px/1.15 var(--font-display, "Bricolage Grotesque", system-ui) !important; color: var(--nwm-ink) !important; }
+.nwmt-head { display: flex; align-items: center; gap: 10px; margin-bottom: 10px; }
+.nwmt-pap p { margin: 0 0 12px !important; font-size: 15px !important; line-height: 1.45 !important; color: #5A3A1A !important; }
+.nwmt-ul { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 12px; }
+.nwmt-ul li { display: flex; gap: 12px; align-items: flex-start; }
+.nwmt-li { width: 36px; height: 36px; border-radius: 10px; display: grid; place-items: center; flex: none; }
+.nwmt-li svg { width: 20px; height: 20px; }
+.nwmt-ul b { display: block; font-size: 15.5px; line-height: 1.3; color: var(--nwm-ink) !important; }
+.nwmt-ul span { font-size: 14px; line-height: 1.4; color: var(--nwm-ink2) !important; }
+.nwmt-rec { display: flex; gap: 12px; align-items: center; width: 100%; padding: 14px 16px; border-radius: 16px; cursor: pointer; text-align: left; font: inherit;
+  background: repeating-linear-gradient(180deg, #7A4A22 0 26px, #6A3F1C 26px 28px, #82512A 28px 54px, #673C1A 54px 56px); border: 3px solid #3E2410; color: #FFF2D0; margin-bottom: 14px; }
+.nwmt-rec .nwmt-li { width: 44px; height: 44px; border-radius: 12px; background: rgba(30,16,6,.5); color: #FFD86A; }
+.nwmt-rec b { display: block; font: 800 18px/1.2 var(--font-display, "Bricolage Grotesque", system-ui); color: #FFF2D0 !important; }
+.nwmt-rec span { font-size: 14px; line-height: 1.4; color: #F3DDB0 !important; }
+.nwmt-foot { margin: 0 0 8px !important; text-align: center; font-size: 14px !important; color: #D8CCAA !important; }
+
+/* «Tus amigos te apoyan» dentro de Aprender (con materia) */
+.nwmt-apoyo { padding: 14px 16px; margin: 0 0 16px; }
+.nwmt-apoyo .nwmt-row { display: flex; gap: 10px; align-items: center; }
+.nwmt-apoyo .nwmt-row + .nwmt-row { margin-top: 10px; }
+.nwmt-apoyo .nwmt-tit { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 10px; }
+.nwmt-apoyo .nwmt-tit b { display: flex; align-items: center; gap: 6px; font: 800 17px/1.2 var(--font-display, "Bricolage Grotesque", system-ui); color: #9A2D57 !important; }
+.nwmt-apoyo .nwmt-row > div { flex: 1; min-width: 0; }
+.nwmt-apoyo .nwmt-row b { display: block; font-size: 15px; line-height: 1.3; color: var(--nwm-ink) !important; }
+.nwmt-apoyo .nwmt-row small { display: block; font-size: 13.5px; line-height: 1.35; color: var(--nwm-ink2) !important; }
+.nwmt-bar { height: 7px; margin-top: 6px; border-radius: 7px; background: rgba(62,36,16,.14); overflow: hidden; }
+.nwmt-bar i { display: block; height: 100%; border-radius: 7px; background: #5FAE2E; }
+.nwmt-btn { min-height: 44px; padding: 0 16px; border-radius: 12px; cursor: pointer; font: 800 14.5px/1 inherit; flex: none;
+  background: rgba(255,248,228,.6); border: 2px solid #C9A66B; color: #4A2C12; }
+.nwmt-btn.is-v { background: linear-gradient(180deg, #A6E066, #5FAE2E); border-color: #3E7A1E; color: #173008; box-shadow: inset 0 2px 0 rgba(255,255,255,.35), 0 3px 0 #2E5E14; }
+.nwmt-link { min-height: 44px; padding: 0 4px; border: 0; background: none; cursor: pointer; font: 700 14px inherit; color: #7A4A22; text-decoration: underline; }
+
+/* Juegos sin materia */
+.nwmt-jv { text-align: center; padding: 22px 18px; }
+.nwmt-jv p { margin: 6px 0 14px !important; }
+@media (prefers-reduced-motion: reduce) { .nwmt-op, .nwmt-btn { transition: none; } }
+
+/* la app pinta los títulos y textos de #v34-view con !important: aquí ganan los de estas tarjetas */
+#v34-view .nwmt-pap h2, #v34-view .nwmt-op b, #v34-view .nwmt-ul b, #v34-view .nwmt-apoyo .nwmt-row b { color: #3B1F0C !important; }
+#v34-view .nwmt-pap p { color: #5A3A1A !important; }
+#v34-view .nwmt-op small, #v34-view .nwmt-ul span, #v34-view .nwmt-apoyo .nwmt-row small { color: #6E4D2C !important; }
+#v34-view .nwmt-ey, #v34-view .nwmt-apoyo .nwmt-tit b { color: #9A2D57 !important; }
+#v34-view .nwmt-rec b { color: #FFF2D0 !important; } #v34-view .nwmt-rec span { color: #F3DDB0 !important; }
+#v34-view .nwmt-tag { color: #FFD86A !important; }
+/* algunos títulos de la app fijan -webkit-text-fill-color: se iguala al color */
+#v34-view .nwmt h1, #v34-view .nwmt h2, #v34-view .nwmt b, #v34-view .nwmt p, #v34-view .nwmt small, #v34-view .nwmt span { -webkit-text-fill-color: currentColor !important; }
+/* con materia, cuadernos.css esconde todo lo que no sea el camino: la tarjeta de los amigos sí va */
+html.nwc-on body #v34-view > #nwmt-apoyo#nwmt-apoyo#nwmt-apoyo { display: block !important; }
+html.nw-vacio body #v34-view > #nwmt-apoyo#nwmt-apoyo#nwmt-apoyo#nwmt-apoyo { display: none !important; }
+/* al cambiar de sección, los módulos terminan de acomodar la pantalla en ~0,15 s: se muestra ya armada (sin el «titileo») */
+html.nw-entra #v34-view, html.nw-entra #v34-right { opacity: 0 !important; transition: none !important; }
+#v34-view, #v34-right { transition: opacity .16s ease-out; }
+@media (prefers-reduced-motion: reduce) { #v34-view, #v34-right { transition: none; } }
+/* sin materia, en Juegos va solo «Primero elige qué estudiar» */
+html.nw-vacio body #v34-view > #nwj-sec, html.nw-vacio body #v34-view > #nwj-a1sec { display: none !important; }
+/* Mi progreso sin materia: solo el aviso (el resto era el avance del curso de alemán) */
+html.nw-vacio #progreso > :not(h1):not(.nwmt-pnote):not(#bar) { display: none !important; }
+#progreso .nwmt-pnote h2 { color: #3B1F0C !important; -webkit-text-fill-color: currentColor !important; }
+#progreso .nwmt-pnote p { color: #5A3A1A !important; -webkit-text-fill-color: currentColor !important; margin: 6px 0 14px !important; }
+html.nw-sin-a1 #amigos .am-more[data-k="desafios"] { display: none !important; }

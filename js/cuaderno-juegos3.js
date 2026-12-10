@@ -466,7 +466,7 @@
     }).join('') + '</div>';
     if (SR && !x.hecha) h += '<button type="button" class="nw3-mic' + (r.oyendo ? ' is-on' : '') + '" data-nwj="e-mic" aria-pressed="' + !!r.oyendo + '">' + IC.mic + (r.oyendo ? 'Te escucho… toca para terminar' : 'O dilo en voz alta') + '</button>';
     if (r.oido) h += '<p class="nwj-mute nw3-oido">Escuché: «' + esc(r.oido) + '»</p>';
-    h += X.msgJ() + '<p class="nwj-mute">' + (idioma(cuad()) ? 'La voz habla en el idioma de tu cuaderno.' : 'La voz lee tus apuntes con la voz del navegador.') + ' En Alemán A1 siguen sonando las voces grabadas.</p></div><div class="nwj-ft">';
+    h += X.msgJ() + '<p class="nwj-mute">' + (idioma(cuad()) ? 'La voz habla en el idioma de tu cuaderno.' : 'La voz lee tus apuntes con la voz del navegador.') + '</p></div><div class="nwj-ft">';
     h += x.hecha ? '<button type="button" class="nwj-btn" data-nwj="e-sig" autofocus>' + (r.i + 1 >= r.de ? 'Ver cómo me fue' : 'Siguiente') + '</button>' : '<button type="button" class="nwj-btn nwj-alt" data-nwj="e-pista"' + (x.op.length <= 2 || x.pista ? ' disabled' : '') + '>' + I.bulb + 'Pista: sacar opciones</button>';
     return h + '</div>';
   }

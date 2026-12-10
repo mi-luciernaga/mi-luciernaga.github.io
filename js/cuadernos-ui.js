@@ -440,7 +440,7 @@
   });
 
   /* ================= Arranque ================= */
-  if (window.NWDOM && NWDOM.watch) NWDOM.watch('cuadernos', pintar, { delay: 120 }); else setInterval(pintar, 1500);
+  if (window.NWDOM && NWDOM.watch) NWDOM.watch('cuadernos', pintar); else setInterval(pintar, 1500);
   if (window.NW_BUS) ['cuaderno:sync', 'cuaderno:activo', 'cuaderno:borra'].forEach(function (n) { NW_BUS.on(n, repintar); });
   pintar();
   window.NW_CUADUI = { abrir: irSel, sumar: function () { abrir('sumar', { dest: 'nuevo', way: 'pdf', col: C.COLS[C.list().length % C.COLS.length] }); }, pintar: repintar, estado: function () { return ST; } };

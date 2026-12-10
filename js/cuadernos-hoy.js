@@ -252,11 +252,11 @@
       var right = done ? '<span class="nwd4-done" aria-label="Hecha">' + I.ok + '</span>' : isOn ? '<button type="button" class="nwd4-go is-sm" data-nwd4="jugar" data-g="' + k + '" data-c="' + c.id + '">Jugar</button>' : '<button type="button" class="nwd4-gh is-sm" data-nwd4="jugar" data-g="' + k + '" data-c="' + c.id + '">Jugar</button>';
       return '<div class="nwd4-row' + (isOn ? ' is-on' : '') + (done ? ' is-done' : '') + '">' + ic(a[2]) + '<div class="nwd4-tx"><b>' + esc(a[0]) + '</b><small>' + esc(a[1]) + '</small></div>' + right + '</div>';
     }).join('');
-    var premio = cob && !paidHere ? '<p class="nwd4-note">Hoy ya cobraste la misión con Alemán A1. Esta igual cuenta para tu racha y tu ritmo.</p>' :
+    var premio = cob && !paidHere ? '<p class="nwd4-note">Hoy ya cobraste la misión. Esta igual cuenta para tu racha y tu ritmo.</p>' :
       '<div class="nwd4-chips"><b>' + (n >= 3 ? 'Cobraste:' : 'Al terminar:') + '</b><span class="nwd4-chip t-cielo">◆ +15</span>' + (cuenta() ? '<span class="nwd4-chip t-rosa">♥ +3</span>' : '') + '<span class="nwd4-chip t-hoja">cuenta para tu racha</span></div>';
     var sw = !m.sw && n < 3 ? '<button type="button" class="nwd4-lnk" data-nwd4="swap" data-c="' + c.id + '" data-g="' + (on || '') + '">Cambiar una actividad (1 por día)</button>' : '';
     var h = '<div class="nwd4-prog"><span class="nwd4-bar is-l"><i style="width:' + Math.round(n / 3 * 100) + '%"></i></span><b>' + n + ' de 3</b></div>' + rows + premio + sw +
-      '<p class="nwd4-note">La misión sigue lo que estás estudiando. Si cambias a Alemán A1, vuelve la misión de siempre. Se cobra <b>una vez por día</b>, con el cuaderno o con A1.</p>';
+      '<p class="nwd4-note">La misión sigue lo que estás estudiando. Se cobra <b>una vez por día</b>.</p>';
     return { t: n >= 3 ? '¡Misión de hoy lista!' : 'Misión de hoy', s: 'Con «' + esc(c.n) + '» · se renueva a medianoche', m: n >= 3 ? 'proud' : 'joy', h: h };
   };
   VW.con = function () {
@@ -329,8 +329,9 @@
   /* ---------------- Mi progreso ---------------- */
   function progSel() {
     var L = C.list(); if (!L.length) return '';
-    var cur = PSEL || C.active() || 'a1';
-    return '<div class="nwd4-psel" role="tablist" aria-label="Qué progreso ver"><button type="button" role="tab" aria-selected="' + (cur === 'a1') + '" data-nwd4="psel" data-c="a1">Alemán A1</button>' +
+    /* 10/12 (orden nuevo): sin curso de alemán; se ve la materia elegida */
+    var cur = PSEL && PSEL !== 'a1' ? PSEL : (C.active() !== 'a1' ? C.active() : L[0].id);
+    return '<div class="nwd4-psel" role="tablist" aria-label="Qué progreso ver">' +
       L.map(function (x) { return '<button type="button" role="tab" aria-selected="' + (cur === x.id) + '" data-nwd4="psel" data-c="' + x.id + '"><i style="background:' + esc(x.col) + '"></i>' + esc(x.n) + '</button>'; }).join('') + '</div>';
   }
   function progH(c) {
@@ -359,14 +360,11 @@
   /* ---------------- PC: columna derecha ---------------- */
   function rightH(c) {
     var s = S(), m = misDe(s, c), n = hechas(m), cu = R.cuesta(c, 8), rs = R.resumen(c), st = C.stats(c), l = proxLeccion(c), lam = (c.prog && c.prog.lam) || [], rit = R.estado(c.id).lv;
-    var h = '<section class="nwd4-pap nwd4-rp"><b class="nwd4-ct">Para hoy</b><div class="nwd4-flex">' + ic('est', 'hoja') + '<div class="nwd4-tx"><b>Misión con «' + esc(c.n) + '»</b><small>' + n + ' de 3 actividades</small></div></div>' + bar(n / 3 * 100, 'hoja') +
-      '<button type="button" class="nwd4-gh" data-nwd4="mis" data-c="' + c.id + '">' + (n >= 3 ? 'Ver la misión' : 'Seguir la misión') + '</button>' +
-      (cu.length ? '<div class="nwd4-flex nwd4-sep"><div class="nwd4-tx"><b>Lo que te cuesta</b><small>' + cu.length + (cu.length === 1 ? ' tarjeta' : ' tarjetas') + '</small></div><button type="button" class="nwd4-gh is-sm" data-nwd4="rep" data-c="' + c.id + '">Repasar</button></div>' : '') +
-      '<button type="button" class="nwd4-lnk" data-nwd4="con" data-c="' + c.id + '">Consejos de ' + esc(nm()) + '</button></section>';
+    /* 10/12 (orden nuevo): «Para hoy» ya está en el plan de la izquierda; aquí no se repite */
+    var h = '';
     h += '<section class="nwd4-pap nwd4-rp"><b class="nwd4-ct">Tu cuaderno</b><div class="nwd4-big"><strong>' + rs.dominadas + '</strong><span>de ' + rs.total + ' tarjetas dominadas</span></div>' + bar(rs.total ? rs.dominadas / rs.total * 100 : 0, 'hoja') +
       '<small class="nwd4-sm">' + st.hechas + ' de ' + st.lec + ' lecciones · ritmo ' + rit + ' de 5</small>' + (l ? '<button type="button" class="nwd4-go" data-nwd4="plan" data-k="lec" data-l="' + esc(l.id) + '" data-c="' + c.id + '">Seguir con ' + esc(l.n) + '</button>' : '') + '</section>';
     if (lam.length) h += '<section class="nwd4-pap nwd4-rp"><b class="nwd4-ct">Láminas · ' + lam.length + ' de 12</b><div class="nwd4-lams" data-l="' + esc(lam.slice(-3).join(',')) + '"></div></section>';
-    h += '<button type="button" class="nwd4-lnk is-light" data-nwd4="a1">Cambiar a Alemán A1</button>';
     return h;
   }
 
@@ -514,7 +512,7 @@
         if (!ps) { ps = D.createElement('div'); ps.id = 'nwd4-psel'; }
         if (h1.nextElementSibling !== ps) h1.after(ps);
         if (ps.dataset.h !== sel) { ps.innerHTML = sel; ps.dataset.h = sel; }
-        var cid = PSEL || C.active() || 'a1', cc = cid !== 'a1' && C.get(cid), pv = D.getElementById('nwd4-prog');
+        var cid = PSEL && PSEL !== 'a1' ? PSEL : (C.active() !== 'a1' ? C.active() : (C.list()[0] || {}).id), cc = cid && C.get(cid), pv = D.getElementById('nwd4-prog');
         pg.classList.toggle('nwd4-pcu', !!cc);
         if (cc) {
           var ph = progH(cc);
@@ -580,7 +578,7 @@
     NW_BUS.on('nav:pantalla', function () { setTimeout(pintar, 450); });
     ['cuaderno:activo', 'cuaderno:sync', 'cuaderno:borra', 'cuaderno:nuevo', 'cuaderno:leccion', 'aventura:mision'].forEach(function (x) { NW_BUS.on(x, function () { firma = ''; kick(); }); });
   }
-  if (window.NWDOM && NWDOM.watch) { NWDOM.watch('d4', pintar, { delay: 120 }); NWDOM.watch('d4-hoy', hoyLugar); }
+  if (window.NWDOM && NWDOM.watch) { NWDOM.watch('d4', pintar); NWDOM.watch('d4-hoy', hoyLugar); }
   logros();
   setTimeout(function () { logros(); teEspera(); }, 4000);
   pintar();

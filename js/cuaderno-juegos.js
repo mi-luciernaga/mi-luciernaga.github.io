@@ -394,7 +394,7 @@
     h += '<div class="nwj-box nwj-sw"><span><b>Modo tranquilo</b><small>Sin reloj ni velocidad. Igual se adapta, pero a tu tiempo.</small></span><button type="button" role="switch" class="nwj-switch" aria-checked="' + e.calm + '" aria-label="Modo tranquilo" data-nwj="calm"><i></i></button></div>';
     if (cu.length) h += '<div class="nwj-box nwj-cuesta"><div class="nwj-bh"><b>Lo que te cuesta</b><small>solo lo ves tú</small></div>' + cu.map(function (k) { return '<span class="nwj-ck">' + esc(k.f) + '</span>'; }).join('') + '<button type="button" class="nwj-btn nwj-pink" data-nwj="repc">Repasar ahora</button></div>';
     else h += '<div class="nwj-box"><div class="nwj-bh"><b>Lo que te cuesta</b><small>solo lo ves tú</small></div><p class="nwj-mute">Todavía nada. Cuando algo te cueste, aparece aquí para repasarlo.</p></div>';
-    h += '<p class="nwj-mute nwj-c">El ritmo es de cada cuaderno: en Alemán A1 vas por el ritmo ' + a1.lv + '.</p></div>';
+    h += '<p class="nwj-mute nwj-c">El ritmo es de cada cuaderno.</p></div>';
     return h;
   }
   function vCarga() { return '<div class="nwj-top"><span></span><button type="button" class="nwj-ib" data-nwj="salir" data-nw-close aria-label="Cerrar">' + I.x + '</button></div><div class="nwj-sc nwj-c"><div class="nwj-end">' + ff('happy', 'nwj-big') + '<p>Preparando «' + esc((GJ[J.g] || {}).n || 'el juego') + '»…</p></div></div>'; }
@@ -496,7 +496,7 @@
     h += '<button type="button" class="nwj-vlos" data-nwj="todos" data-cid="' + esc(c.id) + '">Ver los ' + Object.keys(GJ).filter(function (k) { return GJ[k] && GJ[k].n && k !== 'rit'; }).length + '</button></div>';
     h += '<button type="button" class="nwj-chip" data-nwj="pick" style="--cc:' + esc(c.col) + '" aria-label="Cuaderno: ' + esc(c.n) + '. Cambiar"' + (L.length > 1 ? '' : ' disabled') + '><i></i>' + esc(c.n) + (L.length > 1 ? I.down : '') + '</button>';
     h += '<div class="nwj-grid nwj-dest">' + DEST.filter(function (k) { return GJ[k]; }).map(function (k) { var g = GJ[k]; return '<button type="button" class="nwj-gc" data-nwj="goc" data-g="' + k + '" data-cid="' + esc(c.id) + '"><span class="nwj-tile" style="background:' + g.c + '">' + g.i + '</span><span class="nwj-gt"><b>' + g.n + '</b><small>' + g.d + '</small></span></button>'; }).join('') + '</div>';
-    h += '<p class="nwj-a1row"><b>Alemán A1 · Nicos Weg</b> · Duelo de verbos, frases y los de siempre, aquí abajo.</p>';
+    if (!D.documentElement.classList.contains('nw-sin-a1')) h += '<p class="nwj-a1row"><b>Alemán A1 · Nicos Weg</b> · Duelo de verbos, frases y los de siempre, aquí abajo.</p>';
     return h;
   }
   function conA1(v, on) {
@@ -522,7 +522,7 @@
   function vocesAviso() {
     var m = $('voces'), c = actReal(), on = !!(c && m && !m.hidden), a = $('nwj-voz');
     if (!on) { if (a) a.remove(); return; }
-    var html = '<span class="nwj-tile" style="background:#6CCBFF">◉</span><span class="nwj-gt"><b>Con «' + esc(c.n) + '»: Dilo en voz alta</b><small>Explica con tus palabras, pronuncia o grábate como en un oral. Lo de abajo es de Alemán A1.</small></span>';
+    var html = '<span class="nwj-tile" style="background:#6CCBFF">◉</span><span class="nwj-gt"><b>Con «' + esc(c.n) + '»: Dilo en voz alta</b><small>Explica con tus palabras, pronuncia o grábate como en un oral.</small></span>';
     if (!a) { a = D.createElement('button'); a.type = 'button'; a.id = 'nwj-voz'; a.className = 'nwj-gc nwj-vozb'; a.setAttribute('data-nwj', 'go'); a.setAttribute('data-g', 'dec'); }
     if (a.parentNode !== m || m.firstElementChild !== a) m.insertBefore(a, m.firstChild);
     if (a.dataset.h !== html) { a.innerHTML = html; a.dataset.h = html; }
@@ -531,7 +531,7 @@
   function aventurasAviso() {
     var v = $('v34-view'), c = actReal(), on = !!(c && v && nav() === 'aventuras'), a = $('nwj-avb');
     if (!on) { if (a) a.remove(); return; }
-    var head = v.querySelector('.v34-head'), html = '<span class="nwj-tile" style="background:#B79BFF">★</span><span class="nwj-gt"><b>Aventuras con «' + esc(c.n) + '»</b><small>Cada tema es un lugar del mapa, con misiones e historia. Las de abajo son de Alemán A1.</small></span>';
+    var head = v.querySelector('.v34-head'), html = '<span class="nwj-tile" style="background:#B79BFF">★</span><span class="nwj-gt"><b>Aventuras con «' + esc(c.n) + '»</b><small>Cada tema es un lugar del mapa, con misiones e historia.</small></span>';
     if (!a) { a = D.createElement('button'); a.type = 'button'; a.id = 'nwj-avb'; a.className = 'nwj-gc nwj-vozb'; a.setAttribute('data-nwj', 'go'); a.setAttribute('data-g', 'ave'); }
     if (head) { if (a.previousElementSibling !== head) head.insertAdjacentElement('afterend', a); } else if (a.parentNode !== v) v.insertBefore(a, v.firstChild);
     if (a.dataset.h !== html) { a.innerHTML = html; a.dataset.h = html; }
