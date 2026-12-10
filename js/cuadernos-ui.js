@@ -1,7 +1,7 @@
-/* Mi Luciérnaga · Etapa D1 · Tus cuadernos (pantallas).
+/* Mi Luciérnaga · Etapa D1 · Tus materias (pantallas).
    - Botón "Alemán A1 ▾" / "<cuaderno> ▾" debajo de "Tu camino" -> hoja "¿Qué estudias hoy?"
    - Sumar apuntes (PDF, pegar texto, escribir o dictar tarjeta por tarjeta, copiar de una planilla) -> Leyendo -> Revisa y completa
-   - Con un cuaderno elegido, Aprender muestra SU camino (temas = unidades, lecciones de hasta 8 tarjetas) y Estudiar tarjetas.
+   - Con una materia elegida, Aprender muestra SU camino (temas = unidades, lecciones de hasta 8 tarjetas) y Estudiar tarjetas.
    Todo en ventanas [data-nw-ov]: el botón/gesto Volver las cierra (NW_HIST). Nada de esto toca el guardado de Alemán A1. */
 (function () {
   'use strict';
@@ -39,12 +39,13 @@
   function hablar(t, lang) { try { var u = new SpeechSynthesisUtterance(t); u.lang = VOZ[lang] || 'es-ES'; u.rate = 0.9; speechSynthesis.cancel(); speechSynthesis.speak(u); } catch (e) {} }
   function clone(o) { return JSON.parse(JSON.stringify(o)); }
 
-  /* ================= Aprender: botón para elegir y camino del cuaderno ================= */
+  /* ================= Aprender: botón para elegir y camino de la materia ================= */
   function nav() { try { return window.v34Nav ? v34Nav() : ''; } catch (e) { return ''; } }
   function chipH(c) {
     return c ? '<i style="background:' + esc(c.col) + '"></i>' + esc(c.n) : '<i class="nwc-a1">A1</i>Alemán A1 · Nicos Weg';
   }
   function pathH(c) {
+    if (window.NW_CAMINO) return NW_CAMINO.pathH(c);
     var ls = C.lecciones(c), st = C.stats(c), dom = C.dominadas(c), cur = ls.filter(function (l) { return !l.hecha; })[0];
     var pct = st.lec ? Math.round(st.hechas / st.lec * 100) : 0;
     var h = '<div class="nwc-prog"><div><b>' + st.hechas + ' de ' + st.lec + ' lecciones</b><span>' + dom + ' de ' + st.tarjetas + ' tarjetas aprendidas</span></div><div class="nwc-bar"><i style="width:' + pct + '%"></i></div></div>';
@@ -62,7 +63,7 @@
       });
       h += '</div></section>';
     });
-    if (!ls.length) h += '<div class="nwc-empty">' + ff('sad') + '<p>Este cuaderno todavía no tiene tarjetas.</p><button type="button" class="nwc-btn" data-nwc="edit">Agregar tarjetas</button></div>';
+    if (!ls.length) h += '<div class="nwc-empty">' + ff('sad') + '<p>Esta materia todavía no tiene tarjetas.</p><button type="button" class="nwc-btn" data-nwc="edit">Agregar tarjetas</button></div>';
     return h;
   }
   function pintar() {
@@ -84,10 +85,10 @@
       p.style.setProperty('--cc', c.col);
       if (p.dataset.h !== html) { p.innerHTML = html; p.dataset.h = html; }
     } else if (p) p.remove();
-    /* En Juegos: aviso honesto mientras los juegos no usen cuadernos (D2) */
+    /* En Juegos: aviso honesto mientras los juegos no usen materias (D2) */
     var j = $('nwc-jnote');
     if (c && n === 'juegos' && v && !window.NW_CJUEGOS) {
-      if (!j) { j = D.createElement('div'); j.id = 'nwc-jnote'; j.className = 'nwc-jnote'; j.innerHTML = ff('wink') + '<p><b>Estás con «' + esc(c.n) + '»</b><span>Muy pronto todos estos juegos van a usar tu cuaderno. Por ahora son de Alemán A1.</span></p>'; }
+      if (!j) { j = D.createElement('div'); j.id = 'nwc-jnote'; j.className = 'nwc-jnote'; j.innerHTML = ff('wink') + '<p><b>Estás con «' + esc(c.n) + '»</b><span>Muy pronto todos estos juegos van a usar tu materia. Por ahora son de Alemán A1.</span></p>'; }
       if (v.firstElementChild !== j && !v.contains(j)) v.insertBefore(j, v.firstChild);
     } else if (j) j.remove();
   }
@@ -107,7 +108,7 @@
   function render() {
     var o = ov(), f = VIEWS[ST.v]; if (!f) return cerrar();
     o.className = ST.v === 'sel' || ST.v === 'conf' ? 'nwc-sheet' : 'nwc-full';
-    o.setAttribute('aria-label', TIT[ST.v] || 'Tus cuadernos');
+    o.setAttribute('aria-label', TIT[ST.v] || 'Tus materias');
     var sc = o.querySelector('.nwc-sc'), y = sc && ST._keep ? sc.scrollTop : 0;
     o.innerHTML = '<div class="nwc-bk" data-nwc="close"></div><div class="nwc-pn">' + f() + '</div>';
     if (ST._keep) { var s2 = o.querySelector('.nwc-sc'); if (s2) s2.scrollTop = y; }
@@ -115,7 +116,7 @@
     if (ST.err) { var er = o.querySelector('.nwc-err'), s3 = o.querySelector('.nwc-sc'); if (er && s3) s3.scrollTop = 0; }
     var fo = o.querySelector('[autofocus]'); if (fo) try { fo.focus({ preventScroll: true }); } catch (e) {}
   }
-  var TIT = { sel: '¿Qué estudias hoy?', sumar: 'Sumar lo que estudias', ley: 'Leyendo tus apuntes', rev: 'Revisa y completa', est: 'Estudiar', conf: 'Borrar cuaderno' };
+  var TIT = { sel: '¿Qué estudias hoy?', sumar: 'Sumar lo que estudias', ley: 'Leyendo tus apuntes', rev: 'Revisa y completa', est: 'Estudiar', conf: 'Borrar materia' };
   function top(back, label) {
     return '<div class="nwc-top">' + (back ? '<button type="button" class="nwc-ib" data-nwc="' + back + '" aria-label="Volver">' + I.back + '</button>' : '') +
       (label ? '<span class="nwc-step">' + label + '</span>' : '') + '<button type="button" class="nwc-ib nwc-x" data-nwc="close" data-nw-close aria-label="Cerrar">' + I.x + '</button></div>';
@@ -133,10 +134,10 @@
       if (ST.menu === x.id) h += '<div class="nwc-menu"><button type="button" data-nwc="edit" data-id="' + x.id + '">' + I.pen + 'Revisar y completar</button><button type="button" data-nwc="sumar" data-id="' + x.id + '">' + I.plus + 'Sumar apuntes</button><button type="button" class="nwc-no" data-nwc="conf" data-id="' + x.id + '">Borrar</button></div>';
     });
     h += '</div>';
-    if (ST.cargando) h += '<p class="nwc-mute">Buscando tus cuadernos en la nube…</p>';
+    if (ST.cargando) h += '<p class="nwc-mute">Buscando tus materias en la nube…</p>';
     var libre = C.libre();
-    h += libre ? '<button type="button" class="nwc-btn" data-nwc="sumar" data-new="1">' + I.plus + 'Nuevo cuaderno</button>' : '<p class="nwc-mute">Llegaste a ' + C.MAX + ' cuadernos. Borra uno para sumar otro.</p>';
-    h += '<p class="nwc-mute nwc-c">' + L.length + ' de ' + C.MAX + ' cuadernos propios' + (cuenta ? ' · se guardan en tu cuenta' : ' · se guardan en este teléfono') + '</p>';
+    h += libre ? '<button type="button" class="nwc-btn" data-nwc="sumar" data-new="1">' + I.plus + 'Nueva materia</button>' : '<p class="nwc-mute">Llegaste a ' + C.MAX + ' materias. Borra una para sumar otra.</p>';
+    h += '<p class="nwc-mute nwc-c">' + L.length + ' de ' + C.MAX + ' materias propias' + (cuenta ? ' · se guardan en tu cuenta' : ' · se guardan en este teléfono') + '</p>';
     return h;
   }
   function vConf() {
@@ -166,10 +167,10 @@
     });
     h += '</div>';
     if (!a) {
-      h += '<label class="nwc-lab" for="nwc-n">Nombre del cuaderno</label><input id="nwc-n" class="nwc-in" maxlength="40" placeholder="Ej.: La célula, Fracciones, Inglés" value="' + esc(ST.n || '') + '" data-f="n">';
+      h += '<label class="nwc-lab" for="nwc-n">Nombre de la materia</label><input id="nwc-n" class="nwc-in" maxlength="40" placeholder="Ej.: La célula, Fracciones, Inglés" value="' + esc(ST.n || '') + '" data-f="n">';
       h += '<p class="nwc-lab">Color</p><div class="nwc-cols" role="radiogroup" aria-label="Color">' + C.COLS.map(function (c, i) { return '<button type="button" role="radio" aria-checked="' + ((ST.col || C.COLS[0]) === c) + '" aria-label="Color ' + (i + 1) + '" data-nwc="col" data-c="' + c + '" style="background:' + c + '"></button>'; }).join('') + '</div>';
     }
-    h += '</div><div class="nwc-ft"><button type="button" class="nwc-btn" data-nwc="leer">' + (a ? 'Sumar a mi cuaderno' : 'Armar mi cuaderno') + '</button><p class="nwc-mute nwc-c">' + (ST.way === 'pdf' ? 'Hasta ' + 30 + ' páginas y 10 MB. ¿Word o PowerPoint? Guárdalo como PDF.' : 'No necesita internet.') + '</p></div>';
+    h += '</div><div class="nwc-ft"><button type="button" class="nwc-btn" data-nwc="leer">' + (a ? 'Sumar a mi materia' : 'Armar mi materia') + '</button><p class="nwc-mute nwc-c">' + (ST.way === 'pdf' ? 'Hasta ' + 30 + ' páginas y 10 MB. ¿Word o PowerPoint? Guárdalo como PDF.' : 'No necesita internet.') + '</p></div>';
     return h;
   }
   var WAYB = {
@@ -214,7 +215,7 @@
           (T.length > 1 ? '<button type="button" class="nwc-ib" data-nwc="deltema" data-i="' + i + '" aria-label="Borrar el tema ' + esc(t.n) + '">' + I.x + '</button>' : '') + '</div>';
       }).join('') + '<button type="button" class="nwc-btn nwc-alt" data-nwc="addtema">' + I.plus + 'Agregar un tema</button>';
     } else if (tab === 'preg') {
-      h += '<p class="nwc-mute">Además de estas, los juegos arman preguntas con tus tarjetas: la respuesta correcta y otras de tu mismo cuaderno.</p>';
+      h += '<p class="nwc-mute">Además de estas, los juegos arman preguntas con tus tarjetas: la respuesta correcta y otras de tu misma materia.</p>';
       var any = false;
       T.forEach(function (t, ti) { (t.preguntas || []).forEach(function (q, qi) { any = true; h += '<div class="nwc-card"><b>' + esc(q.q) + '</b><span>' + esc(q.a) + '</span><div class="nwc-ca"><small>' + esc(t.n) + '</small><button type="button" class="nwc-sm nwc-no" data-nwc="delq" data-t="' + ti + '" data-i="' + qi + '">Borrar</button></div></div>'; }); });
       if (!any) h += '<p class="nwc-mute">No encontré preguntas con respuesta en tus apuntes.</p>';
@@ -233,7 +234,7 @@
         h += '<button type="button" class="nwc-btn nwc-alt" data-nwc="addk">' + I.plus + 'Agregar una tarjeta</button>';
       }
     }
-    h += '</div><div class="nwc-ft"><button type="button" class="nwc-btn" data-nwc="listo"' + (tot ? '' : ' disabled') + '>' + (ST.edit ? 'Guardar cambios' : ST.dest === 'sumar' ? 'Sumar a mi cuaderno' : 'Listo, armar mi camino') + '</button></div>';
+    h += '</div><div class="nwc-ft"><button type="button" class="nwc-btn" data-nwc="listo"' + (tot ? '' : ' disabled') + '>' + (ST.edit ? 'Guardar cambios' : ST.dest === 'sumar' ? 'Sumar a mi materia' : 'Listo, armar mi camino') + '</button></div>';
     return h;
   }
 
@@ -243,9 +244,9 @@
     if (!c) return '';
     if (!k) {
       var ok = e.res.filter(function (r) { return r.ok; }).length, n = e.res.length;
-      return top('', '') + '<div class="nwc-sc nwc-c"><div class="nwc-read">' + ff(ok >= n * 0.7 ? 'cheer' : 'proud', 'nwc-big') + '<h2>¡Lección completa!</h2><p>' + ok + ' de ' + n + ' respuestas bien' + (e.rep ? ' · lo que te costó lo repasamos al final' : '') + '.</p>' +
+      return top('', '') + '<div class="nwc-sc nwc-c"><div class="nwc-read">' + ff(ok >= n * 0.7 ? 'cheer' : 'proud', 'nwc-big') + '<h2>' + (ST.camino ? '¡Paso 1 listo!' : '¡Lección completa!') + '</h2><p>' + ok + ' de ' + n + ' respuestas bien' + (e.rep ? ' · lo que te costó lo repasamos al final' : '') + '.</p>' +
         (ok < n ? '<p class="nwc-mute">Lo que te costó vuelve en tus repasos. Nadie más lo ve.</p>' : '') + '</div></div>' +
-        '<div class="nwc-ft">' + (ST.next ? '<button type="button" class="nwc-btn" data-nwc="lec" data-l="' + ST.next + '">Seguir con la próxima</button>' : '') + '<button type="button" class="nwc-btn ' + (ST.next ? 'nwc-alt' : '') + '" data-nwc="close">Volver al camino</button></div>';
+        '<div class="nwc-ft">' + (ST.camino ? '<button type="button" class="nwc-btn" data-nwc="cvolver">Seguir con la lección</button>' : (ST.next ? '<button type="button" class="nwc-btn" data-nwc="lec" data-l="' + ST.next + '">Seguir con la próxima</button>' : '') + '<button type="button" class="nwc-btn ' + (ST.next ? 'nwc-alt' : '') + '" data-nwc="close">Volver al camino</button>') + '</div>';
     }
     var lang = c.lang || { f: 'es', b: 'es' };
     var h = top('', '') + '<div class="nwc-sc nwc-c"><div class="nwc-ebar"><div class="nwc-bar"><i style="width:' + Math.round(e.i / e.q.length * 100) + '%"></i></div><span>' + (e.i + 1) + '/' + e.q.length + '</span></div><p class="nwc-cap" style="color:' + esc(c.col) + '">' + esc(c.n) + ' · ' + esc(ST.ln) + '</p>' +
@@ -320,26 +321,27 @@
     d.temas.forEach(function (t) { t.cards = t.cards.filter(function (k) { return (k.f || '').trim() || (k.b || '').trim(); }); });
     d.temas = d.temas.filter(function (t) { return t.cards.length || (t.preguntas || []).length; });
     d.temas.forEach(function (t) { t.cards.forEach(function (k) { if (/^[dn]/.test(k.id || '')) delete k.id; }); });
-    if (!d.temas.length) { aviso('Tu cuaderno necesita al menos una tarjeta.'); return; }
+    if (!d.temas.length) { aviso('Tu materia necesita al menos una tarjeta.'); return; }
     var id;
     try {
       if (ST.edit) { var c = C.get(ST.id); c.temas = d.temas; c.n = d.n; C.guardar(c); id = c.id; aviso('Guardado'); }
       else if (ST.dest === 'sumar' && ST.id) { C.sumar(ST.id, d); id = ST.id; aviso('Sumado a «' + C.get(id).n + '»'); }
-      else { var nc = C.nuevo({ n: d.n, col: d.col, src: ST.src || 'texto', lang: d.lang, titulo: d.titulo, temas: d.temas }); id = nc.id; aviso('¡Tu cuaderno está listo!'); }
-    } catch (e) { if (e.code === 'lleno') aviso('Llegaste a ' + C.MAX + ' cuadernos. Borra uno para sumar otro.'); return; }
+      else { var nc = C.nuevo({ n: d.n, col: d.col, src: ST.src || 'texto', lang: d.lang, titulo: d.titulo, temas: d.temas }); id = nc.id; aviso('¡Tu materia está lista!'); }
+    } catch (e) { if (e.code === 'lleno') aviso('Llegaste a ' + C.MAX + ' materias. Borra una para sumar otra.'); return; }
     C.setActive(id); cerrar();
     try { if (window.v34Go && nav() !== 'aprender') v34Go('aprender'); } catch (e) {}
     repintar(); setTimeout(function () { var p = $('nwc-path'); if (p) p.scrollIntoView({ block: 'start', behavior: 'smooth' }); }, 120);
   }
-  function estudiar(lid) {
+  function estudiar(lid, o) {
+    o = o || {};
     var c = C.get(C.active()); if (!c) return;
     var ls = C.lecciones(c), l = ls.filter(function (x) { return x.id === lid; })[0]; if (!l) return;
     var cur = ls.filter(function (x) { return !x.hecha; })[0];
-    if (!l.hecha && cur && cur.id !== l.id) { aviso('Primero completa «' + cur.n + '».'); return; }
+    if (!o.camino && !l.hecha && cur && cur.id !== l.id) { aviso('Primero completa «' + cur.n + '».'); return; }
     var all = {}; c.temas.forEach(function (t) { t.cards.forEach(function (k) { all[k.id] = k; }); });
     var q = l.cards.map(function (id) { return all[id]; }).filter(Boolean);
     var nx = ls[ls.indexOf(l) + 1];
-    abrir('est', { id: c.id, lec: l.id, ln: l.n, next: nx && !nx.hecha ? nx.id : '', e: { q: q, i: 0, v: false, res: [], rep: 0, malos: {} } });
+    abrir('est', { id: c.id, lec: l.id, ln: l.n, camino: !!o.camino, next: !o.camino && nx && !nx.hecha ? nx.id : '', e: { q: q, i: 0, v: false, res: [], rep: 0, malos: {} } });
     emit('nav:pantalla', { de: 'hub:aprender', a: 'cuaderno:estudiar', juego: 'estudiar-cuaderno' });
   }
   function responder(ok) {
@@ -351,7 +353,9 @@
     e.i++; e.v = false;
     if (!e.q[e.i]) {
       var good = e.res.filter(function (r) { return r.ok; }).length;
-      C.marcarLeccion(ST.id, ST.lec, { ok: good, n: e.res.length, cards: e.res });
+      /* en el camino nuevo, «Aprende» es el paso 1: la lección se aprueba en «Comprueba» */
+      if (ST.camino && window.NW_CAMINO) NW_CAMINO.aprendido(ST.id, ST.lec, { ok: good, n: e.res.length, cards: e.res });
+      else C.marcarLeccion(ST.id, ST.lec, { ok: good, n: e.res.length, cards: e.res });
       try { var s0 = S(); if (s0 && s0.done) s0.done(); } catch (x) {}
       repintar();
     }
@@ -381,10 +385,10 @@
       case 'menu': ST.menu = ST.menu === b.dataset.id ? '' : b.dataset.id; render(); return;
       case 'pick': C.setActive(b.dataset.id); cerrar(); try { if (window.v34Go && nav() !== 'aprender') v34Go('aprender'); } catch (e) {} repintar(); aviso(b.dataset.id === 'a1' ? 'Estudiando Alemán A1' : 'Estudiando «' + (C.get(b.dataset.id) || {}).n + '»'); return;
       case 'conf': abrir('conf', { id: b.dataset.id }); return;
-      case 'borrar': C.borrar(b.dataset.id); repintar(); aviso('Cuaderno borrado'); irSel(); return;
+      case 'borrar': C.borrar(b.dataset.id); repintar(); aviso('Materia borrado'); irSel(); return;
       case 'sumar':
         var sid = b.dataset.id || (b.dataset.new ? '' : (C.active() !== 'a1' ? C.active() : ''));
-        if (!sid && !C.libre()) { aviso('Llegaste a ' + C.MAX + ' cuadernos. Borra uno para sumar otro.'); return; }
+        if (!sid && !C.libre()) { aviso('Llegaste a ' + C.MAX + ' materias. Borra una para sumar otra.'); return; }
         if (ST.v === 'rev' && !ST.edit) { ST.v = 'sumar'; render(); return; }
         abrir('sumar', { dest: sid ? 'sumar' : 'nuevo', id: sid, way: 'pdf', col: C.COLS[C.list().length % C.COLS.length] }); return;
       case 'edit': var eid = b.dataset.id || C.active(), ce = C.get(eid); if (!ce) return; abrir('rev', { edit: 1, id: eid, doc: clone({ n: ce.n, col: ce.col, temas: ce.temas, lang: ce.lang }), tab: 'cards', tf: 0 }); return;
@@ -402,14 +406,15 @@
       case 'addtema': d.temas.push({ n: 'Tema ' + (d.temas.length + 1), cards: [], frases: [], pasos: [], grupos: [], preguntas: [], huecos: [] }); ST._keep = true; render(); return;
       case 'delq': d.temas[+b.dataset.t].preguntas.splice(+b.dataset.i, 1); ST._keep = true; render(); return;
       case 'listo': listo(); return;
-      case 'lec': estudiar(b.dataset.l); return;
+      case 'lec': if (window.NW_CAMINO) { cerrar(); NW_CAMINO.leccion(b.dataset.l); } else estudiar(b.dataset.l); return;
+      case 'cvolver': var lv = ST.lec; cerrar(); repintar(); if (window.NW_CAMINO) NW_CAMINO.leccion(lv); return;
       case 'flip': ST.e.v = true; sonidoFlip(); render(); return;
       case 'ans': responder(b.dataset.ok === '1'); return;
       case 'voz': var c = C.get(ST.id), k = ST.e.q[ST.e.i]; if (c && k) hablar(ST.e.v ? k.b : k.f, ST.e.v ? (c.lang || {}).b : (c.lang || {}).f); return;
     }
   }
   function sonidoFlip() { var s = S(); try { if (s && s.flip) s.flip(); } catch (e) {} }
-  function confirmarSalida() { return window.confirm ? window.confirm('¿Salir sin guardar este cuaderno?') : true; }
+  function confirmarSalida() { return window.confirm ? window.confirm('¿Salir sin guardar esta materia?') : true; }
   function escribir(ev) {
     var t = ev.target, f = t.getAttribute && t.getAttribute('data-f'); if (!f) return;
     var i = +t.getAttribute('data-i'), d = ST.doc;
@@ -443,5 +448,5 @@
   if (window.NWDOM && NWDOM.watch) NWDOM.watch('cuadernos', pintar); else setInterval(pintar, 1500);
   if (window.NW_BUS) ['cuaderno:sync', 'cuaderno:activo', 'cuaderno:borra'].forEach(function (n) { NW_BUS.on(n, repintar); });
   pintar();
-  window.NW_CUADUI = { abrir: irSel, sumar: function () { abrir('sumar', { dest: 'nuevo', way: 'pdf', col: C.COLS[C.list().length % C.COLS.length] }); }, pintar: repintar, estado: function () { return ST; } };
+  window.NW_CUADUI = { abrir: irSel, estudiar: estudiar, sumar: function () { abrir('sumar', { dest: 'nuevo', way: 'pdf', col: C.COLS[C.list().length % C.COLS.length] }); }, pintar: repintar, estado: function () { return ST; } };
 })();

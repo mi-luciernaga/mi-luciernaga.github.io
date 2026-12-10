@@ -1,10 +1,10 @@
-/* Mi Luciérnaga · Etapa D2 · Juegos con tu cuaderno.  window.NW_CJUEGOS
+/* Mi Luciérnaga · Etapa D2 · Juegos con tu materia.  window.NW_CJUEGOS
    Estudiar · Cadena de parejas · Preguntas · Lluvia de cartas · pantalla "Tu ritmo".
-   - Leen el cuaderno elegido (NW_CUAD) y se adaptan con NW_RITMO (ritmo 1–5, modo tranquilo).
+   - Leen la materia elegida (NW_CUAD) y se adaptan con NW_RITMO (ritmo 1–5, modo tranquilo).
    - Alemán A1 no se toca: con A1 elegido, Juegos queda igual que siempre.
    - Ventana propia [data-nw-ov] (el Volver del celular la cierra). Sonidos y "Uff" con snd.ok/snd.bad de siempre.
    - ◆: al terminar una ronda bien jugada (60 % o más a la primera) se suma según el ritmo, +5 si no hubo errores.
-     Tope diario de ◆ con cuadernos (TOPE), para que nadie arme cuadernos para juntar puntos. */
+     Tope diario de ◆ con materias (TOPE), para que nadie arme materias para juntar puntos. */
 (function () {
   'use strict';
   var D = document, H = D.documentElement, C = window.NW_CUAD, R = window.NW_RITMO;
@@ -14,7 +14,7 @@
   var GJ = {
     est: { n: 'Estudiar', d: 'Tus tarjetas, con más repaso de lo que te cuesta.', c: '#B79BFF', i: '≡' },
     par: { n: 'Cadena de parejas', d: 'Une cada palabra con lo que significa.', c: '#5AD594', i: '⇄' },
-    pre: { n: 'Preguntas', d: 'Las preguntas de tu cuaderno, una a una.', c: '#FFCB3D', i: '?' },
+    pre: { n: 'Preguntas', d: 'Las preguntas de tu materia, una a una.', c: '#FFCB3D', i: '?' },
     llu: { n: 'Lluvia de cartas', d: 'Atrapa la respuesta antes de que caiga.', c: '#6CCBFF', i: '↓' }
   };
   /* Etapa D3: los juegos nuevos viven en sus propios archivos y se descargan recién al abrirlos (f = archivo) */
@@ -58,7 +58,7 @@
   function ff(mood, cls) { var s = ''; try { s = window.NW_firefly ? NW_firefly(0, { mood: mood || 'happy' }) : ''; } catch (e) {} return '<span class="nwj-ff ' + (cls || '') + '" aria-hidden="true">' + s + '</span>'; }
   function hablar(t, lang) { try { var u = new SpeechSynthesisUtterance(t); u.lang = VOZ[lang] || 'es-ES'; u.rate = 0.9; speechSynthesis.cancel(); speechSynthesis.speak(u); } catch (e) {} }
   function nav() { try { return window.v34Nav ? v34Nav() : ''; } catch (e) { return ''; } }
-  /* TMP: jugar con un cuaderno sin cambiar lo que tienes elegido (desde «Con tus cuadernos» con Alemán A1 elegido) */
+  /* TMP: jugar con una materia sin cambiar lo que tienes elegido (desde «Con tus materias» con Alemán A1 elegido) */
   var TMP = '';
   function actReal() { var id = C.active(); return id && id !== 'a1' ? C.get(id) : null; }
   function act() { if (TMP) { var t = C.get(TMP); if (t) return t; TMP = ''; } return actReal(); }
@@ -72,14 +72,14 @@
     bulb: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0 0 12 3z"/></svg>'
   };
 
-  /* ================= Juegos: la pantalla de siempre, con tu cuaderno arriba ================= */
+  /* ================= Juegos: la pantalla de siempre, con tu materia arriba ================= */
   function secH(c) {
     var e = R.estado(c.id), h = '<button type="button" class="nwj-chip" data-nwj="sel" style="--cc:' + esc(c.col) + '" aria-label="Jugando con ' + esc(c.n) + '. Cambiar"><i></i>Con ' + esc(c.n) + I.down + '</button>';
-    h += '<button type="button" class="nwj-rcard" data-nwj="rit">' + ff('happy') + '<span><b>Todos estos juegos usan tu cuaderno</b><small>Y se ponen más difíciles a medida que aciertas. Ver tu ritmo →</small></span></button>';
+    h += '<button type="button" class="nwj-rcard" data-nwj="rit">' + ff('happy') + '<span><b>Todos estos juegos usan tu materia</b><small>Y se ponen más difíciles a medida que aciertas. Ver tu ritmo →</small></span></button>';
     GRUPOS.forEach(function (gr) {
       h += '<h3 class="nwj-gh">' + gr[0] + '</h3><div class="nwj-grid">' + gr[1].map(function (k) { var g = GJ[k]; return '<button type="button" class="nwj-gc" data-nwj="go" data-g="' + k + '"><span class="nwj-tile" style="background:' + g.c + '">' + g.i + '</span><span class="nwj-gt"><b>' + g.n + '</b><small>' + g.d + '</small></span><span class="nwj-gl">' + barras(e.lv) + '<small>' + (e.calm ? 'Tranquilo' : 'Ritmo ' + e.lv) + '</small></span></button>'; }).join('') + '</div>';
     });
-    h += '<p class="nwj-more">Vienen más juegos: cada uno nuevo va a funcionar con cualquier cuaderno.</p>';
+    h += '<p class="nwj-more">Vienen más juegos: cada uno nuevo va a funcionar con cualquier materia.</p>';
     h += '<p class="nwj-a1">Los de abajo son solo de <b>Alemán A1</b> (verbos y frases en alemán). Para volver al curso, elige «Alemán A1» arriba.</p>';
     return h;
   }
@@ -162,7 +162,7 @@
   }
   function pocas(c, min) {
     var n = R.todas(c).length; if (n >= min) return false;
-    abrirAviso('Tu cuaderno necesita al menos ' + min + ' tarjetas completas para este juego (tiene ' + n + ').');
+    abrirAviso('Tu materia necesita al menos ' + min + ' tarjetas completas para este juego (tiene ' + n + ').');
     return true;
   }
   function abrirAviso(t) { J = { v: 'aviso', txt: t, g: 'est' }; render(); }
@@ -354,10 +354,10 @@
     limpiar();
     var r = J.r, bien = r.res.filter(function (x) { return x.ok; }).length, n = r.res.length || 1, gano = !perdio && bien / n >= .6, perfecta = gano && bien === r.res.length && !r.err;
     var lv = R.estado(J.cid).lv, base = [0, 8, 10, 12, 14, 16][lv] || 8, pts = 0, tope = false;
-    if (gano && !r.repaso) { pts = pagar(base + (perfecta ? 5 : 0), perfecta ? 'Ronda perfecta con tu cuaderno' : 'Ronda completa con tu cuaderno'); tope = !pts; }
+    if (gano && !r.repaso) { pts = pagar(base + (perfecta ? 5 : 0), perfecta ? 'Ronda perfecta con tu materia' : 'Ronda completa con tu materia'); tope = !pts; }
     son(gano ? 'done' : 'bad');
     R.ahora(J.cid);
-    emit('estudio:ronda', { juego: 'cuaderno-' + J.g, cuaderno: J.cid, ok: bien, n: r.res.length, gano: gano, perfecta: perfecta, pts: pts });
+    emit('estudio:ronda', { juego: 'cuaderno-' + J.g, materia: J.cid, ok: bien, n: r.res.length, gano: gano, perfecta: perfecta, pts: pts });
     var cc = C.get(J.cid), ids = {}; R.todas(cc).forEach(function (k) { ids[k.id] = 1; });
     J.fin = { g: J.g, bien: bien, n: r.res.length, gano: gano, perfecta: perfecta, pts: pts, tope: tope, perdio: !!perdio, malas: r.malas.map(function (k) { return k.id; }).filter(function (id) { return ids[id]; }), lv: lv };
     var xe = EXT[J.g]; if (xe && xe.alTerminar) try { xe.alTerminar(J.fin, J); } catch (e) {}
@@ -370,7 +370,7 @@
     var s = xe.s || (f.bien + ' de ' + f.n + ' a la primera.');
     var h = '<div class="nwj-top"><span></span><button type="button" class="nwj-ib" data-nwj="salir" data-nw-close aria-label="Cerrar">' + I.x + '</button></div><div class="nwj-sc nwj-c"><div class="nwj-end">' + (xe.arte || ff(f.perfecta ? 'cheer' : f.gano ? 'proud' : 'sad', 'nwj-big')) + '<h2>' + t + '</h2><p>' + s + '</p>' + (xe.top || '');
     if (f.pts) h += '<p class="nwj-pts">+' + f.pts + ' ◆</p>';
-    else if (f.tope) h += '<p class="nwj-mute">Hoy ya sumaste los ◆ de tus cuadernos. Mañana vuelven. Lo que aprendiste, queda.</p>';
+    else if (f.tope) h += '<p class="nwj-mute">Hoy ya sumaste los ◆ de tus materias. Mañana vuelven. Lo que aprendiste, queda.</p>';
     else if (!f.gano && !J.r.repaso) h += '<p class="nwj-mute">Con 6 de cada 10 a la primera, la ronda suma ◆.</p>';
     h += f.malas.length ? '<p class="nwj-mute">Lo que te costó vuelve en tu repaso. Nadie más lo ve.</p>' : '';
     h += '<p class="nwj-mute">Tu ritmo en «' + esc(c ? c.n : '') + '»: ' + (R.estado(J.cid).calm ? 'tranquilo' : 'ritmo ' + R.estado(J.cid).lv) + '.</p></div></div>';
@@ -394,7 +394,7 @@
     h += '<div class="nwj-box nwj-sw"><span><b>Modo tranquilo</b><small>Sin reloj ni velocidad. Igual se adapta, pero a tu tiempo.</small></span><button type="button" role="switch" class="nwj-switch" aria-checked="' + e.calm + '" aria-label="Modo tranquilo" data-nwj="calm"><i></i></button></div>';
     if (cu.length) h += '<div class="nwj-box nwj-cuesta"><div class="nwj-bh"><b>Lo que te cuesta</b><small>solo lo ves tú</small></div>' + cu.map(function (k) { return '<span class="nwj-ck">' + esc(k.f) + '</span>'; }).join('') + '<button type="button" class="nwj-btn nwj-pink" data-nwj="repc">Repasar ahora</button></div>';
     else h += '<div class="nwj-box"><div class="nwj-bh"><b>Lo que te cuesta</b><small>solo lo ves tú</small></div><p class="nwj-mute">Todavía nada. Cuando algo te cueste, aparece aquí para repasarlo.</p></div>';
-    h += '<p class="nwj-mute nwj-c">El ritmo es de cada cuaderno.</p></div>';
+    h += '<p class="nwj-mute nwj-c">El ritmo es de cada materia.</p></div>';
     return h;
   }
   function vCarga() { return '<div class="nwj-top"><span></span><button type="button" class="nwj-ib" data-nwj="salir" data-nw-close aria-label="Cerrar">' + I.x + '</button></div><div class="nwj-sc nwj-c"><div class="nwj-end">' + ff('happy', 'nwj-big') + '<p>Preparando «' + esc((GJ[J.g] || {}).n || 'el juego') + '»…</p></div></div>'; }
@@ -487,14 +487,14 @@
   });
 
 
-  /* ================= Con Alemán A1 elegido: «Con tus cuadernos» siempre a la vista ================= */
+  /* ================= Con Alemán A1 elegido: «Con tus materias» siempre a la vista ================= */
   var DEST = ['car', 'due', 'rom', 'ave'], KPICK = 'nwj:pick';
   function elegido() { var L = C.list(), id = ''; try { id = localStorage.getItem(KPICK) || ''; } catch (e) {} var c = id && C.get(id); return c || (L[0] ? C.get(L[0].id) : null); }
   function a1H() {
-    var L = C.list(), c = elegido(), h = '<div class="nwj-a1h"><h3 class="nwj-gh">Con tus cuadernos</h3>';
+    var L = C.list(), c = elegido(), h = '<div class="nwj-a1h"><h3 class="nwj-gh">Con tus materias</h3>';
     if (!c) return h + '</div><button type="button" class="nwj-rcard" data-nwj="nuevo">' + ff('happy') + '<span><b>Estudia tus propios apuntes, jugando</b><small>Sube un PDF o pega texto y todos estos juegos lo usan: cartas, duelo de preguntas, rompecabezas, aventuras y más →</small></span></button>';
     h += '<button type="button" class="nwj-vlos" data-nwj="todos" data-cid="' + esc(c.id) + '">Ver los ' + Object.keys(GJ).filter(function (k) { return GJ[k] && GJ[k].n && k !== 'rit'; }).length + '</button></div>';
-    h += '<button type="button" class="nwj-chip" data-nwj="pick" style="--cc:' + esc(c.col) + '" aria-label="Cuaderno: ' + esc(c.n) + '. Cambiar"' + (L.length > 1 ? '' : ' disabled') + '><i></i>' + esc(c.n) + (L.length > 1 ? I.down : '') + '</button>';
+    h += '<button type="button" class="nwj-chip" data-nwj="pick" style="--cc:' + esc(c.col) + '" aria-label="Materia: ' + esc(c.n) + '. Cambiar"' + (L.length > 1 ? '' : ' disabled') + '><i></i>' + esc(c.n) + (L.length > 1 ? I.down : '') + '</button>';
     h += '<div class="nwj-grid nwj-dest">' + DEST.filter(function (k) { return GJ[k]; }).map(function (k) { var g = GJ[k]; return '<button type="button" class="nwj-gc" data-nwj="goc" data-g="' + k + '" data-cid="' + esc(c.id) + '"><span class="nwj-tile" style="background:' + g.c + '">' + g.i + '</span><span class="nwj-gt"><b>' + g.n + '</b><small>' + g.d + '</small></span></button>'; }).join('') + '</div>';
     if (!D.documentElement.classList.contains('nw-sin-a1')) h += '<p class="nwj-a1row"><b>Alemán A1 · Nicos Weg</b> · Duelo de verbos, frases y los de siempre, aquí abajo.</p>';
     return h;
@@ -503,7 +503,7 @@
     var s = $('nwj-a1sec');
     if (!on || !v || ($('hub') && $('hub').hidden)) { if (s) s.remove(); return; }
     var html = a1H();
-    if (!s) { s = D.createElement('section'); s.id = 'nwj-a1sec'; s.setAttribute('aria-label', 'Juegos con tus cuadernos'); }
+    if (!s) { s = D.createElement('section'); s.id = 'nwj-a1sec'; s.setAttribute('aria-label', 'Juegos con tus materias'); }
     var ref = $('nwa-ban'); if (!ref || ref.parentNode !== v) ref = v.querySelector('.v34-head');
     if (ref) { if (s.previousElementSibling !== ref) ref.insertAdjacentElement('afterend', s); } else if (s.parentNode !== v) v.insertBefore(s, v.firstChild);
     if (s.dataset.h !== html) { s.innerHTML = html; s.dataset.h = html; }
@@ -518,7 +518,7 @@
   if (window.NWDOM && NWDOM.watch) NWDOM.watch('cjuegos', pintar, { delay: 120 }); else setInterval(pintar, 1500);
   if (window.NW_BUS) ['cuaderno:sync', 'cuaderno:activo', 'cuaderno:borra', 'cuaderno:guarda', 'ritmo:cambia'].forEach(function (n) { NW_BUS.on(n, function () { if (!OV) repintar(); }); });
   pintar();
-  /* Voces y frases → «Dilo en voz alta» con un cuaderno elegido (Alemán A1 no cambia) */
+  /* Voces y frases → «Dilo en voz alta» con una materia elegida (Alemán A1 no cambia) */
   function vocesAviso() {
     var m = $('voces'), c = actReal(), on = !!(c && m && !m.hidden), a = $('nwj-voz');
     if (!on) { if (a) a.remove(); return; }
@@ -527,7 +527,7 @@
     if (a.parentNode !== m || m.firstElementChild !== a) m.insertBefore(a, m.firstChild);
     if (a.dataset.h !== html) { a.innerHTML = html; a.dataset.h = html; }
   }
-  /* Aventuras (las de Alemán A1) con un cuaderno elegido: arriba, la entrada a las Aventuras de tu cuaderno */
+  /* Aventuras (las de Alemán A1) con una materia elegida: arriba, la entrada a las Aventuras de tu materia */
   function aventurasAviso() {
     var v = $('v34-view'), c = actReal(), on = !!(c && v && nav() === 'aventuras'), a = $('nwj-avb');
     if (!on) { if (a) a.remove(); return; }
@@ -536,7 +536,7 @@
     if (head) { if (a.previousElementSibling !== head) head.insertAdjacentElement('afterend', a); } else if (a.parentNode !== v) v.insertBefore(a, v.firstChild);
     if (a.dataset.h !== html) { a.innerHTML = html; a.dataset.h = html; }
   }
-  /* Colección › Láminas: el álbum se descarga recién cuando se abre la Colección y hay cuadernos */
+  /* Colección › Láminas: el álbum se descarga recién cuando se abre la Colección y hay materias */
   function laminas() {
     if (window.NW_LAM) return;
     var col = $('nw-col'); if (!col || !col.innerHTML || !C.list().length) return;

@@ -1,8 +1,8 @@
-/* Mi Luciérnaga · Etapa D3 · «Dilo en voz alta» con tu cuaderno.  window.NW_CVOZ
-   Reemplaza a «Voces y frases» cuando hay un cuaderno elegido (Alemán A1 no cambia). Tres modos:
+/* Mi Luciérnaga · Etapa D3 · «Dilo en voz alta» con tu materia.  window.NW_CVOZ
+   Reemplaza a «Voces y frases» cuando hay una materia elegida (Alemán A1 no cambia). Tres modos:
    - Explicar (cualquier materia): la luciérnaga dice un concepto y lo explicas con tus palabras; la app busca las palabras clave
      de la tarjeta y te dice cuáles nombraste y cuáles faltaron. Si el navegador no reconoce la voz, lo puedes escribir.
-   - Pronunciar (cuadernos de idiomas): escuchas, repites y te marca qué palabras se entendieron.
+   - Pronunciar (materias de idiomas): escuchas, repites y te marca qué palabras se entendieron.
    - Modo oral: te grabas contando un tema entero y te escuchas. La grabación queda SOLO en este teléfono (IndexedDB), nadie más la ve.
    El micrófono se usa solo mientras el botón está prendido. Nada de lo que dices sale del teléfono, salvo el reconocimiento de voz
    del navegador (en Chrome y Safari lo hace el servicio de voz del propio navegador). */
@@ -98,7 +98,7 @@
         r.q = R.mezclar(fr).slice(0, 2).concat(ks).slice(0, L <= 2 ? 4 : 5).map(function (x) { return { k: x.k || { id: x.id, f: x.t, b: x.sub }, t: x.t, sub: x.sub, int: 0 }; });
         r.q = R.mezclar(r.q); r.de = r.q.length;
         X.decir('Escucha y repite', SR ? 'Toca ▶ para escuchar y después el micrófono para decirlo.' : 'Escúchalo y repítelo en voz alta. Este navegador no puede corregirte la pronunciación.', 'happy');
-      } else { r.q = []; r.de = 0; X.decir('Pronunciar es para cuadernos de idiomas', 'Con «' + c.n + '» prueba Explicar o el Modo oral.', 'happy'); }
+      } else { r.q = []; r.de = 0; X.decir('Pronunciar es para materias de idiomas', 'Con «' + c.n + '» prueba Explicar o el Modo oral.', 'happy'); }
     } else {
       var temas = (c.temas || []).filter(function (t) { return R.todas(c, t.id).length; });
       r.temas = temas.map(function (t) { return { id: t.id, n: t.n }; }); r.tema = o.tema || (temas[0] && temas[0].id); r.de = 0; r.q = [];
@@ -112,7 +112,7 @@
   function tabs(r, c) {
     return '<div class="nwv-tabs" role="tablist" aria-label="Modo">' + [['exp', 'Explicar'], ['pro', 'Pronunciar'], ['oral', 'Modo oral']].map(function (t) {
       return '<button type="button" role="tab" aria-selected="' + (r.tab === t[0]) + '" class="' + (r.tab === t[0] ? 'on' : '') + '" data-nwj="v-tab" data-t="' + t[0] + '">' + t[1] + '</button>';
-    }).join('') + '</div><span class="nwv-cu">Con ' + esc(c.n) + (idioma(c) ? ' (cuaderno de idioma)' : '') + '</span>';
+    }).join('') + '</div><span class="nwv-cu">Con ' + esc(c.n) + (idioma(c) ? ' (materia de idioma)' : '') + '</span>';
   }
   function micBtn(r, lbl) {
     return '<button type="button" class="nwv-mic' + (r.oyendo ? ' is-on' : '') + '" data-nwj="v-mic" aria-pressed="' + !!r.oyendo + '" aria-label="' + (r.oyendo ? 'Terminar' : lbl) + '">' + IC.mic + '</button>';
@@ -146,7 +146,7 @@
   }
   function vPro(r, c) {
     var l = lng(c);
-    if (!idioma(c)) return '<div class="nwv-empty">' + X.ff('happy', 'nwj-big') + '<p>Pronunciar es para cuadernos de idiomas (por ejemplo, alemán con traducción al español).</p><p class="nwj-mute">Con «' + esc(c.n) + '» prueba <b>Explicar</b> o el <b>Modo oral</b>. Las Voces de Alemán A1 siguen como siempre.</p></div></div>';
+    if (!idioma(c)) return '<div class="nwv-empty">' + X.ff('happy', 'nwj-big') + '<p>Pronunciar es para materias de idiomas (por ejemplo, alemán con traducción al español).</p><p class="nwj-mute">Con «' + esc(c.n) + '» prueba <b>Explicar</b> o el <b>Modo oral</b>. Las Voces de Alemán A1 siguen como siempre.</p></div></div>';
     var x = r.q[r.i]; if (!x) return '</div>';
     var h = '<div class="nwv-pro"><small>Escucha y repite</small><b lang="' + l.f + '">' + (x.hecha && x.pal ? x.pal.map(function (p) { return '<span class="' + (p.ok ? 'is-ok' : 'is-no') + '">' + esc(p.t) + '</span>'; }).join(' ') : esc(x.t)) + '</b>' + (x.sub ? '<span lang="' + l.b + '">' + esc(x.sub) + '</span>' : '') +
       (hayVoz ? '<div class="nw3-eb"><button type="button" class="nwj-sm" data-nwj="v-oir">' + IC.play + 'Escuchar</button><button type="button" class="nwj-sm" data-nwj="v-oir" data-lento="1">Más lento</button></div>' : '') + '</div>';
@@ -163,7 +163,7 @@
   function fmt(s) { s = Math.max(0, Math.round(s)); return Math.floor(s / 60) + ':' + ('0' + (s % 60)).slice(-2); }
   function vOral(r, c) {
     var tema = (c.temas || []).filter(function (t) { return t.id === r.tema; })[0];
-    if (!tema) return '<p class="nwj-mute">Tu cuaderno todavía no tiene temas con tarjetas.</p></div>';
+    if (!tema) return '<p class="nwj-mute">Tu materia todavía no tiene temas con tarjetas.</p></div>';
     var con = R.todas(c, tema.id).slice(0, 12);
     var h = '<div class="nwv-temas">' + r.temas.map(function (t) { return '<button type="button" class="nwv-tchip' + (t.id === r.tema ? ' on' : '') + '" data-nwj="v-tema" data-t="' + t.id + '"' + (r.grab ? ' disabled' : '') + '>' + esc(t.n) + '</button>'; }).join('') + '</div>';
     h += '<div class="nwv-oral"><small>Tema</small><b>' + esc(tema.n) + '</b><span>Cuéntalo como si fuera un oral. Te dejo una ayudita con los conceptos del tema' + (SR ? ': se marcan cuando los nombras.' : '.') + '</span><div class="nwv-ay">' +
@@ -175,7 +175,7 @@
     h += '<div class="nwv-list"><small>Tus grabaciones (quedan solo en tu teléfono):</small>' + (r.lista === null ? '<p class="nwj-mute">Buscando…</p>' : !L.length ? '<p class="nwj-mute">Todavía no grabaste ninguna.</p>' : L.map(function (g) {
       return '<div class="nwv-g"><button type="button" class="nwv-pl" data-nwj="v-play" data-id="' + g.id + '" aria-label="' + (r.suena === g.id ? 'Pausar' : 'Escuchar') + ' ' + esc(g.n) + '">' + (r.suena === g.id ? IC.pause : IC.play) + '</button><span><b>' + esc(g.n) + ' · ' + cuando(g.t) + '</b><small>' + fmt(g.dur) + (g.de ? ' · nombraste ' + g.nom + ' de ' + g.de + ' conceptos' : '') + '</small></span><button type="button" class="nwv-del" data-nwj="v-del" data-id="' + g.id + '" aria-label="Borrar grabación">' + IC.trash + '</button></div>';
     }).join('')) + '</div>';
-    h += X.msgJ() + '<p class="nwj-mute">Nadie más escucha ni ve lo que dices. Se guardan las últimas 8 grabaciones de cada cuaderno; si borras los datos del navegador, se borran.</p></div>';
+    h += X.msgJ() + '<p class="nwj-mute">Nadie más escucha ni ve lo que dices. Se guardan las últimas 8 grabaciones de cada materia; si borras los datos del navegador, se borran.</p></div>';
     return h;
   }
   function cuando(t) { var d = Math.floor((Date.now() - t) / 864e5); if (d <= 0) return 'hoy'; if (d === 1) return 'ayer'; return 'hace ' + d + ' días'; }
@@ -281,7 +281,7 @@
         if (dur < 1.5 || !blob.size) { r.aviso = 'La grabación fue muy cortita: no la guardé.'; render(); return; }
         guardarG(g).then(function () { X.decir('¡Grabado!', 'Escúchate: te vas a sorprender de todo lo que sabes.', 'proud'); leerLista(c.id); },
           function () { r.aviso = 'No pude guardar la grabación en este navegador.'; render(); });
-        X.emit('estudio:oral', { cuaderno: c.id, dur: Math.round(dur), nom: nom });
+        X.emit('estudio:oral', { materia: c.id, dur: Math.round(dur), nom: nom });
       };
       MR.start(1000);
       X.every(function () { if (!r.grab || J().r !== r) return; var e = X.ov() && X.ov().querySelector('.nwv-rt'); if (e) e.textContent = 'Grabando ' + fmt((Date.now() - r.grab.t0) / 1000); if (Date.now() - r.grab.t0 > 300000) terminarGrab(); }, 1000);

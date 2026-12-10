@@ -1,8 +1,8 @@
 /* Mi Luciérnaga · Etapa D3 · Láminas.  window.NW_LAM
-   - Cada Rompecabezas del tema que sale bien da una lámina. Se guardan en un álbum por cuaderno (c.prog.lam: viaja con el
-     cuaderno a la nube, sin tocar las reglas de Firestore). Las que faltan se ven como silueta.
+   - Cada Rompecabezas del tema que sale bien da una lámina. Se guardan en un álbum por materia (c.prog.lam: viaja con el
+     materia a la nube, sin tocar las reglas de Firestore). Las que faltan se ven como silueta.
    - No se regalan (son de tu estudio). Mostrarlas en el perfil llega con la D4.
-   - Se ven en Colección › «Láminas de tus cuadernos» (al final de la Colección). Dibujos quietos: no gastan CPU. */
+   - Se ven en Colección › «Láminas de tus materias» (al final de la Colección). Dibujos quietos: no gastan CPU. */
 (function () {
   'use strict';
   var C = window.NW_CUAD; if (!C || window.NW_LAM) return;
@@ -94,14 +94,14 @@
     if (!id || t.indexOf(id) >= 0) id = proxima(cid); if (!id) return null;
     t.push(id); c.prog.lamt = c.prog.lamt || {}; c.prog.lamt[id] = Date.now();
     try { C.guardar(c); } catch (e) {}
-    emit('lamina:gana', { cuaderno: cid, id: id, n: t.length, de: L.length });
+    emit('lamina:gana', { materia: cid, id: id, n: t.length, de: L.length });
     return id;
   }
 
-  /* ---------- Colección › Láminas de tus cuadernos ---------- */
+  /* ---------- Colección › Láminas de tus materias ---------- */
   function bloque() {
     var cs = C.list(); if (!cs.length) return '';
-    var h = '<section class="nwl-sec" aria-label="Láminas de tus cuadernos"><h3 class="nwl-h">Láminas de tus cuadernos</h3><p class="nwl-p">Se ganan completando un <b>Rompecabezas del tema</b>. Cada cuaderno tiene su álbum. No se regalan: son de tu estudio.</p>';
+    var h = '<section class="nwl-sec" aria-label="Láminas de tus materias"><h3 class="nwl-h">Láminas de tus materias</h3><p class="nwl-p">Se ganan completando un <b>Rompecabezas del tema</b>. Cada materia tiene su álbum. No se regalan: son de tu estudio.</p>';
     cs.forEach(function (x) {
       var t = tiene(x.id), o = orden(x.id);
       h += '<div class="nwl-alb"><div class="nwl-ah"><i style="background:' + esc(x.col) + '"></i><b>' + esc(x.n) + '</b><small>' + t.length + ' de ' + L.length + '</small></div><div class="nwl-grid">' +

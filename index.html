@@ -23,7 +23,7 @@ function runList(list,recs){for(var i=0;i<list.length;i++){try{list[i].fn(recs)}
 function guarded(list,recs){busy=true;try{runList(list,recs);var x=mo?mo.takeRecords():[];if(x.length){runList(W,x);if(mo)mo.takeRecords()}}finally{busy=false}}
 function frame(){raf=0;if(document.hidden)return;var r=pend;pend=[];guarded(W,r)}
 function kickDelayed(){for(var i=0;i<D.length;i++)(function(d){if(d.t)return;d.t=setTimeout(function(){d.t=0;if(document.hidden){d.dirty=1;return}guarded([d],[])},d.delay)})(D[i])}
-/* lo que cambia adentro de la portada o de un juego de cuaderno (ventanas cerradas en sí mismas) no despierta a los módulos */
+/* lo que cambia adentro de la portada o de un juego de materia (ventanas cerradas en sí mismas) no despierta a los módulos */
 var SKIP='#nw-portal,#nwj-ov';function own(r){var t=r.target;return t&&t.nodeType===1&&t.closest&&t.closest(SKIP)}
 function onMut(recs){if(busy)return;var n=0;for(var i=0;i<recs.length&&pend.length<400;i++){if(own(recs[i]))continue;pend.push(recs[i]);n++}if(!n)return;if(!raf)raf=requestAnimationFrame(frame);kickDelayed()}
 function start(){if(mo||!document.body)return;mo=new MutationObserver(onMut);mo.observe(document.body,{childList:true,subtree:true})}
@@ -58,6 +58,7 @@ window.NWDOM={watch:watch,attr:attr,text:text,hidden:hidden,cls:cls,html:html,st
 <title>Mi Luciérnaga · Aprende lo que quieras, jugando</title>
 <script>/* orden nuevo: sin curso de alemán; sin materia → «¿Qué quieres aprender?» (antes de pintar, sin parpadeos) */try{(function(){var d=document.documentElement,i=JSON.parse(localStorage.getItem("nwc:idx")||"[]");d.classList.add("nw-sin-a1");if(!i||!i.length)d.classList.add("nw-vacio")})()}catch(e){}</script>
 <link id="nw-mat-css" rel="stylesheet" href="css/materias.css?v=o1">
+<link id="nw-cam-css" rel="stylesheet" href="css/camino.css?v=o2">
 <meta name="description" content="Juegos, aventuras y una luciérnaga que crece contigo. Con amigos que te animan. Gratis.">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Mi Luciérnaga">
@@ -5585,7 +5586,7 @@ function real(){var M=null;
   async getProfile(uid){var m=await init(),s=await m.Fs.getDoc(m.Fs.doc(m.db,'users',uid));return s.exists()?s.data():null},
   async getSave(uid){var m=await init(),s=await m.Fs.getDoc(m.Fs.doc(m.db,'saves',uid));return s.exists()?s.data():null},
   async putSave(uid,data,t,prev){var m=await init();await m.Fs.setDoc(m.Fs.doc(m.db,'saves',uid),{data:data,t:t,prev:prev})},
-   /* Etapa D1 · cuadernos propios: cuadernos/{uid}/c/{c1..c5} */
+   /* Etapa D1 · materias propias: cuadernos/{uid}/c/{c1..c5} */
    async listCuad(uid){var m=await init(),s=await m.Fs.getDocs(m.Fs.collection(m.db,'cuadernos',uid,'c'));return s.docs.map(function(d){var x=d.data();x.id=d.id;return x})},
    async putCuad(uid,cid,o){var m=await init();await m.Fs.setDoc(m.Fs.doc(m.db,'cuadernos',uid,'c',cid),{n:o.n,col:o.col,v:o.v,t:o.t,d:o.d,src:o.src})},
    async delCuad(uid,cid){var m=await init();await m.Fs.deleteDoc(m.Fs.doc(m.db,'cuadernos',uid,'c',cid))},
@@ -6452,7 +6453,7 @@ window.NWACC={shop:function(t){am.sh=t==='c'?'c':'p';openAm('shop')},bell:functi
 /* Portal de inicio: abrir el registro ya completado o ir directo a Google */
 NWACC.auth=function(m,f){mode=m==='in'?'in':'new';ui.f=f?{u:f.u||''}:null;openAuth();if(f&&f.c){var c=$('nwc');if(c)c.value=f.c}};
 NWACC.google=function(){mode='new';openAuth();gStart()};
-/* Etapa D1 · cuadernos en la nube (solo con sesión; si la capa de datos no los tiene, no hace nada) */
+/* Etapa D1 · materias en la nube (solo con sesión; si la capa de datos no los tiene, no hace nada) */
 NWACC.cuad={list:function(){if(!meta||meta.exp||!meta.uid||!API.listCuad)return Promise.reject(new Error('sin cuenta'));return API.listCuad(meta.uid)},
  put:function(id,o){if(!meta||meta.exp||!meta.uid||!API.putCuad)return Promise.reject(new Error('sin cuenta'));return API.putCuad(meta.uid,id,o)},
  del:function(id){if(!meta||meta.exp||!meta.uid||!API.delCuad)return Promise.reject(new Error('sin cuenta'));return API.delCuad(meta.uid,id)}};
@@ -8870,7 +8871,7 @@ var M=[{id:'est',n:'Estudioso',d:'Lecciones terminadas',g:[1,4,12],r:[{p:15},{p:
  {id:'gen',n:'Corazón generoso',d:'Regalos y ánimos que mandaste',g:[1,10,50],r:[{p:15},{p:40},{p:100}],acc:1,v:function(){try{return(NWACC.hearts().gs)||0}catch(e){return 0}},ic:'<path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/>'},
  {id:'ang',n:'Ángel guardián',d:'Veces que tus regalos ayudaron',g:[1,5,20],r:[{p:20},{p:60},{p:150}],acc:1,v:function(){var a=rj('a1:nw:ang',[]);return Array.isArray(a)?a.length:0},ic:'<path d="M12 4a3 3 0 1 1 0 6 3 3 0 0 1 0-6zM6 21c0-4 2.7-7 6-7s6 3 6 7M3 9c2 0 3.5 1 4.5 3M21 9c-2 0-3.5 1-4.5 3"/>'},
  {id:'luz',n:'Luz creciente',d:'Nivel de tu luciérnaga',g:[5,15,30],r:[{p:20},{p:50},{p:150}],v:function(){try{return Math.round(NW_LV().lv)||1}catch(e){return 1}},ic:'<path d="M12 3l8 4.5v9L12 21l-8-4.5v-9z"/>'}];
-window.NW_PREM_M=M;/* D4: js/cuadernos-hoy.js suma los logros de tus cuadernos */
+window.NW_PREM_M=M;/* D4: js/cuadernos-hoy.js suma los logros de tus materias */
 var TR={c:10,r:30,e:60,l:150},TIER=['Bronce','Plata','Oro'],TC=['#D9A46B','#C9D3DD','#FFC23D'];
 function rw(r){return r.b?(r.b===1?'1 caja':r.b+' cajas'):'◆ '+r.p}
 function state(){var p=P(),out=[],sum={p:0,b:0,n:0};M.forEach(function(m){var t=+p.lg[m.id]||0,v=0;try{v=+m.v()||0}catch(e){}var noacc=m.acc&&!(window.NWACC&&NWACC.me&&NWACC.me());var can=t<3&&!noacc&&v>=m.g[t];if(can){sum.n++;var r=m.r[t];if(r.p)sum.p+=r.p;if(r.b)sum.b+=r.b}out.push({m:m,t:t,v:v,can:can,noacc:noacc})});
@@ -8999,6 +9000,7 @@ NWDOM.watch('gv',put);setInterval(function(){if(!D.hidden)run()},20000);setTimeo
 <script id="nw-ritmo" src="js/ritmo.js"></script>
 <link id="nw-cj-css" rel="stylesheet" href="css/cuaderno-juegos.css">
 <script id="nw-cj" src="js/cuaderno-juegos.js"></script>
+<script id="nw-cam" src="js/camino.js?v=o2"></script>
 <script id="nw-arenas" src="js/arenas-entrada.js?v=g18"></script>
 <script id="nw-orden" src="js/orden-app.js?v=o1"></script>
 <link id="nw-d4-css" rel="stylesheet" href="css/cuadernos-hoy.css?v=d4">

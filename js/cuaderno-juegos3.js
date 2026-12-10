@@ -1,8 +1,8 @@
-/* Mi Luciérnaga · Etapa D3 · Más juegos con tu cuaderno.  window.NW_CJ3
+/* Mi Luciérnaga · Etapa D3 · Más juegos con tu materia.  window.NW_CJ3
    Cartas misteriosas · Duelo de preguntas (contra Chispa y tu récord) · Ordena la idea · Rompecabezas del tema · Escucha tus apuntes.
    - Usan la ventana, el ritmo, los ◆ y el fin de ronda de la D2 (NW_CJUEGOS.h). Se descarga recién al abrir uno de estos juegos.
-   - Sirven para cualquier materia: con cuadernos de idiomas cambian solo los textos y la voz.
-   - Lo que guardan va dentro del cuaderno (c.prog): viaja a la nube con él, sin tocar las reglas de Firestore. */
+   - Sirven para cualquier materia: con materias de idiomas cambian solo los textos y la voz.
+   - Lo que guardan va dentro de la materia (c.prog): viaja a la nube con él, sin tocar las reglas de Firestore. */
 (function () {
   'use strict';
   var CJ = window.NW_CJUEGOS, C = window.NW_CUAD, R = window.NW_RITMO;
@@ -185,7 +185,7 @@
       } else if (L >= 3 && i % 3 === 2) Q.push({ k: k, t: 'mc', kind: 'Elige la correcta', txt: '¿Cuál es «' + corto(k.b, 90) + '»?', op: opcionesDe(c, k, 'f', nop, p.pa), a: k.f, lado: 'f' });
       else Q.push({ k: k, t: 'mc', kind: 'Elige la correcta', txt: '¿Qué significa «' + k.f + '»?', op: opcionesDe(c, k, 'b', nop, p.pa), a: k.b, lado: 'b' });
     });
-    prs.forEach(function (q) { Q.splice(1 + rnd(Q.length), 0, { k: { id: q.id, f: q.q, b: q.a }, t: 'mc', kind: 'Pregunta de tu cuaderno', txt: q.q, op: opsPregunta(c, q, nop, p.pa), a: q.a, lado: 'b' }); });
+    prs.forEach(function (q) { Q.splice(1 + rnd(Q.length), 0, { k: { id: q.id, f: q.q, b: q.a }, t: 'mc', kind: 'Pregunta de tu materia', txt: q.q, op: opsPregunta(c, q, nop, p.pa), a: q.a, lado: 'b' }); });
     Q = Q.filter(function (x) { return x.op.length >= 2; }).slice(0, 7);
     var r = J().r; r.q = Q; r.de = Q.length; r.yo = 0; r.el = 0; r.T = cfg[0]; r.pc = cfg[1]; r.ms = []; r.t0 = 0;
     var rec = ((c.prog || {}).du || {}).rec;
@@ -262,13 +262,13 @@
     var t = d.empate ? 'Empate ' + d.yo + '–' + d.el : d.gano ? '¡Le ganaste a Chispa ' + d.yo + '–' + d.el + '!' : 'Ganó Chispa ' + d.el + '–' + d.yo;
     var top = '<div class="nw3-res">' + (d.nuevo ? '<span class="nw3-rec">¡Nuevo récord!</span>' : '') +
       '<p>' + (d.prom ? 'Respondiste bien en ' + seg(d.prom) + ' en promedio.' : '') + '</p>' +
-      (du.rec ? '<p class="nwj-mute">Tu récord en este cuaderno: ' + du.rec.yo + '–' + du.rec.el + (du.rec.ms ? ' · ' + seg(du.rec.ms) : '') + '. Duelos ganados: ' + (du.g || 0) + ' de ' + (du.j || 0) + '.</p>' : '<p class="nwj-mute">En modo tranquilo no se cuentan récords.</p>') + '</div>';
+      (du.rec ? '<p class="nwj-mute">Tu récord en esta materia: ' + du.rec.yo + '–' + du.rec.el + (du.rec.ms ? ' · ' + seg(du.rec.ms) : '') + '. Duelos ganados: ' + (du.g || 0) + ' de ' + (du.j || 0) + '.</p>' : '<p class="nwj-mute">En modo tranquilo no se cuentan récords.</p>') + '</div>';
     return { t: t, arte: d.gano ? X.ff('cheer', 'nwj-big') : '<span class="nw3-chispa is-big">' + X.ff('happy', 'nwj-big') + '</span>', top: top, otra: 'Revancha' };
   }
 
   /* =====================================================================
-     ORDENA LA IDEA: pasos de un proceso (salen de las listas numeradas del cuaderno) o armar una idea
-     (una definición en partes; en cuadernos de idiomas, una frase). Ritmo: más partes y, desde el 4, se cuela una que no va. */
+     ORDENA LA IDEA: pasos de un proceso (salen de las listas numeradas de la materia) o armar una idea
+     (una definición en partes; en materias de idiomas, una frase). Ritmo: más partes y, desde el 4, se cuela una que no va. */
   var PART = { 1: 3, 2: 4, 3: 5, 4: 6, 5: 7 }, VENT = { 1: 4, 2: 4, 3: 5, 4: 6, 5: 6 };
   function fuentesOrd(c) {
     var pasos = [], ideas = [];
@@ -301,7 +301,7 @@
   function iniOrd(o) {
     var c = X.nuevaRonda('ord'); if (!c) return;
     var F = fuentesOrd(c), L = lv();
-    if (!F.pasos.length && !F.ideas.length) return X.aviso(idioma(c) ? 'Para «Ordena la idea» tu cuaderno necesita frases de 3 palabras o más, o pasos numerados.' : 'Para «Ordena la idea» tu cuaderno necesita definiciones de 2 palabras o más, o pasos numerados (1., 2., 3.…).');
+    if (!F.pasos.length && !F.ideas.length) return X.aviso(idioma(c) ? 'Para «Ordena la idea» tu materia necesita frases de 3 palabras o más, o pasos numerados.' : 'Para «Ordena la idea» tu materia necesita definiciones de 2 palabras o más, o pasos numerados (1., 2., 3.…).');
     var modo = (o && o.modo) || J().r.modo || (F.pasos.length ? 'pasos' : 'idea');
     if (modo === 'pasos' && !F.pasos.length) modo = 'idea'; if (modo === 'idea' && !F.ideas.length) modo = 'pasos';
     var pool = R.mezclar(modo === 'pasos' ? F.pasos : F.ideas), n = Math.min(3, pool.length), Q = [];
@@ -318,7 +318,7 @@
       x.slots = x.partes.map(function () { return null; }); x.pila = []; x.res = null; x.int = 0;
     });
     var r = J().r; r.q = Q; r.de = Q.length; r.modo = modo; r.hay = { pasos: F.pasos.length, idea: F.ideas.length };
-    X.decir('Toca en orden', modo === 'pasos' ? 'Sale de los pasos numerados de tu cuaderno.' : idioma(c) ? 'Sale de las frases de tu cuaderno.' : 'Sale de una definición de tu cuaderno.', 'happy');
+    X.decir('Toca en orden', modo === 'pasos' ? 'Sale de los pasos numerados de tu materia.' : idioma(c) ? 'Sale de las frases de tu materia.' : 'Sale de una definición de tu materia.', 'happy');
     X.render();
   }
   function vOrd() {
@@ -368,7 +368,7 @@
 
   /* =====================================================================
      ROMPECABEZAS DEL TEMA: cada concepto a su tema (o a su grupo); cada acierto pone una pieza del dibujo.
-     El dibujo es una lámina: si la ronda sale bien, queda en Colección › Láminas, en el álbum de ese cuaderno. */
+     El dibujo es una lámina: si la ronda sale bien, queda en Colección › Láminas, en el álbum de esa materia. */
   function fuentesRom(c) {
     var temas = (c.temas || []).filter(function (t) { return R.todas(c, t.id).length >= 2; });
     if (temas.length >= 2) return { tipo: 'temas', g: temas.map(function (t, i) { return { id: t.id, n: t.n, items: R.todas(c, t.id) }; }) };
@@ -381,7 +381,7 @@
   function iniRom() {
     var c = X.nuevaRonda('rom'); if (!c) return;
     var F = fuentesRom(c);
-    if (!F) return X.aviso('Para el rompecabezas tu cuaderno necesita al menos 2 temas con 2 tarjetas cada uno (o dos listas con nombre).');
+    if (!F) return X.aviso('Para el rompecabezas tu materia necesita al menos 2 temas con 2 tarjetas cada uno (o dos listas con nombre).');
     var L = lv(), G = Math.min(F.g.length, L <= 1 ? 2 : L <= 3 ? 3 : 4), grupos = R.mezclar(F.g).slice(0, G), per = Math.ceil(9 / G), items = [];
     grupos.forEach(function (g, gi) {
       g.col = COLG[gi % 4];
@@ -392,7 +392,7 @@
     items = R.mezclar(items).slice(0, 9);
     var r = J().r; r.q = items; r.de = items.length; r.g = grupos; r.cnt = grupos.map(function () { return 0; }); r.ok = 0; r.orden = R.mezclar([0, 1, 2, 3, 4, 5, 6, 7, 8]); r.tipo = F.tipo;
     r.lam = window.NW_LAM ? NW_LAM.proxima(c.id) : null;
-    X.decir('Ubica cada concepto', F.tipo === 'temas' ? 'Los grupos son los temas de tu cuaderno.' : 'Los grupos son las listas de tu cuaderno.', 'happy');
+    X.decir('Ubica cada concepto', F.tipo === 'temas' ? 'Los grupos son los temas de tu materia.' : 'Los grupos son las listas de tu materia.', 'happy');
     X.render();
   }
   function lamArte(r, cls) { return window.NW_LAM && r.lam ? NW_LAM.svg(r.lam, cls) : '<svg viewBox="0 0 120 120" class="' + (cls || '') + '"><rect width="120" height="120" fill="#1C2F37"/></svg>'; }
@@ -431,13 +431,13 @@
   }
   function finRom(f) {
     var r = J().r;
-    if (f.lam) return { t: '¡Rompecabezas completo!', arte: '<span class="nw3-lamfin">' + NW_LAM.svg(f.lam, 'nw3-lamb') + '</span>', s: 'Ganaste la lámina «' + NW_LAM.nombre(f.lam) + '».', top: '<p class="nwj-mute">Queda en tu Colección › Láminas, en el álbum de este cuaderno.</p>', otra: 'Otro rompecabezas' };
-    if (f.gano) return { t: '¡Rompecabezas completo!', arte: '<span class="nw3-lamfin">' + lamArte(r, 'nw3-lamb') + '</span>', s: 'Ya tienes todas las láminas de este cuaderno.', otra: 'Otro rompecabezas' };
+    if (f.lam) return { t: '¡Rompecabezas completo!', arte: '<span class="nw3-lamfin">' + NW_LAM.svg(f.lam, 'nw3-lamb') + '</span>', s: 'Ganaste la lámina «' + NW_LAM.nombre(f.lam) + '».', top: '<p class="nwj-mute">Queda en tu Colección › Láminas, en el álbum de esta materia.</p>', otra: 'Otro rompecabezas' };
+    if (f.gano) return { t: '¡Rompecabezas completo!', arte: '<span class="nw3-lamfin">' + lamArte(r, 'nw3-lamb') + '</span>', s: 'Ya tienes todas las láminas de esta materia.', otra: 'Otro rompecabezas' };
     return { t: 'Casi lo completas', arte: '<span class="nw3-lamfin is-dim">' + lamArte(r, 'nw3-lamb') + '</span>', s: f.bien + ' de ' + f.n + ' a la primera.', top: '<p class="nwj-mute">Con 6 de cada 10 a la primera, la lámina es tuya.</p>', otra: 'Probar de nuevo' };
   }
 
   /* =====================================================================
-     ESCUCHA TUS APUNTES: la luciérnaga lee en voz alta (en el idioma del cuaderno) y respondes tocando o diciéndolo.
+     ESCUCHA TUS APUNTES: la luciérnaga lee en voz alta (en el idioma de la materia) y respondes tocando o diciéndolo.
      Ritmo: más opciones y, desde el 3, el texto queda oculto (puedes mostrarlo como pista). */
   function iniEsc() {
     var c = X.nuevaRonda('esc'); if (!c || X.pocas(c, 3)) return;
@@ -446,7 +446,7 @@
       if (idioma(c)) Q.push({ k: k, voz: k.f, vl: l.f, txt: k.f, pre: '¿Qué significa?', op: opcionesDe(c, k, 'b', nop, p.pa), a: k.b, ol: l.b });
       else Q.push({ k: k, voz: k.b, vl: l.b, txt: k.b, pre: '¿De qué concepto habla?', op: opcionesDe(c, k, 'f', nop, p.pa), a: k.f, ol: l.f });
     });
-    prs.forEach(function (q) { Q.splice(rnd(Q.length + 1), 0, { k: { id: q.id, f: q.q, b: q.a }, voz: q.q, vl: l.b, txt: q.q, pre: 'Pregunta de tu cuaderno', op: opsPregunta(c, q, nop, p.pa), a: q.a, ol: l.b }); });
+    prs.forEach(function (q) { Q.splice(rnd(Q.length + 1), 0, { k: { id: q.id, f: q.q, b: q.a }, voz: q.q, vl: l.b, txt: q.q, pre: 'Pregunta de tu materia', op: opsPregunta(c, q, nop, p.pa), a: q.a, ol: l.b }); });
     Q = Q.filter(function (x) { return x.op.length >= 2; }).slice(0, p.n);
     Q.forEach(function (x) { x.fuera = {}; x.int = 0; });
     var r = J().r; r.q = Q; r.de = Q.length; r.oculto = p.lv >= 3 && !p.calm; r.habla = -1;
@@ -466,7 +466,7 @@
     }).join('') + '</div>';
     if (SR && !x.hecha) h += '<button type="button" class="nw3-mic' + (r.oyendo ? ' is-on' : '') + '" data-nwj="e-mic" aria-pressed="' + !!r.oyendo + '">' + IC.mic + (r.oyendo ? 'Te escucho… toca para terminar' : 'O dilo en voz alta') + '</button>';
     if (r.oido) h += '<p class="nwj-mute nw3-oido">Escuché: «' + esc(r.oido) + '»</p>';
-    h += X.msgJ() + '<p class="nwj-mute">' + (idioma(cuad()) ? 'La voz habla en el idioma de tu cuaderno.' : 'La voz lee tus apuntes con la voz del navegador.') + '</p></div><div class="nwj-ft">';
+    h += X.msgJ() + '<p class="nwj-mute">' + (idioma(cuad()) ? 'La voz habla en el idioma de tu materia.' : 'La voz lee tus apuntes con la voz del navegador.') + '</p></div><div class="nwj-ft">';
     h += x.hecha ? '<button type="button" class="nwj-btn" data-nwj="e-sig" autofocus>' + (r.i + 1 >= r.de ? 'Ver cómo me fue' : 'Siguiente') + '</button>' : '<button type="button" class="nwj-btn nwj-alt" data-nwj="e-pista"' + (x.op.length <= 2 || x.pista ? ' disabled' : '') + '>' + I.bulb + 'Pista: sacar opciones</button>';
     return h + '</div>';
   }

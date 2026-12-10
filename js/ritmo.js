@@ -1,9 +1,9 @@
 /* Mi Luciérnaga · Etapa D2 · Tu ritmo (motor de dificultad).  window.NW_RITMO
-   Un ritmo por persona y por cuaderno (también uno para Alemán A1, que solo se mide: los juegos de A1 no cambian).
+   Un ritmo por persona y por materia (también uno para Alemán A1, que solo se mide: los juegos de A1 no cambian).
    - Ritmo 1 a 5. Sube con 3 aciertos seguidos y baja con un error. Modo tranquilo: sin reloj ni velocidad.
    - Cada tarjeta lleva su dominio en c.prog.k[id] = {n: veces vista, ok: fuerza 0..5, e: errores, t: última vez}
      (es lo mismo que ya guardaba la D1: ok >= 2 = dominada).
-   - El ritmo de un cuaderno va en c.prog.r = {lv, run, calm, t}: viaja con el cuaderno a la nube (cuadernos/{uid}/c/..).
+   - El ritmo de una materia va en c.prog.r = {lv, run, calm, t}: viaja con la materia a la nube (cuadernos/{uid}/c/..).
    - El de Alemán A1 va en localStorage 'a1:nw:ritmo' (entra en el guardado de siempre: es chiquito).
    Qué cambia con el ritmo (params): cuántas opciones (2–6), qué tan parecidas son las incorrectas, si a veces hay que
    escribir la respuesta (solo en lo que ya dominas), cuándo aparece una pista, el tiempo de la Lluvia y cuántas tarjetas por ronda. */
@@ -30,7 +30,7 @@
     if (!c.prog.r || !c.prog.r.lv) c.prog.r = nuevoR();
     return c.prog.r;
   }
-  /* guardar sin apuro: un solo guardado 1,5 s después del último cambio (y el cuaderno sube a la nube 2 s después) */
+  /* guardar sin apuro: un solo guardado 1,5 s después del último cambio (y la materia sube a la nube 2 s después) */
   function guardar(cid) {
     clearTimeout(timers[cid]);
     timers[cid] = setTimeout(function () {
@@ -89,15 +89,18 @@
   }
   function mezclar(a, R) { R = R || Math.random; a = a.slice(); for (var i = a.length - 1; i > 0; i--) { var j = Math.floor(R() * (i + 1)), t = a[i]; a[i] = a[j]; a[j] = t; } return a; }
   /* Qué tarjetas toca: primero lo que cuesta y lo que hace rato no ves, después lo nuevo; un poco de lo dominado para no olvidarlo */
+  /* 10/12 · foco de una lección: mientras se practica una lección del camino, los juegos eligen primero sus conceptos */
+  var FOCO = null;
+  function foco(cid, ids) { if (!cid || !ids || !ids.length) { FOCO = null; return; } var S = {}; ids.forEach(function (id) { S[id] = 1; }); FOCO = { cid: cid, S: S }; }
   function elegir(c, n, o) {
-    o = o || {}; var A = todas(c, o.tema), now = Date.now();
+    o = o || {}; var A = todas(c, o.tema), now = Date.now(), F = FOCO && c && FOCO.cid === c.id ? FOCO.S : null;
     if (o.solo) { var S = {}; o.solo.forEach(function (id) { S[id] = 1; }); A = A.filter(function (k) { return S[k.id]; }); }
     var puntos = A.map(function (k) {
       var d = dom(c, k.id), dias = d.t ? (now - d.t) / 864e5 : 0, p;
       if (!d.n) p = 40;                                        /* nueva */
       else if (d.ok < 2) p = 70 + (d.e || 0) * 6 + Math.min(20, dias * 4); /* aprendiendo / le cuesta */
       else p = 10 + Math.min(40, dias * (6 - d.ok) * 3);       /* dominada: vuelve de a poco */
-      return { k: k, p: p + Math.random() * 18 };
+      return { k: k, p: p + Math.random() * 18 + (F && F[k.id] ? 500 : 0) };
     }).sort(function (a, b) { return b.p - a.p; });
     var sel = puntos.slice(0, n).map(function (x) { return x.k; });
     return mezclar(sel);
@@ -113,7 +116,7 @@
     var pre = String(a).slice(0, 3).toLowerCase() === String(b).slice(0, 3).toLowerCase() ? .15 : 0;
     return Math.min(1, dice * .65 + lar * .25 + pre);
   }
-  /* respuestas incorrectas para una tarjeta: del mismo cuaderno; con más ritmo, más parecidas (y del mismo tema) */
+  /* respuestas incorrectas para una tarjeta: del misma materia; con más ritmo, más parecidas (y del mismo tema) */
   function distractores(c, k, cant, pa, lado) {
     lado = lado || 'b';
     var A = todas(c).filter(function (x) { return x.id !== k.id && norm(x[lado]) !== norm(k[lado]); }), visto = {};
@@ -154,9 +157,9 @@
   /* Alemán A1: solo se mide (escucha las respuestas de sus juegos; no los cambia) */
   var A1G = { duelo: 1, frases: 1, quiz: 1, parejas: 1, puzzle: 1, cartas: 1, lluvia: 1, maestro: 1, final: 1, voces: 1, estudiar: 1 };
   if (window.NW_BUS) NW_BUS.on('estudio:respuesta', function (d) {
-    if (!d || !A1G[d.juego] || window.__NWJ_ON || document.getElementById('nwc-ov')) return; /* solo juegos de A1, nunca un cuaderno */
+    if (!d || !A1G[d.juego] || window.__NWJ_ON || document.getElementById('nwc-ov')) return; /* solo juegos de A1, nunca una materia */
     paso('a1', !!d.ok);
   });
   window.NW_RITMO = { TAB: TAB, estado: estado, params: params, setCalm: setCalm, paso: paso, registrar: registrar, ahora: ahora, todas: todas, elegir: elegir,
-    distractores: distractores, parecido: parecido, corregir: corregir, norm: norm, mezclar: mezclar, resumen: resumen, estadoK: estadoK, cuesta: cuesta, explicar: explicar };
+    distractores: distractores, foco: foco, parecido: parecido, corregir: corregir, norm: norm, mezclar: mezclar, resumen: resumen, estadoK: estadoK, cuesta: cuesta, explicar: explicar };
 })();

@@ -1,8 +1,8 @@
-/* Mi Luciérnaga · Etapa D3 · Aventuras con tu cuaderno.  window.NW_AVENT
-   - Sin IA: 8 mundos escritos a mano (plantillas). Cada tema del cuaderno es un lugar del mapa; cada misión mezcla preguntas del tema
+/* Mi Luciérnaga · Etapa D3 · Aventuras con tu materia.  window.NW_AVENT
+   - Sin IA: 8 mundos escritos a mano (plantillas). Cada tema de la materia es un lugar del mapa; cada misión mezcla preguntas del tema
      con una historia corta. Al final, el desafío del guardián mezcla todos los temas (+40 ◆ una sola vez y una lámina).
    - Funciona sin internet, es gratis, para todas las edades y sin gastar cuota.
-   - El avance va en c.prog.av = {m: mundo, h: {tema: 1}, g: guardián vencido} (viaja con el cuaderno; sin cambios de reglas). */
+   - El avance va en c.prog.av = {m: mundo, h: {tema: 1}, g: guardián vencido} (viaja con la materia; sin cambios de reglas). */
 (function () {
   'use strict';
   var CJ = window.NW_CJUEGOS, C = window.NW_CUAD, R = window.NW_RITMO;
@@ -73,7 +73,7 @@
   function iniMapa(o) {
     var c = X.nuevaRonda('ave'); if (!c) return;
     var ls = lugares(c), r = J().r;
-    if (!ls.length || R.todas(c).length < 3) return X.aviso('Para las Aventuras tu cuaderno necesita al menos un tema con 3 tarjetas (o preguntas).');
+    if (!ls.length || R.todas(c).length < 3) return X.aviso('Para las Aventuras tu materia necesita al menos un tema con 3 tarjetas (o preguntas).');
     J().v = 'ave'; r.modo = 'mapa'; r.ls = ls;
     var hoy = ls.map(function (l) { return !l.hecho; }).indexOf(true);
     r.sel = o && o.sel != null ? o.sel : hoy < 0 ? ls.length : hoy;
@@ -110,7 +110,7 @@
     var es = sel === n, l = r.ls[sel], ok = es ? todos : abierto(r, sel);
     h += '<div class="nwa-card"><span><b>' + esc(es ? m.g : l.n) + '</b><small>' + esc(es ? 'Desafío final: mezcla todos los temas · ' + (a.g ? 'ya lo venciste' : '+40 ◆ y una lámina') : 'Tema: ' + l.tema + (l.hecho ? ' · cumplida' : '')) + (ok ? '' : ' · se abre al terminar ' + (es ? 'todos los lugares' : 'el anterior')) + '</small></span>' +
       '<button type="button" class="nwj-btn nwa-go" data-nwj="a-jugar"' + (ok ? '' : ' disabled') + '>' + (es ? 'Desafiar' : l.hecho ? 'Repetir' : 'Jugar') + '</button></div>';
-    h += '<button type="button" class="nwj-sm nwa-mundo" data-nwj="a-mundo">Cambiar de mundo</button><p class="nwj-mute">El mundo y la luciérnaga son los de siempre; las misiones salen de tu cuaderno. Las historias están escritas a mano: no usan IA ni internet.</p></div>';
+    h += '<button type="button" class="nwj-sm nwa-mundo" data-nwj="a-mundo">Cambiar de mundo</button><p class="nwj-mute">El mundo y la luciérnaga son los de siempre; las misiones salen de tu materia. Las historias están escritas a mano: no usan IA ni internet.</p></div>';
     return h;
   }
 
@@ -184,7 +184,7 @@
       var nx = r.ls.map(function (l) { return !l.hecho; }).indexOf(true); f.av.sig = r.boss ? null : nx >= 0 ? nx : (a.g ? null : r.ls.length);
     }
     a.t = Date.now(); try { C.guardar(c); } catch (e) {}
-    X.emit('aventura:mision', { cuaderno: c.id, boss: r.boss, gano: f.gano });
+    X.emit('aventura:mision', { materia: c.id, boss: r.boss, gano: f.gano });
   }
   function fin(f) {
     var a = f.av; if (!a) return {};

@@ -1,10 +1,10 @@
-/* Mi Luciérnaga · Etapa D4 · Tus cuadernos conectados con toda la app.  window.NW_D4
-   - Aprender: «Plan de hoy» con el cuaderno elegido (lo que te cuesta, la próxima lección, la misión).
-   - Misión de hoy: 3 actividades con los juegos de cuadernos. Una sola misión por día en toda la app:
+/* Mi Luciérnaga · Etapa D4 · Tus materias conectados con toda la app.  window.NW_D4
+   - Aprender: «Plan de hoy» con la materia elegida (lo que te cuesta, la próxima lección, la misión).
+   - Misión de hoy: 3 actividades con los juegos de materias. Una sola misión por día en toda la app:
      ◆ 15 y ♥ 3 (con cuenta), igual que la de Alemán A1; si ya cobraste la de A1, esta no vuelve a pagar (y al revés).
-   - Consejos de Chispa (tocándola), Mi progreso con selector A1 / cuaderno, «Lo que hiciste hoy» en Mi luciérnaga,
-     columna derecha de la PC, avisos, logros nuevos, desafío de regalo con cuaderno, láminas y números en el perfil.
-   - Lo de estudiar con cuadernos ya cuenta como estudio para el resto de la app: regalo del día, minutos (♥ cada 10 min,
+   - Consejos de Chispa (tocándola), Mi progreso con selector A1 / materia, «Lo que hiciste hoy» en Mi luciérnaga,
+     columna derecha de la PC, avisos, logros nuevos, desafío de regalo con materia, láminas y números en el perfil.
+   - Lo de estudiar con materias ya cuenta como estudio para el resto de la app: regalo del día, minutos (♥ cada 10 min,
      misión de las Arenas) y racha.
    Datos: a1:nw:d4 (viaja en saves, chiquito). Firestore: sin reglas nuevas (las láminas van en el resumen para amigos, pub). */
 (function () {
@@ -67,7 +67,7 @@
   }
   var kt = 0; function kick() { if (kt) return; kt = setTimeout(function () { kt = 0; firma = ''; pintar(); }, 60); }
 
-  /* ---------------- cuadernos: números ---------------- */
+  /* ---------------- materias: números ---------------- */
   function temasDe(c) { return (c && c.temas || []).filter(function (t) { return R.todas(c, t.id).length; }); }
   function domTema(c, t) { var L = R.todas(c, t.id), n = 0; L.forEach(function (k) { if (R.estadoK(c, k.id) === 'dominada') n++; }); return { d: n, n: L.length }; }
   function visto(c, t) { var m = 0; R.todas(c, t.id).forEach(function (k) { var x = c.prog && c.prog.k && c.prog.k[k.id]; if (x && x.t > m) m = x.t; }); return m; }
@@ -93,7 +93,7 @@
   var ACT = {
     est: ['Estudia tus tarjetas', 'Con lo que hace rato no ves', 'est'],
     par: ['Una Cadena de parejas', 'Une cada concepto con lo suyo', 'par'],
-    pre: ['Una ronda de Preguntas', 'Las de tu cuaderno y otras armadas con tus tarjetas', 'pre'],
+    pre: ['Una ronda de Preguntas', 'Las de tu materia y otras armadas con tus tarjetas', 'pre'],
     car: ['Cartas misteriosas', 'Encuentra los pares', 'car'],
     llu: ['Lluvia de cartas', 'Atrapa la respuesta antes de que caiga', 'llu'],
     due: ['Duelo de preguntas', 'Contra Chispa, a tu ritmo', 'due'],
@@ -124,9 +124,9 @@
     if (cobrada(s)) { s.mis.a1 = 1; return 0; }   /* ya se cobró hoy con Alemán A1: no paga dos veces */
     s.mis.paid = 1;
     var o = rj('a1:v82:daily', null); if (!o || o.date !== dk() || !o.got) o = { date: dk(), got: {} }; o.got.daily = 1; wj('a1:v82:daily', o);
-    try { window.walletAdd && walletAdd(15, 'Misión de hoy con tu cuaderno'); } catch (e) {}
+    try { window.walletAdd && walletAdd(15, 'Misión de hoy con tu materia'); } catch (e) {}
     if (cuenta()) { try { NWACC.hadd(3); } catch (e) {} }
-    emit('mision:fin', { cuaderno: c && c.id, pts: 15 });
+    emit('mision:fin', { materia: c && c.id, pts: 15 });
     return 15;
   }
   function cambiarAct(cid, k) {
@@ -183,7 +183,7 @@
     var c = cuadEnUso(); if (!c) return;
     var s = S(), w = s.wk[dn()] = s.wk[dn()] || {}; w[c.id] = (w[c.id] || 0) + 1; save(s);
   }
-  /* «te espera»: como mucho uno por día, solo si estudiaste ese cuaderno en la última semana */
+  /* «te espera»: como mucho uno por día, solo si estudiaste esa materia en la última semana */
   function teEspera() {
     var s = S(); if (s.av.esp === dk()) return;
     var c = act(); if (!c) return;
@@ -197,7 +197,7 @@
     aviso({ s: 'esp', tn: best.t.n, cn: c.n, d: best.dias, n: porRepasar });
   }
 
-  /* ¿se está estudiando con un cuaderno ahora? (para el «modo foco»: minutos, ♥ cada 10 min, misión de las Arenas) */
+  /* ¿se está estudiando con una materia ahora? (para el «modo foco»: minutos, ♥ cada 10 min, misión de las Arenas) */
   function enEstudio() {
     try {
       if (D.getElementById('nwj-ov') && window.NW_CJUEGOS) { var j = NW_CJUEGOS.estado() || {}; if (j.v && ['rit', 'aviso', 'carga', 'menu'].indexOf(j.v) < 0 && !j.fin) return true; }
@@ -220,6 +220,7 @@
   function repasar(cid, ids) { if (!ids || !ids.length) return jugar('est', cid); jugar('est', cid, { solo: ids }); }
   function irLeccion(lid) {
     cerrar();
+    if (window.NW_CAMINO) { NW_CAMINO.leccion(lid); return; }
     var b = D.querySelector('#nwc-path [data-nwc="lec"][data-l="' + lid + '"]');
     if (b) { b.click(); return; }
     try { v34Go('aprender'); } catch (e) {}
@@ -298,7 +299,21 @@
   }
 
   /* ---------------- Aprender: Plan de hoy ---------------- */
+  /* 10/12 (orden nuevo, paso 2): «Hoy» en una sola tarjeta, con lo que toca en el camino */
+  function planH2(c) {
+    var s = S(), cu = R.cuesta(c, 8), m = misDe(s, c), n = hechas(m), sg = NW_CAMINO.siguiente(c), t, sub, go, k = 'cam';
+    if (sg.k === 'lec') { t = 'Lección ' + NW_CAMINO.numLec(c, sg.l) + ' · ' + sg.l.n; sub = 'Unidad ' + (sg.ui + 1) + ' · ' + sg.u.t.n + ' · unos 10 minutos'; go = 'Seguir'; }
+    else if (sg.k === 'des') { t = 'Desafío de la unidad ' + (sg.ui + 1); sub = sg.u.t.n + ' · 12 preguntas'; go = 'Empezar el desafío'; }
+    else if (sg.k === 'fin') { t = 'Examen final'; sub = 'Toda la materia · 20 preguntas'; go = 'Empezar el examen'; }
+    else { t = '¡Terminaste la materia!'; sub = 'Repasa lo que te cuesta o juega para no olvidar.'; go = cu.length ? 'Repasar ' + cu.length + (cu.length === 1 ? ' tarjeta' : ' tarjetas') : 'Ir a Juegos'; k = cu.length ? 'rep' : 'jue'; }
+    var ad = [];
+    if (cu.length && k !== 'rep') ad.push('<button type="button" class="nwd4-lk" data-nwd4="plan" data-k="rep" data-c="' + c.id + '">' + cu.length + (cu.length === 1 ? ' tarjeta' : ' tarjetas') + ' para repasar</button>');
+    ad.push('<button type="button" class="nwd4-lk" data-nwd4="plan" data-k="mis" data-c="' + c.id + '">misión del día ' + n + ' de 3</button>');
+    return '<div class="nwd4-hoy1"><button type="button" class="nwd4-pff" data-nwd4="con" data-c="' + c.id + '" aria-label="Consejos de ' + esc(nm()) + '">' + ff(70, sg.k === 'listo' ? 'cheer' : 'joy') + '</button><div><b class="nwd4-ey">HOY</b><b class="nwd4-ht">' + esc(t) + '</b><small>' + esc(sub) + '</small></div></div>' +
+      '<button type="button" class="nwd4-go is-wide" data-nwd4="plan" data-k="' + k + '" data-c="' + c.id + '">' + esc(go) + '</button><p class="nwd4-adem">Además: ' + ad.join(' · ') + '</p>';
+  }
   function planH(c) {
+    if (window.NW_CAMINO) return planH2(c);
     var s = S(), cu = R.cuesta(c, 8), l = proxLeccion(c), m = misDe(s, c), n = hechas(m), cob = cobrada(s), st = [];
     if (cu.length) st.push({ k: 'rep', b: 'Repasar lo que te cuesta', s: cu.length + (cu.length === 1 ? ' tarjeta' : ' tarjetas') + ' · unos minutos', go: 'Repasar ' + cu.length + (cu.length === 1 ? ' tarjeta' : ' tarjetas') });
     if (l) { var ti = 0; (c.temas || []).forEach(function (t, i) { if (t.id === l.tema) ti = i; }); st.push({ k: 'lec', id: l.id, b: 'Lección · ' + l.n, s: 'Sigues donde quedaste', go: 'Seguir con ' + l.n }); }
@@ -322,7 +337,7 @@
     if (!C.list().length) return '';
     var s = S(), dh = domHoy(s); if (dh.ch) wj(K, s);
     var mins = minHoy(s), r = s.day.r || 0;
-    return '<h2 class="nwp-h nwd4-h">Lo que hiciste hoy con tus cuadernos</h2><div class="nwd4-pap nwd4-g3">' +
+    return '<h2 class="nwp-h nwd4-h">Lo que hiciste hoy con tus materias</h2><div class="nwd4-pap nwd4-g3">' +
       [[mins + ' min', 'estudiando', ''], ['+' + dh.n, dh.n === 1 ? 'tarjeta dominada' : 'tarjetas dominadas', 'hoja'], [r, r === 1 ? 'ronda' : 'rondas', 'cielo']].map(function (x) { return '<div class="nwd4-num' + (x[2] ? ' t-' + x[2] : '') + '"><b>' + x[0] + '</b><small>' + x[1] + '</small></div>'; }).join('') + '</div>';
   }
 
@@ -350,10 +365,10 @@
     var d0 = new Date(); d0.setHours(12, 0, 0, 0); var wd = (d0.getDay() + 6) % 7; d0.setDate(d0.getDate() - wd);
     var cols = [], tot = 0, mx = 1;
     for (var i = 0; i < 7; i++) { var d = new Date(d0); d.setDate(d0.getDate() + i); var v = (s.wk[dn(d)] || {})[c.id] || 0; tot += v; mx = Math.max(mx, v); cols.push({ l: 'LMMJVSD'[i], v: v, hoy: i === wd }); }
-    h += '<section class="nwd4-pap"><b class="nwd4-ct">Esta semana · ' + tot + ' min</b><div class="nwd4-wk">' + cols.map(function (x) { return '<div' + (x.hoy ? ' class="is-hoy"' : '') + '><span><i style="height:' + (x.v ? Math.max(8, Math.round(x.v / mx * 100)) : 0) + '%"></i></span><small>' + x.l + '</small></div>'; }).join('') + '</div><small class="nwd4-sm">Cuenta el tiempo jugando con este cuaderno.</small></section>';
+    h += '<section class="nwd4-pap"><b class="nwd4-ct">Esta semana · ' + tot + ' min</b><div class="nwd4-wk">' + cols.map(function (x) { return '<div' + (x.hoy ? ' class="is-hoy"' : '') + '><span><i style="height:' + (x.v ? Math.max(8, Math.round(x.v / mx * 100)) : 0) + '%"></i></span><small>' + x.l + '</small></div>'; }).join('') + '</div><small class="nwd4-sm">Cuenta el tiempo jugando con esta materia.</small></section>';
     var du = c.prog && c.prog.du, av = c.prog && c.prog.av, nt = temasDe(c).length, lam = (c.prog && c.prog.lam) || [], dec = (s.c.decBy || {})[c.id] || 0;
     var G = [[du && du.rec && du.rec.yo != null ? du.rec.yo + ' a ' + du.rec.el : '—', 'récord en el Duelo de preguntas'], [(av && av.h ? Object.keys(av.h).length : 0) + ' de ' + Math.min(6, nt), 'lugares en Aventuras' + (av && av.g ? ' · guardián vencido' : '')], [lam.length + ' de 12', 'láminas del álbum'], [dec, 'explicaciones en voz alta']];
-    h += '<section class="nwd4-pap"><b class="nwd4-ct">Tus juegos con este cuaderno</b><div class="nwd4-g2">' + G.map(function (x) { return '<div class="nwd4-num"><b>' + esc(x[0]) + '</b><small>' + esc(x[1]) + '</small></div>'; }).join('') + '</div><button type="button" class="nwd4-gh is-wide" data-nwd4="rit" data-c="' + c.id + '">Ver tu ritmo</button></section>';
+    h += '<section class="nwd4-pap"><b class="nwd4-ct">Tus juegos con esta materia</b><div class="nwd4-g2">' + G.map(function (x) { return '<div class="nwd4-num"><b>' + esc(x[0]) + '</b><small>' + esc(x[1]) + '</small></div>'; }).join('') + '</div><button type="button" class="nwd4-gh is-wide" data-nwd4="rit" data-c="' + c.id + '">Ver tu ritmo</button></section>';
     return h;
   }
 
@@ -362,7 +377,7 @@
     var s = S(), m = misDe(s, c), n = hechas(m), cu = R.cuesta(c, 8), rs = R.resumen(c), st = C.stats(c), l = proxLeccion(c), lam = (c.prog && c.prog.lam) || [], rit = R.estado(c.id).lv;
     /* 10/12 (orden nuevo): «Para hoy» ya está en el plan de la izquierda; aquí no se repite */
     var h = '';
-    h += '<section class="nwd4-pap nwd4-rp"><b class="nwd4-ct">Tu cuaderno</b><div class="nwd4-big"><strong>' + rs.dominadas + '</strong><span>de ' + rs.total + ' tarjetas dominadas</span></div>' + bar(rs.total ? rs.dominadas / rs.total * 100 : 0, 'hoja') +
+    h += '<section class="nwd4-pap nwd4-rp"><b class="nwd4-ct">Tu materia</b><div class="nwd4-big"><strong>' + rs.dominadas + '</strong><span>de ' + rs.total + ' tarjetas dominadas</span></div>' + bar(rs.total ? rs.dominadas / rs.total * 100 : 0, 'hoja') +
       '<small class="nwd4-sm">' + st.hechas + ' de ' + st.lec + ' lecciones · ritmo ' + rit + ' de 5</small>' + (l ? '<button type="button" class="nwd4-go" data-nwd4="plan" data-k="lec" data-l="' + esc(l.id) + '" data-c="' + c.id + '">Seguir con ' + esc(l.n) + '</button>' : '') + '</section>';
     if (lam.length) h += '<section class="nwd4-pap nwd4-rp"><b class="nwd4-ct">Láminas · ' + lam.length + ' de 12</b><div class="nwd4-lams" data-l="' + esc(lam.slice(-3).join(',')) + '"></div></section>';
     return h;
@@ -405,7 +420,7 @@
       var s = S(), o = resumenTodos(), sel = (s.lm || o.lam.slice(-6)).filter(function (id) { return o.lam.indexOf(id) >= 0; }).slice(0, 6);
       h += '<h3 class="nw-h2">Mis láminas</h3><div class="nwd4-pap nwd4-prof">' + (o.lam.length ? '<p class="nwd4-p">Elige hasta 6 para mostrar. Tus amigos las ven en tu perfil.</p><div class="nwd4-lams is-g3" data-l="' + esc(sel.join(',')) + '" data-sil="' + (6 - sel.length) + '"></div>' : '<p class="nwd4-p">Todavía no ganaste láminas: salen al terminar un Rompecabezas del tema o al vencer al guardián de las Aventuras.</p>') +
         '<div class="nwd4-flex"><small class="nwd4-sm">' + o.lam.length + ' de 12 ganadas · ' + sel.length + ' a la vista</small>' + (o.lam.length ? '<button type="button" class="nwd4-gh is-sm" data-nwd4="lam">Elegir</button>' : '') + '</div></div>';
-      h += '<h3 class="nw-h2">Qué ven tus amigos de tus apuntes</h3><div class="nwd4-pap nwd4-prof">' + [['l', 'Mis láminas', 'Las que elegiste arriba'], ['n', 'Qué estudio', 'El nombre del cuaderno elegido. Si está apagado, ven «sus apuntes».'], ['e', 'Cuánto estudio', 'Tarjetas dominadas, temas terminados y guardianes. Nunca tus errores.']].map(function (x) {
+      h += '<h3 class="nw-h2">Qué ven tus amigos de tus apuntes</h3><div class="nwd4-pap nwd4-prof">' + [['l', 'Mis láminas', 'Las que elegiste arriba'], ['n', 'Qué estudio', 'El nombre de la materia elegida. Si está apagado, ven «sus apuntes».'], ['e', 'Cuánto estudio', 'Tarjetas dominadas, temas terminados y guardianes. Nunca tus errores.']].map(function (x) {
         var on = !!s.sh[x[0]];
         return '<div class="nwd4-sw"><div class="nwd4-tx"><b>' + x[1] + '</b><small>' + x[2] + '</small></div><button type="button" role="switch" aria-checked="' + on + '" aria-label="' + x[1] + '" class="nwd4-tg' + (on ? ' is-on' : '') + '" data-nwd4="sh" data-k="' + x[0] + '"><i></i></button></div>';
       }).join('') + '</div><p class="am-calm">Nunca se comparte lo que te cuesta ni el contenido de tus apuntes.</p>';
@@ -432,16 +447,16 @@
   function logros() {
     var M = window.NW_PREM_M; if (!M || M.__d4) return; M.__d4 = 1;
     M.push(
-      { id: 'cap', sec: 'Con tus cuadernos', secs: 'Suman todos tus cuadernos juntos.', n: 'Tus apuntes', d: 'Tarjetas dominadas en tus cuadernos', g: [10, 50, 200], r: [{ p: 15 }, { p: 40 }, { p: 100 }], v: function () { return resumenTodos().d; }, ic: I.est },
+      { id: 'cap', sec: 'Con tus materias', secs: 'Suman todos tus materias juntos.', n: 'Tus apuntes', d: 'Tarjetas dominadas en tus materias', g: [10, 50, 200], r: [{ p: 15 }, { p: 40 }, { p: 100 }], v: function () { return resumenTodos().d; }, ic: I.est },
       { id: 'lam', n: 'Álbum de láminas', d: 'Láminas ganadas', g: [1, 6, 12], r: [{ p: 15 }, { p: 40 }, { p: 100 }], v: function () { return resumenTodos().lam.length; }, ic: I.lam },
       { id: 'gua', n: 'Aventurera/o', d: 'Guardianes vencidos en Aventuras', g: [1, 3, 5], r: [{ p: 15 }, { p: 40 }, { p: 100 }], v: function () { return resumenTodos().g; }, ic: I.ave },
       { id: 'voz', n: 'Lo digo en voz alta', d: 'Explicaciones aprobadas', g: [5, 25, 100], r: [{ p: 15 }, { p: 40 }, { p: 100 }], v: function () { return S().c.dec || 0; }, ic: I.dec }
     );
-    /* «Buena puntería» también cuenta lo que aciertas con tus cuadernos */
+    /* «Buena puntería» también cuenta lo que aciertas con tus materias */
     M.forEach(function (m) { if (m.id === 'pun' && !m.__d4) { var v0 = m.v; m.v = function () { var a = 0; try { a = +v0() || 0; } catch (e) {} return a + (S().c.ok || 0); }; m.__d4 = 1; } });
   }
 
-  /* ---------------- desafío de regalo con cuaderno («Gracias a ti») ---------------- */
+  /* ---------------- desafío de regalo con materia («Gracias a ti») ---------------- */
   var GV = {
     pick: function () {
       var c = act(); if (!c) return null;
@@ -482,7 +497,7 @@
       if (pl.parentNode !== head || head.lastElementChild !== pl) head.appendChild(pl);
       if (pl.dataset.h !== h) { pl.innerHTML = h; pl.dataset.h = h; }
     } else if (pl) pl.remove();
-    /* 2 · PC: columna derecha con el cuaderno */
+    /* 2 · PC: columna derecha con la materia */
     var rt = D.getElementById('v34-right'), rc = D.getElementById('nwd4-right');
     H.classList.toggle('nwd4-pc', !!(on && rt));
     if (on && rt) {
@@ -504,7 +519,7 @@
         if (hz.dataset.h !== hh) { hz.innerHTML = hh; hz.dataset.h = hh; }
       } else if (HZ) { HZ.remove(); HZ.innerHTML = ''; HZ.dataset.h = ''; }
     } else if (hz) hz.remove();
-    /* 4 · Mi progreso: selector y vista del cuaderno */
+    /* 4 · Mi progreso: selector y vista de la materia */
     var pg = D.getElementById('progreso');
     if (pg && !pg.hidden) {
       var sel = progSel(), ps = D.getElementById('nwd4-psel'), h1 = pg.querySelector(':scope > h1');
@@ -543,6 +558,8 @@
         var k = b.getAttribute('data-k');
         if (k === 'rep') { var c3 = C.get(cid); if (c3) repasar(cid, R.cuesta(c3, 8).map(function (x) { return x.id; })); }
         else if (k === 'lec') irLeccion(b.getAttribute('data-l'));
+        else if (k === 'cam') { try { NW_CAMINO.seguir(); } catch (x) {} }
+        else if (k === 'jue') { try { v34Go('juegos'); } catch (x) {} }
         else abrir('mis', { cid: cid });
         return;
       case 'psel': PSEL = cid; firma = ''; var pv = D.getElementById('nwd4-prog'); if (pv) pv.dataset.h = ''; pintar(); return;
@@ -563,7 +580,7 @@
   /* cierra la ventana de la cuenta (Avisos, perfil) si está abierta */
   function cerrarCuenta() { try { var q = D.querySelector('[data-nw-ov] [data-nw-close]'); var ov = q && q.closest('[data-nw-ov]'); if (ov && ov.id !== 'nwd4-ov') q.click(); } catch (e) {} }
   var pubT = 0; function publicar() { clearTimeout(pubT); pubT = setTimeout(function () { try { if (cuenta() && NWACC.publish) NWACC.publish(); } catch (e) {} }, 2500); }
-  /* la tarjeta de la misión de Mi luciérnaga abre la de tu cuaderno cuando hay uno elegido */
+  /* la tarjeta de la misión de Mi luciérnaga abre la de tu materia cuando hay uno elegido */
   D.addEventListener('click', function (e) {
     var b = e.target.closest && e.target.closest('.nw-mis2[data-nwd4m]'); if (!b) return;
     e.preventDefault(); e.stopImmediatePropagation(); abrir('mis', { cid: b.getAttribute('data-nwd4m') });
