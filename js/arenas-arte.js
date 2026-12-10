@@ -176,5 +176,55 @@
     return out;
   }
 
-  window.NW_ARENA_ART = { partes: partes, PX: PX, ESC: ESC };
+  /* Arte nuevo de las Arenas (luchadora con esqueleto): el look de cada luciérnaga en piezas sueltas.
+     - ropa: la prenda tal como la guarda la app ([defs, torso, detalles, capucha, cuello, encima])
+     - wing: el ala izquierda (comprada o común) en el dibujo de 120 de la app, con su raíz
+     - acc: el accesorio de frente, en el dibujo de 120 (centro de la cabeza en 60,41)
+     Nada cambia en la app ni en lo que se guarda: se lee lo que la persona ya tiene puesto. */
+  var LOOKC = {};
+  function look(av) {
+    av = String(av || ''); if (LOOKC[av]) return LOOKC[av];
+    var a = av.split('|'), rw = (a[4] || '').split('~'), rid = rw[0] || '', wc = (rw[1] || '').split('^')[0], out = { acc0: a[0] || '' }, h = host();
+    /* el ala viaja como código de 2 letras (lu = luna, fe = fénix…), igual que en el resto de la app */
+    var WC = window.WGC || { rocio: 'rc', brisa: 'br', vitral: 'vi', luna: 'lu', ocaso: 'oc', espiritu: 'es', aurora: 'au', cristal: 'cr', sol: 'so', dragon: 'dr', palabras: 'pa', fenix: 'fe', eclipse: 'ec', fragmento: 'fg', constelacion: 'co' }, wid = '';
+    for (var wk in WC) if (WC[wk] === wc.slice(0, 2)) wid = wk;
+    if (!wid && window.NW_WINGS && NW_WINGS.W && NW_WINGS.W[wc]) wid = wc;
+    try {
+      var A = window.NWART3, sid = rid;
+      if (!sid || sid === 'alemania' || !(A && A.shirt && A.shirt[sid])) sid = window.NW_ROPA_DEF || 'atardecer';
+      if (A && A.shirt && A.shirt[sid]) { out.ropa = A.shirt[sid].slice(); out.rid = sid; }
+      if (wid && window.NW_WINGS && NW_WINGS.W && NW_WINGS.W[wid]) { var sd = NW_WINGS.sides(wid, 240, { lod: 2 }); if (sd && sd.l) out.wing = { svg: sd.l, root: [46, 63], buy: 1, id: wid }; }
+      h.innerHTML = NW_SOCIAL.avatar(PX, a[0] || '', a[1] || '', 'determined', a[2] || '', '', a[4] || '');
+      var avEl = h.querySelector('.v77-av'), fig = avEl && avEl.querySelector('.v65-fig');
+      if (fig) {
+        var fr = fig.getBoundingClientRect(), C = { x: fr.left + fr.width / 2, y: fr.top + fr.height / 2 }, F = fr.width;
+        /* alas comunes: el ala izquierda del dibujo de siempre */
+        if (!out.wing) {
+          var ffp = avEl.querySelector('svg.ffp'), gl = ffp && ffp.querySelector('g.ffp-w.l');
+          if (gl && getComputedStyle(gl).display !== 'none') {
+            gl.setAttribute('data-nwk', '1'); var c = copia(ffp), g2 = c.querySelector('[data-nwk]');
+            if (g2) {
+              g2.removeAttribute('data-nwk'); var tmp = D.createElementNS(NS, 'svg'), w = D.createElementNS(NS, 'g');
+              w.setAttribute('stroke', '#1F2D1E'); w.setAttribute('stroke-width', '2.4'); w.setAttribute('stroke-linejoin', 'round'); w.setAttribute('stroke-linecap', 'round');
+              var dfs = c.querySelector('defs'); if (dfs) tmp.appendChild(dfs.cloneNode(true));
+              w.appendChild(g2); tmp.appendChild(w); conDefs(tmp);
+              out.wing = { svg: [].map.call(tmp.childNodes, function (n) { return new XMLSerializer().serializeToString(n); }).join(''), root: [50, 64], buy: 0 };
+            }
+          }
+        }
+        /* accesorio de frente (los anteojos no: en tres cuartos quedarían corridos de los ojos) */
+        var pr = avEl.querySelector('svg.v65-prop');
+        if (pr && !/^(glass|sun)$/.test(out.acc0) && getComputedStyle(pr).display !== 'none') {
+          var R = rel(pr, C), k = 120 / F, cj = caja(pr, { x: 0, y: 0, w: R.w, h: R.h }), s = D.createElementNS(NS, 'svg');
+          s.appendChild(cj); conDefs(s);
+          var inner = [].map.call(s.childNodes, function (n) { return new XMLSerializer().serializeToString(n); }).join('');
+          out.acc = { svg: inner, bb: [R.x * k + 60, R.y * k + 60, R.w * k, R.h * k], px: [R.w, R.h] };
+        }
+      }
+    } catch (e) { out.err = String(e && e.message || e); }
+    h.innerHTML = '';
+    LOOKC[av] = out; return out;
+  }
+
+  window.NW_ARENA_ART = { partes: partes, look: look, PX: PX, ESC: ESC };
 })();
