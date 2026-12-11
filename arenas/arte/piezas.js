@@ -363,6 +363,152 @@ function iconSvg(part, size, rot, sil) {
     (sil ? `<defs><filter id="sil"><feFlood flood-color="#07110C"/><feComposite operator="in" in2="SourceAlpha"/></filter></defs><g filter="url(#sil)">${body}</g>` : body) + `</svg>`;
 }
 
-window.NWPZ = { INK, shade, pHead, pFace, pAntenna, pTorso, pAbdomen, pUpperArm, pForearm, pThigh, pShin, pWing, pAcc,
+/* ---------- LAS OTRAS 8 ARMAS (empuñadura en 0,0; hoja o cabeza hacia arriba) ---------- */
+const BRONCE = ['#F2CF7A', '#C9902E', '#7A5216'];
+function bronceDef(id) { return `<linearGradient id="${id}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${BRONCE[0]}"/><stop offset=".5" stop-color="${BRONCE[1]}"/><stop offset="1" stop-color="${BRONCE[2]}"/></linearGradient>`;}
+function wrap(y0, y1, col) { let s = ''; for (let y = y0; y < y1; y += 6) s += `<path d="M-5.5 ${y + 4}L5.5 ${y}" stroke="${col}" stroke-width="2.2"/>`; return s; }
+
+/* Ramita · bastón (Poco común): rama pulida con nudos, hojitas vivas y cinta de seda */
+function pRamita(simple) {
+  const g = uid('rm'), lf = uid('rl');
+  return { vb: [-34, -150, 70, 226], svg: `
+<defs><linearGradient id="${g}" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#5E3A1E"/><stop offset=".45" stop-color="#B98A5A"/><stop offset="1" stop-color="#6E4626"/></linearGradient>
+<linearGradient id="${lf}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#9BE36A"/><stop offset="1" stop-color="#3E8A2E"/></linearGradient></defs>
+<path d="M-4 66C-6 30 -7 -20 -5 -60C-4 -96 -1 -118 2 -134L8 -132C7 -112 6 -92 6 -60C7 -20 6 30 5 66Q0 70 -4 66Z" fill="url(#${g})" stroke="${INK}" stroke-width="3.6" stroke-linejoin="round"/>
+${simple ? '' : `<path d="M-1 60C-2 20 -3 -30 -1 -70C0 -100 2 -118 4 -128" stroke="#E8C79A" stroke-width="1.8" fill="none" opacity=".75"/>
+<ellipse cx="-4" cy="-30" rx="5" ry="3" fill="#5E3A1E" stroke="${INK}" stroke-width="2"/><ellipse cx="5" cy="24" rx="4" ry="2.6" fill="#5E3A1E" stroke="${INK}" stroke-width="2"/>`}
+<path d="M3 -120C14 -132 28 -130 30 -120C20 -116 10 -116 3 -120Z" fill="url(#${lf})" stroke="${INK}" stroke-width="3" stroke-linejoin="round"/>
+<path d="M2 -104C-10 -118 -26 -116 -28 -106C-18 -100 -8 -100 2 -104Z" fill="url(#${lf})" stroke="${INK}" stroke-width="3" stroke-linejoin="round"/>
+<path d="M4 -132C2 -146 8 -152 14 -148C14 -140 10 -134 4 -132Z" fill="url(#${lf})" stroke="${INK}" stroke-width="2.6" stroke-linejoin="round"/>
+<rect x="-7" y="-12" width="14" height="26" rx="3" fill="#F4E3C8" stroke="${INK}" stroke-width="3"/>
+${simple ? '' : `${wrap(-10, 12, '#C9A06A')}<path d="M6 10q10 6 6 18q-4 -8 -8 -10Z" fill="#F4E3C8" stroke="${INK}" stroke-width="2.2"/>`}` };
+}
+
+/* Pluma · estoque (Poco común): pluma rígida como hoja fina, guarda de cáscara de semilla */
+function pPluma(simple) {
+  const v = uid('pv'), q = uid('pq');
+  let barbs = ''; if (!simple) for (let i = 0; i < 9; i++) { const y = -30 - i * 11; barbs += `<path d="M1 ${y}L-9 ${y + 6}M2 ${y}L12 ${y + 5}" stroke="#9FB8D0" stroke-width="1.4" opacity=".8"/>`; }
+  return { vb: [-26, -142, 52, 182], svg: `
+<defs><linearGradient id="${v}" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#C9DDF2"/><stop offset=".5" stop-color="#FFFFFF"/><stop offset="1" stop-color="#B9D2EC"/></linearGradient>
+<linearGradient id="${q}" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#8A5A2E"/><stop offset=".5" stop-color="#D9A86A"/><stop offset="1" stop-color="#7A4A22"/></linearGradient></defs>
+<path d="M0 -18C-12 -40 -14 -80 -8 -110C-4 -126 2 -136 6 -138C12 -128 15 -110 13 -84C11 -56 8 -34 2 -18Z" fill="url(#${v})" stroke="${INK}" stroke-width="3.4" stroke-linejoin="round"/>
+${barbs}
+<path d="M1 -14C1 -50 3 -100 6 -136" stroke="#7A8EA8" stroke-width="2.2" fill="none"/>
+${simple ? '' : `<path d="M-8 -90q-6 4 -10 2M10 -70q6 3 9 1" stroke="${INK}" stroke-width="2" fill="none" stroke-linecap="round"/><path d="M7 -128l2 -4 2 4-4 2Z" fill="#fff"/>`}
+<path d="M-12 -12C-10 -20 10 -20 12 -12C10 -6 -10 -6 -12 -12Z" fill="url(#${q})" stroke="${INK}" stroke-width="3" stroke-linejoin="round"/>
+<rect x="-4.5" y="-8" width="9" height="24" rx="3.5" fill="#3E5A7A" stroke="${INK}" stroke-width="3"/>
+${simple ? '' : wrap(-6, 12, '#9FC2E6')}
+<circle cx="0" cy="20" r="5.5" fill="url(#${q})" stroke="${INK}" stroke-width="2.6"/>` };
+}
+
+/* Pétalo escudo (Especial): pétalo grueso con nervaduras, borde de bronce y gota de rocío */
+function pPetalo(simple) {
+  const p = uid('pp'), b = uid('pb'), d = uid('pd'), c = uid('pc');
+  const sh = 'M0 -74C26 -72 40 -46 38 -16C36 10 18 26 0 30C-18 26 -36 10 -38 -16C-40 -46 -26 -72 0 -74Z';
+  return { vb: [-48, -84, 96, 124], svg: `
+<defs><radialGradient id="${p}" cx=".4" cy=".3" r=".9"><stop offset="0" stop-color="#FFE0EC"/><stop offset=".5" stop-color="#FF9AC0"/><stop offset="1" stop-color="#C2457A"/></radialGradient>${bronceDef(b)}
+<radialGradient id="${d}" cx=".35" cy=".3" r=".8"><stop offset="0" stop-color="#FFFFFF"/><stop offset=".5" stop-color="#BFF0FF"/><stop offset="1" stop-color="#4FB6CC"/></radialGradient><clipPath id="${c}"><path d="${sh}"/></clipPath></defs>
+<path d="${sh}" fill="url(#${p})"/>
+<g clip-path="url(#${c})" fill="none" stroke-linecap="round">
+ <path d="M0 -70V26M0 -40Q-16 -46 -28 -60M0 -40Q16 -46 28 -60M0 -10Q-20 -16 -34 -28M0 -10Q20 -16 34 -28M0 14Q-14 8 -26 2M0 14Q14 8 26 2" stroke="#C2457A" stroke-width="2" opacity=".55"/>
+ ${simple ? '' : `<path d="M-30 -50C-36 -30 -34 -6 -24 12" stroke="rgba(196,232,255,.6)" stroke-width="6"/>`}
+</g>
+<path d="${sh}" fill="none" stroke="url(#${b})" stroke-width="7"/>
+<path d="${sh}" fill="none" stroke="${INK}" stroke-width="3.4"/>
+<path d="M0 -36C8 -26 10 -18 0 -10C-10 -18 -8 -26 0 -36Z" fill="url(#${d})" stroke="${INK}" stroke-width="2.6"/>
+<circle cx="-3" cy="-24" r="2.4" fill="#fff"/>
+${simple ? '' : `<circle cx="0" cy="-74" r="4" fill="url(#${b})" stroke="${INK}" stroke-width="2"/><circle cx="36" cy="-16" r="3.4" fill="url(#${b})" stroke="${INK}" stroke-width="1.8"/><circle cx="-36" cy="-16" r="3.4" fill="url(#${b})" stroke="${INK}" stroke-width="1.8"/>`}` };
+}
+
+/* Gota de rocío · honda (Especial): gota que refleja la luna, sostenida por seda de araña */
+function pGota(simple, sinGota) {
+  const d = uid('gd'), h = uid('gh');
+  return { vb: [-30, -100, 60, 124], svg: `
+<defs><radialGradient id="${d}" cx=".35" cy=".3" r=".85"><stop offset="0" stop-color="#FFFFFF"/><stop offset=".35" stop-color="#C9F2FF"/><stop offset=".8" stop-color="#5FB8E6"/><stop offset="1" stop-color="#2E6EA0"/></radialGradient>
+<linearGradient id="${h}" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#5E3A1E"/><stop offset=".5" stop-color="#A9784A"/><stop offset="1" stop-color="#5E3A1E"/></linearGradient></defs>
+<path d="M-4 -8C-14 -30 -16 -46 -10 -56M4 -8C14 -30 16 -46 10 -56" fill="none" stroke="#EAF6FF" stroke-width="2" opacity=".95"/>
+<path d="M-4 -8C-14 -30 -16 -46 -10 -56M4 -8C14 -30 16 -46 10 -56" fill="none" stroke="${INK}" stroke-width=".8" opacity=".5"/>
+${sinGota ? '' : `<path d="M0 -94C14 -78 20 -66 18 -56C16 -44 8 -38 0 -38C-8 -38 -16 -44 -18 -56C-20 -66 -14 -78 0 -94Z" fill="url(#${d})" stroke="${INK}" stroke-width="3.2" stroke-linejoin="round"/>
+${simple ? '' : `<path d="M6 -60a6 6 0 1 1 -4 -10a4.6 4.6 0 1 0 4 10Z" fill="#FFF6C8" opacity=".9"/><ellipse cx="-7" cy="-66" rx="4" ry="7" fill="#fff" opacity=".7" transform="rotate(20 -7 -66)"/>`}`}
+<rect x="-6" y="-12" width="12" height="28" rx="4" fill="url(#${h})" stroke="${INK}" stroke-width="3"/>
+${simple ? '' : wrap(-10, 12, '#EAD7B0')}
+<circle cx="0" cy="18" r="5" fill="#C9902E" stroke="${INK}" stroke-width="2.4"/>` };
+}
+
+/* Piedrita · martillo (Especial): canto rodado atado con fibra a un mango de tallo */
+function pPiedra(simple) {
+  const s = uid('ps'), h = uid('ph');
+  let dots = ''; if (!simple) [[-10, -78, 2.2], [8, -86, 1.6], [12, -70, 2], [-4, -66, 1.4], [-14, -88, 1.4]].forEach(([x, y, r]) => dots += `<circle cx="${x}" cy="${y}" r="${r}" fill="#6E7A80" opacity=".7"/>`);
+  return { vb: [-34, -106, 68, 132], svg: `
+<defs><radialGradient id="${s}" cx=".35" cy=".3" r=".85"><stop offset="0" stop-color="#E6ECEC"/><stop offset=".55" stop-color="#A2B0B4"/><stop offset="1" stop-color="#5E6A70"/></radialGradient>
+<linearGradient id="${h}" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#3E6A22"/><stop offset=".5" stop-color="#8FB84E"/><stop offset="1" stop-color="#3E6A22"/></linearGradient></defs>
+<path d="M-5 20L-4 -62L5 -62L5 20Q0 24 -5 20Z" fill="url(#${h})" stroke="${INK}" stroke-width="3.2" stroke-linejoin="round"/>
+<path d="M-24 -74C-26 -92 -10 -100 6 -98C22 -96 30 -84 28 -70C26 -58 12 -52 -2 -52C-16 -52 -22 -62 -24 -74Z" fill="url(#${s})" stroke="${INK}" stroke-width="3.6" stroke-linejoin="round"/>
+${dots}
+<path d="M-12 -90C-4 -96 8 -96 14 -90" stroke="#fff" stroke-width="3" fill="none" opacity=".6" stroke-linecap="round"/>
+<path d="M-8 -54L8 -68M-8 -68L8 -54M-9 -60H9" stroke="#C9A06A" stroke-width="3" stroke-linecap="round"/>
+<path d="M-8 -54L8 -68M-8 -68L8 -54" stroke="${INK}" stroke-width="1" opacity=".6"/>
+${simple ? '' : wrap(-2, 16, '#2E4A18')}` };
+}
+
+/* Aguijón · lanza (Rara): aguijón de quitina dorada en un asta de junco, anillos de bronce */
+function pAguijon(simple) {
+  const q = uid('aq'), j = uid('aj'), b = uid('ab');
+  let seg = ''; if (!simple) for (let y = -80; y < 50; y += 26) seg += `<path d="M-4.5 ${y}H4.5" stroke="#7A8A4A" stroke-width="2"/>`;
+  return { vb: [-26, -178, 52, 240], svg: `
+<defs><linearGradient id="${q}" x1="0" y1="1" x2=".2" y2="0"><stop offset="0" stop-color="#8A4A0E"/><stop offset=".4" stop-color="#E89A2A"/><stop offset=".8" stop-color="#FFD86A"/><stop offset="1" stop-color="#FFF6D0"/></linearGradient>
+<linearGradient id="${j}" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#8A9A5A"/><stop offset=".5" stop-color="#DCE6A6"/><stop offset="1" stop-color="#7A8A4A"/></linearGradient>${bronceDef(b)}</defs>
+<rect x="-4.5" y="-108" width="9" height="164" rx="4" fill="url(#${j})" stroke="${INK}" stroke-width="3.2"/>
+${seg}
+<path d="M-10 -108C-10 -132 -4 -156 2 -172C8 -156 12 -132 10 -108Z" fill="url(#${q})" stroke="${INK}" stroke-width="3.4" stroke-linejoin="round"/>
+${simple ? '' : `<path d="M-6 -114C-6 -130 -2 -148 1 -160M5 -114C6 -130 4 -148 2 -160" stroke="#8A4A0E" stroke-width="1.6" fill="none" opacity=".6"/><path d="M4 -150C6 -138 7 -124 6 -114" stroke="#FFF6D0" stroke-width="2" fill="none"/><path d="M2 -168l2 -4 2 4-4 2Z" fill="#fff"/>`}
+<rect x="-9" y="-112" width="18" height="8" rx="3" fill="url(#${b})" stroke="${INK}" stroke-width="2.6"/>
+<rect x="-7" y="-14" width="14" height="6" rx="2.5" fill="url(#${b})" stroke="${INK}" stroke-width="2.4"/><rect x="-7" y="10" width="14" height="6" rx="2.5" fill="url(#${b})" stroke="${INK}" stroke-width="2.4"/>
+<path d="M0 56l-5 6h10Z" fill="url(#${b})" stroke="${INK}" stroke-width="2.2"/>` };
+}
+
+/* Bellota · maza (Rara): bellota con su capuchón como cabeza, mango de rama nudosa y clavos de bronce */
+function pBellota(simple) {
+  const n = uid('bn'), c = uid('bc'), h = uid('bh'), b = uid('bb'), k = uid('bk');
+  const cap = 'M-26 -78C-28 -96 -12 -104 0 -104C12 -104 28 -96 26 -78Q0 -70 -26 -78Z';
+  let esc = ''; if (!simple) for (let r = 0; r < 3; r++) for (let i = 0; i < 6; i++) { const x = -22 + i * 9 + (r % 2) * 4.5, y = -82 - r * 7; esc += `<path d="M${x} ${y}q4.5 -6 9 0" fill="none" stroke="#3E2410" stroke-width="1.8" opacity=".6"/>`; }
+  return { vb: [-36, -118, 72, 146], svg: `
+<defs><radialGradient id="${n}" cx=".35" cy=".3" r=".9"><stop offset="0" stop-color="#F2C98A"/><stop offset=".55" stop-color="#C9925A"/><stop offset="1" stop-color="#7A4A22"/></radialGradient>
+<linearGradient id="${c}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#A9744A"/><stop offset="1" stop-color="#5E3A1E"/></linearGradient>
+<linearGradient id="${h}" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#4E2E16"/><stop offset=".5" stop-color="#8A5A32"/><stop offset="1" stop-color="#4E2E16"/></linearGradient>${bronceDef(b)}<clipPath id="${k}"><path d="${cap}"/></clipPath></defs>
+<path d="M-6 22C-8 0 -4 -24 -6 -50L6 -50C5 -26 8 0 6 22Q0 26 -6 22Z" fill="url(#${h})" stroke="${INK}" stroke-width="3.2" stroke-linejoin="round"/>
+${simple ? '' : `<ellipse cx="-5" cy="2" rx="3.4" ry="2.4" fill="#3E2410" stroke="${INK}" stroke-width="1.6"/>`}
+<path d="M-22 -76C-24 -56 -12 -42 0 -38C12 -42 24 -56 22 -76Z" fill="url(#${n})" stroke="${INK}" stroke-width="3.6" stroke-linejoin="round"/>
+<path d="M-12 -68C-12 -56 -6 -46 0 -42" stroke="#FFF0D6" stroke-width="3" fill="none" opacity=".55" stroke-linecap="round"/>
+<path d="${cap}" fill="url(#${c})"/><g clip-path="url(#${k})">${esc}</g>
+<path d="${cap}" fill="none" stroke="${INK}" stroke-width="3.6" stroke-linejoin="round"/>
+<path d="M0 -104Q2 -114 8 -116" stroke="#5E3A1E" stroke-width="4" fill="none" stroke-linecap="round"/>
+<path d="M-26 -78L-34 -82L-27 -86ZM26 -78L34 -82L27 -86ZM-12 -101L-14 -110L-6 -104ZM12 -101L14 -110L6 -104Z" fill="url(#${b})" stroke="${INK}" stroke-width="2" stroke-linejoin="round"/>
+<rect x="-24" y="-80" width="48" height="5" rx="2.5" fill="url(#${b})" stroke="${INK}" stroke-width="2"/>
+<rect x="-7" y="-36" width="14" height="6" rx="2.5" fill="url(#${b})" stroke="${INK}" stroke-width="2.2"/>` };
+}
+
+/* Pinza de escarabajo · tenaza (Épica): quitina azul tornasol, dientes, guantelete y gema */
+function pPinza(simple) {
+  const q = uid('zq'), t = uid('zt'), b = uid('zb'), gm = uid('zg');
+  return { vb: [-34, -128, 74, 160], svg: `
+<defs><linearGradient id="${q}" x1="0" y1="1" x2=".3" y2="0"><stop offset="0" stop-color="#102E4A"/><stop offset=".45" stop-color="#2E6EB8"/><stop offset=".8" stop-color="#7FC4FF"/><stop offset="1" stop-color="#D6B8FF"/></linearGradient>
+<linearGradient id="${t}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#E7A6FF"/><stop offset=".5" stop-color="#7FE0D0"/><stop offset="1" stop-color="#2E6EB8"/></linearGradient>${bronceDef(b)}
+<radialGradient id="${gm}" cx=".35" cy=".3" r=".8"><stop offset="0" stop-color="#FFE6FF"/><stop offset=".5" stop-color="#C97BFF"/><stop offset="1" stop-color="#6A2EA0"/></radialGradient></defs>
+<path d="M-14 -20C-24 -50 -22 -88 -8 -116Q-2 -124 2 -116C-6 -90 -6 -60 -2 -30Z" fill="url(#${q})" stroke="${INK}" stroke-width="3.4" stroke-linejoin="round"/>
+<path d="M12 -20C26 -44 30 -74 22 -100Q18 -108 14 -100C16 -78 10 -52 2 -30Z" fill="url(#${q})" stroke="${INK}" stroke-width="3.4" stroke-linejoin="round"/>
+<path d="M-4 -40l6 -2-5 -5M-6 -58l6 -2-5 -5M-5 -76l6 -2-5 -5M4 -46l-5 -3 5 -4M8 -64l-5 -3 5 -4" fill="#EAF2FF" stroke="${INK}" stroke-width="1.6" stroke-linejoin="round"/>
+${simple ? '' : `<path d="M-12 -40C-14 -66 -10 -92 -4 -108" stroke="url(#${t})" stroke-width="3" fill="none" opacity=".8"/><path d="M18 -50C22 -68 22 -84 18 -96" stroke="url(#${t})" stroke-width="2.6" fill="none" opacity=".8"/>`}
+<path d="M-18 -26C-20 -10 -16 14 -10 22L10 22C16 14 20 -10 18 -26Q0 -34 -18 -26Z" fill="url(#${q})" stroke="${INK}" stroke-width="3.6" stroke-linejoin="round"/>
+<path d="M-16 -8Q0 -2 16 -8M-14 8Q0 14 14 8" stroke="url(#${b})" stroke-width="3" fill="none"/>
+<circle cx="0" cy="-20" r="6" fill="url(#${gm})" stroke="${INK}" stroke-width="2.4"/><circle cx="-2" cy="-22" r="1.8" fill="#fff"/>
+${simple ? '' : `<path d="M-12 -18C-14 -6 -12 8 -8 16" stroke="#fff" stroke-width="2" opacity=".45" fill="none"/>`}` };
+}
+const ARMAS_PZ = { espina: pEspina, ramita: pRamita, pluma: pPluma, petalo: pPetalo, gota: pGota, piedra: pPiedra, aguijon: pAguijon, bellota: pBellota, pinza: pPinza };
+/* punta y base de cada arma (para la estela), y cómo se presenta en el ícono */
+const ARMA_TIP = { espina: [[13, -122], [0, -16]], ramita: [[3, -134], [-2, -40]], pluma: [[6, -136], [1, -20]], petalo: [[0, -74], [0, 10]], gota: [[0, -90], [0, -40]], piedra: [[2, -98], [0, -52]], aguijon: [[2, -172], [0, -100]], bellota: [[0, -104], [0, -40]], pinza: [[-6, -118], [0, -30]] };
+const ARMA_ICO = { espina: 40, ramita: 40, pluma: 40, petalo: 0, gota: 20, piedra: 35, aguijon: 42, bellota: 30, pinza: 25 };
+
+window.NWPZ = { ARMAS_PZ, ARMA_TIP, ARMA_ICO, pRamita, pPluma, pPetalo, pGota, pPiedra, pAguijon, pBellota, pPinza, INK, shade, pHead, pFace, pAntenna, pTorso, pAbdomen, pUpperArm, pForearm, pThigh, pShin, pWing, pAcc,
   pCasco, pPeto, pHombrera, pEspina, pMantisBody, pMantisThorax, pMantisHead, pMantisFemur, pMantisTibia, pMantisLeg, iconSvg };
 })();

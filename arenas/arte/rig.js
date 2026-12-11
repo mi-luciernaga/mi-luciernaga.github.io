@@ -50,7 +50,8 @@ function defLuchadora(look) {
   P.push(['head', 'head', P_.pHead()], ['face', 'head', null], ['antN', 'antN', P_.pAntenna()]);
   if (look.acc) P.push(['acc', 'head', P_.pAcc(look.acc)]);
   if (eq.casco) P.push(['casco', 'head', P_.pCasco()]);
-  P.push(['espina', 'weapon', P_.pEspina()], ['arma', 'weapon', null], ['armNu', 'armNu', P_.pUpperArm(look)]);
+  for (const id in P_.ARMAS_PZ) P.push(['w:' + id, 'weapon', P_.ARMAS_PZ[id]()]);
+  P.push(['w:gota0', 'weapon', P_.pGota(false, true)], ['arma', 'weapon', null], ['armNu', 'armNu', P_.pUpperArm(look)]);
   if (eq.hombrera) P.push(['hombrera', 'armNu', P_.pHombrera()]);
   P.push(['armNl', 'armNl', P_.pForearm(false, !!eq.guante)]);
   const faces = {}; ['neutra', 'fiera', 'grito', 'dolor', 'feliz', 'ko', 'triste'].forEach(m => faces[m] = P_.pFace(m));
@@ -136,7 +137,7 @@ function tween(ch, p, b, d, e, done) { ch.tw.push({ p, a: ch[p], b, d, e, t: 0, 
 /* matrices del mundo de cada hueso */
 function solve(ch) {
   const pose = poseOf(ch.clip, ch.t), k = ch.blend > 0 ? ch.blend / .12 : 0, from = ch.from || {};
-  const get = (b, p, d) => { const v = pose[b] && pose[b][p] != null ? pose[b][p] : d; if (!k) return v; const f = from[b] && from[b][p] != null ? from[b][p] : d; return v + (f - v) * k; };
+  const get = (b, p, d) => { const v = pose[b] && pose[b][p] != null ? pose[b][p] : d; if (!k) return v; let f = from[b] && from[b][p] != null ? from[b][p] : d; if (p === 'r') f = v + ((((f - v) % 360) + 540) % 360 - 180); return v + (f - v) * k; };
   const cur = {}, M = {}, flap = Math.sin(ch.flapPh), c = ch.clip || {};
   for (const [n, par, x, y, r] of ch.def.bones) {
     let dx = get(n, 'x', 0), dy = get(n, 'y', 0), dr = get(n, 'r', 0), sx = get(n, 'sx', 1), sy = get(n, 'sy', 1);
@@ -154,8 +155,10 @@ function baseMatrix(ch) { return [ch.dir * ch.s * DPR, 0, 0, ch.s * DPR, ch.x * 
 function drawChar(g, ch, opt) {
   const M = solve(ch), B = baseMatrix(ch);
   for (const [n, bone] of ch.def.parts) {
-    if (n === 'espina' && ch.arma !== 'espina') continue;
-    if (n === 'arma') { if (ch.arma && ch.arma !== 'espina' && ch.armaDraw) { const m = mul(B, M[bone]); g.setTransform(m[0], m[1], m[2], m[3], m[4], m[5]); ch.armaDraw(g, ch.arma); } continue; }
+    if (n.charCodeAt(0) === 119 && n.charCodeAt(1) === 58) { /* 'w:' = un arma: solo la que tiene en la mano (la gota, sin gota después de tirarla) */
+      const id = n.slice(2), want = ch.arma === 'gota' && ch.sinGota ? 'gota0' : ch.arma; if (id !== want) continue;
+    }
+    if (n === 'arma') { if (ch.arma && !ch.imgs['w:' + ch.arma] && ch.armaDraw) { const m = mul(B, M[bone]); g.setTransform(m[0], m[1], m[2], m[3], m[4], m[5]); ch.armaDraw(g, ch.arma); } continue; }
     const md = ch.mood === 'neutra' && ch.cara ? ch.cara : (ch.mood || 'neutra');
     if ((n === 'face' || n === 'acc') && ch.imgs['headc:' + md]) continue;
     const key = n === 'face' ? 'face:' + md : n === 'head' && ch.imgs['headc:' + md] ? 'headc:' + md : n, im = ch.imgs[key]; if (!im) continue;
@@ -174,7 +177,8 @@ function drawChar(g, ch, opt) {
       for (let k = 1; k <= 6; k++) {
         const tt = t1 + (now - t1) * k / 6; if (tt < a || tt > b) continue;
         ch.t = tt; const Mi = solve(ch), m = mul(B, Mi[tb]);
-        ch.trail.push({ tip: apply(m, ...(ch.arma && ch.arma !== 'espina' && ch.def.kind === 'ff' ? [0, -100] : ch.def.tip)), base: apply(m, ...ch.def.base), t: ch.clock });
+        const TB = ch.def.kind === 'ff' ? (NWPZ.ARMA_TIP[ch.arma] || [[0, -100], [0, -20]]) : [ch.def.tip, ch.def.base];
+        ch.trail.push({ tip: apply(m, ...TB[0]), base: apply(m, ...TB[1]), t: ch.clock });
       }
       ch.t = now; solve(ch);
     }
