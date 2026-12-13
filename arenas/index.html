@@ -320,7 +320,7 @@ html.emb #salirApp{display:none}
 @media (prefers-reduced-motion:reduce){.pb-bono .pbb-n{animation:none}}
 </style>
 <link rel="stylesheet" href="tema.css?v=g19">
-<script src="tema.js?v=g23"></script>
+<script src="tema.js?v=g25"></script>
 </head>
 <body>
 <div id="phone">
@@ -517,6 +517,41 @@ function raster(svg, w, h) {
     im.src = url;
   });
 }
+/* luciérnaga nueva (piezas pintadas): no tiene dibujo de espaldas, así que la tuya también se ve de frente */
+const FF2N = (() => { try { return !!(parent && parent.NW_FF2); } catch (e) { return false; } })();
+/* arte de pelea nuevo (cuadros pintados con ChatGPT): luciérnaga con armadura de frente, de espaldas y de perfil, armas y compañeros.
+   Tamaños a 2× (se dibujan a la mitad). Solo con la luciérnaga nueva. */
+const PELEA = (() => {
+  if (!FF2N) return null;
+  const S = {"c_quieta0":[180,330],"c_quieta1":[176,333],"c_paso0":[180,309],"c_paso1":[172,298],"c_prepara":[155,287],"c_golpe":[196,268],"c_duele":[173,278],"c_hechizo":[289,341],"c_esquiva":[284,284],"c_festeja":[235,336],"c_cae":[284,163],"f_quieta":[191,250],"f_golpe":[197,249],"f_hechizo":[191,245],"f_festeja":[187,246],"f_duele":[171,228],"f_esquiva":[238,226],"f_zap":[36,43],"e_quieta":[262,470],"e_quieta2":[276,456],"e_hechizo":[253,442],"e_duele":[240,391],"e_festeja":[268,437],"tort_quieta0":[169,149],"tort_quieta1":[168,150],"tort_paso0":[166,143],"tort_paso1":[174,147],"tort_prepara":[158,178],"tort_ataca":[183,157],"tort_duele":[172,159],"rana_quieta0":[147,161],"rana_quieta1":[150,172],"rana_paso0":[158,164],"rana_paso1":[152,166],"rana_prepara":[165,178],"rana_ataca":[182,174],"rana_duele":[161,159],"a_garrote":[147,153],"a_cuchillo":[124,150],"a_lanza":[149,155],"a_maza":[156,154],"a_cerbatana":[149,117],"a_dardo":[92,66],"a_bumeran":[142,115],"a_escudo":[143,145],"a_bellota":[127,140],"a_hacha":[141,155]}
+, IM = {}, V = '?v=b1';
+  const im = k => { if (!S[k]) return null; let i = IM[k]; if (!i) { i = IM[k] = new Image(); i.decoding = 'async'; i.src = '../img/pelea/' + k + '.webp' + V; } return i.complete && i.naturalWidth ? i : null; };
+  Object.keys(S).forEach(k => { if (!/^a_/.test(k)) im(k); });
+  /* id de siempre → dibujo nuevo (los ids no cambian: viajan en el código público y en las partidas guardadas) */
+  const ARMA = { ramita: 'garrote', aguijon: 'cuchillo', espina: 'lanza', pinza: 'maza', gota: 'cerbatana', pluma: 'bumeran', petalo: 'escudo', bellota: 'bellota', piedra: 'hacha' };
+  const PET = { escarabajo: 'tort', grillo: 'rana' };
+  const GRIP = { garrote: [.14, .86], lanza: [.1, .9], maza: [.12, .88], hacha: [.2, .88], cuchillo: [.16, .9], cerbatana: [.12, .85], bumeran: [.18, .82], escudo: [.5, .5], bellota: [.5, .62] };
+  /* silueta blanca de cada cuadro (para el destello al recibir un golpe), una vez */
+  const BL = {};
+  function blanco(k, i) { if (BL[k]) return BL[k]; const c = document.createElement('canvas'); c.width = i.naturalWidth; c.height = i.naturalHeight; const x = c.getContext('2d'); x.drawImage(i, 0, 0); x.globalCompositeOperation = 'source-in'; x.fillStyle = '#fff'; x.fillRect(0, 0, c.width, c.height); return BL[k] = c; }
+  /* dibuja el cuadro k con su centro de abajo (los pies) en (x, y) y alto de referencia h (el de «quieta») */
+  function pies(g, k, x, y, h, o = {}) {
+    const i = im(k); if (!i) return false; const ref = o.ref || 330, f = h / ref, w = S[k][0] * f, hh = S[k][1] * f;
+    g.save(); g.translate(x, y); if (o.rot) g.rotate(o.rot); g.scale((o.flip ? -1 : 1) * (o.sx || 1), o.sy || 1); if (o.a != null) g.globalAlpha *= o.a;
+    g.drawImage(i, -w / 2, -hh, w, hh);
+    if (o.flash > .02) { const b = blanco(k, i); g.globalCompositeOperation = 'lighter'; g.globalAlpha *= Math.min(1, o.flash); g.drawImage(b, -w / 2, -hh, w, hh); }
+    g.restore(); return true;
+  }
+  /* igual pero centrado en (x, y) */
+  function centro(g, k, x, y, h, o = {}) { if (!S[k]) return false; const f = h / (o.ref || 330); return pies(g, k, x, y + S[k][1] * f / 2, h, o); }
+  function arma(g, id, x, y, h, frame, hand, o = {}) {
+    const a = ARMA[id], i = a && im('a_' + a); if (!i || !hand) return false; const f = h / 330, fw = S[frame][0] * f, fh = S[frame][1] * f, aw = S['a_' + a][0] * f * .8, ah = S['a_' + a][1] * f * .8, gp = GRIP[a] || [.15, .88];
+    g.save(); g.translate(x, y); g.scale(o.flip ? -1 : 1, 1); g.translate((hand[0] - .5) * fw, (hand[1] - 1) * fh); g.rotate(((a === 'escudo' || a === 'bellota') ? hand[2] * .25 : hand[2] + 45) * Math.PI / 180);
+    g.drawImage(i, -gp[0] * aw, -gp[1] * ah, aw, ah); g.restore(); return true;
+  }
+  function icono(id) { const a = ARMA[id]; return a ? '../img/pelea/a_' + a + '.webp' + V : ''; }
+  return { S, im, pies, centro, arma, icono, ARMA, PET, listo: () => !!im('c_quieta0') && !!im('f_quieta') && !!im('e_quieta') };
+})();
 function arte(av, giro) {
   av = String(av || ''); const ak = av + (giro ? '#34' : '');
   if (!ARTE[ak]) ARTE[ak] = api('arte', av, 'determined', giro ? 1 : 0).then(async P => {
@@ -527,7 +562,7 @@ function arte(av, giro) {
     if (P.wr) { e.wr = await raster(P.wr.svg, P.wr.bb[2] * E, P.wr.bb[3] * E); e.wrbb = P.wr.bb.map(v => v * K); e.wrpv = P.wr.pv; }
     if (P.capa) { e.capa = await raster(P.capa.svg, P.capa.bb[2] * E, P.capa.bb[3] * E); e.capabb = P.capa.bb.map(v => v * K); }
     if (P.acc && !/^(glass|sun)$/.test(P.acc0 || '')) { e.acc = await raster(P.acc.svg, P.acc.bb[2] * E, P.acc.bb[3] * E); e.accbb = P.acc.bb; }
-    try { const es = await api('espalda', av); if (es) e.esp = await raster(es, 680, 680); } catch (err) {}
+    if (!FF2N) try { const es = await api('espalda', av); if (es) e.esp = await raster(es, 680, 680); } catch (err) {}
     e.E = E; e.col = colores(e);
     return e;
   }).catch(err => { delete ARTE[ak]; throw err; });
@@ -611,10 +646,11 @@ function pre(e, k, s) {
   const c = document.createElement('canvas'); c.width = w; c.height = h; const x = c.getContext('2d'); x.imageSmoothingQuality = 'high'; x.drawImage(im, 0, 0, w, h);
   return e._p[key] = c;
 }
-/* dibuja una luciérnaga: espalda = la tuya (alas adelante del cuerpo); frente = rival (alas atrás) */
+/* dibuja una luciérnaga: espalda = la tuya (alas adelante del cuerpo); frente = rival (alas atrás).
+   Con la luciérnaga nueva (piezas pintadas) la tuya también se ve de frente: el dibujo de espaldas se veía como un error */
 function drawFF(g, key, x, y, s, t, o) {
   o = o || {}; const e = FF[key]; if (!e) return;
-  const back = !!o.back, flap = o.flap || 2.2, amp = o.amp == null ? .34 : o.amp;
+  const back = !!o.back && !FF2N, flap = o.flap || 2.2, amp = o.amp == null ? .34 : o.amp;
   /* las alas compradas (grandes) baten lento y suave, como planeando; las comunes, más rápido */
   const lento = e.wgr ? .42 : 1, ampW = e.wgr ? .72 : 1;
   if (o.aura !== false) { const dt = Math.min(.1, Math.max(0, t - (e._wt == null ? t : e._wt))); e._wp = (e._wp || 0) + dt * flap * lento * 6.283; e._wt = t; }
@@ -1000,7 +1036,7 @@ const Canto = (() => {
     g.globalAlpha = 1; g.globalCompositeOperation = 'source-over';
     P.draw(g);
     const sp = Math.hypot(S.vx, S.vy), tilt = clamp(S.vx / 900, -.42, .42), blink = S.inv > 0 && Math.floor(S.t * 18) % 2 === 0;
-    if (!blink) drawFF(g, 'yo', S.x, S.y, .19, S.t, { back: true, tilt, flap: 2.3 + Math.min(1.5, sp / 450), amp: .36 + Math.min(.12, sp / 4000) });
+    if (!blink) { if (PELEA && PELEA.im('e_quieta2')) PELEA.centro(g, 'e_quieta2', S.x, S.y, H * .14, { ref: 470, rot: tilt }); else drawFF(g, 'yo', S.x, S.y, .19, S.t, { back: true, tilt, flap: 2.3 + Math.min(1.5, sp / 450), amp: .36 + Math.min(.12, sp / 4000) }); }
     if (S.shieldOn) { g.globalCompositeOperation = 'lighter'; g.globalAlpha = .5 + .2 * Math.sin(S.t * 6); g.strokeStyle = '#8FD4FF'; g.lineWidth = 2.5; g.beginPath(); for (let i = 0; i < 7; i++) { const a = i * Math.PI / 3 + S.t; g[i ? 'lineTo' : 'moveTo'](S.x + Math.cos(a) * 50, S.y - 8 + Math.sin(a) * 50); } g.stroke(); g.globalAlpha = 1; g.globalCompositeOperation = 'source-over'; }
     g.textAlign = 'center'; for (const n of S.nums) { const k = n.t / .7; g.globalAlpha = 1 - k; g.font = '800 ' + (n.v >= 4 ? 20 : 15) + 'px "Bricolage Grotesque",system-ui'; g.lineWidth = 4; g.strokeStyle = 'rgba(0,0,0,.6)'; g.strokeText(n.v, n.x, n.y - ease(k) * 30); g.fillStyle = n.c; g.fillText(n.v, n.x, n.y - ease(k) * 30); } g.globalAlpha = 1;
     g.restore();
@@ -1617,12 +1653,19 @@ const Duelo = (() => {
     const lo = f.hp / f.max < .3 && S.ko !== f;
     if (!f.an) { tilt += Math.sin(t * 1.1 + (back ? 0 : 2)) * (back ? .035 : .06) + (lo ? Math.sin(t * 5) * .05 : 0); x += Math.sin(t * .9 + (back ? 1 : 3)) * (back ? 6 : 9); const br = Math.sin(t * 2.4 + (back ? 0 : 1.5)); sx *= 1 + br * .025; sy *= 1 - br * .02; }
     /* estela al embestir */
-    if (fw > 24 && !(f.st.frog > 0)) { g.globalCompositeOperation = 'lighter'; for (let i = 1; i <= 2; i++) { g.globalAlpha = .22 / i; drawFF(g, f.k, x - ux * fw * .35 * i, y - uy * fw * .35 * i, s, t, { back, tilt, flap: 4, amp: .5, aura: false, sx, sy, wo: -.4 * i }); } g.globalAlpha = 1; g.globalCompositeOperation = 'source-over'; }
+    if (fw > 24 && !(f.st.frog > 0)) { g.globalCompositeOperation = 'lighter'; for (let i = 1; i <= 2; i++) { g.globalAlpha = .22 / i; if (PELEA && PELEA.listo()) PELEA.centro(g, (back ? 'e_' : 'f_') + 'hechizo', x - ux * fw * .35 * i, y - uy * fw * .35 * i, back ? H * .27 : H * .155, { ref: back ? 470 : 250, sx, sy }); else drawFF(g, f.k, x - ux * fw * .35 * i, y - uy * fw * .35 * i, s, t, { back, tilt, flap: 4, amp: .5, aura: false, sx, sy, wo: -.4 * i }); } g.globalAlpha = 1; g.globalCompositeOperation = 'source-over'; }
     if (S.ko === f) { S.koT += dt; y += S.koT * 60; g.globalAlpha = Math.max(0, 1 - S.koT); tilt += S.koT * .8; }
     if (f.st.spin > 0) tilt += t * 14;
     if (f.st.laugh > 0) { x += Math.sin(t * 40) * 4; tilt += Math.sin(t * 20) * .12; }
-    if (f.cl) { g.globalAlpha = .35; for (let i = 0; i < f.cl; i++) drawFF(g, f.k, x + (i ? 70 : -70) * (back ? 1.2 : .9), y + 6, s * .92, t + i, { back, flap: 2.2, amp: .3, aura: false, wo: i * 2 }); g.globalAlpha = S.ko === f ? Math.max(0, 1 - S.koT) : 1; }
+    if (f.cl) { g.globalAlpha = .35; for (let i = 0; i < f.cl; i++) { if (PELEA && PELEA.listo()) PELEA.centro(g, back ? 'e_quieta' : 'f_quieta', x + (i ? 70 : -70) * (back ? 1.2 : .9), y + 6, (back ? H * .27 : H * .155) * .92, { ref: back ? 470 : 250 }); else drawFF(g, f.k, x + (i ? 70 : -70) * (back ? 1.2 : .9), y + 6, s * .92, t + i, { back, flap: 2.2, amp: .3, aura: false, wo: i * 2 }); } g.globalAlpha = S.ko === f ? Math.max(0, 1 - S.koT) : 1; }
     if (f.st.frog > 0) sapo(x, y, back ? .9 : .6);
+    else if (PELEA && PELEA.listo()) {
+      /* arte nuevo: la rival de frente, la tuya de espaldas (cuadros pintados) */
+      const pre = back ? 'e_' : 'f_', fr = S.ko === f ? 'duele' : f.an && f.an.k === 'cast' ? 'hechizo' : (f.an || f.dolor > 0) ? 'duele' : f.esq ? (back ? 'quieta2' : 'esquiva') : (f.feliz > 0 || (S.ko && S.ko !== f)) ? 'festeja' : 'quieta';
+      const hh = back ? H * .27 : H * .155, ref = back ? 470 : 250;
+      if (f.aura || f.boost > 0) { g.globalCompositeOperation = 'lighter'; g.globalAlpha *= .5; g.drawImage(glow(f.aura || '#FFE38A', 64), x - hh * .55, y - hh * .5, hh * 1.1, hh); g.globalAlpha = S.ko === f ? Math.max(0, 1 - S.koT) : 1; g.globalCompositeOperation = 'source-over'; }
+      PELEA.centro(g, pre + fr, x, y, hh, { ref, sx, sy, rot: tilt * .5, flash: f.fl });
+    }
     else drawFF(g, f.k, x, y, s, t, { back, tilt, flap: f.boost > 0 ? 4.2 : back ? 2.1 : 2.3, amp: f.boost > 0 ? .5 : .34, flash: f.fl, auraC: f.aura, sx, sy, cara });
     if (f.pocT > 0) { g.globalCompositeOperation = 'lighter'; for (let i = 0; i < 3; i++) { const a = t * 4 + i * 2.1, r = 60 * (1 - f.pocT / 1.2) + 20; g.globalAlpha = f.pocT / 1.2; g.drawImage(glow('#7BE3A6', 32), x + Math.cos(a) * r - 12, y - 20 + Math.sin(a) * r * .5 - 12, 24, 24); } g.globalAlpha = 1; g.globalCompositeOperation = 'source-over'; f.pocT -= dt; }
     g.globalAlpha = 1;
@@ -2030,10 +2073,10 @@ $('salirApp').addEventListener('click', () => { try { parent.postMessage('nw-are
 })();
 
 </script>
-<script src="arte/piezas.js?v=g23"></script>
-<script src="arte/clips.js?v=g23"></script>
-<script src="arte/rig.js?v=g23"></script>
-<script src="torneo.js?v=g23"></script>
-<script src="tienda.js?v=g23"></script>
+<script src="arte/piezas.js?v=g25"></script>
+<script src="arte/clips.js?v=g25"></script>
+<script src="arte/rig.js?v=g25"></script>
+<script src="torneo.js?v=g25"></script>
+<script src="tienda.js?v=g25"></script>
 </body>
 </html>
