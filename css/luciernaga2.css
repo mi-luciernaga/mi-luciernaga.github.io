@@ -1,0 +1,19 @@
+/* Mi Luciérnaga · luciérnaga nueva (piezas pintadas). Se mueve solo cuando se ve grande. */
+.ff2 image{image-rendering:auto}
+.ff2 .ff2-w,.ff2 .ff2-b,.ff2 .ff2-parpado{transform-box:view-box}
+.ff2 .ff2-w{transform-origin:0 0}
+.ff2 .ff2-b{transform-origin:152px 779px}
+.ff2 .ff2-parpado{opacity:0}
+.nwav-mv .ff2 .ff2-wui,.nwav-mv .ff2 .ff2-wli,.ff2.ff2-mv .ff2-wui,.ff2.ff2-mv .ff2-wli{animation:ff2-r .42s ease-in-out infinite alternate;animation-delay:var(--ff2d,0s)}
+.nwav-mv .ff2 .ff2-wud,.nwav-mv .ff2 .ff2-wld,.ff2.ff2-mv .ff2-wud,.ff2.ff2-mv .ff2-wld{animation:ff2-l .42s ease-in-out infinite alternate;animation-delay:var(--ff2d,0s)}
+.nwav-mv .ff2 .ff2-wli,.nwav-mv .ff2 .ff2-wld,.ff2.ff2-mv .ff2-wli,.ff2.ff2-mv .ff2-wld{animation-duration:.46s}
+.nwav-mv .ff2 .ff2-b,.ff2.ff2-mv .ff2-b{animation:ff2-resp 3.2s ease-in-out infinite;animation-delay:var(--ff2d,0s)}
+.nwav-mv .ff2 .ff2-parpado,.ff2.ff2-mv .ff2-parpado{animation:ff2-parp 4.3s linear infinite;animation-delay:var(--ff2d,0s)}
+@keyframes ff2-r{from{transform:rotate(-14deg) scaleX(.86)}to{transform:rotate(12deg) scaleX(1)}}
+@keyframes ff2-l{from{transform:rotate(14deg) scaleX(.86)}to{transform:rotate(-12deg) scaleX(1)}}
+@keyframes ff2-resp{0%,100%{transform:translateY(0) scaleY(1)}50%{transform:translateY(-10px) scaleY(1.012)}}
+@keyframes ff2-parp{0%,94%,100%{opacity:0}95.5%,98%{opacity:1}}
+html.nw-paused .ff2 *,.nwq-off .ff2 *{animation-play-state:paused!important}
+@media (prefers-reduced-motion:reduce){.ff2 *{animation:none!important}}
+/* con alas de la tienda puestas, se sacan las alas base: se ven solo las compradas */
+.v77-av.has-wg .ff2 .ff2-w{display:none}

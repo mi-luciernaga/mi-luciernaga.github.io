@@ -550,6 +550,8 @@ ${[['#FFCB3D', 'Tu luciérnaga pelea sola', 'Tú eliges el rival y miras. Se ace
      traduce cada evento a una animación. Sin el motor (o con ?arte=viejo o
      localStorage nwp:arte = viejo) se dibuja como antes.
      ===================================================================== */
+  /* luciérnaga nueva de la app (piezas pintadas): en la Copa pelea con su dibujo de frente hasta tener las poses de costado */
+  const FF2 = (() => { try { return !!(parent && parent.NW_FF2); } catch (e) { return false; } })();
   const ARTE_NUEVO = (() => { try { return !!(window.NWRIG && window.NWPZ && window.NWCLIPS) && !/arte=viejo/.test(location.search) && localStorage.getItem('nwp:arte') !== 'viejo'; } catch (e) { return !!window.NWRIG; } })();
   const LOOKS = {};
   const hex6 = c => { c = String(c || '').trim(); if (/^#[0-9a-f]{3}$/i.test(c)) c = '#' + c.slice(1).split('').map(x => x + x).join(''); return /^#[0-9a-f]{6}$/i.test(c) ? c : null; };
@@ -572,7 +574,7 @@ ${[['#FFCB3D', 'Tu luciérnaga pelea sola', 'Tú eliges el rival y miras. Se ace
   }
   let RS = 1;   /* escala de las luchadoras en px por unidad del dibujo */
   async function rigPrep(rival, key) {
-    R.rig = {}; RFX.length = 0; if (!ARTE_NUEVO) return;
+    R.rig = {}; RFX.length = 0; if (!ARTE_NUEVO || FF2) return;
     RS = Math.min(H * .29, W * .40) / 290;
     const mk = async (id, av, ffKey) => {
       try { const L = await lookDe(av, ffKey); if (!L) return; const c = await NWRIG.buildChar(NWRIG.defLuchadora(L), RS); c.arma = ''; c.armaDraw = dibujaArma; R.rig[id] = c; } catch (err) { /* sin arte nuevo para esta luciérnaga: se dibuja como antes */ }

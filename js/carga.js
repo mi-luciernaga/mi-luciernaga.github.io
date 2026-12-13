@@ -121,6 +121,9 @@
   };
   /* En el equipo se guarda como imagen (PNG): unas alas premium en SVG pesan más de 200 KB. */
   function aPng(html, px, cb) {
+    /* luciérnaga nueva: sus piezas son imágenes; se meten adentro del dibujo antes de pasarlo a PNG */
+    if (window.NW_FF2 && !NW_FF2.listo) { NW_FF2.ready().then(function () { aPng(html, px, cb); }); return; }
+    if (window.NW_FF2 && !NW_FF2.ok) return cb('');   /* sin las piezas (por ejemplo, por file://) no se guarda una foto incompleta */
     var vec = window.NW_CARGA_FOTO(html, px);
     if (!vec) return cb('');
     var tmp = D.createElement('div'); tmp.innerHTML = vec;
@@ -137,6 +140,7 @@
       if (xml.indexOf('xmlns="http://www.w3.org/2000/svg"') < 0) xml = xml.replace('<svg', '<svg xmlns="http://www.w3.org/2000/svg"');
       if (xml.indexOf('xmlns:xlink') < 0) xml = xml.replace('<svg', '<svg xmlns:xlink="http://www.w3.org/1999/xlink"');
       var k = xml.indexOf('>') + 1; xml = xml.slice(0, k) + '<defs>' + defs + '</defs>' + xml.slice(k);
+      if (window.NW_FF2) xml = NW_FF2.embed(xml);
       var im = new Image();
       imgs[i] = [im, x, y, +c.getAttribute('width'), +c.getAttribute('height'), op];
       im.onload = im.onerror = function () { if (--pend) return;

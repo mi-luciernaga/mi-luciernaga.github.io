@@ -9,7 +9,7 @@
   var D = document, H = D.documentElement, BOX = null, IF = null, CARGA = null, MOV = matchMedia('(max-width:760px)');
   function $(id) { return D.getElementById(id); }
   function nav() { try { return window.v34Nav ? v34Nav() : ''; } catch (e) { return ''; } }
-  var VER = 'g22';  /* subir este número en cada entrega: así el navegador no usa archivos viejos guardados */
+  var VER = 'g23';  /* subir este número en cada entrega: así el navegador no usa archivos viejos guardados */
   function cargar(src) {
     src += (src.indexOf('?') < 0 ? '?' : '&') + 'v=' + VER;
     return new Promise(function (ok, no) { var s = D.createElement('script'); s.src = src; s.onload = ok; s.onerror = function () { no(new Error('carga ' + src)); }; D.head.appendChild(s); });
@@ -62,7 +62,18 @@
     estado: function () { return NW_ARENA.abrir(); },
     bonoVisto: function () { return NW_ARENA.bonoVisto(); },
     rivales: function (f) { return NW_ARENA.rivales(!!f); },
-    arte: function (av, mood, giro) { return NW_ARENA.arte(av, mood, giro); },
+    /* luciérnaga nueva de espaldas (Duelo y El Canto), con su luz y su accesorio */
+    espalda: function (av) {
+      if (!window.NW_FF2) return null;
+      var a = String(av || '').split('|'), lz = ''; try { lz = window.NW_LUZ ? NW_LUZ.from(a[2] || '') : ''; } catch (e) {}
+      var wc = (String(a[4] || '').split('~')[1] || '').split('^')[0];
+      return NW_FF2.ready().then(function () { return NW_FF2.ok ? NW_FF2.embed(NW_FF2.espalda(a[0] || '', lz, true)) : null; });
+    },
+    arte: function (av, mood, giro) {
+      /* luciérnaga nueva: las piezas son imágenes y viajan adentro del dibujo (de frente: el giro de tres cuartos era para el dibujo de antes) */
+      if (window.NW_FF2) return NW_FF2.ready().then(function () { var r = NW_ARENA.arte(av, mood, 0); return NW_FF2.embedDeep(r); });
+      return NW_ARENA.arte(av, mood, giro);
+    },
     look: function (av) { try { return window.NW_ARENA_ART ? NW_ARENA_ART.look(av) : null; } catch (e) { return null; } },
     resultado: function (o) { return NW_ARENA.resultado(o); },
     gg: function (k) { return NW_ARENA.gg(k); },

@@ -320,7 +320,7 @@ html.emb #salirApp{display:none}
 @media (prefers-reduced-motion:reduce){.pb-bono .pbb-n{animation:none}}
 </style>
 <link rel="stylesheet" href="tema.css?v=g19">
-<script src="tema.js?v=g22"></script>
+<script src="tema.js?v=g23"></script>
 </head>
 <body>
 <div id="phone">
@@ -527,6 +527,7 @@ function arte(av, giro) {
     if (P.wr) { e.wr = await raster(P.wr.svg, P.wr.bb[2] * E, P.wr.bb[3] * E); e.wrbb = P.wr.bb.map(v => v * K); e.wrpv = P.wr.pv; }
     if (P.capa) { e.capa = await raster(P.capa.svg, P.capa.bb[2] * E, P.capa.bb[3] * E); e.capabb = P.capa.bb.map(v => v * K); }
     if (P.acc && !/^(glass|sun)$/.test(P.acc0 || '')) { e.acc = await raster(P.acc.svg, P.acc.bb[2] * E, P.acc.bb[3] * E); e.accbb = P.acc.bb; }
+    try { const es = await api('espalda', av); if (es) e.esp = await raster(es, 680, 680); } catch (err) {}
     e.E = E; e.col = colores(e);
     return e;
   }).catch(err => { delete ARTE[ak]; throw err; });
@@ -572,6 +573,8 @@ function retrato(key, w, h) {
 /* ---------- la luciérnaga de espaldas: cuerpo dibujado con los colores de tu ropa + tu accesorio + tus alas ---------- */
 function hacerEspalda(e) {
   const W = 360, H = 420, c = document.createElement('canvas'); c.width = W; c.height = H; const g = c.getContext('2d');
+  /* luciérnaga nueva: su dibujo de espaldas (alas por delante, casco, su luz y su accesorio) */
+  if (e && e.esp) { g.drawImage(e.esp, 10, 50, 340, 340); return { c, ox: W / 2, oy: 230 }; }
   const col = (e && e.col) || { shirt: ['#F6B9E6', '#C3B8FF', '#9FE8F2'], luz: '#9FF0E0' };
   g.translate(W / 2, 230); const k = 2.6; g.scale(k, k); g.lineJoin = 'round'; g.lineCap = 'round';
   const O = '#1E2A1A';
@@ -2027,10 +2030,10 @@ $('salirApp').addEventListener('click', () => { try { parent.postMessage('nw-are
 })();
 
 </script>
-<script src="arte/piezas.js?v=g22"></script>
-<script src="arte/clips.js?v=g22"></script>
-<script src="arte/rig.js?v=g22"></script>
-<script src="torneo.js?v=g22"></script>
-<script src="tienda.js?v=g22"></script>
+<script src="arte/piezas.js?v=g23"></script>
+<script src="arte/clips.js?v=g23"></script>
+<script src="arte/rig.js?v=g23"></script>
+<script src="torneo.js?v=g23"></script>
+<script src="tienda.js?v=g23"></script>
 </body>
 </html>

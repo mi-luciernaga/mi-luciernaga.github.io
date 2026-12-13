@@ -130,6 +130,27 @@
           gl.parentNode.removeChild(gl); gr.parentNode.removeChild(gr);
         }
       }
+      /* luciérnaga nueva (piezas): sus alas base también van aparte, para que aleteen (de frente detrás del cuerpo, de espaldas por delante) */
+      if (!base && window.NW_FF2 && !avEl.querySelector('x-wg.nwwg-o')) {
+        var f2 = avEl.querySelector('svg.ff2');
+        if (f2 && f2.querySelector('g.ff2-w')) {
+          try {
+            var R2 = rel(f2, C), E2 = { x: R2.x - R2.w * .6, y: R2.y - R2.h * .4, w: R2.w * 2.2, h: R2.h * 1.8 };
+            var ala2 = function (lado) {
+              var ks = lado === 'l' ? ['ud', 'ld'] : ['ui', 'li'], piv = f2.querySelector('g.ff2-w' + ks[0]).parentNode.getScreenCTM();
+              [].forEach.call(f2.querySelectorAll('g.ff2-w'), function (w) { w.setAttribute('data-ala', ks.some(function (k) { return w.classList.contains('ff2-w' + k); }) ? 'si' : 'no'); });
+              var o = caja(f2, R2);                                                  /* (la copia pierde las clases: las alas se marcan antes) */
+              [].slice.call(o.querySelectorAll('image,path,ellipse,circle,rect,use')).forEach(function (el) {
+                var w = el.closest('[data-ala]'); if (!w || w.getAttribute('data-ala') !== 'si') el.parentNode.removeChild(el);
+              });
+              var px = piv.e - C.x, py = piv.f - C.y;
+              return { svg: doc([o], E2), bb: [E2.x, E2.y, E2.w, E2.h], pv: [(px - E2.x) / E2.w, (py - E2.y) / E2.h] };
+            };
+            base = { l: ala2('l'), r: ala2('r') };
+            [].slice.call(f2.querySelectorAll('g.ff2-w')).forEach(function (w) { var p = w.parentNode; p.parentNode.removeChild(p); });
+          } catch (e3) { base = null; }
+        }
+      }
       if (giro) girar(avEl);
       /* capas del cuerpo, en el orden en que se pintan */
       var cuerpo = [], rects = [], acc = null, accR = null, capa = null, capaR = null;
@@ -168,6 +189,7 @@
         });
         var ga = wg.querySelector('x-wga'); if (ga) { out.aura = (ga.style.getPropertyValue('--g') || '').trim(); out.aura2 = (ga.style.getPropertyValue('--g2') || '').trim(); }
       }
+      if (window.NW_FF2 && out.wl && typeof out.body === 'string') out.body = out.body.replace(/<g class="ff2-w[^"]*">(?:(?!<\/g>)[\s\S])*<\/g>/g, ''); /* con alas de la tienda se le sacan las alas base */
       if (base && !out.wl) { out.wl = base.l; out.wr = base.r; }
       out.acc0 = a[0] || '';
     } catch (e) { out = null; }
