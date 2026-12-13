@@ -1,0 +1,74 @@
+/* =====================================================================
+   Arenas · H1 (13/12/2026): caja del día, Grimorio como colección, tu mano del Duelo,
+   premios al azar en cofres. Solo estilos nuevos: si se saca esta línea del <head>, lo nuevo
+   se ve sin adornos pero sigue funcionando.
+   ===================================================================== */
+
+/* ---------- caja del día (portada · Hoy) ---------- */
+.cj{display:flex;flex-direction:column;gap:10px}
+.cj-w{position:relative;display:flex;align-items:center;gap:14px;padding:14px 16px;border-radius:16px;background:var(--wood-bg);border:3px solid #3E2410;box-shadow:inset 0 2px 0 rgba(255,220,170,.22),0 4px 0 #2A170A,0 10px 20px rgba(0,0,0,.35);color:#FFF2D0}
+.cj-w::after{content:"";position:absolute;inset:6px;pointer-events:none;border-radius:inherit;background:radial-gradient(circle at 0 0,#FFF6C8 1.6px,#FFD45A 2.6px,rgba(255,212,90,.35) 4.5px,transparent 7px),radial-gradient(circle at 100% 0,#FFF6C8 1.6px,#FFD45A 2.6px,rgba(255,212,90,.35) 4.5px,transparent 7px),radial-gradient(circle at 0 100%,#FFF6C8 1.6px,#FFD45A 2.6px,rgba(255,212,90,.35) 4.5px,transparent 7px),radial-gradient(circle at 100% 100%,#FFF6C8 1.6px,#FFD45A 2.6px,rgba(255,212,90,.35) 4.5px,transparent 7px)}
+.cj-art{flex:none;width:104px;height:88px;display:grid;place-items:center}
+.cj-art svg{width:100%;height:100%;overflow:visible;filter:drop-shadow(0 0 14px rgba(255,212,90,.35))}
+.cj-w:not(.hecha) .cj-art svg{animation:cjFlota 3.2s ease-in-out infinite}
+.cj-w:not(.hecha) .cj-luz{animation:cjLuz 1.6s ease-in-out infinite}
+.cj-w.hecha .cj-art{opacity:.75}
+@keyframes cjFlota{0%,100%{transform:translateY(0) rotate(-1.5deg)}50%{transform:translateY(-4px) rotate(1.5deg)}}
+@keyframes cjLuz{0%,100%{opacity:.35}50%{opacity:1}}
+.cj-tx{flex:1;min-width:0;display:flex;flex-direction:column;gap:6px}
+.cj-tx b{font:800 20px/1.1 'Bricolage Grotesque',system-ui;color:#FFF3D6;text-shadow:0 2px 0 #3E2410}
+.cj-tx small{font-size:13px;line-height:1.4;color:#F3E6C8}
+.cj-tx small em{font-style:normal;font-weight:800;color:#FFE7A0}
+.cj-ab{min-height:48px;border-radius:14px;border:0;border-bottom:4px solid #22693F;background:#3FA86B;color:#fff;font:800 17px 'Atkinson Hyperlegible Next',system-ui;cursor:pointer;touch-action:manipulation;box-shadow:0 0 18px rgba(124,194,67,.35)}
+.cj-ab:active{transform:translateY(2px);border-bottom-width:2px}
+.cj-man{align-self:flex-start;padding:4px 10px;border-radius:999px;background:rgba(255,230,180,.14);color:#FFE7B0;font-size:13px;font-weight:700}
+.cj-seg{border-radius:14px;padding:12px 14px;display:flex;flex-direction:column;gap:8px}
+.cj-sg{display:flex;justify-content:space-between;gap:10px;font-size:13px}.cj-sg b{color:#DCC8FF}.cj-sg span{color:var(--ink2)}
+.cj-bar{display:grid;grid-template-columns:repeat(8,1fr);gap:4px}
+.cj-bar i{height:10px;border-radius:5px;background:rgba(14,26,31,.75);border:1px solid rgba(220,200,255,.18)}
+.cj-bar i.on{background:linear-gradient(90deg,#8A5CE0,#DCC8FF);border-color:transparent}
+.cj-seg small{font-size:12px;color:var(--ink3)}
+.cj-tab{border-radius:16px;padding:0 14px;background:var(--pap-bg,#F3E6C8);color:#3A2A16;border:2px solid #C9A86A}
+.cj-tab summary{min-height:44px;display:flex;align-items:center;justify-content:space-between;font-weight:800;font-size:15px;cursor:pointer;list-style:none}
+.cj-tab summary::-webkit-details-marker{display:none}
+.cj-tab summary::after{content:"";width:9px;height:9px;border-right:2.5px solid #7A4E14;border-bottom:2.5px solid #7A4E14;transform:rotate(45deg) translate(-2px,-2px);transition:transform .2s}
+.cj-tab[open] summary::after{transform:rotate(225deg)}
+.cj-tab[open]{padding-bottom:6px}
+.cj-tab div{display:flex;align-items:center;gap:10px;padding:7px 0;border-top:1px solid #D9C79E}
+.cj-tab div span{flex:1;display:flex;flex-direction:column}.cj-tab div b{font-size:14px}.cj-tab div small{font-size:12px;color:#6B5536}
+.cj-tab div em{font-style:normal;font-weight:800;font-size:15px;color:#7A4E14}.cj-tab div em.h{color:#8A3FCF}
+
+/* ---------- ceremonia: caja del día y premios que no son hechizos ---------- */
+#ovCofre .cf-caja{display:none;width:100%;height:100%}
+#ovCofre[data-k=caja] .cf-caja{display:block}#ovCofre[data-k=caja] .cf-cofre{display:none}
+#ovCofre .box .cf-caja svg{width:100%;height:100%;overflow:visible}
+#ovCofre .box.tiembla .cf-caja svg{animation:sacude .5s ease-in-out infinite}
+#ovCofre .box.abre .cf-caja svg{animation:abre .5s cubic-bezier(.2,1.6,.4,1) forwards}
+#ovCofre .tag{font-weight:800;letter-spacing:.14em}
+#ovCofre .md.h1i{width:150px;height:150px;border-radius:50%;background:radial-gradient(circle at 40% 35%,color-mix(in srgb,var(--rc) 50%,#2A170A),#140C06 75%);box-shadow:0 0 0 3px var(--rc),0 0 40px color-mix(in srgb,var(--rc) 55%,transparent)}
+#ovCofre .h1st{display:flex;gap:6px;align-items:center;justify-content:center}
+#ovCofre .h1st svg{width:72px;height:72px;filter:drop-shadow(0 4px 10px rgba(0,0,0,.5))}
+#ovCofre .h1st .pbi{position:relative;display:block;width:84px;height:84px}
+#ovCofre.dorado .md.h1i{animation:cartaIn .7s cubic-bezier(.2,1.4,.4,1),h1oro 1.8s ease-in-out .7s infinite}
+@keyframes h1oro{0%,100%{box-shadow:0 0 0 3px #FFD45A,0 0 40px rgba(255,212,90,.55)}50%{box-shadow:0 0 0 3px #FFF3C0,0 0 70px rgba(255,212,90,.9)}}
+#ovCofre #cfN{font:800 26px 'Bricolage Grotesque',system-ui}
+
+/* ---------- Grimorio: colección (lo que falta es una silueta) ---------- */
+.gcnt{margin:-6px 0 0;font-size:14px;color:var(--ink2)}.gcnt b{color:var(--ink)}
+.h1-linea{padding:10px 12px;border-radius:12px;background:rgba(124,194,67,.1);border:1px solid rgba(124,194,67,.35);color:var(--ink)!important;font-size:14px!important}
+.h1-linea b{color:#B8EC7E}
+.gtabs{overflow-x:auto;scrollbar-width:none}.gtabs::-webkit-scrollbar{display:none}
+.gtabs{gap:2px}.gtabs button{flex:1 1 auto;padding:0 7px;min-height:44px;font-size:13px}
+.ct.sil .ct-f{filter:grayscale(1) brightness(.42)}
+.ct.sil .ct-ic{filter:brightness(0) drop-shadow(0 0 1px var(--rc)) drop-shadow(0 0 5px color-mix(in srgb,var(--rc) 55%,transparent));opacity:.85}
+.ct.sil .ct-n{color:#B1C4BC}.ct.sil .ct-cd,.ct.sil .sh{opacity:0}
+.ct.sil::after{content:none}
+
+/* ---------- tu mano: lugar cerrado ---------- */
+.sk.vac{cursor:default;border-style:dashed;border-color:rgba(255,230,180,.35);color:rgba(255,230,180,.45);background:rgba(14,26,31,.4)}
+.sk.vac svg{width:38%;height:38%}
+.sk.vac em{font-style:normal}
+.h1-vac{grid-column:1/-1;text-align:center}
+
+@media (prefers-reduced-motion:reduce){.cj-w .cj-art svg,.cj-w .cj-luz,#ovCofre.dorado .md.h1i{animation:none!important}}
+.cd.vac{--rc:rgba(255,230,180,.3);cursor:default;border-style:dashed;background:rgba(14,26,31,.45);color:rgba(255,230,180,.5)}.cd.vac svg{filter:none;width:24px;height:24px}.cd.vac::before{content:none}

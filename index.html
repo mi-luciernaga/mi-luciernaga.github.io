@@ -6067,7 +6067,7 @@ function cerItem(n){if(n&&n.imp)return impItem(n);if(!window.NW_CER||!n)return n
  if(n.k==='gift'){if(!s)return null;var f=s.find(n.c);if(!f||!f.x)return null;var q=f.x.q||rarByPrice(f.x.p),pp=n.pay==='p',cost=pp?'<span class="c">◆ '+f.x.p+'</span>':'<span class="h">♥ '+RP[q]+'</span>',lab=s.label(n.c);
   it={q:q,tall:(window.NW_GV&&NW_GV.preview(n.from,n.name))?1:0,box:n.luck?'luck':n.mys?'mys':'gift',label:'Regalo de '+n.name,top:nm+(n.luck?' te regaló una Caja de la suerte':n.mys?' te mandó un regalo misterioso':' te mandó un regalo'),fav:fav,hint:n.mys?'Toca la caja y descubre qué te tocó':'Toca la caja para abrirla',art:s.preview(n.c,250),name:lab,
    extra:(window.NW_GV?NW_GV.preview(n.from,n.name):''),voice:{av:vav,text:(n.luck?'¡Te regalé una Caja de la suerte de <span class="c">◆ '+LUCKC+'</span> para que sigas estudiando, y te salió esto! ':n.mys?'¡Te mandé un regalo misterioso de <span class="h">♥ '+MYSC+'</span> y te tocó esto! ':n.wk?'¡Te regalo esto, que cuesta '+cost+'! ':'¡Te regalo esto, que vale '+cost+'! ')+esc(C.line(n.c,n.why,hs)),small:''},why:C.why(n.why,n.wk)+' ♥',
-   onOpen:function(){try{window.NW_GV&&NW_GV.create({id:n.id,from:n.from,name:n.name,gift:lab,code:n.c})}catch(e){}var r=s.give(n.c);cerSeen(n.id);if(!n.r){n.r=true;try{API.markRead(meta.uid,[n.id]).then(function(){fr.cnt.n=fr.notes.filter(function(x){return!x.r}).length;cacheSave();paint()}).catch(function(){})}catch(e){}}try{amRender()}catch(e){}},
+   onOpen:function(){try{window.NW_GV&&NW_GV.create({id:n.id,from:n.from,name:n.name,gift:lab,code:n.c})}catch(e){}var r=s.give(n.c,n.from);cerSeen(n.id);if(!n.r){n.r=true;try{API.markRead(meta.uid,[n.id]).then(function(){fr.cnt.n=fr.notes.filter(function(x){return!x.r}).length;cacheSave();paint()}).catch(function(){})}catch(e){}}try{amRender()}catch(e){}},
    acts:[{t:'Ponérmelo',k:'p',fn:function(){if(window.NW_SOCIAL&&NW_SOCIAL.wear(n.c))toast('¡Listo! Ya lo tienes puesto')}},{t:'♥ Agradecer',k:'k',fn:function(){try{openAm('home');go2('cat',{to:n.from,cat:'p',pc:'c'})}catch(e){}}},{t:'Seguir',k:'s'}]}}
  else{var p=String(n.c||'').split('.'),st=p[0],d=STK[st];if(!d||d[5]!=='g')return null;var ph=PH[p[1]],q2=d[1],c2=skCost(st)+(ph?COST.p:0);
   var gvp=window.NW_GV?NW_GV.preview(n.from,n.name):'',me0=(meta&&meta.name)||'tú',S9=setOf(st),vv=vitGet().c,sh=S9?S9[2].filter(function(id){return(vv[id]||0)>0}).length:0;
@@ -6420,7 +6420,7 @@ async function act(b){var a=b.dataset.a,u=b.dataset.u,n=b.dataset.n;
  if(a==='relog'){mode='in';return openAuth()}
  if(a==='join'){meta.comm=true;meta.fk='';saveMeta();toast('¡Ya eres parte de la comunidad!');await publishFeed(null,true);await publishRank(true);await loadFeed(true);amRender();if(am.v==='rank')loadRank(true);return}
  if(a==='leave'){var kk0=await dlg('<h2>¿Salir de la comunidad?</h2><p>Dejas de aparecer para otras personas. Tus amigos te siguen viendo.</p>',[['Cancelar',''],['Salir','pri']]);if(kk0===1){try{await API.delFeed(meta.uid)}catch(e){}try{await API.delRank(meta.uid,weekId())}catch(e){}meta.comm=false;meta.fk='';saveMeta();fr.feed=[];toast('Saliste de la comunidad');amRender()}return}
- if(a==='gift'){var nt=fr.notes.filter(function(x){return x.id===b.dataset.id})[0],s=S();if(!nt||!s)return;var ci=cerItem(nt);if(ci){NW_CER.show(ci);return}var r=s.give(nt.c);if(r==='bad')toast('No pude abrir este regalo');else{toast(r==='ok'?'¡Regalo guardado! Lo ves en la tienda de tu luciérnaga':'Ya lo tenías');try{await API.markRead(meta.uid,[nt.id]);nt.r=true;fr.cnt.n=fr.notes.filter(function(x){return!x.r}).length;cacheSave()}catch(e){}}paint();return amRender()}
+ if(a==='gift'){var nt=fr.notes.filter(function(x){return x.id===b.dataset.id})[0],s=S();if(!nt||!s)return;var ci=cerItem(nt);if(ci){NW_CER.show(ci);return}var r=s.give(nt.c,nt.from);if(r==='bad')toast('No pude abrir este regalo');else{toast(r==='ok'?'¡Regalo guardado! Lo ves en la tienda de tu luciérnaga':'Ya lo tenías');try{await API.markRead(meta.uid,[nt.id]);nt.r=true;fr.cnt.n=fr.notes.filter(function(x){return!x.r}).length;cacheSave()}catch(e){}}paint();return amRender()}
  b.disabled=true;
  try{
   if(a==='reqsend'){try{await API.sendReq(meta.uid,meta.name,u);fr.sent[u]=Date.now();saveSent();toast('Pedido enviado a '+n)}catch(e){if(e&&e.code==='permission-denied'){fr.sent[u]=Date.now();saveSent();toast('Ya le mandaste un pedido a '+n+' o ya son amigos')}else throw e}}
@@ -9047,7 +9047,7 @@ NWDOM.watch('gv',put);setInterval(function(){if(!D.hidden)run()},20000);setTimeo
 <script id="nw-cj" src="js/cuaderno-juegos.js"></script>
 <script id="nw-cam" src="js/camino.js?v=o3"></script>
 <script id="nw-cu" src="js/cursos.js?v=o3"></script>
-<script id="nw-arenas" src="js/arenas-entrada.js?v=g25"></script>
+<script id="nw-arenas" src="js/arenas-entrada.js?v=g26"></script>
 <script id="nw-orden" src="js/orden-app.js?v=o1"></script>
 <link id="nw-d4-css" rel="stylesheet" href="css/cuadernos-hoy.css?v=d4">
 <script id="nw-d4" src="js/cuadernos-hoy.js?v=o1"></script>
@@ -12181,6 +12181,6 @@ setInterval(tick,400);
 })();
 </script>
 
-<script id="nw-hreg" src="js/hechizos-regalo.js?v=h1"></script>
+<script id="nw-hreg" src="js/hechizos-regalo.js?v=h2"></script>
 
 <script src="js/identidad.js?v=i2"></script>

@@ -4,12 +4,16 @@
    - Con cuenta y si la persona entra a la liga: arena/{uid} = «foto» pública de su luciérnaga (look + build que defiende + trofeos).
    - Rivales: 1 consulta por día (hasta 16 luciérnagas cerca de tus trofeos) + amigas y amigos (hasta 8), guardados en caché.
    - Avisos al defensor: arena/{rival}/ev/e_{yo}_{AAAAMMDD}_{0-9} (máximo 10 por día y por rival).
+   - H1 (13/12/2026): los hechizos no se compran. Se empieza con Rayo, Burbuja, Abrazo y Cometa; el resto sale en la CAJA DEL DÍA
+     (gratis, una por día, seguro a las 9), en los cofres (misma tabla, hechizo al 6 %) y subiendo de nivel en la Copa.
    - Premios en PUNTOS DE BATALLA (st.pb, etapa 3 · 10/12/2026), con tope de 60 por día; se gastan solo en la Arena. Los ◆ quedan para la Tienda y los regalos. Trofeos: 3 veces por día contra la misma luciérnaga. Defender nunca resta. */
 (function () {
   'use strict';
   var K = 'a1:nw:arena', TOPE = 60, COF_N = 3, COF_DIA = 5, VS_DIA = 3, GG_DIA = 3, GGR_DIA = 5, REFRESCOS = 2;
   var LIGAS = [[0, 'Chispa', '#FFE14D'], [200, 'Farol', '#FFCB3D'], [500, 'Linterna', '#FF8A5B'], [900, 'Luna', '#DDE6FF'], [1400, 'Estrella', '#6CCBFF'], [2000, 'Aurora', '#6FE3C1'], [2800, 'Constelación', '#B48BFF']];
-  var INICIO = ['confeti', 'abrazo', 'rayo', 'burbuja', 'hongo', 'hielo', 'fuego', 'estrellas', 'cometa'];
+  /* H1 (13/12/2026): se empieza con 3 hechizos + Cometa; los demás salen en la caja del día, en cofres y subiendo de nivel en la Copa.
+     Quien ya tenía hechizos los conserva todos (también los comprados). */
+  var INICIO = ['rayo', 'burbuja', 'abrazo', 'cometa'];
   var RESPALDO = [['confeti', 'Tormenta de confeti', 2], ['abrazo', 'Abrazo de luz', 2], ['rayo', 'Rayo del cielo', 3], ['burbuja', 'Burbuja', 3], ['hongo', 'Hongo gigante', 3], ['hielo', 'Ráfaga de hielo', 4], ['fuego', 'Ráfaga de fuego', 4], ['avispitas', 'Avispas mensajeras', 4], ['iman', 'Imán de brillo', 4], ['estrellas', 'Lluvia de estrellas', 4], ['tornado', 'Tornado de alas', 5], ['risa', 'Polvo de risa', 5], ['siesta', 'Canción de cuna', 5], ['clones', 'Clones de luz', 5], ['espejo', 'Espejo de luna', 6], ['sapo', '¡Sapo!', 6], ['cometa', 'Cometa', 6, 'u'], ['luna', 'Luna llena', 6, 'u'], ['fenix', 'Renacer de Fénix', 7, 'u'], ['dragon', 'Dragón de papel', 7, 'u']];
   /* luciérnagas de práctica (no son personas): siempre están, sin trofeos */
   var BOTS = [
@@ -39,9 +43,9 @@
 
   function base() {
     return { v: 1, tr: 0, mx: 0, w: 0, l: 0, dw: 0, h: INICIO.reduce(function (o, k) { o[k] = 1; return o; }, {}),
-      b: [{ s: ['hielo', 'fuego', 'rayo', 'burbuja'], u: 'cometa' }, { s: ['confeti', 'hongo', 'estrellas', 'abrazo'], u: 'cometa' }, { s: ['rayo', 'hielo', 'hongo', 'abrazo'], u: 'cometa' }],
+      b: [{ s: ['rayo', 'burbuja', 'abrazo'], u: 'cometa' }, { s: ['rayo', 'burbuja', 'abrazo'], u: 'cometa' }, { s: ['rayo', 'burbuja', 'abrazo'], u: 'cometa' }],
       sel: 0, def: 0, cof: 0, cofd: { d: '', n: 0 }, pay: { d: '', n: 0 }, vs: { d: '', m: {} }, evn: { d: '', m: {} }, gg: { d: '', n: 0 }, ggr: { d: '', n: 0 },
-      feed: [], evd: [], out: [], liga: 0, rv: { d: '', n: 0, l: [], fr: [] }, pubh: '', canto: 0, visto: 0, poc: 5, pb: 0, cs: {}, csd: { d: '', ok: 0 } };
+      feed: [], evd: [], out: [], liga: 0, rv: { d: '', n: 0, l: [], fr: [] }, pubh: '', canto: 0, visto: 0, poc: 5, pb: 0, cs: {}, csd: { d: '', ok: 0 }, caja: { d: '', n: 0, sin: 0, r: null } };
   }
   function cargar() {
     if (st) return st;
@@ -109,7 +113,7 @@
     if (!x || typeof x !== 'object') return null;
     var b = Array.isArray(x.b) ? x.b.filter(function (k) { var h = hx(k); return h && !h.def; }).slice(0, 4) : [];
     var u = hx(x.u) && hx(x.u).def ? x.u : 'cometa';
-    ['rayo', 'hongo', 'confeti', 'abrazo'].forEach(function (k) { if (b.length < 4 && b.indexOf(k) < 0) b.push(k); });
+    if (!b.length) b = ['rayo', 'hongo', 'confeti', 'abrazo'];
     return { uid: String(x.uid || ''), name: clip(x.name, 30), ln: clip(x.ln || 'Luciérnaga', 20), av: clip(x.av || '', 60), lv: int(x.lv, 1, 99), b: b, u: u, tr: int(x.tr, 0, 100000), tz: typeof x.tz === 'string' ? clip(x.tz, 120) : '' };
   }
   function rivalDe(x, tipo) {
@@ -262,27 +266,64 @@
     st.cof -= COF_N; c.n++;
     return sacarDelCofre();
   }
-  /* cofre comprado en la tienda de la Arena: 90 puntos de batalla, hasta 2 por día */
-  var COF_P = 90, COF_COMPRA = 2;
-  function cofreComprar() {
-    cargar(); var c = dia(st.cofc || (st.cofc = {}));
-    if ((c.n || 0) >= COF_COMPRA) return { no: 'hoy' };
-    var bal = saldo();
-    if (bal < COF_P || !pbSpend(COF_P)) return { no: 'faltan', falta: Math.max(0, COF_P - bal) };
-    c.n = (c.n || 0) + 1; 
-    return sacarDelCofre();
+  /* H1: la Tienda de la Arena ya no vende cofres (se dejan las funciones para versiones viejas de las pantallas) */
+  function cofreComprar() { return { no: 'cerrado' }; }
+  function cofreTienda() { cargar(); return { p: 0, hoy: 0, de: 0, cerrado: 1, poc: st.poc || 0, pocP: POC_P, saldo: saldo() }; }
+
+  /* ---------- H1 · premios al azar: la caja del día y los cofres usan la misma tabla ----------
+     Caja:   atributo 45 · puntos de batalla 22 · poción 12 · dos atributos 7 · hechizo 12 · Definitivo 2 (%).
+     Cofre:  atributo 48 · puntos 26 · poción 14 · dos atributos 6 · hechizo 5 · Definitivo 1 (hay varios cofres por día).
+     Seguro: si pasan 8 cajas sin hechizo, la novena trae uno sí o sí. La primera caja de la vida también.
+     Los hechizos se eligen entre los que faltan, con peso por rareza (lo raro sale menos, nunca es imposible). */
+  var TAB_CAJA = [['stat', 45], ['pb', 22], ['poc', 12], ['stat2', 7], ['hech', 12], ['ult', 2]];
+  var TAB_COFRE = [['stat', 48], ['pb', 26], ['poc', 14], ['stat2', 6], ['hech', 5], ['ult', 1]];
+  var SEGURO = 9, PESO_Q = { 1: 10, 2: 8, 3: 6, 4: 4, 5: 2.2, 6: 1, 7: .45 };
+  var STATS = { fu: 'Fuerza', ag: 'Agilidad', ra: 'Rapidez', vi: 'Vida' }, SK = ['fu', 'ag', 'ra', 'vi'];
+  function sortear(tab) { var tot = 0; tab.forEach(function (x) { tot += x[1]; }); var r = Math.random() * tot; for (var i = 0; i < tab.length; i++) { r -= tab[i][1]; if (r <= 0) return tab[i][0]; } return tab[0][0]; }
+  function faltan(def) { return hech().filter(function (x) { return !st.h[x.id] && !!x.def === !!def; }); }
+  function elegirHech(def) {
+    var L = faltan(def); if (!L.length) return null;
+    var tot = 0; L.forEach(function (x) { x.w = PESO_Q[x.q] || 1; tot += x.w; });
+    var r = Math.random() * tot; for (var i = 0; i < L.length; i++) { r -= L[i].w; if (r <= 0) return L[i]; } return L[L.length - 1];
   }
-  function cofreTienda() { cargar(); var c = dia(st.cofc || (st.cofc = {})); return { p: COF_P, hoy: c.n || 0, de: COF_COMPRA, poc: st.poc || 0, pocP: POC_P, saldo: saldo() }; }
-  function sacarDelCofre() {
-    var faltan = hech().filter(function (x) { return !st.h[x.id]; }), r = null;
-    if (faltan.length) {
-      var tot = 0; faltan.forEach(function (x) { x.w = 9 - x.q; tot += x.w; });
-      var t = Math.random() * tot; for (var i = 0; i < faltan.length; i++) { t -= faltan[i].w; if (t <= 0) { r = faltan[i]; break; } }
-      r = r || faltan[0]; st.h[r.id] = 1; r = { id: r.id, n: r.n, q: r.q, def: r.def };
-    } else r = { dia: pagar(15, 'Cofre de hechizos') };
-    if (Math.random() < .5) { st.poc = (st.poc || 0) + 1; r.poc = 1; }
-    guardar(); emit('arena:cofre', r);
+  /* atributos de la Copa del Tocón (viven en js/torneo-datos.js; si todavía no cargó, se escribe en su guardado) */
+  function sumarStat(k, n) {
+    if (window.NW_TORNEO && NW_TORNEO.sumar) return NW_TORNEO.sumar(k, n);
+    try { var o = JSON.parse(localStorage.getItem('a1:nw:torneo') || 'null') || { lv: 1, xp: 0, fu: 3, ag: 3, ra: 3, vi: 3 }; o[k] = Math.min(99, (+o[k] || 3) + n); localStorage.setItem('a1:nw:torneo', JSON.stringify(o)); } catch (e) {}
+    return true;
+  }
+  function premioAzar(tab, forzar) {
+    /* forzar: 1 = seguro (hechizo o Definitivo, 12 a 2); 'hech' = la primera caja: un hechizo para completar la mano del Duelo */
+    var k = forzar === 'hech' ? 'hech' : forzar ? (Math.random() < 12 / 14 ? 'hech' : 'ult') : sortear(tab), r = null;
+    if (k === 'hech' || k === 'ult') {
+      var x = elegirHech(k === 'ult') || elegirHech(k !== 'ult');
+      if (x) { st.h[x.id] = 1; sanear(); r = { t: x.def ? 'ult' : 'hech', id: x.id, n: x.n, q: x.q, def: !!x.def }; }   /* sanear: si la mano tenía un lugar cerrado, se llena */
+      else k = 'pb'; /* ya tiene los 50: puntos de batalla */
+    }
+    if (!r && k === 'stat') { var s = SK[Math.floor(Math.random() * 4)]; sumarStat(s, 1); r = { t: 'stat', s: s, n: '+1 ' + STATS[s], q: 2, v: 1 }; }
+    if (!r && k === 'stat2') { var a = SK[Math.floor(Math.random() * 4)], b = SK[Math.floor(Math.random() * 4)]; sumarStat(a, 1); sumarStat(b, 1);
+      r = { t: 'stat2', s: a, s2: b, n: a === b ? '+2 ' + STATS[a] : '+1 ' + STATS[a] + ' · +1 ' + STATS[b], q: 6, v: 2 }; }
+    if (!r && k === 'poc') { st.poc = (st.poc || 0) + 1; r = { t: 'poc', n: 'Poción de luz', q: 3, v: 1, poc: st.poc }; }
+    if (!r) { var v = forzar ? 40 : 15 + Math.floor(Math.random() * 26); pbAdd(v, 'Premio de la Arena'); r = { t: 'pb', n: '+' + v + ' de batalla', q: 4, v: v }; }
     return r;
+  }
+  function sacarDelCofre() {
+    var r = premioAzar(TAB_COFRE, false); r.de = 'cofre';
+    guardar(); emit('arena:cofre', r); if (st.liga && (r.t === 'hech' || r.t === 'ult')) luego();
+    return r;
+  }
+  function caja() {
+    cargar(); var c = st.caja || (st.caja = { d: '', n: 0, sin: 0, r: null });
+    return { hoy: c.d === hoy(), n: c.n || 0, sin: c.sin || 0, quedan: Math.max(1, SEGURO - (c.sin || 0)), de: SEGURO, primera: !c.n, r: c.d === hoy() ? c.r : null, todos: !faltan(false).length && !faltan(true).length };
+  }
+  function abrirCaja() {
+    cargar(); var c = st.caja || (st.caja = { d: '', n: 0, sin: 0, r: null });
+    if (c.d === hoy()) return { no: 'hoy', r: c.r };
+    var seguro = !c.n || (c.sin || 0) >= SEGURO - 1, r = premioAzar(TAB_CAJA, !c.n ? 'hech' : seguro);
+    r.seguro = seguro && (r.t === 'hech' || r.t === 'ult'); r.de = 'caja';
+    c.d = hoy(); c.n = (c.n || 0) + 1; c.sin = r.t === 'hech' || r.t === 'ult' ? 0 : (c.sin || 0) + 1; c.r = r;
+    guardar(); emit('arena:caja', r); if (st.liga && (r.t === 'hech' || r.t === 'ult' || r.t === 'stat' || r.t === 'stat2')) luego();
+    return Object.assign({}, r, { caja: caja() });
   }
   /* El Canto: niveles de la Senda (18), desafío del día y sin fin. o = {pts, nivel, est, gano, des, fin} */
   function silencioso(n, why) { if (!n) return 0; return pbAdd(n, why); }
@@ -311,17 +352,11 @@
   function salir() { cargar(); if (!cuenta()) { st.liga = 0; guardar(); return Promise.resolve({ ok: true }); } return A().del().then(function () { st.liga = 0; st.pubh = ''; guardar(); return { ok: true }; }, function () { return { ok: false }; }); }
 
 
-  /* ---------- Grimorio: comprar hechizos con puntos de batalla (los mismos precios sirven para regalarlos con ◆) ---------- */
+  /* ---------- Grimorio = tu colección (H1): los hechizos ya no se compran.
+     Los precios quedan solo para regalarlos con ◆ desde la Tienda común (js/hechizos-regalo.js). ---------- */
   var PRECIO = { 1: 30, 2: 40, 3: 70, 4: 120, 5: 200, 6: 320, 7: 480 };
   function precio(id) { var x = hx(id); return x ? PRECIO[x.q] || 200 : 0; }
-  function comprar(id) {
-    cargar(); var x = hx(id); if (!x) return { ok: false, no: 'nada' };
-    if (st.h[id]) return { ok: false, no: 'ya' };
-    var p = precio(id), bal = saldo();
-    if (bal < p || !pbSpend(p)) return { ok: false, no: 'faltan', falta: Math.max(0, p - bal) };
-    st.h[id] = 1; guardar(); emit('arena:compra', { id: id, p: p }); 
-    return { ok: true, id: id, n: x.n, q: x.q, def: x.def, bal: bal - p };
-  }
+  function comprar() { return { ok: false, no: 'cerrado' }; }
   /* pociones de luz: se usan en el Duelo (2 por duelo como máximo) */
   var POC_P = 25;
   function pocion() {
@@ -361,7 +396,7 @@
     cargar();
     var c = dia(st.cofd), bb = bono();
     return { bono: bb && !bb.visto ? bb : null, pbHoy: dia(st.pay).n, pbTope: TOPE, cuenta: cuenta(), liga: !!st.liga, yo: yo(), b: st.b, sel: st.sel, def: st.def, h: Object.keys(st.h).filter(function (k) { return hx(k); }), hech: hech(),
-      cof: { n: st.cof, de: COF_N, listo: st.cof >= COF_N && c.n < COF_DIA, hoyNo: st.cof >= COF_N && c.n >= COF_DIA },
+      cof: { n: st.cof, de: COF_N, listo: st.cof >= COF_N && c.n < COF_DIA, hoyNo: st.cof >= COF_N && c.n >= COF_DIA }, caja: caja(),
       feed: st.feed, canto: st.canto, cs: st.cs, csd: st.csd.d === hoy() ? 1 : 0, poc: st.poc || 0, pocP: POC_P, mis: misiones(), saldo: saldo(), precios: PRECIO, pay: { n: dia(st.pay).n, de: TOPE }, ligas: LIGAS.map(function (l) { return { min: l[0], n: l[1], c: l[2] }; }), visto: st.visto };
   }
   /* al abrir las Arenas: avisos nuevos, mi foto al día y avisos pendientes */
@@ -374,8 +409,8 @@
 
   window.addEventListener('pagehide', function () { if (st && st.out && st.out.length) enviar(); });
   /* el Torneo regala hechizos al subir de nivel */
-  function dar(id) { cargar(); var x = hx(id); if (!x) return false; st.h[id] = 1; guardar(); return true; }
-  window.NW_ARENA = { pb: pbGet, pbAdd: pbAdd, pbSpend: pbSpend, bono: bono, bonoVisto: bonoVisto, precio: precio, tiene: function (id) { cargar(); return !!st.h[id]; }, TOPE: TOPE, cofreComprar: cofreComprar, cofreTienda: cofreTienda, dar: dar, pagar: function (n, why) { cargar(); var r = pagar(n, why); guardar(); return r; }, estado: estado, abrir: abrir, rivales: rivales, arte: arte, resultado: resultado, gg: gg, listo: enviar, cofre: abrirCofre, canto: canto, comprar: comprar, pocion: pocion, mision: mision, reclamar: reclamar, misiones: misiones,
+  function dar(id) { cargar(); var x = hx(id); if (!x) return false; st.h[id] = 1; sanear(); guardar(); if (st.liga) luego(); return true; }
+  window.NW_ARENA = { caja: caja, abrirCaja: abrirCaja, pb: pbGet, pbAdd: pbAdd, pbSpend: pbSpend, bono: bono, bonoVisto: bonoVisto, precio: precio, tiene: function (id) { cargar(); return !!st.h[id]; }, TOPE: TOPE, cofreComprar: cofreComprar, cofreTienda: cofreTienda, dar: dar, pagar: function (n, why) { cargar(); var r = pagar(n, why); guardar(); return r; }, estado: estado, abrir: abrir, rivales: rivales, arte: arte, resultado: resultado, gg: gg, listo: enviar, cofre: abrirCofre, canto: canto, comprar: comprar, pocion: pocion, mision: mision, reclamar: reclamar, misiones: misiones,
     guardar: guardarBuilds, unirse: unirse, salir: salir, publicar: publicar, eventos: eventos, liga: liga, K: K, _st: function () { return cargar(); } };
 })();
 

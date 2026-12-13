@@ -321,6 +321,7 @@ html.emb #salirApp{display:none}
 </style>
 <link rel="stylesheet" href="tema.css?v=g19">
 <script src="tema.js?v=g25"></script>
+<link rel="stylesheet" href="h1.css?v=g26">
 </head>
 <body>
 <div id="phone">
@@ -336,10 +337,11 @@ html.emb #salirApp{display:none}
     <button type="button" class="cofre torneo" id="goTorneo"><span class="ic" aria-hidden="true"><svg viewBox="0 0 24 24" width="34" height="34"><path d="M7 4h10v4a5 5 0 0 1-10 0zM7 6H4a3 3 0 0 0 3 4M17 6h3a3 3 0 0 1-3 4M12 13v4M8 20h8" fill="none" stroke="#0E1A1F" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span style="flex:1;min-width:0"><b>Copa del Tocón</b><small id="hTzN">Tu luciérnaga pelea sola, con armas y compañeros</small></span><span class="pill nw">Nuevo</span></button>
     <h3 class="sec">Tu colección</h3>
     <div class="dos">
-      <button type="button" class="tile t2" id="goBuild"><span class="ic" id="hBuildIc"></span><b>Tu defensa</b><span>La build que pelea sola</span></button>
-      <button type="button" class="tile t3" id="goGrim"><span class="ic" id="hGrimIc"></span><b>Grimorio</b><span id="hGrimN">Tus hechizos</span></button>
+      <button type="button" class="tile t2" id="goBuild"><span class="ic" id="hBuildIc"></span><b>Tu mano</b><span>Los 4 hechizos del Duelo</span></button>
+      <button type="button" class="tile t3" id="goGrim"><span class="ic" id="hGrimIc"></span><b>Grimorio</b><span id="hGrimN">Tu colección</span></button>
     </div>
     <h3 class="sec">Hoy</h3>
+    <div class="cj" id="hCaja"></div>
     <button type="button" class="cofre" id="hCofre"></button>
     <div class="mis" id="hMis"></div>
     <div class="feed" id="hFeed"></div>
@@ -356,21 +358,24 @@ html.emb #salirApp{display:none}
 
   <!-- ===== TU DEFENSA (builds) ===== -->
   <div id="sBuild" class="scr pg">
-    <div class="hd"><button type="button" class="back glass" data-go="menu" aria-label="Volver"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><h1 style="font-size:24px">Tu build</h1></div>
+    <div class="hd"><button type="button" class="back glass" data-go="menu" aria-label="Volver"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><h1 style="font-size:24px">Tu mano</h1></div>
+    <p class="hint h1-linea">En el <b>Duelo</b> eliges 4 de tu Grimorio y los tiras tú. También te defienden cuando alguien desafía a tu luciérnaga. En la <b>Copa</b> no se eligen: salen todos, al azar.</p>
     <div class="seg glass" id="bPres" role="tablist" aria-label="Tus builds"></div>
     <div class="slots5" id="bSlots" style="margin-bottom:14px"></div>
     <div class="info glass" id="bInfo"></div>
     <div class="sw glass"><span id="bDefT">Esta build defiende<small>Cuando alguien te desafía, tu luciérnaga pelea sola con ella. En tus duelos usas la build elegida arriba.</small></span><button type="button" class="tg" role="switch" id="bDef" aria-checked="true" aria-labelledby="bDefT"><i></i></button></div>
     <div style="display:flex;justify-content:space-between;align-items:baseline"><b style="font:800 16px 'Bricolage Grotesque'" id="bGridT">Tus hechizos</b><small style="color:var(--ink3)">Toca un lugar y después un hechizo</small></div>
     <div class="cgrid" id="bGrid"></div>
-    <button type="button" class="linkb" id="bGrim">Conseguir más hechizos</button>
+    <button type="button" class="linkb" id="bGrim">Ver el Grimorio completo</button>
     <button type="button" class="linkb" id="bSalir" hidden>Salir de la liga</button>
   </div>
 
   <!-- ===== GRIMORIO ===== -->
   <div id="sGrim" class="scr pg">
-    <div class="hd"><button type="button" class="back glass" data-go="menu" aria-label="Volver"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><h1 style="font-size:24px">Grimorio</h1><span class="saldo glass pbchip" id="gSaldo"><i class="pbi"></i> 0</span></div>
-    <p class="hint" id="gHint">Los hechizos se ganan en los cofres (cada 3 victorias y con las misiones del día) o se compran con <b style="color:#FFC46B">puntos de batalla</b>, los que ganas peleando. Lo que tienes sirve en todos los modos de las Arenas.</p>
+    <div class="hd"><button type="button" class="back glass" data-go="menu" aria-label="Volver"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><h1 style="font-size:24px">Grimorio</h1><span class="saldo glass" id="gSaldo">0 / 50</span></div>
+    <p class="gcnt" id="gCnt">Tu colección</p>
+    <p class="hint h1-linea" id="gHint">En la <b>Copa</b> tus hechizos salen solos, al azar. En el <b>Duelo</b> eliges 4 y los tiras tú.</p>
+    <div class="seg glass gtabs" id="gTabs" role="tablist" aria-label="Filtrar hechizos"></div>
     <div id="gList" style="display:flex;flex-direction:column;gap:10px"></div>
   </div>
 
@@ -415,7 +420,7 @@ html.emb #salirApp{display:none}
   </div>
 
   <!-- cofre y hojas -->
-  <div class="ov" id="ovCofre"><span class="tag">COFRE DE HECHIZOS</span><div class="box" id="cfBox"><i class="rayos" id="cfRay"></i><svg viewBox="0 0 120 120" aria-hidden="true"><defs><linearGradient id="cfg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#B48BFF"/><stop offset="1" stop-color="#5A3AA8"/></linearGradient></defs><ellipse cx="60" cy="104" rx="44" ry="8" fill="#000" opacity=".35"/><path d="M16 52h88v44a6 6 0 0 1-6 6H22a6 6 0 0 1-6-6z" fill="url(#cfg)" stroke="#1E1438" stroke-width="3"/><path d="M16 52a44 26 0 0 1 88 0z" fill="#C9A6FF" stroke="#1E1438" stroke-width="3"/><path d="M16 60h88M30 52v50M90 52v50" stroke="#FFCB3D" stroke-width="5"/><rect x="50" y="56" width="20" height="22" rx="4" fill="#FFCB3D" stroke="#1E1438" stroke-width="3"/><circle cx="60" cy="66" r="3.5" fill="#1E1438"/><path d="M40 34l4 4M80 34l-4 4M60 24v6" stroke="#FFE9A0" stroke-width="3" stroke-linecap="round"/></svg></div><div class="prem" id="cfPrem"><span class="md" id="cfMd"></span><small id="cfQ"></small><b id="cfN"></b><p class="sub" id="cfD"></p></div><p class="sub" id="cfHint">Toca el cofre</p><button type="button" class="btn" id="cfOk" hidden>¡Genial!</button></div>
+  <div class="ov" id="ovCofre" data-k="cofre"><span class="tag" id="cfTag">COFRE DE LA ARENA</span><div class="box" id="cfBox"><i class="rayos" id="cfRay"></i><span class="cf-caja" aria-hidden="true"></span><svg class="cf-cofre" viewBox="0 0 120 120" aria-hidden="true"><defs><linearGradient id="cfg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#B48BFF"/><stop offset="1" stop-color="#5A3AA8"/></linearGradient></defs><ellipse cx="60" cy="104" rx="44" ry="8" fill="#000" opacity=".35"/><path d="M16 52h88v44a6 6 0 0 1-6 6H22a6 6 0 0 1-6-6z" fill="url(#cfg)" stroke="#1E1438" stroke-width="3"/><path d="M16 52a44 26 0 0 1 88 0z" fill="#C9A6FF" stroke="#1E1438" stroke-width="3"/><path d="M16 60h88M30 52v50M90 52v50" stroke="#FFCB3D" stroke-width="5"/><rect x="50" y="56" width="20" height="22" rx="4" fill="#FFCB3D" stroke="#1E1438" stroke-width="3"/><circle cx="60" cy="66" r="3.5" fill="#1E1438"/><path d="M40 34l4 4M80 34l-4 4M60 24v6" stroke="#FFE9A0" stroke-width="3" stroke-linecap="round"/></svg></div><div class="prem" id="cfPrem"><span class="md" id="cfMd"></span><small id="cfQ"></small><b id="cfN"></b><p class="sub" id="cfD"></p></div><p class="sub" id="cfHint">Toca el cofre</p><button type="button" class="btn" id="cfOk" hidden>¡Genial!</button></div>
   <div class="sheet" id="sh" role="dialog" aria-modal="true"><div class="in" id="shIn"></div></div>
 </div>
 
@@ -1299,7 +1304,7 @@ function marco(q) {
 function carta(id, o) {
   o = o || {}; const d = SP[id] || ULT[id] || { n: id, q: 3, c: '#fff' }, q = d.q, w = o.w || 104;
   const cd = SP[id] ? SP[id].cd + ' s' : 'Definitivo';
-  return `<span class="ct q${q}${o.lk ? ' lk' : ''}${o.puesto ? ' puesto' : ''}" style="--w:${w}px;--rc:${RCOL[q]};--rc2:${RC2[q]}"><svg class="ct-f" viewBox="0 0 100 140" aria-hidden="true">${marco(q)}</svg><span class="ct-ic">${ico(id)}</span>${o.tiene ? '<span class="ct-ok" aria-hidden="true">✓</span>' : ''}<span class="ct-cd">${esc(cd)}</span><b class="ct-n${d.n.length > 13 ? ' lg' : ''}">${esc(d.n)}</b><small class="ct-r">${RNOM[q]}</small><span class="sh"></span>${o.precio ? `<span class="ct-pr">${PBI} ${o.precio}</span>` : o.puesto ? '<span class="ct-pr" style="border-color:#5AD594;color:#5AD594">En uso</span>' : ''}</span>`;
+  return `<span class="ct q${q}${o.lk ? ' lk' : ''}${o.sil ? ' sil' : ''}${o.puesto ? ' puesto' : ''}" style="--w:${w}px;--rc:${RCOL[q]};--rc2:${RC2[q]}"><svg class="ct-f" viewBox="0 0 100 140" aria-hidden="true">${marco(q)}</svg><span class="ct-ic">${ico(id)}</span>${o.tiene ? '<span class="ct-ok" aria-hidden="true">✓</span>' : ''}<span class="ct-cd">${esc(cd)}</span><b class="ct-n${d.n.length > 13 ? ' lg' : ''}">${esc(d.n)}</b><small class="ct-r">${RNOM[q]}</small><span class="sh"></span>${o.precio ? `<span class="ct-pr">${PBI} ${o.precio}</span>` : o.puesto ? '<span class="ct-pr" style="border-color:#5AD594;color:#5AD594">En uso</span>' : ''}</span>`;
 }
 
 const Duelo = (() => {
@@ -1317,7 +1322,7 @@ const Duelo = (() => {
     for (let i = 0; i < 40; i++) S.motes.push({ x: rnd(0, W), y: rnd(0, H * .62), v: rnd(6, 18), ph: rnd(0, 6) });
     $('rvN').textContent = r.ln; $('rvL').textContent = r.p ? '· de ' + r.p : r.tipo === 'practica' ? '· práctica' : '';
     $('yoN').textContent = YO.yo.ln;
-    $('dSp').innerHTML = S.yo.sp.map((s, i) => `<button type="button" class="cd" id="cd${i}" data-i="${i}" style="--rc:${RCOL[SP[s.id].q]};--p:0%" aria-label="${esc(SP[s.id].n)}"><span class="cb">COMBO</span>${ico(s.id)}<b>${esc(SP[s.id].n)}</b><i></i><span class="t"></span></button>`).join('');
+    $('dSp').innerHTML = S.yo.sp.map((s, i) => `<button type="button" class="cd" id="cd${i}" data-i="${i}" style="--rc:${RCOL[SP[s.id].q]};--p:0%" aria-label="${esc(SP[s.id].n)}"><span class="cb">COMBO</span>${ico(s.id)}<b>${esc(SP[s.id].n)}</b><i></i><span class="t"></span></button>`).join('') + '<span class="cd vac" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M7 11V8a5 5 0 0 1 10 0v3" fill="none" stroke="currentColor" stroke-width="2.2"/><rect x="5" y="11" width="14" height="10" rx="2" fill="currentColor"/></svg><b>Pronto</b></span>'.repeat(Math.max(0, 4 - S.yo.sp.length));
     $('dUltI').innerHTML = ico(S.yo.ult); $('dUlt').classList.remove('usado'); $('dUlt').setAttribute('aria-label', 'Definitivo: ' + ULT[S.yo.ult].n);
     $('cnt').classList.remove('on'); ui(true); intro();
   }
@@ -1792,6 +1797,19 @@ let YO = null;           /* estado que manda la app */
 let RIVS = [];           /* rivales mostrados (para encontrarlos por clave) */
 const TROF = '<svg viewBox="0 0 24 24" aria-hidden="true" width="14" height="14"><path d="M7 4h10v4a5 5 0 0 1-10 0zM7 6H4a3 3 0 0 0 3 4M17 6h3a3 3 0 0 1-3 4M12 13v4M8 20h8" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
 const COFRE = '<svg viewBox="0 0 120 120" aria-hidden="true"><path d="M16 52h88v44a6 6 0 0 1-6 6H22a6 6 0 0 1-6-6z" fill="#7A52D0" stroke="#1E1438" stroke-width="4"/><path d="M16 52a44 26 0 0 1 88 0z" fill="#C9A6FF" stroke="#1E1438" stroke-width="4"/><path d="M16 60h88M30 52v50M90 52v50" stroke="#FFCB3D" stroke-width="6"/><rect x="50" y="56" width="20" height="22" rx="4" fill="#FFCB3D" stroke="#1E1438" stroke-width="4"/></svg>';
+/* H1 · caja del día (madera con enredadera y rosas) y íconos de los premios */
+const CAJA_SVG = '<svg viewBox="0 0 120 100" aria-hidden="true"><defs><linearGradient id="cjg1" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#B07A44"/><stop offset="1" stop-color="#6A4222"/></linearGradient></defs><ellipse cx="60" cy="94" rx="46" ry="5" fill="#000" opacity=".3"/><rect x="14" y="44" width="92" height="48" rx="6" fill="url(#cjg1)" stroke="#3A2414" stroke-width="2.5"/><path d="M12 46c0-22 22-34 48-34s48 12 48 34z" fill="#C48A52" stroke="#3A2414" stroke-width="2.5"/><rect x="52" y="40" width="16" height="20" rx="3" fill="#FFCB3D" stroke="#7A4E14" stroke-width="2"/><circle cx="60" cy="50" r="3" fill="#7A4E14"/><path d="M14 70c12-6 18 4 30-2M76 66c10 4 18-4 30 0" fill="none" stroke="#3FA86B" stroke-width="3" stroke-linecap="round"/><circle cx="28" cy="66" r="4" fill="#FF85B4"/><circle cx="96" cy="64" r="4" fill="#FF85B4"/><path class="cj-luz" d="M60 0v8M38 6l4 7M82 6l-4 7" stroke="#FFE7A0" stroke-width="2.5" stroke-linecap="round"/></svg>';
+const STN1 = { fu: ['Fuerza', '#FF8A5B', 'Pega más fuerte en la Copa.'], ag: ['Agilidad', '#6CCBFF', 'Esquiva más y pega más seguido en la Copa.'], ra: ['Rapidez', '#FFE14D', 'Ataca más veces en la Copa.'], vi: ['Vida', '#5AD594', 'Aguanta más golpes en la Copa.'] };
+const ICS = {
+  fu: c => `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5 3.5 20 9l-9.5 9.5-5.5-5.5z" fill="${c}"/><path d="M4 20l3-3M7.5 14l2.5 2.5" stroke="#0E1A1F" stroke-width="2" stroke-linecap="round"/></svg>`,
+  ag: c => `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 4C11 4 6 9 5 19c4-1 7-3 9-6l-4 1c3-1 6-4 7-6l-3 .5C17 7 19 5.5 20 4z" fill="${c}"/><path d="M5 19 14 9" stroke="#0E1A1F" stroke-width="1.4" opacity=".5"/></svg>`,
+  ra: c => `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13 2 5 13.5h6l-1.5 8.5L18 10h-6z" fill="${c}"/></svg>`,
+  vi: c => `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20.5S3 15 3 8.8A4.6 4.6 0 0 1 12 6.6a4.6 4.6 0 0 1 9 2.2C21 15 12 20.5 12 20.5z" fill="${c}"/></svg>`,
+  poc: () => '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 3h6M10 3v5L5.5 16a4 4 0 0 0 3.5 6h6a4 4 0 0 0 3.5-6L14 8V3" fill="none" stroke="#EDF4F0" stroke-width="1.6" stroke-linejoin="round"/><path d="M7 15h10l1 2a3 3 0 0 1-2.6 4.4H8.6A3 3 0 0 1 6 17z" fill="#7BE3A6"/><path d="M12 13.5s-2-1.2-2-2.4a1.1 1.1 0 0 1 2-.6 1.1 1.1 0 0 1 2 .6c0 1.2-2 2.4-2 2.4z" fill="#FF85B4"/></svg>'
+};
+/* categorías del Grimorio */
+const H_DEF = { burbuja: 1, espejo: 1, prisma: 1, musgo: 1, clones: 1, sombra: 1 }, H_CURA = { abrazo: 1, farol: 1, hada: 1 };
+const catH = id => ULT[id] ? 'u' : H_DEF[id] ? 'd' : H_CURA[id] ? 'c' : 'a';
 const hx = id => (YO && YO.hech || []).find(x => x.id === id) || null;
 const tiene = id => !!(YO && YO.h.includes(id));
 const cdTxt = id => SP[id] ? 'cada ' + SP[id].cd + ' s' : 'una vez por duelo';
@@ -1814,18 +1832,19 @@ function pintarHub() {
   const lg = $('hLiga'); lg.style.setProperty('--lc', L.c); lg.style.setProperty('--p', Math.round(L.p * 100) + '%');
   lg.querySelector('b').textContent = 'Liga ' + L.n; $('hLigaN').textContent = L.max != null ? 'Faltan ' + (L.max - y.tr) + ' para ' + L.sig : 'La liga más alta';
   const b = YO.b[YO.def] || YO.b[0]; $('hBuildIc').innerHTML = b.s.map(id => ico(id)).join('') + ico(b.u);
-  $('hGrimIc').innerHTML = ico('espejo', '#DDE6F0') + ico('sapo') + ico('fenix');
-  $('hGrimN').textContent = YO.h.length + ' de ' + YO.hech.length + ' hechizos · ' + (YO.poc || 0) + ' pociones';
+  { const mis = YO.h.filter(id => SP[id] || ULT[id]).sort((a, b) => ((SP[b] || ULT[b]).q - (SP[a] || ULT[a]).q)).slice(0, 3); $('hGrimIc').innerHTML = mis.map(id => ico(id)).join(''); }
+  $('hGrimN').textContent = YO.h.length + ' de ' + YO.hech.length + ' · tu colección';
   { const cs = YO.cs || {}, est = Object.keys(cs).reduce((a, k) => a + (cs[k] || 0), 0), hechos = Object.keys(cs).filter(k => cs[k] > 0).map(Number), sig = Math.min(18, (hechos.length ? Math.max(...hechos) : 0) + 1); $('hCantoN').textContent = est ? 'Nivel ' + sig + ' de 18 · ' + est + ' de 54 ★' + (YO.csd ? '' : ' · desafío del día') : '18 niveles, 4 jefes y modo sin fin'; }
+  pintarCaja();
   const c = YO.cof, cf = $('hCofre');
   cf.classList.toggle('listo', !!c.listo);
-  cf.innerHTML = COFRE + '<span style="flex:1;min-width:0"><b>' + (c.listo ? '¡Abre tu cofre de hechizos!' : 'Cofre de hechizos') + '</b><small>' + (c.listo ? 'Toca para abrirlo' : c.hoyNo ? 'Ya abriste los cofres de hoy · mañana hay más' : 'Gana ' + Math.max(0, c.de - c.n) + ' duelo' + (c.de - c.n === 1 ? '' : 's') + ' más para abrirlo') + '</small><div class="bar"><i style="width:' + Math.min(100, c.n / c.de * 100) + '%"></i></div></span>';
+  cf.innerHTML = COFRE + '<span style="flex:1;min-width:0"><b>' + (c.listo ? '¡Abre tu cofre de la Arena!' : 'Cofre de la Arena') + '</b><small>' + (c.listo ? 'Toca para abrirlo' : c.hoyNo ? 'Ya abriste los cofres de hoy · mañana hay más' : 'Gana ' + Math.max(0, c.de - c.n) + ' duelo' + (c.de - c.n === 1 ? '' : 's') + ' más para abrirlo') + '</small><div class="bar"><i style="width:' + Math.min(100, c.n / c.de * 100) + '%"></i></div></span>';
   /* misiones */
   $('hMis').innerHTML = (YO.mis || []).map(m => `<div class="mi glass${m.hecha ? ' hecha' : ''}"><span class="ok">${m.cobrada ? '✓' : m.hecha ? '!' : m.v + '/' + m.de}</span><span>${esc(m.n)}<small>${esc(m.d)} · ${m.p.cofre ? 'premio: un cofre' : 'premio: ' + PBI + ' ' + m.p.dia}</small><span class="pb"><i style="width:${m.v / m.de * 100}%"></i></span></span>${m.hecha && !m.cobrada ? `<button type="button" data-mis="${m.k}">Cobrar</button>` : m.cobrada ? '<em>Cobrada</em>' : m.k === 'est' ? '<button type="button" data-est="1" style="background:transparent;border:1px solid var(--line);color:var(--ink)">Estudiar</button>' : ''}</div>`).join('');
   /* cuenta / liga */
   let cta = '';
   if (!YO.cuenta) cta = '<div class="card"><b>Pelea contra luciérnagas de verdad</b><p>Con tu cuenta, tu luciérnaga entra a la liga: otras personas la desafían y tú a ellas. Sin cuenta puedes jugar con las luciérnagas de práctica.</p><div class="row"><button type="button" class="btn" data-cta="cuenta">Crear cuenta o entrar</button></div></div>';
-  else if (!YO.liga) cta = '<div class="card"><b>Entra a la liga</b><p>Tu luciérnaga (con su look y su defensa), tu nombre y tus trofeos se van a ver en la liga para que te desafíen. Puedes salir cuando quieras desde «Tu defensa».</p><div class="row"><button type="button" class="btn" data-cta="unirse">Entrar a la liga</button></div></div>';
+  else if (!YO.liga) cta = '<div class="card"><b>Entra a la liga</b><p>Tu luciérnaga (con su look y su defensa), tu nombre y tus trofeos se van a ver en la liga para que te desafíen. Puedes salir cuando quieras desde «Tu mano».</p><div class="row"><button type="button" class="btn" data-cta="unirse">Entrar a la liga</button></div></div>';
   $('hCta').innerHTML = cta;
   /* mientras no estabas */
   const fd = YO.feed || [];
@@ -1835,6 +1854,20 @@ function pintarHub() {
     const s = f.k === 'entreno' ? (f.g === 'd' ? 'Ganó tu luciérnaga' : 'Ganó ' + esc(f.ln)) : f.g === 'd' ? 'Tu defensa ganó' : 'Ganó ' + esc(f.ln) + ' · defender nunca resta';
     return `<div class="fi glass"><span class="av0" aria-hidden="true">${esc((f.ln || '?').charAt(0))}</span><span>${t}<small>${s}${f.h ? ' · te mandó «¡Buena batalla!» +1 ♥' : ''}</small></span><em style="color:${f.gan ? 'var(--hoja)' : 'var(--ink2)'}">${f.gan ? '+' + f.gan : '0'}</em></div>`;
   }).join('') : (YO.liga ? '<div class="feed"><h3>Mientras no estabas</h3><div class="vacio">Cuando alguien desafíe a tu luciérnaga, te aviso aquí cómo le fue a tu defensa.</div></div>' : '');
+}
+/* ---------- H1 · caja del día ---------- */
+const CAJA_TAB = [['Punto de atributo', '+1 Fuerza, Agilidad, Rapidez o Vida en la Copa', 45], ['Puntos de batalla', 'de 15 a 40', 22], ['Poción de luz', 'para el Duelo', 12], ['Dos puntos de atributo', 'con brillo dorado', 7], ['Hechizo nuevo', 'uno que no tienes; los raros salen menos', 12, 1], ['Definitivo nuevo', 'el más raro de todos', 2, 1]];
+function premioTxt(r) { return !r ? '' : r.t === 'hech' || r.t === 'ult' ? (SP[r.id] || ULT[r.id] || { n: r.n }).n : r.t === 'pb' ? '+' + r.v + ' puntos de batalla' : r.n; }
+function pintarCaja() {
+  const k = YO && YO.caja, el = $('hCaja'); if (!k || !el) return;
+  const hoy = k.hoy, seg = k.todos ? '' : k.primera
+    ? '<div class="cj-seg glass"><div class="cj-sg"><b>Tu primera caja</b><span>trae un hechizo seguro</span></div></div>'
+    : `<div class="cj-seg glass"><div class="cj-sg"><b>Hechizo seguro</b><span>${k.quedan <= 1 ? 'en la próxima caja' : 'en ' + k.quedan + ' cajas más'}</span></div><div class="cj-bar" role="img" aria-label="${k.de - k.quedan} de ${k.de - 1} cajas sin hechizo">${Array.from({ length: k.de - 1 }, (_, i) => `<i class="${i < k.de - k.quedan ? 'on' : ''}"></i>`).join('')}</div><small>Si pasan 8 cajas sin hechizo, la novena trae uno sí o sí.</small></div>`;
+  el.innerHTML = `<div class="cj-w${hoy ? ' hecha' : ''}"><span class="cj-art">${CAJA_SVG}</span><span class="cj-tx"><b>Caja del día</b>${hoy
+      ? `<small>Hoy te tocó: <em>${esc(premioTxt(k.r))}</em></small><span class="cj-man">Mañana hay otra</span>`
+      : '<small>Gratis, una por día. Puede traer cualquier cosa.</small><button type="button" class="cj-ab" id="hCajaAb">Abrir</button>'}</span></div>${seg}
+  <details class="cj-tab"><summary>¿Qué puede traer?</summary>${CAJA_TAB.map(x => `<div><span><b>${x[0]}</b><small>${x[1]}${x[3] && k.todos ? ' · ya los tienes todos: trae puntos de batalla' : ''}</small></span><em class="${x[3] ? 'h' : ''}">${x[2]} %</em></div>`).join('')}</details>`;
+  const b = $('hCajaAb'); if (b) b.onclick = () => Cofre.abrir('caja');
 }
 $('hMis').addEventListener('click', async e => {
   const b = e.target.closest('[data-mis]'); if (b) { b.disabled = true; const r = await api('reclamar', b.dataset.mis).catch(() => null); if (r && r.ok) { toast(r.cofre ? '¡Ganaste un cofre de hechizos!' : '+' + (r.dia || 0) + ' §'); vib(20); } await refrescar(); return; }
@@ -1848,7 +1881,7 @@ $('hCta').addEventListener('click', async e => {
   if (r && r.ok) { toast('¡Tu luciérnaga ya está en la liga!'); vib(30); } else { toast('No pude conectar. Prueba de nuevo.'); }
   await refrescar();
 });
-$('hCofre').addEventListener('click', () => { if (YO && YO.cof.listo) Cofre.abrir(); else { mostrar('sRiv'); pintarRivales(); } });
+$('hCofre').addEventListener('click', () => { if (YO && YO.cof.listo) Cofre.abrir('cofre'); else { mostrar('sRiv'); pintarRivales(); } });
 
 /* ---------- rivales ---------- */
 let rivCarga = 0;
@@ -1909,26 +1942,30 @@ let selSlot = 0;
 function pintarBuild() {
   const b = YO.b[YO.sel];
   $('bPres').innerHTML = YO.b.map((x, i) => `<button type="button" role="tab" aria-selected="${i === YO.sel}" class="${i === YO.sel ? 'on' : ''}" data-p="${i}">Build ${i + 1}${i === YO.def ? ' · defiende' : ''}</button>`).join('');
+  if (selSlot !== 4 && selSlot >= b.s.length) selSlot = 0;
   $('bSlots').innerHTML = b.s.map((id, i) => `<button type="button" class="sk${selSlot === i ? ' sel' : ''}" data-s="${i}" style="--rc:${RCOL[SP[id].q]}" aria-label="Lugar ${i + 1}: ${esc(SP[id].n)}">${ico(id)}<em>${SP[id].cd} s</em></button>`).join('') +
+    Array.from({ length: Math.max(0, 4 - b.s.length) }, () => `<span class="sk vac" role="img" aria-label="Lugar cerrado: se abre con tu próximo hechizo"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 11V8a5 5 0 0 1 10 0v3" fill="none" stroke="currentColor" stroke-width="2.2"/><rect x="5" y="11" width="14" height="10" rx="2" fill="currentColor"/></svg><em>Pronto</em></span>`).join('') +
     `<button type="button" class="sk def${selSlot === 4 ? ' sel' : ''}" data-s="4" style="--rc:${RCOL[ULT[b.u].q]}" aria-label="Definitivo: ${esc(ULT[b.u].n)}">${ico(b.u)}<em>Definitivo</em></button>`;
   const id = selSlot === 4 ? b.u : b.s[selSlot], d = selSlot === 4 ? ULT[id] : SP[id];
   const cbs = combosCon(id).slice(0, 4);
   $('bInfo').innerHTML = `${ico(id)}<span><b>${esc(d.n)}</b><span>${esc(d.d)} ${selSlot === 4 ? 'Se carga durante el duelo y lo usas una sola vez.' : 'Recarga: ' + SP[id].cd + ' s.'}</span>${cbs.length ? '<span class="combos">' + cbs.map(c => `<span><b>${esc(c[2])}</b> ${esc(c[3])}</span>`).join('') + '</span>' : ''}</span>`;
   $('bDef').setAttribute('aria-checked', YO.sel === YO.def);
   $('bDefT').firstChild.textContent = 'Esta build defiende a ' + YO.yo.ln;
-  const lista = selSlot === 4 ? Object.keys(ULT) : Object.keys(SP); $('bGridT').textContent = selSlot === 4 ? 'Definitivos' : 'Hechizos';
-  $('bGrid').innerHTML = lista.map(k => { const x = SP[k] || ULT[k], puesto = selSlot === 4 ? b.u === k : b.s.includes(k), t = tiene(k);
-    return `<button type="button" class="cbtn" data-k="${k}" aria-label="${esc(x.n)}${puesto ? ', puesto' : t ? '' : ', en el Grimorio'}">${carta(k, { puesto, lk: !t, precio: t ? 0 : (YO.precios || {})[x.q] })}</button>`; }).join('');
+  /* H1: solo los que tienes (los demás están en el Grimorio) */
+  const lista = (selSlot === 4 ? Object.keys(ULT) : Object.keys(SP)).filter(k => tiene(k)); $('bGridT').textContent = selSlot === 4 ? 'Tus Definitivos' : 'Tus hechizos';
+  $('bGrid').innerHTML = lista.map(k => { const x = SP[k] || ULT[k], puesto = selSlot === 4 ? b.u === k : b.s.includes(k);
+    return `<button type="button" class="cbtn" data-k="${k}" aria-label="${esc(x.n)}${puesto ? ', puesto' : ''}">${carta(k, { puesto })}</button>`; }).join('') +
+    (b.s.length < 4 && selSlot !== 4 ? '<p class="hint h1-vac">El cuarto lugar se abre con tu próximo hechizo. La caja del día trae uno seguro cada 9 cajas.</p>' : '');
   $('bSalir').hidden = !YO.liga;
 }
 async function guardarBuilds() { try { const r = await api('guardar', { b: YO.b, sel: YO.sel, def: YO.def }); if (r) Object.assign(YO, r); } catch (e) {} }
 $('bPres').addEventListener('click', e => { const b = e.target.closest('[data-p]'); if (!b) return; YO.sel = +b.dataset.p; pintarBuild(); guardarBuilds(); });
-$('bSlots').addEventListener('click', e => { const b = e.target.closest('[data-s]'); if (!b) return; selSlot = +b.dataset.s; pintarBuild(); });
+$('bSlots').addEventListener('click', e => { const b = e.target.closest('[data-s]'); if (!b) { if (e.target.closest('.sk.vac')) toast('Se abre con tu próximo hechizo'); return; } selSlot = +b.dataset.s; pintarBuild(); });
 $('bGrid').addEventListener('click', e => {
   const b = e.target.closest('[data-k]'); if (!b) return; const k = b.dataset.k;
   if (!tiene(k)) { Grim.detalle(k); return; }
   const B = YO.b[YO.sel];
-  if (selSlot === 4) B.u = k; else { const j = B.s.indexOf(k); if (j >= 0) B.s[j] = B.s[selSlot]; B.s[selSlot] = k; }
+  if (selSlot === 4) B.u = k; else if (selSlot < B.s.length) { const j = B.s.indexOf(k); if (j >= 0) B.s[j] = B.s[selSlot]; B.s[selSlot] = k; }
   pintarBuild(); vib(10); guardarBuilds();
 });
 $('bDef').addEventListener('click', () => { YO.def = YO.sel; pintarBuild(); guardarBuilds(); toast('Ahora defiende la Build ' + (YO.sel + 1)); });
@@ -1949,60 +1986,81 @@ const Hoja = (() => {
   return { abrir, cerrar, on: () => $('sh').classList.contains('on') };
 })();
 
-/* ---------- Grimorio ---------- */
+/* ---------- Grimorio = tu colección (H1: ya no se compra) ---------- */
 const Grim = (() => {
+  let tab = 'todos';
+  const TABS = [['todos', 'Todos'], ['a', 'Ataque'], ['d', 'Defensa'], ['c', 'Cura'], ['u', 'Definitivos']];
   function pintar() {
-    $('gSaldo').innerHTML = PBI + ' ' + (YO.saldo || 0).toLocaleString('es-AR');
-    const por = {}; YO.hech.forEach(x => { (por[x.q] = por[x.q] || []).push(x); });
-    const POC = `<div class="pocc"><span class="pi"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 3h6M10 3v5L5.5 16a4 4 0 0 0 3.5 6h6a4 4 0 0 0 3.5-6L14 8V3" fill="none" stroke="#EDF4F0" stroke-width="1.6" stroke-linejoin="round"/><path d="M7 15h10l1 2a3 3 0 0 1-2.6 4.4H8.6A3 3 0 0 1 6 17z" fill="#7BE3A6"/><path d="M12 13.5s-2-1.2-2-2.4a1.1 1.1 0 0 1 2-.6 1.1 1.1 0 0 1 2 .6c0 1.2-2 2.4-2 2.4z" fill="#FF85B4"/></svg></span><span class="pt"><b>Pociones de luz · tienes ${YO.poc || 0}</b><small>En cada duelo puedes tomar hasta 2: +35 de vida. También salen en los cofres.</small></span><button type="button" data-poc="1" ${(YO.saldo || 0) >= (YO.pocP || 25) ? '' : 'disabled'}>${PBI} ${YO.pocP || 25}</button></div>`;
-    $('gList').innerHTML = POC + Object.keys(por).sort((a, b) => a - b).map(q => `<div class="rq" style="--rc:${RCOL[q]}">${RNOM[q]} · ${PBI} ${(YO.precios || {})[q] || ''}</div><div class="cgrid">` + por[q].map(x => { const t = tiene(x.id);
-      return `<button type="button" class="cbtn" data-k="${x.id}" aria-label="${esc(x.n)}${t ? ', lo tienes' : ', cuesta ' + ((YO.precios || {})[x.q] || '') + ' puntos'}">${carta(x.id, { tiene: t, lk: !t, precio: t ? 0 : (YO.precios || {})[x.q] })}</button>`; }).join('') + '</div>').join('');
+    const tot = YO.hech.length, n = YO.hech.filter(x => tiene(x.id)).length;
+    $('gSaldo').textContent = n + ' / ' + tot; $('gSaldo').setAttribute('aria-label', 'Tienes ' + n + ' de ' + tot + ' hechizos');
+    $('gCnt').innerHTML = `<b>${n} de ${tot} hechizos</b> · tu colección`;
+    $('gTabs').innerHTML = TABS.map(x => `<button type="button" role="tab" aria-selected="${x[0] === tab}" class="${x[0] === tab ? 'on' : ''}" data-t="${x[0]}">${x[1]}</button>`).join('');
+    const L = YO.hech.filter(x => tab === 'todos' || catH(x.id) === tab), por = {};
+    L.forEach(x => { (por[x.q] = por[x.q] || []).push(x); });
+    $('gList').innerHTML = Object.keys(por).sort((a, b) => a - b).map(q => `<div class="rq" style="--rc:${RCOL[q]}">${RNOM[q]}</div><div class="cgrid">` + por[q].sort((a, b) => tiene(b.id) - tiene(a.id)).map(x => { const t = tiene(x.id);
+      return `<button type="button" class="cbtn" data-k="${x.id}" aria-label="${esc(x.n)}${t ? ', lo tienes' : ', todavía no lo tienes'}">${carta(x.id, { tiene: t, sil: !t })}</button>`; }).join('') + '</div>').join('') +
+      '<p class="hint" style="text-align:center;margin-top:6px">Los que te faltan salen en la <b>caja del día</b>, en los <b>cofres</b> y subiendo de nivel en la <b>Copa del Tocón</b>.</p>';
   }
   function detalle(k) {
-    const x = hx(k) || { id: k, q: (SP[k] || ULT[k]).q, n: (SP[k] || ULT[k]).n }, d = SP[k] || ULT[k], t = tiene(k), p = (YO.precios || {})[x.q] || 0, alc = (YO.saldo || 0) >= p;
-    const cbs = combosCon(k).slice(0, 5);
-    Hoja.abrir(`<div style="display:flex;justify-content:center;padding:6px 0 4px">${carta(k, { w: 170, tiene: t, lk: false })}</div><p style="text-align:center">${esc(d.d)}</p>${cbs.length ? '<div class="combos">' + cbs.map(c => `<span><b>${esc(c[2])}</b> ${esc(c[3])}</span>`).join('') + '</div>' : ''}
-      ${t ? '<button type="button" class="btn alt" data-x="ok">Ya lo tienes</button>' : `<button type="button" class="btn" data-x="buy" ${alc ? '' : 'disabled'}>Comprar · ${PBI} ${p}</button>${alc ? '' : `<p style="text-align:center;font-size:13px">Te faltan ${PBI} ${p - (YO.saldo || 0)}. También sale en los cofres y en las misiones.</p>`}<button type="button" class="btn alt" data-x="no">Cerrar</button>`}`, async a => {
-      if (a !== 'buy') return;
-      const r = await api('comprar', k).catch(() => null);
-      if (r && r.ok) { vib(30); await refrescar(); Cofre.mostrarPremio({ id: k, n: d.n, q: x.q, def: !!ULT[k] }, '¡Nuevo hechizo!'); if ($('sGrim').classList.contains('on')) pintar(); if ($('sBuild').classList.contains('on')) pintarBuild(); }
-      else toast(r && r.no === 'faltan' ? 'Te faltan § ' + r.falta : 'No se pudo comprar');
+    const d = SP[k] || ULT[k]; if (!d) return; const t = tiene(k), cbs = combosCon(k).slice(0, 5);
+    const uso = ULT[k] ? 'Es un Definitivo: va en tu mano del Duelo (dos veces por duelo).' : 'En la Copa sale solo, al azar. En el Duelo, si lo pones en tu mano.';
+    Hoja.abrir(`<div style="display:flex;justify-content:center;padding:6px 0 4px">${carta(k, { w: 170, tiene: t, sil: !t })}</div><p style="text-align:center">${esc(d.d)}</p>${t ? `<p class="hint" style="text-align:center">${uso}</p>` : ''}${cbs.length ? '<div class="combos">' + cbs.map(c => `<span><b>${esc(c[2])}</b> ${esc(c[3])}</span>`).join('') + '</div>' : ''}
+      ${t ? '<button type="button" class="btn" data-x="mano">Ponerlo en mi mano</button><button type="button" class="btn alt" data-x="ok">Cerrar</button>' : '<p class="hint" style="text-align:center">Todavía no lo tienes. Sale en la caja del día, en los cofres y subiendo de nivel en la Copa.</p><button type="button" class="btn alt" data-x="no">Cerrar</button>'}`, a => {
+      if (a === 'mano') { selSlot = ULT[k] ? 4 : 0; pintarBuild(); mostrar('sBuild'); }
     });
   }
-  $('gList').addEventListener('click', async e => {
-    const pb = e.target.closest('[data-poc]'); if (pb) { pb.disabled = true; const r = await api('pocion').catch(() => null); if (r && r.ok) { toast('¡Una poción más! Tienes ' + r.poc); vib(20); } else toast(r && r.falta ? 'Te faltan § ' + r.falta : 'No se pudo comprar'); await refrescar(); pintar(); return; }
-    const b = e.target.closest('[data-k]'); if (b) detalle(b.dataset.k); });
+  $('gTabs').addEventListener('click', e => { const b = e.target.closest('[data-t]'); if (!b) return; tab = b.dataset.t; pintar(); });
+  $('gList').addEventListener('click', e => { const b = e.target.closest('[data-k]'); if (b) detalle(b.dataset.k); });
   $('goGrim').addEventListener('click', () => { pintar(); mostrar('sGrim'); });
   return { pintar, detalle };
 })();
 
-/* ---------- cofre ---------- */
+/* ---------- cofre de la Arena y caja del día (H1: los dos traen premios al azar) ---------- */
 const Cofre = (() => {
-  let fase = 0, pre = null;
-  function abrirCon(r) { pre = r; abrir(); }   /* cofre comprado en la tienda: el premio ya viene sorteado */
-  function abrir() { fase = 1; $('cfPrem').classList.remove('on'); $('cfRay').classList.remove('on'); $('cfBox').className = 'box tiembla'; $('cfBox').hidden = false; $('cfHint').hidden = false; $('cfHint').textContent = 'Toca el cofre'; $('cfOk').hidden = true; $('ovCofre').classList.add('on'); }
+  let fase = 0, pre = null, tipo = 'cofre';
+  $('ovCofre').querySelector('.cf-caja').innerHTML = CAJA_SVG;
+  function abrirCon(r) { pre = r; abrir('cofre'); }   /* compatibilidad: premio ya sorteado */
+  function abrir(k) {
+    tipo = k === 'caja' ? 'caja' : 'cofre'; fase = 1;
+    $('ovCofre').dataset.k = tipo; $('cfTag').textContent = tipo === 'caja' ? 'CAJA DEL DÍA' : 'COFRE DE LA ARENA';
+    $('cfPrem').classList.remove('on'); $('cfRay').classList.remove('on'); $('cfBox').className = 'box tiembla'; $('cfBox').hidden = false; $('cfHint').hidden = false;
+    $('cfHint').textContent = tipo === 'caja' ? 'Toca la caja' : 'Toca el cofre'; $('cfOk').hidden = true; $('ovCofre').classList.add('on');
+  }
   async function romper() {
     if (fase !== 1) return; fase = 2; vib([20, 30, 60]); $('cfHint').textContent = '…';
-    let r = pre; pre = null; if (!r) try { r = await api('cofre'); } catch (e) {}
-    if (!r || r.no) { $('ovCofre').classList.remove('on'); toast(r && r.no === 'hoy' ? 'Ya abriste los cofres de hoy' : 'No se pudo abrir'); return; }
+    let r = pre; pre = null; if (!r) try { r = await api(tipo === 'caja' ? 'abrirCaja' : 'cofre'); } catch (e) {}
+    if (!r || r.no) { $('ovCofre').classList.remove('on'); fase = 0; toast(r && r.no === 'hoy' ? (tipo === 'caja' ? 'Ya abriste la caja de hoy' : 'Ya abriste los cofres de hoy') : 'No se pudo abrir'); return; }
     $('cfBox').className = 'box abre';
-    setTimeout(() => {
-      $('cfBox').hidden = true; $('cfHint').hidden = true;
-      if (r.id) premio(r, '¡Nuevo hechizo!'); else { premio({ id: 'estrellas', n: '+' + (r.dia || 0) + ' de batalla', q: 4, diaOnly: 1 }, 'Ya tienes todos los hechizos'); }
-      refrescar();
-    }, 420);
+    const esH = r.t === 'hech' || r.t === 'ult' || (r.id && !r.t);
+    setTimeout(() => { $('cfBox').hidden = true; $('cfHint').hidden = true; premio(r); refrescar(); }, esH ? 700 : 420);
   }
-  function premio(r, txt) {
-    const q = r.q || 4, c = RCOL[q];
+  function premio(r) {
+    const esH = (r.t === 'hech' || r.t === 'ult' || (r.id && !r.t)) && (SP[r.id] || ULT[r.id]);
+    const q = esH ? (SP[r.id] || ULT[r.id]).q : r.q || 3, c = r.t === 'stat2' ? '#FFD45A' : RCOL[q];
     $('ovCofre').style.setProperty('--rc', c); $('cfRay').style.setProperty('--rc', c); $('cfRay').classList.add('on');
-    $('cfMd').style.setProperty('--rc', c); $('cfMd').innerHTML = (SP[r.id] || ULT[r.id]) && !r.diaOnly ? carta(r.id, { w: 180 }) : ico(r.id, '#6CCBFF');
-    $('cfQ').style.setProperty('--rc', c); $('cfQ').style.color = c; $('cfQ').textContent = (RNOM[q] || '') + (r.def ? ' · Definitivo' : '');
-    $('cfN').textContent = r.n; $('cfD').textContent = txt + ' ' + ((SP[r.id] || ULT[r.id]) && r.id ? (SP[r.id] || ULT[r.id]).d : '');
+    $('ovCofre').classList.toggle('dorado', r.t === 'stat2' || q >= 6);
+    const md = $('cfMd'); md.style.setProperty('--rc', c); md.classList.toggle('h1i', !esH);
+    let tag = '', n = '', d = '', ok = '¡Genial!';
+    if (esH) {
+      const s = SP[r.id] || ULT[r.id];
+      md.innerHTML = carta(r.id, { w: 180 }); tag = (ULT[r.id] ? '¡DEFINITIVO NUEVO!' : '¡HECHIZO NUEVO!') + ' · ' + RNOM[q].toUpperCase() + (r.seguro ? ' · SEGURO' : '');
+      n = s.n; d = s.d + (ULT[r.id] ? ' Va en tu mano del Duelo.' : ' En la Copa sale solo; en el Duelo, si lo pones en tu mano.'); ok = 'Guardar en el Grimorio';
+    } else if (r.t === 'stat' || r.t === 'stat2') {
+      const a = STN1[r.s], b = r.s2 ? STN1[r.s2] : null;
+      md.innerHTML = `<span class="h1st">${ICS[r.s](a[1])}${b && r.s2 !== r.s ? ICS[r.s2](b[1]) : ''}</span>`;
+      tag = r.t === 'stat2' ? '¡DOBLE! · CON BRILLO DORADO' : 'ATRIBUTO PARA LA COPA'; n = r.n; d = r.t === 'stat2' && r.s2 !== r.s ? a[2].replace(' en la Copa.', '') + ' y ' + b[2].charAt(0).toLowerCase() + b[2].slice(1) : a[2];
+    } else if (r.t === 'poc') {
+      md.innerHTML = `<span class="h1st">${ICS.poc()}</span>`; tag = 'PARA EL DUELO'; n = 'Poción de luz'; d = '+35 de vida en medio de un duelo.' + (r.poc ? ' Tienes ' + r.poc + '.' : '');
+    } else {
+      md.innerHTML = '<span class="h1st"><i class="pbi"></i></span>'; tag = 'PUNTOS DE BATALLA'; n = '+' + (r.v || r.dia || 0); d = 'Para la Tienda de la Arena: peleas extra, segunda oportunidad y pociones.';
+    }
+    $('cfQ').style.setProperty('--rc', c); $('cfQ').style.color = c; $('cfQ').textContent = tag;
+    $('cfN').textContent = n; $('cfD').textContent = d; $('cfOk').textContent = ok;
     $('cfPrem').classList.add('on'); $('cfOk').hidden = false; fase = 3;
   }
-  function mostrarPremio(r, txt) { $('cfBox').hidden = true; $('cfHint').hidden = true; $('ovCofre').classList.add('on'); premio(r, txt); }
+  function mostrarPremio(r) { $('cfBox').hidden = true; $('cfHint').hidden = true; $('ovCofre').classList.add('on'); premio(r); }
   $('cfBox').addEventListener('click', romper);
-  $('cfOk').addEventListener('click', () => { $('ovCofre').classList.remove('on'); $('cfBox').hidden = false; fase = 0; pintarHub(); });
+  $('cfOk').addEventListener('click', () => { $('ovCofre').classList.remove('on', 'dorado'); $('cfBox').hidden = false; fase = 0; pintarHub(); });
   return { abrir, abrirCon, mostrarPremio };
 })();
 
@@ -2076,7 +2134,7 @@ $('salirApp').addEventListener('click', () => { try { parent.postMessage('nw-are
 <script src="arte/piezas.js?v=g25"></script>
 <script src="arte/clips.js?v=g25"></script>
 <script src="arte/rig.js?v=g25"></script>
-<script src="torneo.js?v=g25"></script>
-<script src="tienda.js?v=g25"></script>
+<script src="torneo.js?v=g26"></script>
+<script src="tienda.js?v=g26"></script>
 </body>
 </html>

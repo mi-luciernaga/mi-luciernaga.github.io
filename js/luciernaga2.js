@@ -97,7 +97,7 @@
     try { Object.defineProperty(window, nombre, { configurable: true, get: g, set: function (v) { if (alPoner) alPoner(v); } }); } catch (e) { window[nombre] = fn; }
   }
   /* alas de la tienda con dibujo nuevo (hoja de 12 de Pablo): [ancho, alto, raíz x, raíz y] del ala izquierda; la derecha es su espejo */
-  var TW = {"rocio":[194,239,181,139],"aurora":[191,236,178,145],"brisa":[198,238,185,146],"fenix":[199,253,186,145],"cristal":[192,241,179,118],"constelacion":[196,251,183,151],"ocaso":[203,245,190,144],"espiritu":[200,265,187,149],"sol":[190,249,177,136],"dragon":[227,239,214,134],"vitral":[194,244,181,137],"luna":[198,240,185,123]}, TWR = [44, 54], TWH = 112;
+  var TW = {"rocio":[194,239,181,139],"aurora":[191,236,178,145],"brisa":[198,238,185,146],"fenix":[199,253,186,145],"cristal":[192,241,179,118],"constelacion":[196,251,183,151],"ocaso":[203,245,190,144],"espiritu":[200,265,187,149],"sol":[190,249,177,136],"dragon":[227,239,214,134],"vitral":[194,244,181,137],"luna":[198,240,185,123],"palabras":[172,171,163,98],"eclipse":[121,162,111,76],"fragmento":[139,164,130,88]}, TWR = [50, 80], TWH = 104;
   function alasTienda() {
     var NWW = window.NW_WINGS; if (!NWW || !NWW.W || alasTienda._ok) return;
     Object.keys(TW).forEach(function (id) {
