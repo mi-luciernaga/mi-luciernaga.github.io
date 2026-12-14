@@ -5,7 +5,8 @@
    - Armas, compañeros y talentos existen solo en este modo. Los hechizos son los del Grimorio (los mismos del Duelo). */
 (function () {
   'use strict';
-  var K = 'a1:nw:torneo', DIA_XP = 6, DIA_EST = 2, COPA_DIAM = 30;
+  var K = 'a1:nw:torneo', DIA_XP = 12,   /* g39b: 12 por ahora (pedido de Pablo para probar; antes 6) */
+    DIA_CAMBIOS = 10, DIA_EST = 2, COPA_DIAM = 30;
   /* catálogo (los nombres y dibujos viven en arenas/torneo.js; acá, ids y códigos de 2 letras para el código público) */
   var ARMAS = { espina: 'es', aguijon: 'ag', bellota: 'be', ramita: 'ra', petalo: 'pe', gota: 'go', pluma: 'pl', piedra: 'pi', pinza: 'pz' };
   var MASC = { abeja: 'ab', mariquita: 'ma', hormigas: 'ho', escarabajo: 'ec', avispon: 'av', libelula: 'li', mantis: 'mn', grillo: 'gr', raton: 'rt', arana: 'ar', lagarto: 'lg', escorpion: 'sc', oruga: 'or', dorado: 'do' };   /* g36: 5 nuevos (códigos al final) · g38: escarabajo dorado */
@@ -121,6 +122,9 @@
       var raw = A._st ? A._st() : null, tzDe = {};
       if (raw && raw.rv) raw.rv.l.concat(raw.rv.fr || []).forEach(function (d) { if (d && d.tz) tzDe[d.uid] = d.tz; });
       cargar();
+      /* g39b · más luciérnagas de práctica para la Copa (no son personas): nivel parecido al tuyo */
+      var LOOK = ['cap||vela||buzo', 'horns||brasa||dragon~dr', 'ice||luna||nordico~cr', 'stars||nebulosa||galactica~ec', '', 'cap||luna||nordico', 'horns||vela||galactica~cr', 'stars||brasa||buzo~dr'];
+      ['Lumi', 'Farolita', 'Destello', 'Candil', 'Brillito', 'Lucero', 'Centella', 'Rayita', 'Bruma', 'Pabilo', 'Ámbar', 'Cocuyo'].forEach(function (n, i) { L.push({ key: 'bot:' + n, ln: n, p: '', av: LOOK[i % LOOK.length], b: [], u: ['cometa', 'luna', 'dragon', 'fenix'][i % 4], tipo: 'practica' }); });
       return L.map(function (x) {
         var t = x.uid && tzDe[x.uid] ? leer(tzDe[x.uid]) : null;
         if (!t) { var hs = hash(x.key + ':tz'); t = armar(hs, clamp(st.lv + (hs % 3) - 1, 1, 50)); }
@@ -130,11 +134,11 @@
   }
   function rivales(otros) {
     cargar(); var r = dia(st.riv);
-    if (otros) { if (r.n >= 2) return pool().then(function () { return { l: [], sinCambios: true }; }); r.n++; guardar(); }
+    if (otros) { if (r.n >= DIA_CAMBIOS) return pool().then(function () { return { l: [], sinCambios: true }; }); r.n++; guardar(); }
     return pool().then(function (L) {
       var rnd = azar(hash(hoy() + ':' + r.n + ':' + st.lv));
       L.sort(function (a, b) { return Math.abs(a.f.lv - st.lv) - Math.abs(b.f.lv - st.lv) + (rnd() - .5) * 2.2; });
-      return { l: L.slice(0, 3), cambios: Math.max(0, 2 - r.n) };
+      return { l: L.slice(0, 3), cambios: Math.max(0, DIA_CAMBIOS - r.n) };
     });
   }
 
