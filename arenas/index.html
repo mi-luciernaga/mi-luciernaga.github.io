@@ -1327,8 +1327,8 @@ const Duelo = (() => {
   function fxp(o) { if (CTX && CTX.nuevo && VIS[o.k]) return; S.fx.push(o); }
   { const pb = P.burst.bind(P); P.burst = (...a) => { if (CTX && CTX.nuevo) return; pb(...a); }; }
   /* daño base de los hechizos que viajan (para el «¡Kaboom!»: cada una recibe el 40 %) */
-  const DMG = { fuego: 12, viento: 12, vendaval: 16, tornado: 14, semilla: 12, ortigas: 10, zarza: 10, enjambre: 16 };
-  const ELEM = { fuego: 'fuego', viento: 'viento', vendaval: 'viento', tornado: 'viento', semilla: 'nat', ortigas: 'nat', zarza: 'nat', enjambre: 'luz' };
+  const DMG = { fuego: 12, viento: 12, vendaval: 16, tornado: 14, semilla: 12, ortigas: 10, zarza: 10, enjambre: 16, hielo: 18, cristal: 34, polen: 6, campana: 8, telarana: 6 };
+  const ELEM = { fuego: 'fuego', viento: 'viento', vendaval: 'viento', tornado: 'viento', semilla: 'nat', ortigas: 'nat', zarza: 'nat', enjambre: 'luz', hielo: 'agua', cristal: 'luz', polen: 'nat', campana: 'luz', telarana: 'nat' };
   const GANA = { agua: 'fuego', fuego: 'nat', nat: 'rayo', rayo: 'agua', viento: 'magia' };
   function hostDuelo() {
     const base = H * .27 / 300 * 1.9;
@@ -1465,7 +1465,7 @@ const Duelo = (() => {
     const prev = CTX; CTX = c; try { lanzar0(f, id, ult, deCast); } finally { CTX = prev; }
     if (!nv) return;
     const hits = [...new Set(c.hits)].filter(x => x > 0).sort((a, b) => a - b);
-    let r = null; try { r = VFXR.lanzar(id, { de: f.side, a: otro(f).side, hits, esquiva: esquivando, fija: id === 'burbuja' }); } catch (e) {}
+    let r = null; try { r = VFXR.lanzar(id, { de: f.side, a: otro(f).side, hits, esquiva: esquivando, fija: id in VFXR.ESCUDO }); } catch (e) {}
     if (r && r.burbuja) { if (f.vBur) f.vBur.cerrar(); f.vBur = r.burbuja; }
     if (c.vuelo && hits.length) { c.vuelo.T = hits[0]; c.vuelo.proy = (r && r.proy) || []; S.chqSeg = S.chqSeg || 0; registrarVuelo(c.vuelo); }
   }
@@ -1510,7 +1510,7 @@ const Duelo = (() => {
   }
   /* ataque básico: un aletazo que tira una ráfaga del elemento de sus alas */
   function aletazo(f) {
-    const nv = NV() && (f.el === 'viento' || f.el === 'fuego'), prev = CTX; CTX = { nuevo: nv, hits: [], vuelo: null };
+    const nv = NV() && VFXR.aletazoTiene && VFXR.aletazoTiene(f.el), prev = CTX; CTX = { nuevo: nv, hits: [], vuelo: null };
     try { aletazo0(f); } finally { CTX = prev; }
     if (nv) { try { VFXR.aletazo(f.el, f.side, otro(f).side, .3, esquivando); } catch (e) {} }
   }
@@ -2222,11 +2222,11 @@ $('salirApp').addEventListener('click', () => { try { parent.postMessage('nw-are
 <script src="arte/piezas.js?v=g25"></script>
 <script src="arte/clips.js?v=g25"></script>
 <script src="arte/rig.js?v=g25"></script>
-<script src="vfx/motor.js?v=g31"></script>
-<script src="vfx/recetas.js?v=g31"></script>
+<script src="vfx/motor.js?v=g32"></script>
+<script src="vfx/recetas.js?v=g32"></script>
 <script src="efectos.js?v=g29"></script>
-<script src="vfx/copa.js?v=g31"></script>
-<script src="torneo.js?v=g29"></script>
+<script src="vfx/copa.js?v=g32"></script>
+<script src="torneo.js?v=g32"></script>
 <script src="tienda.js?v=g26"></script>
 </body>
 </html>

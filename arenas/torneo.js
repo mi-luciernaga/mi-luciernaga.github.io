@@ -830,12 +830,12 @@ ${[['#FFCB3D', 'Tu luciérnaga pelea sola', 'Tú eliges el rival y miras. Se ace
     const la = lugar(e.a), lb = lugar(e.b || e.a), hh = H * .205, fa = la.y + 55 * (la.s / .361), fb = lb.y + 55 * (lb.s / .361), sp = e.k === 'aire' ? 'aire' : e.sp;
     const gs = typeof gesto === 'function' && e.k === 'hech' ? gesto(sp) : 'cura';
     return { sp, c: e.k === 'aire' ? '#7BE3A6' : (SP[sp] || ULT[sp] || {}).c || '#FFCB3D', A: { x: la.x + la.dir * hh * (gs === 'invoca' ? .12 : .34), y: fa - hh * (gs === 'invoca' ? .95 : gs === 'suelo' ? .25 : .6) }, F: { x: la.x, y: fa },
-      B: { x: lb.x, y: fb - hh * .5 }, BF: { x: lb.x, y: fb }, dir: la.dir, u: hh / 170, W, H, hh, frame: 'c_quieta0', esq: !!(e.esq || e.clon) };
+      B: { x: lb.x, y: fb - hh * .5 }, BF: { x: lb.x, y: fb }, dir: la.dir, u: hh / 170, W, H, hh, frame: 'c_quieta0', esq: !!(e.esq || e.clon), bMain: !!(e.b && R.res && R.res.U[e.b] && R.res.U[e.b].main) };
   }
   function siguiente() {
     R.i++; const e = R.res.ev[R.i]; if (!e) { terminar(); return; }
     R.e = e; R.t = 0; R.dur = DUR[e.k] || .8; R.pego = false; R.w = e.w || R.w;
-    if (FX3) { if ((e.k === 'hech' && e.sp) || e.k === 'aire') FXH.nuevo(e, fxInfo(e)); else FXH.fin(); }
+    if (FX3) { R.aleV = false; if ((e.k === 'hech' && e.sp) || e.k === 'aire') FXH.nuevo(e, fxInfo(e)); else if (e.k === 'aletazo' && FXH.aletazo && FXH.aletazo(e, fxInfo(e))) R.aleV = true; else FXH.fin(); }   /* g32: aletazos con el motor nuevo */
     rigEvento(e);
     const tx = texto(e); if (tx) log(tx);
   }
@@ -972,7 +972,7 @@ ${[['#FFCB3D', 'Tu luciérnaga pelea sola', 'Tú eliges el rival y miras. Se ace
     if (R.cae) { const im = R.rig && iconoArma(R.cae.id); if (im && im.complete && im.naturalWidth) { g.save(); g.translate(R.cae.x, R.cae.y); g.rotate(R.cae.r); const z = 150 * RS; g.drawImage(im, -z / 2, -z / 2, z, z); g.restore(); } else arma(g, R.cae.id, R.cae.x, R.cae.y, 1, R.cae.r); }
     /* efectos del evento actual */
     const e = R.e;
-    if (e && (e.k === 'aletazo') && R.t / R.dur > .25 && R.t / R.dur < .7) {
+    if (e && (e.k === 'aletazo') && !R.aleV && R.t / R.dur > .25 && R.t / R.dur < .7) {
       const a = lugar(e.a), b = lugar(e.b), k = (R.t / R.dur - .25) / .45, c = ELC[e.el];
       g.globalCompositeOperation = 'lighter';
       for (let i = 0; i < 4; i++) { const kk = Math.min(1, k + i * .06), x = lerp(a.x, b.x, kk), y = lerp(a.y - 50, b.y - 50, kk) + (i - 1.5) * 12; g.strokeStyle = c; g.globalAlpha = .75 * (1 - k * .5); g.lineWidth = 4 - i * .6; g.beginPath(); g.arc(x - (b.x > a.x ? 18 : -18), y, 20, b.x > a.x ? -1 : Math.PI - 1, b.x > a.x ? 1 : Math.PI + 1); g.stroke(); }
