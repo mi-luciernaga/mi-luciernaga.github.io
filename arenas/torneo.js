@@ -66,11 +66,12 @@ const Torneo = (() => {
   const VIEJOS = { confeti: { d: 8, m: 'ciega' }, abrazo: { heal: 18 }, rayo: { d: 12 }, burbuja: { sh: 24 }, hongo: { d: 15 }, hielo: { d: 18, m: 'quieta' }, fuego: { d: 12, m: 'quema' }, avispitas: { d: 21 }, iman: { d: 10 }, estrellas: { d: 25 }, tornado: { d: 14, m: 'quieta' }, risa: { m: 'quieta' }, siesta: { m: 'quieta' }, clones: { cl: 2 }, espejo: { sh: 14 }, sapo: { m: 'quieta', d: 4 } };
   /* g33 · BALANCE de la Copa (pedido de Pablo 14/12: más daño de hechizos, críticos, esquivas y bloqueos, que se usen todos, peleas parejas hasta el final).
      Todos los números en un solo lugar; medido con 3.000 peleas simuladas (ver MAPA sección 49). */
-  const BAL = { /* g39 · más vida, hechizos más seguidos y fuertes, remontadas (medido: MAPA 55) */ vida: 1.65, hProb: .75, hCd: 1, hMult: 1.45, hMin: 8, hEstado: 10, hCura: 1.3, hEsc: 1.3, hCrit: .14, hCritX: 1.7, hEsqB: .08, hEsqP: .012, hEsqMax: .3,
-    esqB: .15, esqP: .02, esqMin: .07, esqMax: .5, bloq: .11, bloqX: .3, crit: .13, contra: .14, aliento: .4, alientoX: 1.5, alientoEsq: .14, empuje: 1.25, hFu: .03, bloqAg: .01,
+  const BAL = { /* g40 · como El Bruto: golpes, esquivas, bloqueos y contras; cada hechizo 1 vez por pelea y fuerte; poción de rocío (MAPA 56) */ vida: 1.55, hProb: .8, hCd: 1, hMult: 1.7, hMin: 12, hEstado: 16, hCura: 2.2, hEsc: 2, hUsos: 2, hGolpes: 2, hMasc: .3, hIni: 2, poc: .22, pocVida: .35, hCrit: .14, hCritX: 1.7, hEsqB: .13, hEsqP: .012, hEsqMax: .35,
+    esqB: .19, esqP: .02, esqMin: .07, esqMax: .5, bloq: .14, bloqX: .3, crit: .13, contra: .17, aliento: .4, alientoX: 1.5, alientoEsq: .14, empuje: 1.25, hFu: .03, bloqAg: .01,
     chq: .5, chqCd: 1, chqGap: 5, chqMax: 2 };   /* g37 · choques en el aire: probabilidad, la rival responde si su próximo hechizo está casi listo, cada cuántos pasos, máximo por pelea */   /* g36: fuerza también en hechizos (+3 % por punto sobre 3) y agilidad también bloquea (+1 % por punto de diferencia) */
   /* g37 · hechizos que viajan por el aire y pueden chocar (misma tabla que el Duelo) */
   const VIAJA = { fuego: 'fuego', viento: 'viento', vendaval: 'viento', tornado: 'viento', semilla: 'nat', ortigas: 'nat', zarza: 'nat', enjambre: 'luz', hielo: 'agua', cristal: 'luz', polen: 'nat', campana: 'luz', telarana: 'nat' };
+  const AREA = { brasas: 1, meteoros: 1, estrellas: 1, petalos: 1, granizo: 1 };   /* g40 · hechizos que caen sobre todas */
   const GANA_E = { agua: 'fuego', fuego: 'nat', nat: 'rayo', rayo: 'agua', viento: 'magia' };
   function efecto(id) {
     if (VIEJOS[id]) return VIEJOS[id];
@@ -92,9 +93,9 @@ const Torneo = (() => {
     function armar(o, side) {
       const f = o.f, tal = {}; (f.tal || []).forEach(t => tal[t] = 1);
       const hp = Math.round((60 + f.vi * 8 + f.lv * 4) * BAL.vida);
-      const u = { id: side + '0', side, main: 1, n: o.ln, hp, max: hp, fu: f.fu, ag: f.ag, ra: f.ra, lv: f.lv, tal, arm: (f.arm || []).slice(), w: '', sp: (o.hs && o.hs.length ? o.hs.filter(id => SP[id] || VIEJOS[id]) : (o.b || []).filter(id => SP[id] || VIEJOS[id]).slice(0, 4)), cdS: 2, aire: !!tal.aire, sh: 0, cl: 0, quema: 0, quieta: 0, ciega: 0, el: elemDe(o.av), t: r() * .4, mazo: [], ult: '', aliento: false, u: ULT[o.u] ? o.u : 'cometa' };
+      const u = { id: side + '0', side, main: 1, n: o.ln, hp, max: hp, fu: f.fu, ag: f.ag, ra: f.ra, lv: f.lv, tal, arm: (f.arm || []).slice(), w: '', sp: (o.hs && o.hs.length ? o.hs.filter(id => SP[id] || VIEJOS[id]) : (o.b || []).filter(id => SP[id] || VIEJOS[id]).slice(0, 4)), cdS: 2, aire: !!tal.aire, sh: 0, cl: 0, quema: 0, quieta: 0, ciega: 0, el: elemDe(o.av), t: r() * .4, mazo: [], ult: '', aliento: false, u: ULT[o.u] ? o.u : 'cometa', usos: {}, poc: 0 };
       const L = [u]; let i = 1;
-      (f.pet || []).forEach(id => { const m = MASC[id]; if (!m) return; const k = (tal.manada ? 1.4 : 1) * (1 + f.lv * .04) * BAL.vida / 1.3;   /* g39: los compañeros crecen con la vida */ for (let j = 0; j < (m.cant || 1); j++) L.push({ id: side + (i++), side, main: 0, pet: id, n: m.cant ? 'Hormiga' : m.n, hp: Math.round(m.hp * k), max: Math.round(m.hp * k), dmg: m.dmg * 1.15 * (1 + f.lv * .03), ag: m.ag, sp: m.sp, quieta: 0, t: r() * .6 + .2 }); });
+      (f.pet || []).forEach(id => { const m = MASC[id]; if (!m) return; const k = (tal.manada ? 1.4 : 1) * (1 + f.lv * .04) * BAL.vida / 1.3;   /* g39: los compañeros crecen con la vida */ for (let j = 0; j < (m.cant || 1); j++) L.push({ id: side + (i++), side, main: 0, pet: id, n: m.cant ? 'Hormiga' : m.n, hp: Math.round(m.hp * k), max: Math.round(m.hp * k), dmg: m.dmg * 1.6 * (1 + f.lv * .03), ag: m.ag, sp: m.sp * .62,   /* g40: la luciérnaga es la protagonista: compañeros pegan menos seguido y más fuerte */ quieta: 0, t: r() * .6 + .2 }); });
       L.forEach(x => U[x.id] = x); return L;
     }
     const LA = armar(A, 'A'), LB = armar(B, 'B'), M = { A: LA[0], B: LB[0] };
@@ -114,7 +115,10 @@ const Torneo = (() => {
       d = Math.max(1, Math.round(d)); b.hp -= d; return d;
     }
     /* mazo: los hechizos salen sin repetirse hasta usarlos todos (después se mezcla otra vez) */
+    /* g40 · como en El Bruto: un hechizo es un golpe especial, no un ataque más: hasta 2 veces cada uno por pelea, con varios turnos de golpes entre uno y otro, y primero los que menos usó */
+    const quedan = a => a.sp.filter(id => (a.usos[id] || 0) < BAL.hUsos && !(efecto(id).heal && !efecto(id).d && a.hp > a.max * .6));
     function sacar(a) {
+      let Q = quedan(a); if (Q.length > 1) Q = Q.filter(x => x !== a.ult); const mu = Math.min(...Q.map(x => a.usos[x] || 0)); Q = Q.filter(x => (a.usos[x] || 0) === mu); if (Q.length) { const id = Q[Math.floor(r() * Q.length)]; a.usos[id] = (a.usos[id] || 0) + 1; return a.ult = id; }
       if (!a.mazo.length) { a.mazo = a.sp.slice(); for (let i = a.mazo.length - 1; i > 0; i--) { const j = Math.floor(r() * (i + 1)); [a.mazo[i], a.mazo[j]] = [a.mazo[j], a.mazo[i]]; } if (a.mazo.length > 1 && a.mazo[a.mazo.length - 1] === a.ult) [a.mazo[0], a.mazo[a.mazo.length - 1]] = [a.mazo[a.mazo.length - 1], a.mazo[0]]; }
       let id = a.mazo.pop();
       /* las curas no se gastan con la vida casi llena: vuelve al fondo y sale otro */
@@ -170,6 +174,9 @@ const Torneo = (() => {
       if (a.quieta > 0) { a.quieta--; push({ k: 'quieta', a: a.id }); continue; }
       if (a.main && a.quema > 0) { a.quema--; const d = herir(a, a, 3); push({ k: 'quema', a: a.id, d }); despues(a); if (a.hp <= 0) break; }
       if (a.main && a.ven > 0) { a.ven--; const d = herir(a, a, 1 + (a.venD || 1)); push({ k: 'veneno', a: a.id, d }); if (!a.ven) a.venD = 0; despues(a); if (a.hp <= 0) break; }   /* g38 · veneno del Avispón */
+      if (a.main && !a.poc && a.hp > 0 && a.hp < a.max * BAL.pocVida && r() < .55) {   /* g40 · Poción de rocío: una por pelea, cura de verdad */
+        a.poc = 1; const c = Math.round(Math.min(a.max - a.hp, a.max * BAL.poc * (1 + pas(a.side, 'cura')))); a.hp += c; push({ k: 'pocion', a: a.id, d: c }); continue;
+      }
       if (a.main && !a.ultHecho && a.hp < a.max * .45 && pas(a.side, 'desp')) {   /* g38 · Despertar (Mantis): tira su Definitivo */
         a.ultHecho = 1; const b = M[a.side === 'A' ? 'B' : 'A'];
         const d = herir(a, b, (34 + a.lv * 1.4) * (1 + Math.max(0, a.fu - 3) * BAL.hFu) * (.95 + r() * .1));
@@ -178,20 +185,23 @@ const Torneo = (() => {
       if (a.main) {
         if (!a.w && a.arm.length && r() < .5) { a.w = pick(a.arm); a.arm = a.arm.filter(x => x !== a.w); push({ k: 'saca', a: a.id, arma: a.w }); continue; }
         a.cdS--;
-        if (a.sp.length && (a.eco || (a.cdS <= 0 && r() < (a.tal.hechicera ? .7 : BAL.hProb)))) {
-          a.cdS = a.tal.hechicera ? 1 : BAL.hCd; const id = sacar(a), fx = efecto(id), b = M[a.side === 'A' ? 'B' : 'A'];
-          const e = { k: 'hech', a: a.id, b: b.id, sp: id }; if (a.eco) { a.eco = 0; e.eco = 1; }
+        if (quedan(a).length && (a.eco || (paso >= BAL.hIni * 2 && a.cdS <= 0 && (a.nb || 0) >= BAL.hGolpes && r() < (a.tal.hechicera ? .55 : BAL.hProb)))) {
+          a.cdS = a.tal.hechicera ? 1 : BAL.hCd; const id = sacar(a), fx = efecto(id); let b = M[a.side === 'A' ? 'B' : 'A'];
+          const e = { k: 'hech', a: a.id, b: b.id, sp: id }; a.nb = 0; if (a.eco) { a.eco = 0; e.eco = 1; }
           /* g33: todo hechizo de ataque pega (los de estado, como Risa o Siesta, también hacen un poco de daño) y puede ser crítico */
           const base = fx.d ? BAL.hMin + fx.d * BAL.hMult : fx.m ? BAL.hEstado : 0;
           if (BAL.chq && base && VIAJA[id] && chqN < BAL.chqMax && paso - chqP >= BAL.chqGap && b.hp > 0 && b.sp.length && b.cdS <= BAL.chqCd && !(b.quieta > 0)) {
-            const op = b.sp.filter(x => VIAJA[x]);
-            if (op.length && r() < BAL.chq) { chqN++; chqP = paso; choque(a, b, id, fx, base, pick(op)); despues(b); despues(a); continue; }
+            const op = quedan(b).filter(x => VIAJA[x]);
+            if (op.length && r() < BAL.chq) { chqN++; chqP = paso; const id2 = pick(op); b.usos[id2] = (b.usos[id2] || 0) + 1; choque(a, b, id, fx, base, id2); despues(b); despues(a); continue; }
           }
-          if (base) { if (b.cl > 0) { b.cl--; e.clon = 1; } else if (r() < Math.max(.03, Math.min(BAL.hEsqMax, BAL.hEsqB + (b.ag - a.ag) * BAL.hEsqP + (b.aliento ? BAL.alientoEsq : 0) - pas(a.side, 'esqR')))) e.esq = 1; else { let d = base * (1 + pas(a.side, 'hDmg')) * (1 + a.lv * .02) * (1 + Math.max(0, a.fu - 3) * BAL.hFu) * (.9 + r() * .2) * (a.aliento ? BAL.alientoX : 1); if (r() < BAL.hCrit + (a.tal.lince ? .06 : 0)) { d *= BAL.hCritX; e.crit = 1; } e.d = herir(a, b, d); if (fx.m === 'quema') b.quema = 3; if (fx.m === 'quieta') b.quieta = 1; if (fx.m === 'ciega') b.ciega = 2; e.m = fx.m || ''; } }
+          /* g40 · como en El Bruto: un poder también puede ir contra un compañero de la rival (y matarlo) */
+          const masc = vivos(b.side).filter(x => !x.main); if (base && masc.length && !AREA[id] && r() < BAL.hMasc) { b = pick(masc); e.b = b.id; }
+          if (base) { if (b.cl > 0) { b.cl--; e.clon = 1; } else if (r() < Math.max(.03, Math.min(BAL.hEsqMax, BAL.hEsqB + (b.ag - a.ag) * BAL.hEsqP + (b.aliento ? BAL.alientoEsq : 0) - pas(a.side, 'esqR')))) e.esq = 1; else { let d = base * (1 + pas(a.side, 'hDmg')) * (1 + a.lv * .02) * (1 + Math.max(0, a.fu - 3) * BAL.hFu) * (.9 + r() * .2) * (a.aliento ? BAL.alientoX : 1); if (r() < BAL.hCrit + (a.tal.lince ? .06 : 0)) { d *= BAL.hCritX; e.crit = 1; } if (b.main) d = Math.min(d, b.max * .4); e.d = herir(a, b, d);   /* g40: pega fuerte, pero nunca más del 40 % de la vida de una luciérnaga de un solo hechizo */ if (fx.m === 'quema') b.quema = 3; if (fx.m === 'quieta') b.quieta = 1; if (fx.m === 'ciega') b.ciega = 2; e.m = fx.m || '';
+            if (AREA[id]) { e.area = []; for (const o of vivos(b.side)) if (o !== b) { const d2 = herir(a, o, d * .45); e.area.push([o.id, d2]); } }   /* g40 · lluvias: también caen sobre los compañeros */ } }
           if (fx.heal) { const c = Math.round(Math.min(a.max - a.hp, fx.heal * BAL.hCura * (1 + pas(a.side, 'cura')) * (1 + a.lv * .02))); a.hp += c; e.cura = c; }
           if (fx.sh) { a.sh += Math.round(fx.sh * BAL.hEsc); e.sh = Math.round(fx.sh * BAL.hEsc); }
           if (fx.cl) { a.cl = fx.cl; e.cl = fx.cl; }
-          push(e); despues(b);
+          push(e); despues(b); if (e.area) for (const [x] of e.area) despues(U[x]);
           if (!e.eco && b.hp > 0 && pas(a.side, 'eco') && r() < pas(a.side, 'eco')) { a.eco = 1; a.t -= 10 / vel(a) * .7; }   /* g38 · Eco de agua: otro hechizo enseguida */
           continue;
         }
@@ -203,7 +213,7 @@ const Torneo = (() => {
       /* golpe: con arma, aletazo o picotazo de compañero */
       const b = blanco(a); if (!b) break;
       const tipo = a.main ? (a.w ? 'golpe' : 'aletazo') : 'pica';
-      const e = { k: tipo, a: a.id, b: b.id, arma: a.main ? a.w : '', el: a.main ? a.el : '' };
+      const e = { k: tipo, a: a.id, b: b.id, arma: a.main ? a.w : '', el: a.main ? a.el : '' }; if (a.main) a.nb = (a.nb || 0) + 1;   /* g40 · golpes desde el último hechizo */
       const mp = a.main ? null : MASC[a.pet]; if (mp && mp.roca && r() < mp.roca) e.roca = 1; if (mp && mp.rayo && r() < mp.rayo) e.rayo = 1;   /* g38 · piedras de las hormigas, rayo dorado */
       if (a.main && a.ciega > 0) { a.ciega--; if (r() < .33) { e.falla = 1; push(e); continue; } }
       const bAg = b.main ? b.ag : b.ag, aAg = a.main ? a.ag : a.ag;
@@ -261,7 +271,11 @@ const Torneo = (() => {
     /* compañero con dibujo nuevo (tortuga, rana): cuadros pintados, mirando hacia la rival */
     if (typeof PELEA !== 'undefined' && PELEA && PELEA.PET[id]) {
       const pf = PELEA.PET[id], fr = o.fr || ('quieta' + (Math.floor(t / .5 + (o.ph || 0)) % 2)), h = 50 * s;
-      if (PELEA.pies(g, pf + '_' + fr, x, y + h * .5, h, { ref: 160, flip: dir < 0, a: o.a, flash: o.hit })) return;
+      const op = { ref: 160, flip: dir < 0, a: o.a, flash: o.hit };
+      if (PELEA.pies(g, pf + '_' + fr, x, y + h * .5, h, op)) return;
+      /* g40 · si esa pose no existe o todavía no cargó: su pose quieta; y si tampoco, nada (nunca el dibujo viejo) */
+      if (PELEA.pies(g, pf + '_quieta0', x, y + h * .5, h, op)) return;
+      return;
     }
     g.save(); g.translate(x, y); g.scale(s * dir, s); g.globalAlpha = o.a == null ? 1 : o.a;
     const fl = .6 + .4 * Math.abs(Math.sin(t * 22 + (o.ph || 0)));
@@ -559,7 +573,7 @@ const Torneo = (() => {
   scr('sTzLib', `<div class="hd"><button type="button" class="back glass" data-go="sTorneo" aria-label="Volver">${BACK}</button><h1 style="font-size:24px">Tu colección</h1></div><div class="tzseg" role="tablist" id="tzLibT"><button type="button" data-t="h" class="on">Hechizos</button><button type="button" data-t="a">Armas</button><button type="button" data-t="m">Compañeros</button><button type="button" data-t="t">Talentos</button></div><div id="tzLibB" style="display:flex;flex-direction:column;gap:12px"></div>`);
   scr('sTzComo', `<div class="hd"><button type="button" class="back glass" data-go="sTorneo" aria-label="Volver">${BACK}</button><h1 style="font-size:24px">¿Cómo se juega?</h1></div>
 <div class="tzc"><span style="font:800 12px 'Bricolage Grotesque';letter-spacing:.08em;color:#B48BFF">LA HISTORIA</span><p style="margin:0;font-size:14.5px;line-height:1.5">Cada noche, en el <b>Tocón</b> —un árbol viejo en el medio del bosque— las luciérnagas se juntan a medir su luz. Las abejas, las mariquitas y los escarabajos llegan con faroles a mirar. La que gana la Copa enciende el farol grande hasta la noche siguiente.</p></div>
-${[['#FFCB3D', 'Tu luciérnaga pelea sola', 'Tú eliges el rival y miras. Se acerca, pega cuerpo a cuerpo (con su arma o a aletazos), esquiva y contraataca.'], ['#B48BFF', 'Tus hechizos también sirven aquí', 'La Copa tiene sus propios hechizos: salen solos, al azar, y se repiten en la pelea. Se ganan subiendo de nivel aquí (a nivel 5, mínimo 4). Los del Grimorio son para el Duelo.'], ['#FF85B4', 'Armas del bosque (solo en la Copa)', 'Espina, aguijón, bellota, pinza… Cada una pega distinto. Si la golpean fuerte, a veces se le cae.'], ['#FFD84D', 'Compañeros', 'Al llegar al nivel 2 abres un cofre con tu primer compañero. Pelean a tu lado (hasta 3) y cada uno te da una ayuda.'], ['#5AD594', 'Sube de nivel y elige', 'Los niveles 2, 3 y 4 se ganan con 3 victorias cada uno. Después, como en El Bruto: ganar da 2 de experiencia y perder 1, y cada nivel pide un poco más. Al subir te tocan 2 premios al azar (puede ser cualquier cosa; lo más raro sale menos, pero puede salir) y eliges 1.'], ['#6CCBFF', 'Peleas del día', '12 peleas por día suman experiencia (+2 si estudiaste 10 minutos, y puedes comprar más en la tienda de la Arena). Después puedes seguir por diversión.'], ['#FF8A5B', 'La Copa del día', '8 luciérnagas, 3 rondas. Si ganas las 3, copa en tu perfil y 30 puntos de batalla.']].map((p, i) => `<div class="tzpaso"><span style="background:${p[0]}">${i + 1}</span><div><b>${p[1]}</b><small>${p[2]}</small></div></div>`).join('')}
+${[['#FFCB3D', 'Tu luciérnaga pelea sola', 'Tú eliges el rival y miras. Se acerca, pega cuerpo a cuerpo (con su arma o a aletazos), esquiva y contraataca.'], ['#B48BFF', 'Tus hechizos también sirven aquí', 'La Copa tiene sus propios hechizos: empiezas con 3 y salen entre golpe y golpe (cada uno hasta 2 veces por pelea) y pegan fuerte. Se ganan subiendo de nivel aquí. Los del Grimorio son para el Duelo.'], ['#FF85B4', 'Armas del bosque (solo en la Copa)', 'Espina, aguijón, bellota, pinza… Cada una pega distinto. Si la golpean fuerte, a veces se le cae.'], ['#FFD84D', 'Compañeros', 'Al llegar al nivel 2 abres un cofre con tu primer compañero. Pelean a tu lado (hasta 3) y cada uno te da una ayuda.'], ['#5AD594', 'Sube de nivel y elige', 'Los niveles 2, 3 y 4 se ganan con 3 victorias cada uno. Después, como en El Bruto: ganar da 2 de experiencia y perder 1, y cada nivel pide un poco más. Al subir te tocan 2 premios al azar (puede ser cualquier cosa; lo más raro sale menos, pero puede salir) y eliges 1.'], ['#6CCBFF', 'Peleas del día', '12 peleas por día suman experiencia (+2 si estudiaste 10 minutos, y puedes comprar más en la tienda de la Arena). Después puedes seguir por diversión.'], ['#FF8A5B', 'La Copa del día', '8 luciérnagas, 3 rondas. Si ganas las 3, copa en tu perfil y 30 puntos de batalla.']].map((p, i) => `<div class="tzpaso"><span style="background:${p[0]}">${i + 1}</span><div><b>${p[1]}</b><small>${p[2]}</small></div></div>`).join('')}
 <button type="button" class="tzgo" data-go="sTorneo">¡A pelear!</button>`);
   const pel = document.createElement('div'); pel.id = 'sTzPel'; pel.className = 'scr';
   pel.innerHTML = `<canvas id="tzCv" aria-hidden="true"></canvas><div class="tzpl"><div><b id="tzAn">—</b><small id="tzAl"></small><span class="hp"><i id="tzAh" style="width:100%"></i></span></div><div class="r"><b id="tzBn">—</b><small id="tzBl"></small><span class="hp"><i id="tzBh" style="width:100%"></i></span></div></div>
@@ -601,7 +615,7 @@ ${[['#FFCB3D', 'Tu luciérnaga pelea sola', 'Tú eliges el rival y miras. Se ace
     ${!est ? `<p class="cz-nota">Estudia 10 minutos y tienes ${t.hoy.extra} combates más hoy.</p>` : ''}
     </div>
     <div class="pap"><b style="font:800 15px 'Bricolage Grotesque';color:#5A2E10">Tus hechizos · ${ids.filter(i => tengo.has(i) && SP[i]).length}</b>
-      <p class="cz-azar">Son los hechizos <b>de la Copa</b>: salen solos, al azar, y se repiten durante la pelea. Se ganan subiendo de nivel aquí. Los del Grimorio son para el Duelo.</p>
+      <p class="cz-azar">Son los hechizos <b>de la Copa</b>: salen entre golpe y golpe, hasta 2 veces cada uno, y pegan fuerte. Se ganan subiendo de nivel aquí. Los del Grimorio son para el Duelo.</p>
       <div class="cz-sk gmv" id="tzSk" style="margin-top:10px">${ids.map(id => { const s2 = SP[id] || ULT[id], on = tengo.has(id); return `<button type="button" class="gm q${s2.q} ${on ? 'on' : 'no'}${ULT[id] ? ' ult' : ''}" style="--rc:${RCOL[s2.q]};--ec:${s2.c}" data-s="${id}" aria-label="${esc(on ? s2.n : 'Hechizo ' + RNOM[s2.q].toLowerCase() + ' que todavía no tienes')}">${ico(id, s2.c)}<i class="rq"></i></button>`; }).join('')}</div>
       <div class="cz-det" id="tzSkD">Toca un hechizo para ver qué hace. Los apagados se ganan subiendo de nivel en la Copa.</div>
     </div>
@@ -941,9 +955,10 @@ ${[['#FFCB3D', 'Tu luciérnaga pelea sola', 'Tú eliges el rival y miras. Se ace
       case 'golpe': if (e.ataja) return `${B(e.ataja)} ataja el golpe de ${B(e.a)} con su escudo`; return e.esq ? `${B(e.b)} esquiva el golpe` : e.clon ? `¡Era un clon de ${B(e.b)}!` : e.falla ? `${B(e.a)} no ve nada y falla` : `${B(e.a)} pega con ${ARMAS[e.arma].n.toLowerCase()} · ${e.d}${e.crit ? ' ¡crítico!' : ''}${e.bloq ? ` · ${B(e.b)} lo bloquea` : ''}`;
       case 'aletazo': if (e.ataja) return `${B(e.ataja)} ataja el aletazo con su escudo`; return e.esq ? `${B(e.b)} esquiva el aletazo` : e.clon ? `¡Era un clon de ${B(e.b)}!` : e.falla ? `${B(e.a)} no ve nada y falla` : `${B(e.a)} tira una ${ELN[e.el].toLowerCase()} con las alas · ${e.d}${e.crit ? ' ¡crítico!' : ''}${e.bloq ? ` · ${B(e.b)} lo bloquea` : ''}`;
       case 'pica': return e.esq ? `${B(e.b)} esquiva a ${B(e.a)}` : e.ataja ? `${B(e.ataja)} ataja el golpe con su escudo` : `${B(e.a)} ${e.multi ? '¡pega otra vez!' : e.roca ? 'le tira una piedra a ' + B(e.b) : e.rayo ? 'dispara su rayo dorado a ' + B(e.b) : e.arco ? '¡tajo en arco!' : 'ataca a ' + B(e.b)} · ${e.d}${e.duerme ? ' y la duerme' : ''}${e.atrapa ? ' y la atrapa en su red' : ''}${e.quema ? ' y la quema' : ''}${e.veneno ? ' y la envenena' : ''}${e.moja ? ' y la moja' : ''}${e.marea ? ' y la marea' : ''}${e.arco && e.arco.length ? ' (y a ' + e.arco.length + ' más)' : ''}`;
-      case 'hech': { const s = SP[e.sp] || ULT[e.sp]; return (e.eco ? '<b style="color:#8FD4FF">¡Eco de agua!</b> ' : '') + `${B(e.a)} tira <b>${esc(s ? s.n : e.sp)}</b>` + (e.d ? ' · ' + e.d : '') + (e.crit ? ' ¡crítico!' : '') + (e.cura ? ' · se cura ' + e.cura : '') + (e.sh ? ' · se cubre' : '') + (e.esq ? ' · ¡lo esquiva!' : '') + (e.clon ? ' · ¡le pega a un clon!' : ''); }
+      case 'hech': { const s = SP[e.sp] || ULT[e.sp]; return (e.eco ? '<b style="color:#8FD4FF">¡Eco de agua!</b> ' : '') + `${B(e.a)} tira <b>${esc(s ? s.n : e.sp)}</b>` + (e.b && R.res && R.res.U[e.b] && !R.res.U[e.b].main ? ' contra ' + B(e.b) : '') + (e.d ? ' · ' + e.d : '') + (e.area && e.area.length ? ' (y les cae a ' + e.area.length + ' más)' : '') + (e.crit ? ' ¡crítico!' : '') + (e.cura ? ' · se cura ' + e.cura : '') + (e.sh ? ' · se cubre' : '') + (e.esq ? ' · ¡lo esquiva!' : '') + (e.clon ? ' · ¡le pega a un clon!' : ''); }
       case 'choque': { const n1 = esc((SP[e.sp] || {}).n || e.sp), n2 = esc((SP[e.sp2] || {}).n || e.sp2), T = { kaboom: '¡Kaboom! Las dos reciben', cruzan: '¡Se cruzaron!', anulan: '¡Se anularon!', parcial: `¡Choque! Gana ${e.gana ? B(e.gana) : ''}`, rebote: `¡Rebotó! Gana ${e.gana ? B(e.gana) : ''}` }[e.t];
         return `<b>${n1}</b> y <b>${n2}</b> chocan en el aire · ${T}` + (e.dB ? ` · ${B(e.b)} −${e.dB}` : '') + (e.dA ? ` · ${B(e.a)} −${e.dA}` : ''); }
+      case 'pocion': return `${B(e.a)} toma su <b>poción de rocío</b> · +${e.d}`;
       case 'escudo': return e.a ? `${B(e.a)} ${e.gran ? 'cubre a ' + B(e.b) + ' con su armadura dorada' : 'pone un escudo a ' + B(e.b)} · +${e.sh}` : `${B(e.b)} se cubre · +${e.sh}`;
       case 'veneno': return `${B(e.a)} sufre el veneno · ${e.d}`;
       case 'ult': { const s = ULT[e.sp] || SP[e.sp]; return `<b style="color:#C9FF9E">¡Despertar!</b> ${e.de ? B(e.de) + ' despierta a ' : ''}${B(e.a)}: <b>${esc(s ? s.n : e.sp)}</b> · ${e.d}`; }
@@ -965,6 +980,7 @@ ${[['#FFCB3D', 'Tu luciérnaga pelea sola', 'Tú eliges el rival y miras. Se ace
   const FX3 = typeof FXH !== 'undefined';
   DUR.choque = 1.3;   /* g37 · choque en el aire */
   DUR.escudo = .9; DUR.veneno = .55; DUR.ult = 1.6;   /* g38 */
+  DUR.pocion = 1.1;   /* g40 */
   if (FX3) { DUR.hech = 1.75; DUR.aire = 1.4; DUR.choque = 1.75; DUR.ult = 2.3; }
   function fxInfo(e) {
     const la = lugar(e.a), lb = lugar(e.b || e.a), hh = H * .205, fa = la.y + 55 * (la.s / .361), fb = lb.y + 55 * (lb.s / .361), sp = e.k === 'aire' ? 'aire' : e.sp;
@@ -976,6 +992,7 @@ ${[['#FFCB3D', 'Tu luciérnaga pelea sola', 'Tú eliges el rival y miras. Se ace
     R.i++; const e = R.res.ev[R.i]; if (!e) { terminar(); return; }
     R.e = e; R.t = 0; R.dur = DUR[e.k] || .8; R.pego = false; R.w = e.w || R.w;
     if (FX3) { R.aleV = false; if ((e.k === 'hech' && e.sp) || e.k === 'aire' || (e.k === 'ult' && e.sp)) FXH.nuevo(e, fxInfo(e)); else if (e.k === 'choque' && FXH.choque) FXH.choque(e, fxInfo(e)); else if (e.k === 'aletazo' && FXH.aletazo && FXH.aletazo(e, fxInfo(e))) R.aleV = true; else FXH.fin(); }   /* g32: aletazos con el motor nuevo */
+    if (e.k === 'hech' && e.sp && SP[e.sp]) { const l = lugar(e.a); R.nums.push({ x: W * .5, y: l.y - 200, v: '¡' + SP[e.sp].n + '!', c: SP[e.sp].c || '#FFE9A0', t: 0, big: true }); }   /* g40 · el nombre del poder, grande */
     /* g36 · compañeros que atacan de lejos: el disparo lo dibuja el motor de efectos */
     if (FX3 && e.k === 'pica' && FXH.mascota) { const u = R.res.U[e.a]; if (u && !u.main && MASC[u.pet] && (MASC[u.pet].lejos || e.roca || e.rayo)) { const la = lugar(e.a), bb = blanco(e.b); FXH.mascota(e, { pet: u.pet, de: { x: la.x + la.dir * 20, y: la.y - 14 }, a: { x: bb[0], y: bb[1] }, hh: H * .205, esq: !!e.esq }); } }
     if (e.multi) R.dur = .42;
@@ -984,17 +1001,19 @@ ${[['#FFCB3D', 'Tu luciérnaga pelea sola', 'Tú eliges el rival y miras. Se ace
   }
   function impacto(e) {
     R.pego = true; R.hp = Object.assign({}, e.hp);
-    if (FX3 && (e.k === 'hech' || e.k === 'aire' || e.k === 'choque' || e.k === 'ult')) { const r = FXH.impacto(); if (r) { R.shake = Math.max(R.shake, r.shake); R.stop = r.stop; } }
+    if (FX3 && (e.k === 'hech' || e.k === 'aire' || e.k === 'choque' || e.k === 'ult')) { const r = FXH.impacto(); if (r) { const fuerte = e.k === 'hech' && e.d > 0; R.shake = Math.max(R.shake, r.shake * (fuerte ? 1.8 : 1)); R.stop = Math.max(r.stop, fuerte ? .2 : 0); } }
     rigImpacto(e);
     if (e.b && e.d && !e.esq && !e.clon) { const l = lugar(e.b); R.anim[e.b] = { k: 'hit', t: 0 }; R.nums.push({ x: l.x, y: l.y - (R.res.U[e.b].main ? 110 : 30), v: '−' + e.d, c: e.crit ? '#FFE14D' : '#fff', t: 0, big: e.crit }); R.shake = Math.max(R.shake, e.crit ? 10 : 4); P.burst(l.x, l.y - (R.res.U[e.b].main ? 50 : 4), e.k === 'aletazo' ? ELC[e.el] : e.k === 'hech' ? (SP[e.sp] || ULT[e.sp] || {}).c || '#fff' : '#FFE9A0', e.crit ? 26 : 14, 240, .5, 9); vib(e.crit ? 30 : 10); }
     /* g38 · ayudas de los compañeros */
     if (e.k === 'escudo') { const l = lugar(e.b); R.nums.push({ x: l.x, y: l.y - 130, v: '+' + e.sh + ' escudo', c: e.gran ? '#FFE14D' : '#8FD4FF', t: 0, big: !!e.gran }); P.burst(l.x, l.y - 40, e.gran ? '#FFCB3D' : '#8FD4FF', e.gran ? 34 : 18, 200, .6, 8); if (e.a && R.res.U[e.a]) R.anim[e.a] = { k: 'def', t: 0 }; if (e.gran) R.shake = Math.max(R.shake, 6); }
+    if (e.k === 'pocion') { const l = lugar(e.a); R.anim[e.a] = { k: 'cura', t: 0 }; R.nums.push({ x: l.x, y: l.y - 130, v: '+' + e.d, c: '#7DF0A8', t: 0, big: true }); R.nums.push({ x: l.x, y: l.y - 175, v: '¡Poción de rocío!', c: '#C9FFDF', t: 0 }); P.burst(l.x, l.y - 50, '#7DF0A8', 26, 160, .9, 8); P.burst(l.x, l.y - 50, '#FFFFFF', 10, 120, .6, 6); }
     if (e.k === 'veneno') { const l = lugar(e.a); R.nums.push({ x: l.x, y: l.y - 110, v: '−' + e.d, c: '#B8F05A', t: 0 }); P.burst(l.x, l.y - 30, '#9BE05A', 10, 110, .5, 7); }
     if (e.k === 'ult') { const l = lugar(e.a); R.nums.push({ x: l.x, y: l.y - 170, v: '¡Despertar!', c: '#C9FF9E', t: 0, big: true }); R.shake = Math.max(R.shake, 16); vib([30, 40, 60]); }
     if (e.veneno && e.b) { const l = lugar(e.b); R.nums.push({ x: l.x, y: l.y - 150, v: '¡Veneno!', c: '#B8F05A', t: 0 }); }
     if (e.moja && e.b) { const l = lugar(e.b); R.nums.push({ x: l.x, y: l.y - 150, v: '¡Mojada!', c: '#8FD4FF', t: 0 }); P.burst(l.x, l.y - 40, '#4FB3FF', 16, 180, .5, 7); }
     if (e.marea && e.b && e.roca) { const l = lugar(e.b); R.nums.push({ x: l.x, y: l.y - 150, v: '¡Mareada!', c: '#FFE9A0', t: 0 }); }
     if (e.eco) { const l = lugar(e.a); R.nums.push({ x: l.x, y: l.y - 160, v: '¡Eco de agua!', c: '#8FD4FF', t: 0 }); }
+    if (e.area) for (const [id, d] of e.area) { const l = lugar(id); R.anim[id] = { k: 'hit', t: 0 }; R.nums.push({ x: l.x, y: l.y - (R.res.U[id].main ? 110 : 30), v: '−' + d, c: '#FFE9A0', t: 0 }); }   /* g40 */
     if (e.arco) for (const [id, d] of e.arco) { const l = lugar(id); R.anim[id] = { k: 'hit', t: 0 }; R.nums.push({ x: l.x, y: l.y - (R.res.U[id].main ? 110 : 30), v: '−' + d, c: '#C9FF9E', t: 0 }); P.burst(l.x, l.y - 20, '#9BE05A', 14, 240, .45, 8); }
     if (e.arco) { const l = lugar(e.b); R.nums.push({ x: Math.max(W * .22, Math.min(W * .78, l.x)), y: l.y - 170, v: '¡Tajo en arco!', c: '#C9FF9E', t: 0, big: true }); R.shake = Math.max(R.shake, 9); }
     /* g37 · choque en el aire: daño a las dos (o a la que perdió), esquivas, cartel en el medio */
@@ -1055,6 +1074,7 @@ ${[['#FFCB3D', 'Tu luciérnaga pelea sola', 'Tú eliges el rival y miras. Se ace
     else if (an && an.k === 'bloq') k = PELEA.S.c_hdefensa ? 'c_hdefensa' : 'c_duele';   /* g33: bloquea con los brazos */
     else if (e && (e.a === id || (e.k === 'choque' && e.b === id)) && R.t >= 0) {
       const q = Math.min(1, R.t / R.dur);
+      if (e.k === 'pocion' && PELEA.S.c_hcura) k = q > .9 ? 'c_quieta0' : 'c_hcura'; else
       if (e.k === 'ult' && PELEA.S.c_hcarga) k = q < .3 ? 'c_hcarga' : q > .92 ? 'c_quieta0' : PELEA.S.c_hdef ? 'c_hdef' : 'c_hinvoca'; else
       if (e.k === 'choque' && PELEA.S.c_hcarga) { const gs = gesto(e.b === id ? e.sp2 : e.sp); k = q < .28 ? 'c_hcarga' : q > .9 ? 'c_quieta0' : 'c_h' + gs; } else
       if ((e.k === 'golpe' || e.k === 'contra' || e.k === 'pica') && e.b) k = q < .38 ? paso : q < .45 ? 'c_prepara' : q < .6 ? 'c_golpe' : paso;
