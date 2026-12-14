@@ -1,6 +1,6 @@
 'use strict';
 /* =====================================================================
-   Arenas · recetas de efectos (VFXR) · 13/12/2026 · versión g32 (los 50 hechizos)
+   Arenas · recetas de efectos (VFXR) · 13/12/2026 · versión g34 (los 50 hechizos + objetos del lote 2)
    Qué dibuja cada hechizo con el motor VFX. No decide nada del combate:
    recibe los tiempos en que el juego ya aplica el daño (hits, en segundos
    desde que se suelta) y llega justo ahí. Un hechizo sin receta sigue con
@@ -8,8 +8,8 @@
    ===================================================================== */
 const VFXR = (() => {
   const TIPO = {
-    fuego: 'proy', viento: 'rafaga', vendaval: 'rafaga', tornado: 'rafaga', semilla: 'hojas', ortigas: 'hojas', zarza: 'hojas', enjambre: 'enjambre', girasol: 'haz',
-    brasas: 'lluviaFuego', meteoros: 'lluviaFuego', estrellas: 'lluviaEstrella', petalos: 'lluviaPetalo', rayo: 'rayo', chispa: 'rayo', relampago: 'rayo', trueno: 'rayo',
+    fuego: 'proy', viento: 'rafaga', vendaval: 'rafaga', tornado: 'tornado', semilla: 'semilla', ortigas: 'hojas', zarza: 'hojas', enjambre: 'enjambre', girasol: 'haz',
+    brasas: 'lluviaFuego', meteoros: 'lluviaMeteoro', estrellas: 'lluviaEstrella', petalos: 'lluviaPetalo', rayo: 'rayo', chispa: 'rayo', relampago: 'rayo', trueno: 'rayo',
     raices: 'suelo', burbuja: 'burbuja', abrazo: 'cura', farol: 'cura', hada: 'cura', rocio: 'cura', aire: 'cura', cometa: 'cometa',
     /* g32: el resto */
     hielo: 'hielo', cristal: 'cristal', polen: 'polen', campana: 'eco', telarana: 'tela', ola: 'ola', granizo: 'lluviaHielo',
@@ -18,9 +18,9 @@ const VFXR = (() => {
     luna: 'luna', fenix: 'fenix', dragon: 'dragon', aurora: 'aurora', arbol: 'arbol'
   };
   /* los que viajan por el aire y pueden chocar con otro */
-  const VUELA = { proy: 1, rafaga: 1, hojas: 1, enjambre: 1, hielo: 1, cristal: 1, polen: 1, eco: 1, tela: 1 };
+  const VUELA = { proy: 1, rafaga: 1, hojas: 1, enjambre: 1, hielo: 1, cristal: 1, polen: 1, eco: 1, tela: 1, tornado: 1, semilla: 1 };
   const COL = { proy: '#FF8A3C', rafaga: '#7BE36A', hojas: '#7BE36A', enjambre: '#FFCB3D', haz: '#FFCB3D', lluviaFuego: '#FF8A3C', lluviaEstrella: '#FFE9A0', lluviaPetalo: '#FF9AC0', rayo: '#7CC8FF', suelo: '#A8E05A', burbuja: '#8FD4FF', cura: '#FFCB3D', cometa: '#FFCB3D',
-    hielo: '#9FDFFF', cristal: '#B8D2FF', polen: '#FFE9A0', eco: '#DDE6F0', tela: '#E6E6F0', ola: '#4FB3FF', lluviaHielo: '#BFEFFF', confeti: '#FF85B4', hongo: '#FF6B6B', avispas: '#FFCB3D', iman: '#FFE14D',
+    tornado: '#B8FFD0', semilla: '#9BF0BF', lluviaMeteoro: '#FF8A3C', hielo: '#9FDFFF', cristal: '#B8D2FF', polen: '#FFE9A0', eco: '#DDE6F0', tela: '#E6E6F0', ola: '#4FB3FF', lluviaHielo: '#BFEFFF', confeti: '#FF85B4', hongo: '#FF6B6B', avispas: '#FFCB3D', iman: '#FFE14D',
     risa: '#FF85B4', notas: '#B79BFF', niebla: '#CFE3FF', sapo: '#5AD594', clones: '#6CCBFF', sombra: '#9A8ACB', espejo: '#DDE6F0', prisma: '#DCC8FF', manto: '#6FBF5A', arcoiris: '#FF85B4',
     luna: '#DDE6FF', fenix: '#FFB13D', dragon: '#FF6B6B', aurora: '#6FE3C1', arbol: '#5AD594' };
   /* escudos que quedan puestos mientras duran (color de la burbuja) */
@@ -60,8 +60,12 @@ const VFXR = (() => {
         for (let i = 0; i < 8; i++) out.push(VFX.proyectil({ de: VFX.an(de).mano, a: () => VFX.an(a).pecho, dur: Math.max(.2, t - .1 + i * .015), look: 'luz', curva: .1 + (i % 4) * .08, lado: i % 2 ? 1 : -1, estilo: { s: 26, ancho: 14 },
           alLlegar: p => { if (pasa()) return; VFX.impacto(i === 7 ? 'luz' : 'chico', p.x, p.y, 1); } }));
         break; }
-      case 'haz': VFX.salida(de, c); VFX.haz(de, a, t, c); VFX.en(t, () => { if (!pasa()) { const B = VFX.an(a).pecho; VFX.impacto('luz', B.x, B.y, 1.2); } }); break;
+      case 'haz': VFX.salida(de, c); VFX.girasol(de, t); VFX.haz(de, a, t, c); VFX.en(t, () => { if (!pasa()) { const B = VFX.an(a).pecho; VFX.impacto('luz', B.x, B.y, 1.2); } }); break;
       case 'lluviaFuego': VFX.salida(de, c); VFX.lluvia(a, 'fuego', hits, c); break;
+      case 'lluviaMeteoro': VFX.salida(de, c); VFX.lluvia(a, 'meteoro', hits, c); break;
+      /* g34: tornado y semilla con su dibujo */
+      case 'tornado': VFX.salida(de, c); out.push(VFX.proyectil({ de: VFX.an(de).mano, a: () => VFX.an(a).pecho, dur: t, look: VFX.ok('o_tornado') ? 'tornadoO' : 'viento', curva: .12, lado, alLlegar: p => { if (pasa()) return; VFX.impacto('viento', p.x, p.y, 1.3); } })); break;
+      case 'semilla': VFX.salida(de, c); out.push(VFX.proyectil({ de: VFX.an(de).mano, a: () => VFX.an(a).pecho, dur: t, look: VFX.ok('o_semilla') ? 'semillaO' : 'hoja', img: VFX.ok('o_semilla') ? null : 'hoja8', curva: .28, lado, alLlegar: p => { if (pasa()) return; VFX.impacto('hojas', p.x, p.y, 1.1, '#C8FF9A'); VFX.raices(a, 1); } })); break;
       case 'lluviaEstrella': VFX.salida(de, c); VFX.lluvia(a, 'estrella', hits, c); break;
       case 'lluviaPetalo': VFX.salida(de, c); VFX.lluvia(a, 'petalo', hits, c); break;
       case 'rayo': VFX.salida(de, c); VFX.rayo(a, hits, c); break;
@@ -71,16 +75,16 @@ const VFXR = (() => {
       /* ---------- g32 ---------- */
       case 'hielo': case 'cristal': {
         VFX.salida(de, c);
-        out.push(VFX.proyectil({ de: VFX.an(de).mano, a: () => VFX.an(a).pecho, dur: t, look: tipo, curva: tipo === 'cristal' ? .06 : .14, lado, alLlegar: p => { if (pasa()) return VFX.impacto('chico', p.x, p.y, 1, c); VFX.impacto('hielo', p.x, p.y, tipo === 'cristal' ? 1.35 : 1); if (tipo === 'hielo') VFX.escarcha(a); } }));
+        out.push(VFX.proyectil({ de: VFX.an(de).mano, a: () => VFX.an(a).pecho, dur: t, look: tipo === 'cristal' ? (VFX.ok('o_lanza') ? 'lanzaO' : 'cristal') : (VFX.ok('o_hielo') ? 'hieloO' : 'hielo'), curva: tipo === 'cristal' ? .06 : .14, lado, alLlegar: p => { if (pasa()) return VFX.impacto('chico', p.x, p.y, 1, c); VFX.impacto('hielo', p.x, p.y, tipo === 'cristal' ? 1.35 : 1); if (tipo === 'hielo') VFX.escarcha(a); } }));
         break; }
       case 'polen': VFX.salida(de, c); out.push(VFX.proyectil({ de: VFX.an(de).mano, a: () => VFX.an(a).pecho, dur: t, look: 'nube', curva: .2, lado, alLlegar: p => { if (pasa()) return; VFX.impacto('chico', p.x, p.y, 1.2, '#FFE14D'); VFX.nube(a, '#FFE9A0', 1.4); } })); break;
-      case 'eco': VFX.salida(de, c); out.push(VFX.proyectil({ de: VFX.an(de).mano, a: () => VFX.an(a).pecho, dur: t, look: 'eco', curva: .08, lado, alLlegar: p => { if (pasa()) return; const k = VFX.an(a).h; for (let i = 0; i < 3; i++) VFX.en(i * .1, () => VFX.onda(p.x, p.y, k * (.5 + i * .25), '#DDE6F0', 1, .45)); VFX.impacto('luz', p.x, p.y, .9); } })); break;
+      case 'eco': VFX.salida(de, c); out.push(VFX.proyectil({ de: VFX.an(de).mano, a: () => VFX.an(a).pecho, dur: t, look: 'eco', curva: .08, lado, alLlegar: p => { if (pasa()) return; const k = VFX.an(a).h; for (let i = 0; i < 3; i++) VFX.en(i * .1, () => VFX.onda(p.x, p.y, k * (.5 + i * .25), '#DDE6F0', 1, .45)); VFX.impacto('luz', p.x, p.y, .9); } })); VFX.campana(a, t); break;
       case 'tela': VFX.salida(de, '#FFFFFF'); out.push(VFX.proyectil({ de: VFX.an(de).mano, a: () => VFX.an(a).pecho, dur: t, look: 'tela', curva: .1, lado, alLlegar: () => { if (pasa()) return; VFX.tela(a, 0, 2.2); } })); break;
-      case 'ola': VFX.salida(de, c); out.push(VFX.proyectil({ de: VFX.an(de).mano, a: () => VFX.an(a).pecho, dur: t, look: 'agua', curva: .18, lado, alLlegar: p => { if (pasa()) return; VFX.impacto('agua', p.x, p.y, 1.2); } })); break;
+      case 'ola': VFX.salida(de, c); out.push(VFX.proyectil({ de: VFX.an(de).mano, a: () => VFX.an(a).pecho, dur: t, look: VFX.ok('o_gota') ? 'gotaO' : 'agua', curva: .18, lado, alLlegar: p => { if (pasa()) return; VFX.impacto('agua', p.x, p.y, 1.2); } })); break;
       case 'lluviaHielo': VFX.salida(de, c); VFX.lluvia(a, 'hielo', hits, c); VFX.en(hits[hits.length - 1], () => VFX.escarcha(a)); break;
       case 'confeti': VFX.salida(de, c); VFX.confeti(a, t); break;
       case 'hongo': VFX.salida(de, c); VFX.hongo(a, t); break;
-      case 'avispas': VFX.salida(de, c); hits.slice(0, 3).forEach((ti, i) => out.push(VFX.proyectil({ de: VFX.an(de).mano, a: () => VFX.an(a).pecho, dur: Math.max(.2, ti), look: 'chispa', estilo: { s: 40, ancho: 16 }, curva: .3 + i * .08, lado: i % 2 ? 1 : -1, alLlegar: p => { if (!pasa()) VFX.impacto('chico', p.x, p.y, 1.1, '#FFCB3D'); } }))); break;
+      case 'avispas': VFX.salida(de, c); hits.slice(0, 3).forEach((ti, i) => out.push(VFX.proyectil({ de: VFX.an(de).mano, a: () => VFX.an(a).pecho, dur: Math.max(.2, ti), look: VFX.ok('o_avispa') ? 'avispaO' : 'chispa', estilo: VFX.ok('o_avispa') ? null : { s: 40, ancho: 16 }, curva: .3 + i * .08, lado: i % 2 ? 1 : -1, alLlegar: p => { if (!pasa()) VFX.impacto('chico', p.x, p.y, 1.1, '#FFCB3D'); } }))); break;
       case 'iman': VFX.salida(de, c); VFX.drenar(de, a, t, c); break;
       case 'risa': VFX.salida(de, c); for (let i = 0; i < 10; i++) out.push(VFX.proyectil({ de: VFX.an(de).mano, a: () => VFX.an(a).pecho, dur: Math.max(.2, t - .12 + i * .012), look: 'chispa', c: i % 2 ? '#FF85B4' : '#FFE9A0', estilo: { s: 24, ancho: 10 }, curva: .12 + (i % 5) * .07, lado: i % 2 ? 1 : -1, alLlegar: i === 9 ? () => { if (!pasa()) VFX.nube(a, '#FFC2DC', 1); } : null })); break;
       case 'notas': VFX.notas(de, a, t, c); break;
@@ -94,9 +98,9 @@ const VFXR = (() => {
       case 'arcoiris': VFX.salida(de, c); ['#FF6B6B', '#FFCB3D', '#6FE3C1', '#4FB3FF', '#B48BFF'].forEach((cc, i) => VFX.haz(de, a, t, cc, 'tira_oro@' + cc, (i - 2) * 7, .5)); VFX.en(t, () => { if (!pasa()) { const B = VFX.an(a).pecho; VFX.impacto('chico', B.x, B.y, 1.6, '#FFE9A0'); VFX.confeti(a, 0); } }); break;
       case 'luna': VFX.luna(a, t, c); break;
       case 'fenix': VFX.fenix(de, a, hits.length > 1 ? hits[0] : t * .5, hits[hits.length - 1]); break;
-      case 'dragon': VFX.salida(de, c); out.push(VFX.proyectil({ de: VFX.an(de).mano, a: () => VFX.an(a).pecho, dur: t, look: 'dragon', curva: .38, lado, alLlegar: p => { VFX.impacto('fuego', p.x, p.y, 1.7); VFX.quemadura(a); } })); break;
+      case 'dragon': VFX.salida(de, c); out.push(VFX.proyectil({ de: VFX.an(de).mano, a: () => VFX.an(a).pecho, dur: t, look: VFX.ok('o_dragon') ? 'dragonO' : 'dragon', curva: .38, lado, alLlegar: p => { VFX.impacto('fuego', p.x, p.y, 1.7); VFX.quemadura(a); } })); break;
       case 'aurora': { const tl = hits[hits.length - 1]; VFX.aurora(a, tl); VFX.en(hits.length > 1 ? hits[0] : tl, () => VFX.cura(de, '#6FE3C1', 1)); break; }
-      case 'arbol': VFX.suelo(de, a, t, c); VFX.en(.1, () => VFX.salida(de, c, VFX.an(de).pecho)); return { burbuja: VFX.burbuja(de, ctx.fija ? 0 : 1.7, ESCUDO.arbol), proy: out };
+      case 'arbol': VFX.arbol(de, t + 1.2); VFX.suelo(de, a, t, c); VFX.en(.1, () => VFX.salida(de, c, VFX.an(de).pecho)); return { burbuja: VFX.burbuja(de, ctx.fija ? 0 : 1.7, ESCUDO.arbol), proy: out };
       case 'cometa': {
         const B = VFX.an(a), arr = { x: B.x - B.h * 2.2, y: B.pecho.y - B.h * 3.2 };
         out.push(VFX.proyectil({ de: arr, a: () => VFX.an(a).pecho, dur: t, look: 'fuego', curva: .05, lado: 1, estilo: { s: 190, ancho: 130, halo: 170 },

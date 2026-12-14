@@ -12,13 +12,15 @@
      Piezas: carga, salida, proyectil, impacto, lluvia, rayo, haz, suelo, burbuja, cura, choque, texto…
    ===================================================================== */
 const VFX = (() => {
-  const RUTA = '../img/vfx/', V = '?v=g30';
+  const RUTA = '../img/vfx/', V = '?v=g34';
   const TAU = Math.PI * 2, rnd = (a, b) => a + Math.random() * (b - a), lerp = (a, b, t) => a + (b - a) * t, cl = (v, a, b) => Math.max(a, Math.min(b, v));
   const eo = t => 1 - Math.pow(1 - t, 3), eio = t => t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
   const RM = matchMedia('(prefers-reduced-motion: reduce)').matches;
   /* ---------- imágenes (se bajan al abrir la primera pelea) ---------- */
   const N = ['bola', 'bola_anim', 'explosion', 'circulo', 'burbuja', 'llama', 'destello', 'rafaga', 'humo0', 'humo1', 'humo2', 'humo3', 'hoja0', 'hoja1', 'hoja2', 'hoja3', 'hoja4', 'hoja5', 'hoja6', 'hoja7', 'hoja8',
-    'sello_nat', 'sello_est', 'grieta', 'crater', 'tira_oro', 'tira_humo', 'tira_rayo', 'tira_fuego', 'impacto_luz', 'impacto_rayo'];
+    'sello_nat', 'sello_est', 'grieta', 'crater', 'tira_oro', 'tira_humo', 'tira_rayo', 'tira_fuego', 'impacto_luz', 'impacto_rayo',
+    /* g34 · lote 2 de ChatGPT (objetos pintados) */
+    'o_hongo', 'o_meteorito', 'o_raiz', 'o_lanza', 'o_hielo', 'o_nube', 'o_gota', 'o_campana', 'o_telarana', 'o_tornado', 'o_girasol', 'o_avispa', 'o_semilla', 'o_nota', 'o_luna', 'o_pluma', 'o_escudo', 'o_hoja_oro', 'o_fenix', 'o_dragon', 'o_dragon_cuerpo', 'o_arbol'];
   const I = {}; let pedidas = false;
   function precargar() { if (pedidas) return; pedidas = true; for (const n of N) { const i = new Image(); i.decoding = 'async'; i.src = RUTA + n + '.webp' + V; I[n] = i; } }
   const ok0 = n => { const i = I[n]; return i && i.complete && i.naturalWidth > 0; };
@@ -97,6 +99,16 @@ const VFX = (() => {
     eco: { img: 'destello@#DDE6F0', s: 54, c: '#DDE6F0', tira: 'tira_oro@#DDE6F0', ancho: 24, halo: 50, add: true, spin: 3, emit: (p, k) => { if (Math.random() < .12) onda(p.x, p.y, 46 * k, '#DDE6F0', 1, .35); } },
     tela: { img: 'destello@#FFFFFF', s: 40, c: '#F2F2FA', tira: 'tira_oro@#FFFFFF', ancho: 16, halo: 36, add: true, spin: 4 },
     chispa: { img: 'destello@#FFCB3D', s: 30, c: '#FFCB3D', tira: 'tira_oro', ancho: 12, halo: 30, add: true, spin: 12 },
+    /* g34 · objetos pintados del lote 2 */
+    meteoro: { img: 'o_meteorito', s: 86, c: '#FF8A3C', tira: 'tira_fuego', ancho: 74, halo: 96, add: false, spin: 4, nucleo: 0, emit: (p, k) => { for (let i = 0; i < 2; i++) pa({ im: 'llama', x: p.x + rnd(-14, 14) * k, y: p.y + rnd(-14, 14) * k, vx: rnd(-40, 40) * k, vy: rnd(-90, -30) * k, s: rnd(8, 13) * k, life: rnd(.3, .5), grow: -.5 }); } },
+    hieloO: { img: 'o_hielo', s: 96, c: '#9FDFFF', tira: 'tira_oro@#BFEFFF', ancho: 44, halo: 76, add: false, nucleo: 0, emit: (p, k) => { if (Math.random() < .8) pa({ x: p.x + rnd(-14, 14) * k, y: p.y + rnd(-10, 10) * k, vx: rnd(-30, 30) * k, vy: rnd(-20, 40) * k, s: rnd(2, 4) * k, c: Math.random() < .5 ? '#FFFFFF' : '#BFEFFF', life: rnd(.3, .6), drag: 1 }); } },
+    lanzaO: { img: 'o_lanza', s: 128, c: '#B8D2FF', tira: 'tira_oro@#CFE0FF', ancho: 34, halo: 64, add: false, rot0: Math.PI, nucleo: 0, emit: (p, k) => { if (Math.random() < .7) pa({ x: p.x, y: p.y, vx: rnd(-50, 50) * k, vy: rnd(-50, 50) * k, s: rnd(2, 4) * k, c: '#E8F1FF', life: .4, drag: 2 }); } },
+    gotaO: { img: 'o_gota', s: 70, c: '#4FB3FF', tira: 'tira_humo@#4FB3FF', ancho: 60, halo: 64, add: false, rot0: -Math.PI / 2, nucleo: 0, emit: (p, k) => { if (Math.random() < .8) pa({ x: p.x + rnd(-10, 10) * k, y: p.y + rnd(-8, 8) * k, vx: rnd(-40, 40) * k, vy: rnd(-60, 0) * k, g: 700 * k, s: rnd(2.5, 5) * k, c: Math.random() < .5 ? '#BFE6FF' : '#4FB3FF', life: rnd(.35, .6), drag: .6 }); } },
+    tornadoO: { img: 'o_tornado', s: 120, c: '#B8FFD0', tira: 'tira_humo@#B8FFD0', ancho: 50, halo: 70, add: false, derecho: 1, spin: 22, nucleo: 0, emit: (p, k) => { if (Math.random() < .5) pa({ im: 'hoja' + ((Math.random() * 4) | 0), x: p.x + rnd(-30, 30) * k, y: p.y + rnd(-30, 30) * k, vx: rnd(-160, 160) * k, vy: rnd(-120, 40) * k, s: rnd(5, 8) * k, life: .5, rot: rnd(0, TAU), vr: rnd(-12, 12), drag: 1.5 }); } },
+    semillaO: { img: 'o_semilla', s: 54, c: '#9BF0BF', tira: 'tira_oro@#9BF0BF', ancho: 22, halo: 50, add: false, spin: 7, nucleo: 0 },
+    avispaO: { img: 'o_avispa', s: 52, c: '#FFCB3D', tira: 'tira_oro', ancho: 10, halo: 30, add: false, derecho: 1, voltea: 1, spin: 30, nucleo: 0 },
+    dragonO: { img: 'o_dragon', s: 125, c: '#FF6B6B', tira: 'tira_fuego', ancho: 70, halo: 120, add: false, derecho: 1, voltea: 1, nucleo: 0, cuerpo: 'o_dragon_cuerpo', emit: (p, k) => { for (let i = 0; i < 2; i++) pa({ rect: 1, x: p.x + rnd(-20, 20) * k, y: p.y + rnd(-20, 20) * k, vx: rnd(-80, 80) * k, vy: rnd(-90, 30) * k, g: 260 * k, s: rnd(3, 5) * k, c: ['#FF6B6B', '#FFCB3D', '#FFF1D6'][(Math.random() * 3) | 0], life: rnd(.5, .9), rot: rnd(0, TAU), drag: 1.2, add: false }); } },
+    fenixO: { img: 'o_fenix', s: 145, c: '#FF9A3C', tira: 'tira_fuego', ancho: 96, halo: 150, add: false, derecho: 1, voltea: 1, spin: 6, nucleo: 0, emit: (p, k) => { if (Math.random() < .6) pa({ im: 'o_pluma', x: p.x + rnd(-30, 30) * k, y: p.y + rnd(-20, 20) * k, vx: rnd(-90, 90) * k, vy: rnd(-60, 80) * k, g: 120 * k, s: rnd(7, 11) * k, life: rnd(.6, 1), rot: rnd(0, TAU), vr: rnd(-4, 4), drag: 1, add: false }); pa({ im: 'llama', x: p.x + rnd(-24, 24) * k, y: p.y + rnd(-16, 16) * k, vy: -80 * k, s: rnd(8, 12) * k, life: .35, grow: -.4 }); } },
     dragon: { anim: 'bola_anim@#FF5A5A', s: 120, c: '#FF6B6B', tira: 'tira_fuego', ancho: 110, halo: 130, emit: (p, k) => { for (let i = 0; i < 2; i++) pa({ rect: 1, x: p.x + rnd(-14, 14) * k, y: p.y + rnd(-14, 14) * k, vx: rnd(-80, 80) * k, vy: rnd(-90, 30) * k, g: 260 * k, s: rnd(3, 5) * k, c: ['#FF6B6B', '#FFCB3D', '#FFF1D6'][(Math.random() * 3) | 0], life: rnd(.5, .9), rot: rnd(0, TAU), drag: 1.2, add: false }); } }
   };
   function proyectil(o) {
@@ -119,8 +131,12 @@ const VFX = (() => {
       brillo(p.x, p.y, (L.halo || 70) * s * .7, c, .75);
       const vel = Math.min(1.35, 1 + Math.hypot(p2.x - p.x, p2.y - p.y) / (30 * s) * .15);
       if (L.anim && ok(L.anim) && IM(L.anim)) { const im = IM(L.anim); g.save(); g.translate(p.x, p.y); g.rotate(ang); g.scale(vel, 1 / vel); const fr = Math.floor(T * 14) % 8, cw = W_(im) / 4, ch = H_(im) / 2, ss = (L.s || 70) * s; g.drawImage(im, (fr % 4) * cw, ((fr / 4) | 0) * ch, cw, ch, -ss / 2, -ss / 2, ss, ss); g.restore(); }
-      else if (h.img && ok(h.img) && IM(h.img)) { const im = IM(h.img), ss = (L.s || 60) * s; img(im, p.x, p.y, ss * vel * (L.largo || 1), ss / vel * H_(im) / W_(im), ang + (L.spin ? T * L.spin : 0), 1, L.add); }
-      brillo(p.x, p.y, (L.halo || 70) * s * .35, '#FFFFFF', .6);
+      else if (h.img && ok(h.img) && IM(h.img)) { const im = IM(h.img), ss = (L.s || 60) * s;
+        /* g34: cuerpo del dragón (segmentos que siguen la estela) */
+        if (L.cuerpo && ok(L.cuerpo) && h.pts.length > 6) { const ci = IM(L.cuerpo), n = 6; for (let j = n; j >= 1; j--) { const i0 = Math.max(0, h.pts.length - 1 - j * 4), a0 = h.pts[i0], a1 = h.pts[Math.min(h.pts.length - 1, i0 + 2)], cs = ss * (.62 - j * .04); if (!a0 || !a1) continue; img(ci, a0.x, a0.y + Math.sin(T * 10 + j) * 4 * s, cs, cs * H_(ci) / W_(ci), Math.atan2(a1.y - a0.y, a1.x - a0.x), 1, false); } }
+        if (L.derecho) { const dx = Math.cos(ang) < 0 ? -1 : 1; img(im, p.x, p.y + Math.sin(T * 14) * 3 * s, ss * (L.largo || 1), ss * H_(im) / W_(im), L.spin ? Math.sin(T * L.spin) * .18 : 0, 1, L.add, L.voltea ? dx : 0); }
+        else img(im, p.x, p.y, ss * (L.add === false ? 1 : vel) * (L.largo || 1), ss / (L.add === false ? 1 : vel) * H_(im) / W_(im), ang + (L.rot0 || 0) + (L.spin ? T * L.spin : 0), 1, L.add); }
+      if (L.nucleo !== 0) brillo(p.x, p.y, (L.halo || 70) * s * .35, '#FFFFFF', .6);
       if (L.emit && !RM) L.emit(p, s, ang);
       if (tt >= 1) { h.viva = false; e.d = 0; if (h.alLlegar) h.alLlegar(p); }
     } });
@@ -148,12 +164,12 @@ const VFX = (() => {
     tiempos.forEach((tf, i) => {
       const caida = Math.min(.42, Math.max(.22, tf - .05)), t0 = Math.max(0, tf - caida);
       en(t0, () => { const B = an(objetivo), k = u(B.pecho.y), off = (i % 2 ? 1 : -1) * rnd(.1, .35) * B.h, de = { x: B.x + off - B.h * .9, y: B.pecho.y - B.h * 1.8 }, a = { x: B.x + off * .4 + rnd(-.08, .08) * B.h, y: B.pecho.y + rnd(-.1, .15) * B.h };
-        const look = tipo === 'fuego' ? 'fuegoChico' : tipo === 'hielo' ? 'hieloChico' : tipo === 'petalo' ? 'hoja' : 'luz';
-        proyectil({ de, a, dur: caida, look, curva: .02, lado: 1, img: tipo === 'petalo' ? 'hoja' + (4 + i % 4) : null, estilo: tipo === 'estrella' ? { tira: 'tira_oro', ancho: 30, s: 46 } : null,
-          alLlegar: p => { if (tipo === 'fuego') { anim('explosion', 4, 4, 16, 30, p.x, p.y, 90 * k); chispas(p.x, p.y, '#FFB13D', 10, 320); humo(p.x, p.y, 2, .7); H.temblor(5); } else if (tipo === 'petalo') impacto('chico', p.x, p.y, 1, '#FFB6D6'); else if (tipo === 'hielo') { impacto('chico', p.x, p.y, 1.3, '#DFF6FF'); for (let j = 0; j < 4; j++) pa({ im: 'destello@#CFF0FF', x: p.x, y: p.y, vx: rnd(-160, 160) * k, vy: rnd(-200, -40) * k, g: 600 * k, life: .5, s: rnd(4, 7) * k, rot: rnd(0, TAU) }); } else { impacto('chico', p.x, p.y, 1.2, '#FFE9A0'); luz(p.x, p.y, 50 * k, '#FFE9A0', .25); } } });
+        const look = tipo === 'meteoro' ? (ok('o_meteorito') ? 'meteoro' : 'fuegoChico') : tipo === 'fuego' ? 'fuegoChico' : tipo === 'hielo' ? (ok('o_hielo') ? 'hieloO' : 'hieloChico') : tipo === 'petalo' ? 'hoja' : 'luz';
+        proyectil({ de, a, dur: caida, look, curva: .02, lado: 1, img: tipo === 'petalo' ? 'hoja' + (4 + i % 4) : null, estilo: tipo === 'estrella' ? { tira: 'tira_oro', ancho: 30, s: 46 } : tipo === 'hielo' ? { s: 54, ancho: 26 } : tipo === 'meteoro' ? { s: 64, ancho: 54 } : null,
+          alLlegar: p => { if (tipo === 'fuego' || tipo === 'meteoro') { anim('explosion', 4, 4, 16, 30, p.x, p.y, 90 * k); chispas(p.x, p.y, '#FFB13D', 10, 320); humo(p.x, p.y, 2, .7); H.temblor(5); } else if (tipo === 'petalo') impacto('chico', p.x, p.y, 1, '#FFB6D6'); else if (tipo === 'hielo') { impacto('chico', p.x, p.y, 1.3, '#DFF6FF'); for (let j = 0; j < 4; j++) pa({ im: 'destello@#CFF0FF', x: p.x, y: p.y, vx: rnd(-160, 160) * k, vy: rnd(-200, -40) * k, g: 600 * k, life: .5, s: rnd(4, 7) * k, rot: rnd(0, TAU) }); } else { impacto('chico', p.x, p.y, 1.2, '#FFE9A0'); luz(p.x, p.y, 50 * k, '#FFE9A0', .25); } } });
       });
     });
-    if (tipo === 'fuego') en(tiempos[tiempos.length - 1], () => quemadura(objetivo));
+    if (tipo === 'fuego' || tipo === 'meteoro') en(tiempos[tiempos.length - 1], () => quemadura(objetivo));
   }
   /* ---------- rayo del cielo (ramas por código, distintas cada vez) ---------- */
   function rayo(objetivo, tiempos, c) {
@@ -161,7 +177,8 @@ const VFX = (() => {
     const tNube = Math.max(0, tiempos[0] - .45);
     en(tNube, () => { const B0 = an(objetivo), k = u(B0.pecho.y), d = tiempos[tiempos.length - 1] - tNube + .5;
       fx({ d, draw(e) { const B = an(objetivo), q = e.t / e.d, a = q < .3 ? q / .3 : q > .75 ? (1 - q) / .25 : 1, top = B.pecho.y - B.h * 1.15;
-        for (let i = 0; i < 4; i++) if (ok('humo' + i)) img(I['humo' + i], B.x + (i - 1.5) * 40 * k, top + Math.sin(T * 2 + i) * 4, 120 * k, 80 * k, 0, a * .55, false);
+        if (ok('o_nube')) img(IM('o_nube'), B.x, top + Math.sin(T * 2) * 4, 190 * k, 190 * k * H_(IM('o_nube')) / W_(IM('o_nube')), 0, a * .95, false);
+        else for (let i = 0; i < 4; i++) if (ok('humo' + i)) img(I['humo' + i], B.x + (i - 1.5) * 40 * k, top + Math.sin(T * 2 + i) * 4, 120 * k, 80 * k, 0, a * .55, false);
         brillo(B.x, top, 110 * k, c, a * .6); } }); });
     tiempos.forEach(tf => en(tf, () => { const B = an(objetivo), k = u(B.pecho.y), top = B.pecho.y - B.h * 1.15, sem = Math.random() * 1e4;
       fx({ d: .35, draw(e) { const q = e.t / e.d; g.save(); g.globalCompositeOperation = 'lighter'; g.globalAlpha = 1 - q; let r = sem; const rr = () => { r = (r * 9301 + 49297) % 233280; return r / 233280; }; const pts = [[B.x, top]]; let x = B.x, y = top;
@@ -189,7 +206,7 @@ const VFX = (() => {
       fx({ d: 2, capa: 'piso', draw(e) { const al = e.t < .1 ? e.t / .1 : 1 - Math.max(0, (e.t - 1.3) / .7); g.save(); g.translate(x, y); g.scale(1, fl); g.globalAlpha = al; if (ok('grieta')) g.drawImage(I.grieta, -h * .6, -h * .6, h * 1.2, h * 1.2); g.globalCompositeOperation = 'lighter'; g.globalAlpha = al * .7; if (ok('sello_nat')) g.drawImage(I.sello_nat, -h * .75, -h * .75, h * 1.5, h * 1.5); g.restore(); } });
       luz(x, y - h * .1, h * .8, '#FFD27A', .5);
       for (let i = 0; i < 16; i++) pa({ roca: 1, x: x + rnd(-.3, .3) * h, y, vx: rnd(-160, 160) * k, vy: rnd(-520, -260) * k, g: 1100 * k, drag: .3, life: rnd(.6, 1), s: rnd(4, 8) * k, add: false });
-      humo(x, y - h * .05, 6, 1.1); H.temblor(12); H.pausa(.07); H.destello(.12, '#FFE9A0'); });
+      humo(x, y - h * .05, 6, 1.1); H.temblor(12); H.pausa(.07); H.destello(.12, '#FFE9A0'); raices(objetivo, 3); });
   }
   /* ---------- defensas y curas ---------- */
   function burbuja(lado, dur, c) {
@@ -221,6 +238,7 @@ const VFX = (() => {
   function hongo(objetivo, t) { const t0 = Math.max(0, t - .38);
     en(t0, () => { const B0 = an(objetivo), k = u(B0.pecho.y), s = B0.h * .55, arr = B0.pecho.y - B0.h * 1.7, top = B0.pecho.y - B0.h * .25;
       fx({ d: .38 + .7, draw(e) { const B = an(objetivo), q = e.t; let y, sq = 1, a = 1; if (q < .38) { const f = q / .38; y = lerp(arr, top, f * f); sq = 1 + f * .1; } else { const r = q - .38; y = top - Math.sin(Math.min(1, r / .45) * Math.PI) * B.h * .35; sq = r < .1 ? 1 - .35 * Math.sin(r / .1 * Math.PI) : 1; a = r > .45 ? Math.max(0, 1 - (r - .45) / .25) : 1; }
+        if (ok('o_hongo')) { const im = IM('o_hongo'), hh = s * 1.15; g.save(); g.translate(B.x, y + s * .35); g.scale(1 / sq, sq); g.globalAlpha = a; g.drawImage(im, -hh * W_(im) / H_(im) / 2, -hh, hh * W_(im) / H_(im), hh); g.restore(); if (q < .38) brillo(B.x, y, s * .6, '#FF6B6B', .25); return; }
         g.save(); g.translate(B.x, y); g.scale(1 / sq, sq); g.globalAlpha = a;
         g.fillStyle = '#F4E6CF'; g.beginPath(); g.ellipse(0, s * .25, s * .22, s * .32, 0, 0, TAU); g.fill();
         const gr = g.createRadialGradient(-s * .15, -s * .25, s * .05, 0, 0, s * .6); gr.addColorStop(0, '#FF8A8A'); gr.addColorStop(.6, '#E5383B'); gr.addColorStop(1, '#9E1B24'); g.fillStyle = gr; g.beginPath(); g.ellipse(0, 0, s * .55, s * .4, 0, Math.PI, 0); g.quadraticCurveTo(s * .55, s * .08, 0, s * .08); g.quadraticCurveTo(-s * .55, s * .08, -s * .55, 0); g.fill();
@@ -230,12 +248,13 @@ const VFX = (() => {
   /* notas de una canción de cuna que flotan hasta el blanco */
   function notas(de, objetivo, t, c) { c = c || '#B79BFF'; const N = ['♪', '♫', '♪', '♬', '♪', '♫'];
     N.forEach((n, i) => { const d = Math.max(.25, t - i * .07), t0 = t - d; en(Math.max(0, t0), () => { const A = an(de).mano, q0 = bezier(A, an(objetivo).pecho, .22, i % 2 ? 1 : -1), k0 = u(A.y);
-      fx({ d, draw(e) { const f = eio(cl(e.t / e.d, 0, 1)), p = bz(q0, f), k = u(p.y), w = Math.sin(e.t * 9 + i) * 12 * k; brillo(p.x + w, p.y, 34 * k, c, .7); g.save(); g.translate(p.x + w, p.y); g.rotate(Math.sin(e.t * 6 + i) * .3); g.font = `900 ${Math.round(30 * k)}px system-ui, sans-serif`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillStyle = '#FFFFFF'; g.shadowColor = c; g.shadowBlur = 12 * k; g.fillText(n, 0, 0); g.restore(); } }); }); });
+      fx({ d, draw(e) { const f = eio(cl(e.t / e.d, 0, 1)), p = bz(q0, f), k = u(p.y), w = Math.sin(e.t * 9 + i) * 12 * k; brillo(p.x + w, p.y, 34 * k, c, .7); if (ok('o_nota')) { const im = IM('o_nota'); img(im, p.x + w, p.y, 34 * k, 34 * k * H_(im) / W_(im), Math.sin(e.t * 6 + i) * .3, 1, false); return; } g.save(); g.translate(p.x + w, p.y); g.rotate(Math.sin(e.t * 6 + i) * .3); g.font = `900 ${Math.round(30 * k)}px system-ui, sans-serif`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillStyle = '#FFFFFF'; g.shadowColor = c; g.shadowBlur = 12 * k; g.fillText(n, 0, 0); g.restore(); } }); }); });
     en(t, () => { const B = an(objetivo).pecho, k = u(B.y); onda(B.x, B.y, 110 * k, c, .7, .6); luz(B.x, B.y, 90 * k, c, .5);
       fx({ d: 1.4, draw(e) { const q = e.t / e.d; g.save(); g.font = `900 ${Math.round(22 * k)}px system-ui, sans-serif`; g.textAlign = 'center'; g.fillStyle = '#EFE6FF'; for (let j = 0; j < 3; j++) { const qq = cl(q * 1.4 - j * .2, 0, 1); if (qq <= 0) continue; g.globalAlpha = Math.sin(qq * Math.PI); g.fillText('z', B.x + (20 + j * 16) * k, B.y - (30 + qq * 60 + j * 10) * k); } g.restore(); } }); }); }
   /* tela de araña que se pega */
   function tela(objetivo, t, dur) { en(t, () => { const B0 = an(objetivo), k = u(B0.pecho.y), rot = rnd(0, 1);
     fx({ d: dur, draw(e) { const B = an(objetivo).pecho, h = an(objetivo).h, q = e.t / e.d, a = q > .8 ? (1 - q) / .2 : 1, sc = eo(cl(e.t / .18, 0, 1)), R = h * .55 * sc;
+      if (ok('o_telarana')) { const im = IM('o_telarana'); g.save(); g.translate(B.x, B.y); g.rotate(rot * .3); g.globalAlpha = a * .95; g.drawImage(im, -R, -R * H_(im) / W_(im), R * 2, R * 2 * H_(im) / W_(im)); g.restore(); return; }
       g.save(); g.translate(B.x, B.y); g.rotate(rot); g.globalAlpha = a * .9; g.strokeStyle = '#FFFFFF'; g.lineWidth = 2 * k; g.shadowColor = '#DDE6F0'; g.shadowBlur = 6 * k; g.beginPath();
       for (let i = 0; i < 8; i++) { const an2 = i / 8 * TAU; g.moveTo(0, 0); g.lineTo(Math.cos(an2) * R, Math.sin(an2) * R * .85); }
       for (let r = 1; r <= 3; r++) { const rr = R * r / 3.3; for (let i = 0; i <= 8; i++) { const an2 = i / 8 * TAU, pr = rr * (1 - .12 * Math.sin(i * 1.7)); g[i ? 'quadraticCurveTo' : 'moveTo'](...(i ? [Math.cos(an2 - .39) * pr * .86, Math.sin(an2 - .39) * pr * .86 * .85, Math.cos(an2) * pr, Math.sin(an2) * pr * .85] : [pr, 0])); } }
@@ -246,8 +265,9 @@ const VFX = (() => {
     en(t0, () => { const d = t - t0 + .7;
       fx({ d, draw(e) { const B = an(objetivo), k = u(B.pecho.y), q = e.t, sube = eo(cl(q / (t - t0), 0, 1)), a = e.t > d - .4 ? (d - e.t) / .4 : cl(q / .25, 0, 1), R = B.h * .42, x = B.x, y = Math.max(R * 1.3 + 8, B.pecho.y - B.h * (.85 + .45 * sube)) + (1 - sube) * B.h * .4;
         brillo(x, y, R * 2.4, c, a * .4); brillo(x, y, R * 1.4, '#FFFFFF', a * .25);
+        if (ok('o_luna')) { const im = IM('o_luna'); g.save(); g.globalAlpha = a; g.drawImage(im, x - R * 1.25, y - R * 1.1, R * 2.5, R * 2.5 * H_(im) / W_(im)); g.restore(); } else {
         g.save(); g.globalAlpha = a; const gr = g.createRadialGradient(x - R * .3, y - R * .3, R * .1, x, y, R); gr.addColorStop(0, '#FFFFFF'); gr.addColorStop(.7, '#EEF2FF'); gr.addColorStop(1, '#C9D4F2'); g.fillStyle = gr; g.beginPath(); g.arc(x, y, R, 0, TAU); g.fill();
-        g.fillStyle = 'rgba(150,165,210,.35)'; for (const [cx, cy, r] of [[-.3, .1, .2], [.25, -.25, .14], [.2, .3, .1], [-.1, -.35, .08]]) { g.beginPath(); g.arc(x + cx * R, y + cy * R, r * R, 0, TAU); g.fill(); } g.restore();
+        g.fillStyle = 'rgba(150,165,210,.35)'; for (const [cx, cy, r] of [[-.3, .1, .2], [.25, -.25, .14], [.2, .3, .1], [-.1, -.35, .08]]) { g.beginPath(); g.arc(x + cx * R, y + cy * R, r * R, 0, TAU); g.fill(); } g.restore(); }
         if (e.t >= t - t0 && e.t < t - t0 + .4) { const f = 1 - (e.t - (t - t0)) / .4; g.save(); g.globalCompositeOperation = 'lighter'; const gl = g.createLinearGradient(0, y, 0, B.pie.y); gl.addColorStop(0, c); gl.addColorStop(1, c + '00'); g.globalAlpha = f * .7; g.fillStyle = gl; g.fillRect(x - R * .8, y, R * 1.6, B.pie.y - y); g.restore(); } } });
       en(t - t0, () => { const B = an(objetivo).pecho, k = u(B.y); impacto('luz', B.x, B.y, 1.4); onda(B.x, an(objetivo).pie.y, an(objetivo).h * .9, c, H.flat(objetivo), .7); H.destello(.25, '#E8EEFF'); H.temblor(10); }); }); }
   /* renacer de fénix: alas de fuego en la que lo tira, se cura y después le quema al otro */
@@ -257,7 +277,7 @@ const VFX = (() => {
       for (const sg of [-1, 1]) { const ala = sg < 0 ? A.alaI : A.alaD; if (ok('llama')) img(IM('llama'), ala.x + sg * A.h * .2, ala.y - A.h * .1, A.h * .75, A.h * 1.05, sg * (.9 + ab), a * .75, true); }
       if (Math.random() < .8) pa({ im: 'llama', x: A.x + rnd(-.3, .3) * A.h, y: A.pie.y - rnd(0, .3) * A.h, vy: rnd(-260, -160) * k, s: rnd(8, 14) * k, life: rnd(.4, .7), grow: -.4 }); } });
     en(tCura, () => { const A = an(de); cura(de, '#FFB13D', .9); onda(A.pecho.x, A.pecho.y, A.h * .9, '#FFD27A', .7, .5); });
-    const sale = Math.max(tCura, tGolpe - .4); en(sale, () => { salida(de, '#FF8A3C'); proyectil({ de: an(de).mano, a: () => an(objetivo).pecho, dur: tGolpe - sale, look: 'fuego', curva: .2, lado: 1, estilo: { s: 110, ancho: 80, halo: 120 }, alLlegar: p => { impacto('fuego', p.x, p.y, 1.4); quemadura(objetivo); } }); }); }
+    const sale = Math.max(tCura, tGolpe - .5); en(sale, () => { salida(de, '#FF8A3C'); proyectil({ de: an(de).pecho, a: () => an(objetivo).pecho, dur: tGolpe - sale, look: ok('o_fenix') ? 'fenixO' : 'fuego', curva: .3, lado: 1, estilo: ok('o_fenix') ? null : { s: 110, ancho: 80, halo: 120 }, alLlegar: p => { impacto('fuego', p.x, p.y, 1.4); quemadura(objetivo); } }); }); }
   /* robo de brillo: la luz sale del blanco y va a la que tira */
   function drenar(de, objetivo, t, c) { c = c || '#FFE14D';
     en(t, () => { const B = an(objetivo).pecho; impacto('chico', B.x, B.y, 1.3, c);
@@ -287,6 +307,23 @@ const VFX = (() => {
     en(t, () => { const B = an(objetivo).pecho; impacto('luz', B.x, B.y, 1.6); onda(B.x, an(objetivo).pie.y, an(objetivo).h, cols[0], H.flat(objetivo), .7); H.destello(.2, '#DFFFF4'); H.temblor(10); }); }
   /* escarcha en el piso (hielo) */
   function escarcha(lado) { const A = an(lado), fl = H.flat(lado), x = A.x, y = A.pie.y, r = A.h * .45; fx({ d: 2.2, capa: 'piso', draw(e) { const k = e.t / e.d, al = k < .1 ? k / .1 : 1 - Math.max(0, (k - .5) / .5), im = ok('crater') && IM('crater@#BFEFFF'); if (!im) return; g.save(); g.translate(x, y); g.scale(1, fl); g.globalAlpha = al * .7; g.drawImage(im, -r, -r, r * 2, r * 2); g.restore(); } }); }
+  /* ---------- g34 · objeto pintado que aparece, se mueve y se va ---------- */
+  /* o = { im, en: () => punto, d, alto (px a escala 1), entra, sale, gira (rad/s), hamaca (amplitud), sube (px que flota), add, capa, alpha, crece (de 0 a 1 en «entra»), sx } */
+  function objeto(o) { return fx({ d: o.d, capa: o.capa || 'frente', draw(e) { if (!ok(o.im)) return; const im = IM(o.im), P0 = o.en(), k = u(P0.y), q = e.t, en0 = o.entra || .18, sa = o.sale || .25,
+      a = (q < en0 ? q / en0 : q > e.d - sa ? Math.max(0, (e.d - q) / sa) : 1) * (o.alpha == null ? 1 : o.alpha), sc = o.crece ? eo(cl(q / en0, 0, 1)) : q < en0 ? .7 + .3 * eo(q / en0) + .12 * Math.sin(q / en0 * Math.PI) : 1,
+      hh = o.alto * k * sc, ww = hh * W_(im) / H_(im), rot = (o.gira || 0) * q + (o.hamaca ? Math.sin(q * 9) * o.hamaca : 0), dy = o.sube ? -o.sube * k * q : 0;
+    if (o.brillo) brillo(P0.x, P0.y + dy, hh * .8, o.brillo, a * .45);
+    if (o.base) { g.save(); g.translate(P0.x, P0.y + dy); g.rotate(rot); g.globalAlpha = a; if (o.add) g.globalCompositeOperation = 'lighter'; if (o.sx) g.scale(o.sx, 1); g.drawImage(im, -ww / 2, -hh, ww, hh); g.restore(); }
+    else img(im, P0.x, P0.y + dy, ww, hh, rot, a, o.add, o.sx); } }); }
+  /* campana que suena arriba del blanco */
+  function campana(objetivo, t) { en(Math.max(0, t - .15), () => { objeto({ im: 'o_campana', en: () => { const B = an(objetivo); return { x: B.x, y: B.pecho.y - B.h * .95 }; }, d: 1.1, alto: 74, hamaca: .45, brillo: '#FFE9A0' }); });
+    en(t, () => { const B = an(objetivo); for (let i = 0; i < 3; i++) en(i * .12, () => onda(B.pecho.x, B.pecho.y - B.h * .2, B.h * (.45 + i * .25), '#FFE9A0', 1, .45)); impacto('chico', B.pecho.x, B.pecho.y, 1.2, '#FFE9A0'); }); }
+  /* girasol que gira detrás de la mano mientras sale el rayo */
+  function girasol(lado, dur) { objeto({ im: 'o_girasol', en: () => an(lado).mano, d: dur + .35, alto: 64, gira: 2.2, brillo: '#FFE14D', entra: .2 }); }
+  /* árbol ancestral que crece detrás de la que lo tira */
+  function arbol(lado, dur) { objeto({ im: 'o_arbol', en: () => { const A = an(lado); return { x: A.x - A.h * .1, y: A.pie.y + 4 }; }, d: dur, alto: 150, base: 1, crece: 1, entra: .45, sale: .5, brillo: '#5AD594', capa: 'piso' }); }
+  /* raíces que salen del suelo bajo el blanco */
+  function raices(objetivo, n) { const B = an(objetivo); for (let i = 0; i < (n || 3); i++) { const off = (i - ((n || 3) - 1) / 2) * B.h * .32; objeto({ im: 'o_raiz', en: () => { const B2 = an(objetivo); return { x: B2.x + off, y: B2.pie.y + 6 }; }, d: 1.3, alto: 78 + (i % 2) * 18, base: 1, crece: 1, entra: .22, hamaca: .04, sx: i % 2 ? -1 : 1 }); } }
   /* ---------- choques en el aire ---------- */
   function choque(tipo, M) {
     const k = u(M.y);
@@ -303,5 +340,5 @@ const VFX = (() => {
   function paso(dt) { T += dt; for (let i = AG.length - 1; i >= 0; i--) if (AG[i].at <= T) { const a = AG[i]; AG.splice(i, 1); try { a.fn(); } catch (e) {} } for (const e of FX) e.t += dt; pasoP(dt); }
   function dibujar(ctx, capa) { if (!H) return; g = ctx; for (const e of FX) if (e.capa === capa) { try { e.draw(e); } catch (err) {} } dibP(capa); if (capa === 'frente') FX = FX.filter(e => e.t < e.d); }
   function activo() { return FX.length > 0 || P.length > 0 || AG.length > 0; }
-  return { an: l => H.an(l), conectar, precargar, listo, limpiar, paso, dibujar, activo, en, carga, salida, proyectil, impacto, quemadura, lluvia, rayo, haz, suelo, burbuja, cura, choque, onda, luz, chispas, humo, texto, nube, hongo, notas, tela, luna, fenix, drenar, confeti, espejo, clones, aurora, escarcha, LOOK };
+  return { an: l => H.an(l), conectar, precargar, listo, limpiar, paso, dibujar, activo, en, carga, salida, proyectil, impacto, quemadura, lluvia, rayo, haz, suelo, burbuja, cura, choque, onda, luz, chispas, humo, objeto, campana, girasol, arbol, raices, ok, texto, nube, hongo, notas, tela, luna, fenix, drenar, confeti, espejo, clones, aurora, escarcha, LOOK };
 })();
