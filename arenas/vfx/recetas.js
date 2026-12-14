@@ -52,7 +52,7 @@ const VFXR = (() => {
       case 'lluviaPetalo': VFX.salida(de, c); VFX.lluvia(a, 'petalo', hits, c); break;
       case 'rayo': VFX.salida(de, c); VFX.rayo(a, hits, c); break;
       case 'suelo': VFX.suelo(de, a, t, c); break;
-      case 'burbuja': return { burbuja: VFX.burbuja(de, 1.7), proy: out };
+      case 'burbuja': return { burbuja: VFX.burbuja(de, ctx.fija ? 0 : 1.7), proy: out };
       case 'cura': VFX.cura(de, c, 1.2); break;
       case 'cometa': {
         const B = VFX.an(a), arr = { x: B.x - B.h * 2.2, y: B.pecho.y - B.h * 3.2 };

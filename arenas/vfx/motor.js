@@ -169,12 +169,12 @@ const VFX = (() => {
   }
   /* ---------- defensas y curas ---------- */
   function burbuja(lado, dur) {
-    const b = { golpe: -9 };
-    fx({ d: dur, draw(e) { const A = an(lado).pecho, h = an(lado).h, q = e.t, ap = Math.min(1, q / .22), sc = q < .22 ? eo(ap) * 1.12 : 1 + .12 * Math.exp(-(q - .22) * 9) * Math.cos((q - .22) * 30), w = h * 1.12 * sc, hit = T - b.golpe;
+    const b = { golpe: -9 }, fija = !dur;
+    const ent = fx({ d: fija ? 1e9 : dur, draw(e) { const A = an(lado).pecho, h = an(lado).h, q = e.t, ap = Math.min(1, q / .22), sc = q < .22 ? eo(ap) * 1.12 : 1 + .12 * Math.exp(-(q - .22) * 9) * Math.cos((q - .22) * 30), w = h * 1.12 * sc, hit = T - b.golpe;
       const wob = hit < .6 ? Math.sin(hit * 40) * .08 * (1 - hit / .6) : 0; if (!ok('burbuja')) return; g.save(); g.translate(A.x, A.y); g.scale(1 + wob, 1 - wob); g.globalAlpha = e.t > e.d - .15 ? Math.max(0, (e.d - e.t) / .15) : .92; g.drawImage(I.burbuja, -w / 2, -w / 2, w, w);
       g.globalCompositeOperation = 'lighter'; g.globalAlpha *= .3 + (hit < .4 ? .6 * (1 - hit / .4) : 0); g.drawImage(glow('#BFE9FF'), -w * .55, -w * .55, w * 1.1, w * 1.1); g.restore();
       if (e.t > e.d - .02 && !b.fin) { b.fin = 1; reventar(lado); } } });
-    return { golpe() { b.golpe = T; } };
+    return { golpe() { b.golpe = T; }, cerrar() { if (b.fin || b.cierra) return; b.cierra = 1; ent.d = ent.t + .16; } };
   }
   function reventar(lado) { const A = an(lado).pecho, h = an(lado).h, k = u(A.y); for (let i = 0; i < 14; i++) { const a = rnd(0, TAU), r = h * .5; pa({ im: 'hoja' + (4 + (i % 4)), x: A.x + Math.cos(a) * r, y: A.y + Math.sin(a) * r, vx: Math.cos(a) * rnd(80, 200) * k, vy: Math.sin(a) * rnd(80, 200) * k - 60 * k, g: 260 * k, drag: .9, life: 1.3, s: rnd(7, 10) * k, rot: rnd(0, TAU), vr: rnd(-6, 6), add: false }); } chispas(A.x, A.y, '#D8F4FF', 24, 380, 1.1); onda(A.x, A.y, h * .7, '#D8F4FF', .9, .4); }
   function cura(lado, c, dur) {
