@@ -63,7 +63,8 @@
     st = x && typeof x === 'object' ? x : b;
     if (!Array.isArray(st.hs)) st.hs = [];
     st.hs = st.hs.filter(function (k) { return HB.indexOf(k) >= 0 && !NO_COPA[k]; });
-    if (!st.hs.length) { st.hs = [INICIO_COPA[Math.floor(Math.random() * INICIO_COPA.length)]]; try { localStorage.setItem(K, JSON.stringify(st)); } catch (e) {} }   /* empieza con 1 hechizo */
+    /* g40 · se empieza con 3 hechizos al azar (y quien tenía menos, se completa hasta 3) */
+    if (st.hs.length < 3) { var HC = hechCopa().filter(function (k) { return qh(k) <= 4 && st.hs.indexOf(k) < 0; }); while (st.hs.length < 3 && HC.length) st.hs.push(HC.splice(Math.floor(Math.random() * HC.length), 1)[0]); try { localStorage.setItem(K, JSON.stringify(st)); } catch (e) {} }
     Object.keys(b).forEach(function (k) { if (st[k] === undefined) st[k] = b[k]; });
     st.lv = int(st.lv, 1, 50); STATS.forEach(function (k) { st[k] = int(st[k], 1, 99); });
     st.xp = int(st.xp, 0, 9999); if (st.xp >= necesita(st.lv)) st.xp = necesita(st.lv) - 1;
@@ -107,7 +108,7 @@
     }
     /* g39 · como una luciérnaga de verdad: compañero desde el nivel 2 y hechizos de la Copa según su nivel */
     if (lv >= 2 && !o.pet.length && M.length) o.pet.push(M[Math.floor(r() * M.length)]);
-    var H = hechCopa(), nh = Math.min(14, 1 + (lv >= 3) + (lv >= 4) + (lv >= 5) + Math.floor(Math.max(0, lv - 5) / 3)); o.h = [];
+    var H = hechCopa(), nh = Math.min(14, 3 + (lv >= 5) + Math.floor(Math.max(0, lv - 5) / 3));   /* g40 */ o.h = [];
     while (o.h.length < nh) { var hx = H[Math.floor(r() * H.length)]; if (o.h.indexOf(hx) < 0) o.h.push(hx); }
     return o;
   }
@@ -152,7 +153,7 @@
     var r = azar(hash('nivel:' + st.lv + ':' + st.w + ':' + st.l + ':' + hoy() + (otra ? ':otros' : ''))), L = [], antes = {};
     if (otra && st.pend) st.pend.forEach(function (o) { antes[o.t + ':' + (o.id || o.s + (o.s2 || ''))] = 1; });
     if (st.lv === 2 && !st.pet.length) return [{ t: 'cofre', id: cofrePet(r), q: 0 }];   /* g39 · nivel 2: cofre de compañero */
-    var falta = st.lv >= 3 && st.lv <= 5 ? (st.lv - 1) - st.hs.length : 0;   /* g39 · a nivel 5, mínimo 4 hechizos: los dos premios son hechizos */
+    var falta = st.lv === 5 ? 4 - st.hs.length : 0;   /* g40 · a nivel 5, mínimo 4 hechizos: si le falta, los dos premios son hechizos */
     if (falta > 0) { var HH = hechizosQueFaltan(), o2 = []; while (o2.length < 2 && HH.length) { var tt = 0; HH.forEach(function (h) { tt += PESO[h.q]; }); var y = r() * tt, j = 0; for (; j < HH.length - 1; j++) { y -= PESO[HH[j].q]; if (y <= 0) break; } var hh = HH.splice(j, 1)[0]; if (!antes['hech:' + hh.id]) o2.push({ t: 'hech', id: hh.id, q: hh.q }); } if (o2.length) return o2; }
     STATS.forEach(function (k) { L.push({ o: { t: 'stat', s: k, n: 3 }, w: 7 }); });
     for (var a = 0; a < STATS.length; a++) for (var b = 0; b < STATS.length; b++) if (a !== b) L.push({ o: { t: 'stat', s: STATS[a], n: 2, s2: STATS[b], n2: 1 }, w: 1.6 });
