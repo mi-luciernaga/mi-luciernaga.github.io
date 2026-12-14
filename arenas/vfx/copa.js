@@ -35,10 +35,10 @@
     if (!inf || !VFXR.tiene(inf.sp)) { mio = false; return O.nuevo(e, inf); }
     mio = true; O.fin(); VFX.conectar(host(inf));
     const sp = inf.sp, lado = (inf.dir || 1) > 0 ? -1 : 1;
-    if (VFXR.PROPIO[sp]) { VFX.en(sp === 'aire' ? .25 : .45, () => VFXR.lanzar(sp, { de: 'yo', a: 'el', hits: [.5], lado, info: e, dur: sp === 'esponja' ? 1.3 : 1.2 })); if (sp !== 'aire') VFXR.carga(sp, 'yo', .45); return; }
+    if (VFXR.PROPIO[sp]) { VFX.en(sp === 'aire' ? .25 : .45, () => VFXR.lanzar(sp, { de: 'yo', a: 'el', hits: [.5], lado, info: e, copa: 1, dur: sp === 'esponja' ? 1.3 : 1.2 })); if (sp !== 'aire') VFXR.carga(sp, 'yo', .45); return; }
     VFXR.carga(sp, 'yo', .45);
     const hits = VFXR.tiemposCopa(sp);
-    VFX.en(.49, () => VFXR.lanzar(sp, { de: 'yo', a: 'el', hits, lado, esquiva: () => !!inf.esq, info: e }));   /* g45: info = el evento (robo, apaga, burbuja…) */
+    VFX.en(.49, () => VFXR.lanzar(sp, { de: 'yo', a: 'el', hits, lado, esquiva: () => !!inf.esq, info: Object.assign({}, e, e.fal ? { fal: e.fal.map(x => !!x) } : {}), copa: 1 }));   /* g45: info = el evento (robo, apaga, burbuja…) */
   };
   /* g37 · CHOQUE de verdad: las dos lanzan, los hechizos se encuentran en el medio y pasa lo que decidió simular()
      e = { a, b, sp, sp2, t: kaboom|cruzan|anulan|parcial|rebote, gana, esqA, esqB, clonA, clonB } */
@@ -72,7 +72,8 @@
     if (!inf || !VFXR.aletazoTiene || !VFXR.aletazoTiene(e.el)) return false;
     mio = true; O.fin(); VFX.conectar(host(inf));
     const falla = !!(e.esq || e.clon || e.falla);
-    VFX.en(.2, () => VFXR.aletazo(e.el, 'yo', 'el', .225, () => falla));
+    const C2 = { viento: '#B8FFD0', fuego: '#FFB13D', rayo: '#FFF6B0', hielo: '#DFF6FF' }[e.el] || '#FFE9A0';   /* g46 · media luna de viento que corta */
+    VFX.en(.2, () => { if (VFX.cuchilla) VFX.cuchilla('yo', 'el', .225, C2, () => falla); else VFXR.aletazo(e.el, 'yo', 'el', .225, () => falla); });
     return true;
   };
   /* g36 · compañeros que atacan de lejos (Zumbi, Bellotín, Tejedora): el golpe de la Copa cae a los 0,315 s */

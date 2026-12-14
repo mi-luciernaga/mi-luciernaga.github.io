@@ -25,7 +25,8 @@
   var HB = ['confeti', 'abrazo', 'rayo', 'burbuja', 'hongo', 'hielo', 'fuego', 'avispitas', 'iman', 'estrellas', 'tornado', 'risa', 'siesta', 'clones', 'espejo', 'sapo',
     'cometa', 'luna', 'fenix', 'dragon', 'chispa', 'petalos', 'rocio', 'polen', 'semilla', 'zarza', 'viento', 'brasas', 'granizo', 'enjambre', 'campana', 'relampago', 'niebla',
     'raices', 'ola', 'musgo', 'farol', 'meteoros', 'vendaval', 'ortigas', 'telarana', 'prisma', 'trueno', 'girasol', 'sombra', 'hada', 'arcoiris', 'cristal', 'aurora', 'arbol',
-    'chasquido', 'esponja', 'pasoluz', 'atrapadora', 'urraca'];   /* g45 · habilidades especiales (al final: 55 bits = 10 letras) */
+    'chasquido', 'esponja', 'pasoluz', 'atrapadora', 'urraca',
+    'tormenta', 'canon', 'roca', 'muro', 'planta', 'torreta', 'supernova', 'vortice', 'reloj', 'caldero', 'prision', 'hojas', 'pluma'];   /* g46 · poderes nuevos (al final: 68 bits = 12 letras) */   /* g45 · habilidades especiales (al final: 55 bits = 10 letras) */
   var B64 = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_';
   function bitsDe(ids) { var on = {}; (ids || []).forEach(function (k) { on[k] = 1; }); var s = ''; for (var i = 0; i < HB.length; i += 6) { var v = 0; for (var j = 0; j < 6; j++) if (on[HB[i + j]]) v |= 1 << j; s += B64[v]; } return s.replace(/A+$/, ''); }
   function deBits(s) { var L = []; String(s || '').split('').forEach(function (ch, i) { var v = B64.indexOf(ch); if (v < 0) return; for (var j = 0; j < 6; j++) if (v & (1 << j) && HB[i * 6 + j]) L.push(HB[i * 6 + j]); }); return L; }
@@ -53,7 +54,8 @@
   var QH = { confeti: 2, abrazo: 2, rayo: 3, burbuja: 2, hongo: 4, hielo: 4, fuego: 4, avispitas: 4, iman: 3, estrellas: 5, tornado: 5, risa: 3, siesta: 5, clones: 5, espejo: 4, sapo: 6,
     chispa: 1, petalos: 2, rocio: 1, polen: 2, semilla: 2, zarza: 3, viento: 3, brasas: 3, granizo: 4, enjambre: 3, campana: 3, relampago: 4, niebla: 4, raices: 4, ola: 4, musgo: 4,
     farol: 3, meteoros: 6, vendaval: 5, ortigas: 5, telarana: 5, prisma: 6, trueno: 6, girasol: 6, sombra: 6, hada: 5, arcoiris: 7, cristal: 7,
-    chasquido: 2, esponja: 4, pasoluz: 5, atrapadora: 5, urraca: 4 };   /* g45 */
+    chasquido: 2, esponja: 4, pasoluz: 5, atrapadora: 5, urraca: 4,
+    tormenta: 6, canon: 6, roca: 5, muro: 5, planta: 5, torreta: 6, supernova: 7, vortice: 6, reloj: 6, caldero: 4, prision: 6, hojas: 4, pluma: 3 };   /* g46 */   /* g45 */
   function qh(id) { try { var A = window.NW_ARENA; if (A && A.estado) { var h = (A.estado().hech || []).filter(function (x) { return x.id === id; })[0]; if (h) return int(h.q, 1, 7); } } catch (e) {} return QH[id] || 3; }
   function hechCopa() { return HB.filter(function (k) { return !NO_COPA[k]; }); }
   var st = null;

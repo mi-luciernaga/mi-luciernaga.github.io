@@ -12,7 +12,7 @@
      Piezas: carga, salida, proyectil, impacto, lluvia, rayo, haz, suelo, burbuja, cura, choque, texto…
    ===================================================================== */
 const VFX = (() => {
-  const RUTA = '../img/vfx/', V = '?v=g34';
+  const RUTA = '../img/vfx/', V = '?v=g46';
   const TAU = Math.PI * 2, rnd = (a, b) => a + Math.random() * (b - a), lerp = (a, b, t) => a + (b - a) * t, cl = (v, a, b) => Math.max(a, Math.min(b, v));
   const eo = t => 1 - Math.pow(1 - t, 3), eio = t => t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
   const RM = matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -20,7 +20,9 @@ const VFX = (() => {
   const N = ['bola', 'bola_anim', 'explosion', 'circulo', 'burbuja', 'llama', 'destello', 'rafaga', 'humo0', 'humo1', 'humo2', 'humo3', 'hoja0', 'hoja1', 'hoja2', 'hoja3', 'hoja4', 'hoja5', 'hoja6', 'hoja7', 'hoja8',
     'sello_nat', 'sello_est', 'grieta', 'crater', 'tira_oro', 'tira_humo', 'tira_rayo', 'tira_fuego', 'impacto_luz', 'impacto_rayo',
     /* g34 · lote 2 de ChatGPT (objetos pintados) */
-    'o_hongo', 'o_meteorito', 'o_raiz', 'o_lanza', 'o_hielo', 'o_nube', 'o_gota', 'o_campana', 'o_telarana', 'o_tornado', 'o_girasol', 'o_avispa', 'o_semilla', 'o_nota', 'o_luna', 'o_pluma', 'o_escudo', 'o_hoja_oro', 'o_fenix', 'o_dragon', 'o_dragon_cuerpo', 'o_arbol', 'o_roca', 'o_aguaL'];   /* g38: piedra de las hormigas, agua de la libélula */
+    'o_hongo', 'o_meteorito', 'o_raiz', 'o_lanza', 'o_hielo', 'o_nube', 'o_gota', 'o_campana', 'o_telarana', 'o_tornado', 'o_girasol', 'o_avispa', 'o_semilla', 'o_nota', 'o_luna', 'o_pluma', 'o_escudo', 'o_hoja_oro', 'o_fenix', 'o_dragon', 'o_dragon_cuerpo', 'o_arbol', 'o_roca', 'o_aguaL',
+    /* g46 · íconos extra de ChatGPT usados como objetos en la pelea */
+    'o_xpluma', 'o_xdestello', 'o_xreloj', 'o_xcaldero', 'o_xcristal', 'o_xvortice', 'o_xhojas'];   /* g38: piedra de las hormigas, agua de la libélula */
   const I = {}; let pedidas = false;
   function precargar() { if (pedidas) return; pedidas = true; for (const n of N) { const i = new Image(); i.decoding = 'async'; i.src = RUTA + n + '.webp' + V; I[n] = i; } }
   const ok0 = n => { const i = I[n]; return i && i.complete && i.naturalWidth > 0; };
@@ -107,6 +109,9 @@ const VFX = (() => {
     tornadoO: { img: 'o_tornado', s: 120, c: '#B8FFD0', tira: 'tira_humo@#B8FFD0', ancho: 50, halo: 70, add: false, derecho: 1, spin: 22, nucleo: 0, emit: (p, k) => { if (Math.random() < .5) pa({ im: 'hoja' + ((Math.random() * 4) | 0), x: p.x + rnd(-30, 30) * k, y: p.y + rnd(-30, 30) * k, vx: rnd(-160, 160) * k, vy: rnd(-120, 40) * k, s: rnd(5, 8) * k, life: .5, rot: rnd(0, TAU), vr: rnd(-12, 12), drag: 1.5 }); } },
     semillaO: { img: 'o_semilla', s: 54, c: '#9BF0BF', tira: 'tira_oro@#9BF0BF', ancho: 22, halo: 50, add: false, spin: 7, nucleo: 0 },
     avispaO: { img: 'o_avispa', s: 52, c: '#FFCB3D', tira: 'tira_oro', ancho: 10, halo: 30, add: false, derecho: 1, voltea: 1, spin: 30, nucleo: 0 },
+    rocaG: { img: 'o_roca', s: 120, c: '#C9A57A', tira: 'tira_humo@#A07850', ancho: 40, halo: 30, add: false, spin: 5, nucleo: 0 },   /* g46 · roca gigante */
+    plumaO: { img: 'o_xpluma', s: 58, c: '#C9A2FF', tira: 'tira_oro@#C9A2FF', ancho: 18, halo: 40, add: false, spin: 10, nucleo: 0 },
+    canon: { img: 'destello@#FFF2B0', s: 64, c: '#FFE38A', tira: 'tira_oro', ancho: 34, halo: 90, add: true, spin: 8 },
     rocaO: { img: 'o_roca', s: 34, c: '#C9A57A', tira: 'tira_humo@#C9A57A', ancho: 14, halo: 18, add: false, spin: 9, nucleo: 0 },   /* g38 */
     aguaL: { img: 'o_aguaL', s: 46, c: '#4FB3FF', tira: 'tira_humo@#4FB3FF', ancho: 22, halo: 46, add: false, derecho: 1, nucleo: 0 },   /* g38 */
     escudoO: { img: 'o_escudo', s: 38, c: '#9BF0BF', tira: 'tira_oro@#9BF0BF', ancho: 16, halo: 34, add: false, spin: 22, nucleo: 0 },   /* g36 · bumerán de Bellotín */
@@ -175,7 +180,7 @@ const VFX = (() => {
     if (tipo === 'fuego' || tipo === 'meteoro') en(tiempos[tiempos.length - 1], () => quemadura(objetivo));
   }
   /* ---------- rayo del cielo (ramas por código, distintas cada vez) ---------- */
-  function rayo(objetivo, tiempos, c) {
+  function rayo(objetivo, tiempos, c, pasa, grueso) {
     c = c || '#7CC8FF';
     const tNube = Math.max(0, tiempos[0] - .45);
     en(tNube, () => { const B0 = an(objetivo), k = u(B0.pecho.y), d = tiempos[tiempos.length - 1] - tNube + .5;
@@ -183,12 +188,13 @@ const VFX = (() => {
         if (ok('o_nube')) img(IM('o_nube'), B.x, top + Math.sin(T * 2) * 4, 190 * k, 190 * k * H_(IM('o_nube')) / W_(IM('o_nube')), 0, a * .95, false);
         else for (let i = 0; i < 4; i++) if (ok('humo' + i)) img(I['humo' + i], B.x + (i - 1.5) * 40 * k, top + Math.sin(T * 2 + i) * 4, 120 * k, 80 * k, 0, a * .55, false);
         brillo(B.x, top, 110 * k, c, a * .6); } }); });
-    tiempos.forEach(tf => en(tf, () => { const B = an(objetivo), k = u(B.pecho.y), top = B.pecho.y - B.h * 1.15, sem = Math.random() * 1e4;
+    tiempos.forEach((tf, i) => en(tf, () => { const B0 = an(objetivo), fal = pasa && pasa(i), B = fal ? Object.assign({}, B0, { pecho: { x: B0.pecho.x + (i % 2 ? 1 : -1) * B0.h * .55, y: B0.pie.y } }) : B0, k = u(B.pecho.y) * (grueso || 1), top = B.pecho.y - B.h * 1.15, sem = Math.random() * 1e4;
       fx({ d: .35, draw(e) { const q = e.t / e.d; g.save(); g.globalCompositeOperation = 'lighter'; g.globalAlpha = 1 - q; let r = sem; const rr = () => { r = (r * 9301 + 49297) % 233280; return r / 233280; }; const pts = [[B.x, top]]; let x = B.x, y = top;
         while (y < B.pecho.y) { y += (18 + rr() * 12) * k; x += (rr() - .5) * 40 * k; pts.push([x, Math.min(y, B.pecho.y)]); }
         for (const [w, col] of [[14 * k, c], [6 * k, '#FFFFFF']]) { g.strokeStyle = col; g.lineWidth = w; g.lineJoin = 'round'; g.beginPath(); pts.forEach((p, i) => i ? g.lineTo(p[0], p[1]) : g.moveTo(p[0], p[1])); g.stroke(); }
         g.lineWidth = 2.5 * k; g.strokeStyle = '#CFEAFF'; for (let j = 2; j < pts.length - 1; j += 2) { g.beginPath(); g.moveTo(pts[j][0], pts[j][1]); g.lineTo(pts[j][0] + (rr() - .5) * 70 * k, pts[j][1] + rr() * 40 * k); g.stroke(); } g.restore(); } });
-      impacto('rayo', B.pecho.x, B.pecho.y, 1, c); }));
+      if (fal) { chispas(B.pecho.x, B.pecho.y, c, 14, 320); onda(B.pecho.x, B.pecho.y, B.h * .5, c, .3, .4); return; }
+      impacto('rayo', B.pecho.x, B.pecho.y, grueso || 1, c); if (grueso) { chispas(B.pecho.x, B.pecho.y, '#FFFFFF', 18, 520, 1.2); onda(B.pecho.x, B0.pie.y, B.h * .8, c, .3, .45); } }));
   }
   /* ---------- haz (rayo de luz continuo de la mano al blanco) ---------- */
   function haz(lado, objetivo, dur, c, tira, corr, al) {
@@ -396,8 +402,84 @@ const VFX = (() => {
         g.restore(); }
       manita(p.x, p.y, 1.15 * k, abre, rot, c, al); } });
     salida(de, c); }
+  /* ---------- g46 · poderes nuevos y básicos con más golpe ---------- */
+  /* chispazo: estrella de rayitos que salta en cada impacto (básicos y poderes) */
+  function chispazo(x, y, c, s) { s = s || 1; const k = u(y) * s, N = 9, rot = rnd(0, TAU);
+    fx({ d: .28, draw(e) { const q = e.t / e.d; g.save(); g.translate(x, y); g.globalCompositeOperation = 'lighter'; g.lineCap = 'round';
+      for (let i = 0; i < N; i++) { const a = rot + i * TAU / N, r0 = (6 + 30 * eo(q)) * k, r1 = r0 + (26 + (i % 2) * 18) * k * (1 - q); g.globalAlpha = 1 - q; g.strokeStyle = i % 2 ? c : '#FFFFFF'; g.lineWidth = (i % 2 ? 3 : 4.5) * k * (1 - q * .6); g.beginPath(); g.moveTo(Math.cos(a) * r0, Math.sin(a) * r0); g.lineTo(Math.cos(a) * r1, Math.sin(a) * r1); g.stroke(); }
+      g.restore(); brillo(x, y, 50 * k * (1 + q), c, .9 * (1 - q)); brillo(x, y, 18 * k, '#FFFFFF', 1 - q); } });
+    chispas(x, y, c, Math.round(8 * s), 330 * s); }
+  /* explosión de poder: ondas, rayitos largos, chispas y polvo; más grande cuanto más raro */
+  function explosion(x, y, c, q) { q = q || 3; const s = .8 + (q - 2) * .16, k = u(y) * s;
+    chispazo(x, y, c, 1.2 * s);
+    for (let i = 0; i < (q >= 6 ? 3 : 2); i++) en(i * .06, () => onda(x, y, (70 + i * 40) * k, i ? c : '#FFFFFF', .9, .5));
+    fx({ d: .5, draw(e) { const qq = e.t / e.d; g.save(); g.translate(x, y); g.globalCompositeOperation = 'lighter'; g.lineCap = 'round'; for (let i = 0; i < 14; i++) { const a = i * TAU / 14 + i * .37, L = (60 + (i % 3) * 40) * k; g.globalAlpha = (1 - qq) * .85; g.strokeStyle = i % 3 ? c : '#FFF6D0'; g.lineWidth = 3 * k * (1 - qq); g.beginPath(); g.moveTo(Math.cos(a) * L * qq * .4, Math.sin(a) * L * qq * .4); g.lineTo(Math.cos(a) * L * (.3 + qq), Math.sin(a) * L * (.3 + qq)); g.stroke(); } g.restore(); } });
+    chispas(x, y, '#FFFFFF', 10 + q * 3, 520 * s, 1.1); chispas(x, y, c, 14 + q * 4, 420 * s, 1.2);
+    if (q >= 5) { humo(x, y, 4, .8 * s, .32); H.temblor(4 + q * 1.6); H.pausa(.03 + q * .012); }
+    if (q >= 6) H.destello(.18, c); }
+  /* cuchilla de viento (aletazo con las alas): una media luna que corta */
+  function cuchilla(de, a, t, c, pasa) { const A0 = an(de), ala = Math.random() < .5 ? A0.alaI : A0.alaD, cur = bezier(ala, an(a).pecho, .12, Math.random() < .5 ? 1 : -1);
+    fx({ d: t, draw(e) { const q = eio(Math.min(1, e.t / e.d)); cur.B = an(a).pecho; const p = bz(cur, q), p2 = bz(cur, Math.min(1, q + .03)), ang = Math.atan2(p2.y - p.y, p2.x - p.x), k = u(p.y);
+      g.save(); g.translate(p.x, p.y); g.rotate(ang); g.globalCompositeOperation = 'lighter';
+      for (let j = 0; j < 3; j++) { g.globalAlpha = .9 - j * .28; g.strokeStyle = j ? c : '#FFFFFF'; g.lineWidth = (7 - j * 2) * k; g.beginPath(); g.arc(-j * 10 * k, 0, 26 * k, -1.1, 1.1); g.stroke(); }
+      g.restore(); brillo(p.x, p.y, 34 * k, c, .6);
+      if (Math.random() < .6) pa({ x: p.x, y: p.y, vx: rnd(-40, 40), vy: rnd(-40, 40), s: rnd(2, 4) * k, c, life: .3 });
+      if (e.t >= e.d - .001 && !e.ok) { e.ok = 1; if (!(pasa && pasa())) chispazo(p.x, p.y, c, 1); } } });
+  }
+  /* puñetazo: ¡Pum! con estrella, anillo y líneas de velocidad */
+  function punio(x, y, c, dir) { const k = u(y); chispazo(x, y, c, 1.15);
+    fx({ d: .22, draw(e) { const q = e.t / e.d; g.save(); g.translate(x, y); g.globalCompositeOperation = 'lighter'; g.globalAlpha = 1 - q; g.strokeStyle = '#FFFFFF'; g.lineWidth = 2.5 * k;
+      for (let i = 0; i < 5; i++) { const yy = (i - 2) * 9 * k; g.beginPath(); g.moveTo(-dir * (30 + 40 * q) * k, yy); g.lineTo(-dir * (70 + 50 * q) * k, yy); g.stroke(); } g.restore(); } });
+    onda(x, y, 46 * k, c, 1, .25); }
+  /* muro de piedra: bloques que suben del suelo frente a quien lo usa */
+  function dibMuro(gg, x, y, h, a, t, hit) { const w = h * .62, filas = 4, cols = 3, bh = h / filas; gg.save(); gg.globalAlpha = a; gg.translate(x + (hit > 0 ? Math.sin(t * 60) * 3 * hit : 0), y);
+    gg.beginPath(); gg.rect(-w / 2 - 2, -h - 2, w + 4, h + 4); gg.clip();
+    for (let f = 0; f < filas; f++) for (let c2 = 0; c2 < cols + (f % 2); c2++) { const bx = -w / 2 + c2 * w / cols - (f % 2 ? w / cols / 2 : 0) + ((c2 * 7 + f * 3) % 5 - 2) * .6, by = -(f + 1) * bh + ((c2 + f) % 3 - 1) * .8, bw = w / cols - 3, b2 = bh - 3;
+      const gr = gg.createLinearGradient(0, by, 0, by + b2); gr.addColorStop(0, '#B8A890'); gr.addColorStop(1, '#6E604E'); gg.fillStyle = gr; gg.strokeStyle = '#3A3026'; gg.lineWidth = 2;
+      gg.beginPath(); gg.roundRect ? gg.roundRect(bx, by, bw, b2, 6) : gg.rect(bx, by, bw, b2); gg.fill(); gg.stroke();
+      gg.fillStyle = 'rgba(255,255,255,.18)'; gg.fillRect(bx + 4, by + 3, bw * .5, 3);
+      if ((f + c2) % 2 === 0) { gg.fillStyle = '#5FA048'; gg.beginPath(); gg.ellipse(bx + bw * .7, by + 2, bw * .22, 4, 0, 0, TAU); gg.fill(); } }
+    gg.restore(); }
+  function muro(lado, dur) { const st = { hit: -9, fin: 0 };
+    const ent = fx({ d: dur, capa: 'frente', draw(e) { const A = an(lado), B = an(lado === 'yo' ? 'el' : 'yo'), x = A.x + (B.x - A.x) * .3, y = A.pie.y + (B.pie.y - A.pie.y) * .3 + 6, h = A.h * .95, q = e.t, sube = eo(Math.min(1, q / .3)), fin = e.d - e.t, al = fin < .25 ? Math.max(0, fin / .25) : 1;
+      g.save(); g.beginPath(); g.rect(x - h, y - h * 1.2, h * 2, h * 1.2 + 2); g.clip(); dibMuro(g, x, y + h * (1 - sube), h, al, T, Math.max(0, 1 - (T - st.hit) / .3)); g.restore();
+      if (q < .3 && Math.random() < .8) pa({ x: x + rnd(-h * .35, h * .35), y, vx: rnd(-60, 60), vy: rnd(-160, -60), g: 600, s: rnd(3, 6) * u(y), c: '#A08A6E', life: .5, add: false }); } });
+    return { golpe() { st.hit = T; const A = an(lado); chispas(A.x, A.pecho.y, '#D8C8A8', 10, 260); }, cerrar() { if (ent.d > ent.t + .3) { ent.d = ent.t + .3; const A = an(lado); for (let i = 0; i < 16; i++) pa({ roca: 1, x: A.x + rnd(-40, 40), y: A.pecho.y + rnd(-30, 30), vx: rnd(-200, 200), vy: rnd(-300, -100), g: 900, s: rnd(5, 10) * u(A.pie.y), life: .8, add: false }); } } }; }
+  /* planta carnívora: tallo, hojas y una cabeza roja con dientes que muerde */
+  function dibPlanta(gg, x, y, h, t, ataca) { gg.save(); gg.translate(x, y); const sw = Math.sin(t * 2.2) * .08, lunge = ataca > 0 ? Math.sin(Math.min(1, ataca) * Math.PI) : 0;
+    gg.strokeStyle = '#3E8E3A'; gg.lineWidth = h * .07; gg.lineCap = 'round'; gg.beginPath(); gg.moveTo(0, 0); const hx = h * (.28 + lunge * .35), hy = -h * (.82 - lunge * .2); gg.quadraticCurveTo(-h * .2, -h * .45, hx + Math.sin(t * 2.2) * h * .04, hy); gg.stroke();
+    for (const [sx, a] of [[-1, -.5], [1, .6]]) { gg.save(); gg.translate(sx * h * .04, -h * .18); gg.rotate(a + sw); gg.fillStyle = '#5FC04A'; gg.beginPath(); gg.ellipse(sx * h * .16, 0, h * .18, h * .07, 0, 0, TAU); gg.fill(); gg.restore(); }
+    gg.translate(hx + Math.sin(t * 2.2) * h * .04, hy); gg.rotate(.3 + sw - lunge * .4); const ab = .25 + .55 * (ataca > 0 ? Math.abs(Math.sin(ataca * 9)) : .3 + .2 * Math.sin(t * 3));
+    for (const s2 of [-1, 1]) { gg.save(); gg.rotate(s2 * ab); gg.fillStyle = '#D8344A'; gg.strokeStyle = '#7A1020'; gg.lineWidth = 2; gg.beginPath(); gg.ellipse(h * .16, 0, h * .2, h * .1, 0, s2 > 0 ? 0 : Math.PI, s2 > 0 ? Math.PI : TAU); gg.fill(); gg.stroke();
+      gg.fillStyle = '#FFF6E0'; for (let i = 0; i < 5; i++) { const xx = h * (.02 + i * .065); gg.beginPath(); gg.moveTo(xx, 0); gg.lineTo(xx + h * .025, s2 * h * .045); gg.lineTo(xx + h * .05, 0); gg.fill(); }
+      gg.fillStyle = '#FFB6C8'; gg.beginPath(); gg.arc(h * .2, s2 * h * .06, h * .018, 0, TAU); gg.fill(); gg.restore(); }
+    gg.restore(); }
+  /* torreta de cristal: base de piedra y un cristal que brilla y dispara */
+  function dibTorreta(gg, x, y, h, t, dispara) { gg.save(); gg.translate(x, y); const fl = dispara > 0 ? 1 - dispara : 0;
+    gg.fillStyle = '#5A4E44'; gg.strokeStyle = '#2E2620'; gg.lineWidth = 2; gg.beginPath(); gg.moveTo(-h * .22, 0); gg.lineTo(h * .22, 0); gg.lineTo(h * .15, -h * .22); gg.lineTo(-h * .15, -h * .22); gg.closePath(); gg.fill(); gg.stroke();
+    const cy = -h * .22 - h * .3 + Math.sin(t * 3) * h * .03; gg.translate(0, cy); gg.rotate(Math.sin(t * 1.5) * .08);
+    const gr = gg.createLinearGradient(-h * .12, -h * .3, h * .12, h * .3); gr.addColorStop(0, '#E8FBFF'); gr.addColorStop(.5, '#7FD0FF'); gr.addColorStop(1, '#3A7ACF'); gg.fillStyle = gr; gg.strokeStyle = '#E8FBFF'; gg.lineWidth = 2;
+    gg.beginPath(); gg.moveTo(0, -h * .32); gg.lineTo(h * .13, -h * .05); gg.lineTo(h * .09, h * .26); gg.lineTo(-h * .09, h * .26); gg.lineTo(-h * .13, -h * .05); gg.closePath(); gg.fill(); gg.stroke();
+    gg.globalCompositeOperation = 'lighter'; gg.globalAlpha = .55 + .3 * Math.sin(t * 5) + fl * .5; gg.drawImage(glow('#9FE8FF'), -h * .35, -h * .45, h * .7, h * .7); gg.restore(); }
+  function invocacion(tipo, lado, dur) { const st = { ataca: -9 };
+    const ent = fx({ d: dur, capa: 'frente', draw(e) { const A = an(lado), B = an(lado === 'yo' ? 'el' : 'yo'), x = A.x + (B.x - A.x) * .22 + (tipo === 'torreta' ? -1 : 1) * A.h * .15 * (lado === 'yo' ? 1 : -1), y = A.pie.y + (B.pie.y - A.pie.y) * .22, h = A.h * .72, q = e.t, sube = eo(Math.min(1, q / .4)), fin = e.d - e.t, al = fin < .3 ? Math.max(0, fin / .3) : 1;
+      st.x = x; st.y = y - h * .7; g.save(); g.globalAlpha = al; g.translate(x, y); g.scale(lado === 'yo' ? 1 : -1, 1); g.translate(-x, -y); g.save(); g.translate(x, y); g.scale(1, sube); g.translate(-x, -y);
+      if (tipo === 'planta') dibPlanta(g, x, y, h, T, T - st.ataca < .5 ? (T - st.ataca) / .5 : 0); else dibTorreta(g, x, y, h, T, T - st.ataca < .3 ? (T - st.ataca) / .3 : 0);
+      g.restore(); g.restore(); } });
+    return { atacar(a, t, pasa) { st.ataca = T; const de = { x: st.x || an(lado).x, y: st.y || an(lado).pecho.y };
+        if (tipo === 'torreta') proyectil({ de, a: () => an(a).pecho, dur: t, look: 'cristal', curva: .06, lado: 1, alLlegar: p => { if (!(pasa && pasa())) { chispazo(p.x, p.y, '#9FE8FF', 1); impacto('hielo', p.x, p.y, .6); } } });
+        else en(t, () => { const B = an(a).pecho; if (!(pasa && pasa())) { chispazo(B.x, B.y, '#7BE36A', 1.1); impacto('hojas', B.x, B.y, .8); texto(B.x, B.y - an(a).h * .55, '¡Ñam!', '#B8FF9A', .8); } }); },
+      cerrar() { if (ent.d > ent.t + .3) ent.d = ent.t + .3; } }; }
+  /* objeto pintado sobre la rival (reloj, caldero, cristal, vórtice, estrella) */
+  function sobre(im, objetivo, d, o) { o = o || {}; return objeto(Object.assign({ im, en: () => { const B = an(objetivo); return { x: B.x, y: B.pecho.y - B.h * (o.alto0 == null ? .9 : o.alto0) }; }, d, alto: o.alto || 80 }, o)); }
+  function nova(objetivo, t, c) { const B0 = an(objetivo), k = u(B0.pecho.y);
+    fx({ d: t + .2, draw(e) { const B = an(objetivo), q = Math.min(1, e.t / t), s = (20 + 90 * eio(q)) * k, im = ok('o_xdestello') && IM('o_xdestello'); g.save(); g.globalCompositeOperation = 'lighter'; g.globalAlpha = .4 + .6 * q; g.drawImage(glow(c), B.pecho.x - s * 2, B.pecho.y - s * 2, s * 4, s * 4); g.restore(); if (im) img(im, B.pecho.x, B.pecho.y - B.h * .2, s * 1.6, s * 2, e.t * 2, .95, true); } });
+    en(t, () => { const B = an(objetivo); explosion(B.pecho.x, B.pecho.y, c, 7); explosion(B.pecho.x, B.pecho.y, '#FFFFFF', 5); H.destello(.45, '#FFF6D0'); H.temblor(16); for (let i = 0; i < 3; i++) en(i * .1, () => onda(B.pecho.x, B.pie.y, B.h * (1 + i * .6), c, .3, .6)); }); }
+  function vortice(objetivo, d, c) { const B0 = an(objetivo), k = u(B0.pecho.y);
+    fx({ d, draw(e) { const B = an(objetivo), q = e.t / e.d, al = q < .15 ? q / .15 : q > .8 ? (1 - q) / .2 : 1, im = ok('o_xvortice') && IM('o_xvortice'), s = B.h * 1.1; if (im) img(im, B.pecho.x, B.pecho.y, s, s * H_(im) / W_(im), -e.t * 7, al * .9, false); brillo(B.pecho.x, B.pecho.y, s * .8, c, al * .6);
+      if (Math.random() < .8) { const a = rnd(0, TAU), r = B.h * rnd(.8, 1.3); pa({ x: B.pecho.x + Math.cos(a) * r, y: B.pecho.y + Math.sin(a) * r, s: rnd(3, 5) * k, c, life: .45, home: () => an(objetivo).pecho, hk: 7 }); } } }); }
   function paso(dt) { T += dt; for (let i = AG.length - 1; i >= 0; i--) if (AG[i].at <= T) { const a = AG[i]; AG.splice(i, 1); try { a.fn(); } catch (e) {} } for (const e of FX) e.t += dt; pasoP(dt); }
   function dibujar(ctx, capa) { if (!H) return; g = ctx; for (const e of FX) if (e.capa === capa) { try { e.draw(e); } catch (err) {} } dibP(capa); if (capa === 'frente') FX = FX.filter(e => e.t < e.d); }
   function activo() { return FX.length > 0 || P.length > 0 || AG.length > 0; }
-  return { chasquear, romper, esponja, parpadeo, urraca, reventar, an: l => H.an(l), conectar, precargar, listo, limpiar, paso, dibujar, activo, en, carga, salida, proyectil, impacto, quemadura, lluvia, rayo, haz, suelo, burbuja, cura, choque, onda, luz, chispas, humo, objeto, campana, girasol, arbol, raices, ok, texto, nube, hongo, notas, tela, luna, fenix, drenar, confeti, espejo, clones, aurora, escarcha, LOOK };
+  return { chispazo, explosion, cuchilla, punio, muro, dibMuro, dibPlanta, dibTorreta, invocacion, sobre, nova, vortice, chasquear, romper, esponja, parpadeo, urraca, reventar, an: l => H.an(l), conectar, precargar, listo, limpiar, paso, dibujar, activo, en, carga, salida, proyectil, impacto, quemadura, lluvia, rayo, haz, suelo, burbuja, cura, choque, onda, luz, chispas, humo, objeto, campana, girasol, arbol, raices, ok, texto, nube, hongo, notas, tela, luna, fenix, drenar, confeti, espejo, clones, aurora, escarcha, LOOK };
 })();

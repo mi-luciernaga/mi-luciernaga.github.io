@@ -42,7 +42,9 @@ var SPELLS=[['confeti','Tormenta de confeti',2],['abrazo','Abrazo de luz',2],['r
  ['cometa','Cometa',6,'u'],['luna','Luna llena',6,'u'],['fenix','Renacer de Fénix',7,'u'],['dragon','Dragón de papel',7,'u'],
  ['chispa','Chispa veloz',2],['petalos','Lluvia de pétalos',2],['rocio','Gota de rocío',2],['polen','Nube de polen',2],['semilla','Semilla saltarina',2],['zarza','Zarza',3],['viento','Ráfaga de viento',3],['brasas','Brasas',3],['granizo','Granizo',3],['enjambre','Enjambre de luz',3],['campana','Eco de campana',3],['relampago','Relámpago encadenado',4],['niebla','Niebla del lago',4],['raices','Raíces',4],['ola','Ola del lago',4],['musgo','Manto de musgo',4],['farol','Farol de cura',4],['meteoros','Lluvia de meteoros',5],['vendaval','Vendaval',5],['ortigas','Ortigas',5],['telarana','Tela de araña',5],['prisma','Prisma',5],['trueno','Trueno',6],['girasol','Girasol solar',6],['sombra','Paso de sombra',6],['hada','Polvo de hada',6],['arcoiris','Arcoíris',7],['cristal','Lanza de cristal',7],['aurora','Aurora boreal',7,'u'],['arbol','Árbol ancestral',7,'u'],
  /* g45 · habilidades especiales (al final: el orden no importa acá, pero sí en HB de torneo-datos.js) */
- ['chasquido','Chasquido',2],['esponja','Esponja de luz',4],['pasoluz','Paso de luciérnaga',5],['atrapadora','Burbuja atrapadora',5],['urraca','Urraca de luz',4]];
+ ['chasquido','Chasquido',2],['esponja','Esponja de luz',4],['pasoluz','Paso de luciérnaga',5],['atrapadora','Burbuja atrapadora',5],['urraca','Urraca de luz',4],
+ /* g46 · poderes nuevos */
+ ['tormenta','Tormenta de rayos',6],['canon','Cañón del alma',6],['roca','Roca gigante',5],['muro','Muro de piedra',5],['planta','Planta carnívora',5],['torreta','Torreta de cristal',6],['supernova','Supernova',7],['vortice','Vórtice del vacío',6],['reloj','Reloj de arena',6],['caldero','Caldero burbujeante',4],['prision','Prisión de cristal',6],['hojas','Esfera de hojas',4],['pluma','Pluma celestial',3]];
 /* Los regalos de bienvenida (o:apr, f:apr) no tienen rareza: q = 0.
    Rarezas asignadas a mano (Etapa B). Vacío = se usa la rareza de hoy. Ej.: {'o:grad':3} */
 var RQ={};

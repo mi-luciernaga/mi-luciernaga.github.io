@@ -1301,7 +1301,37 @@ Object.assign(SIC, {
 });
 for (const [k, v] of Object.entries(ESPECIALES)) { SP[k] = v; if (v.fx.m) MARCA[k] = [v.fx.m]; }
 ST.bubble = ['Atrapada', '#8FD4FF'];
-const ico = (id, c) => (SIC[id] || SIC.estrellas)(c || (SP[id] || ULT[id] || {}).c || '#fff');
+/* ---------- g46 · PODERES NUEVOS (pedido de Pablo 14/12, 19:48): más impacto visual, invocaciones, muro y ráfagas ---------- */
+const PODERES46 = {
+  tormenta: { n: 'Tormenta de rayos', q: 6, cd: 20, c: '#9FD8FF', d: 'Caen 5 rayos muy fuertes, uno tras otro: 5 × 7. Cada uno se puede esquivar.', fx: { k: 'multi', n: 5, d: 7, gap: 230, t0: 300, m: 'charged', ms: 3 } },
+  canon: { n: 'Cañón del alma', q: 6, cd: 20, c: '#FFE38A', d: 'De la palma salen 5 cañones de luz que explotan: 5 × 6.', fx: { k: 'multi', n: 5, d: 6, gap: 120, t0: 400 } },
+  roca: { n: 'Roca gigante', q: 5, cd: 20, c: '#C9A57A', d: 'Una roca enorme: 20 y le rompe la defensa 6 s (recibe 35 % más y no bloquea).', fx: { k: 'proy', d: 20, vul: 6 } },
+  muro: { n: 'Muro de piedra', q: 5, cd: 40, c: '#B8A48A', d: 'Al instante. Levanta un muro que frena todo 5 s (un Definitivo lo rompe y pega a la mitad).', fx: { k: 'yo', muro: 5 } },
+  planta: { n: 'Planta carnívora', q: 5, cd: 40, c: '#6FD05A', d: 'Invoca una planta que muerde a la rival 4 veces: 4 × 6.', fx: { k: 'invoca', tipo: 'planta', n: 4, d: 6, cada: 1.5 } },
+  torreta: { n: 'Torreta de cristal', q: 6, cd: 40, c: '#9FE8FF', d: 'Una torreta de cristal que dispara 5 veces: 5 × 5.', fx: { k: 'invoca', tipo: 'torreta', n: 5, d: 5, cada: 1.1 } },
+  supernova: { n: 'Supernova', q: 7, cd: 40, c: '#FFE14D', d: 'Una estrella explota frente a la rival: 26 y la deja ciega 3 s.', fx: { k: 'nova', d: 26, m: 'blind', ms: 3 } },
+  vortice: { n: 'Vórtice del vacío', q: 6, cd: 20, c: '#B48BFF', d: 'Un agujero que la atrae: 3 × 6 y le roba carga del Definitivo.', fx: { k: 'multi', n: 3, d: 6, gap: 250, t0: 500, roba: .2 } },
+  reloj: { n: 'Reloj de arena', q: 6, cd: 40, c: '#FFD27A', d: 'Su tiempo se vuelve lento 6 s: sus hechizos se recargan a la mitad de velocidad. Y 6 de daño.', fx: { k: 'marca', d: 6, m: 'slow', ms: 6 } },
+  caldero: { n: 'Caldero burbujeante', q: 4, cd: 20, c: '#9BE05A', d: 'La baña de poción verde: 8 y la envenena 5 s.', fx: { k: 'proy', d: 8, m: 'poison', ms: 5 } },
+  prision: { n: 'Prisión de cristal', q: 6, cd: 40, c: '#B8D2FF', d: 'La encierra en cristal: 14 y no se mueve 2,5 s.', fx: { k: 'proy', d: 14, m: 'frozen', ms: 2.5 } },
+  hojas: { n: 'Esfera de hojas', q: 4, cd: 20, c: '#7BE36A', d: 'Al instante. Te envuelve una esfera de hojas: te curas 14 y te cubre 14.', fx: { k: 'yo', heal: 14, sh: 14 } },
+  pluma: { n: 'Pluma celestial', q: 3, cd: 10, c: '#C9A2FF', d: 'Una pluma que corta: 8, y esquivas más 4 s.', fx: { k: 'proy', d: 8, esq: 4 } }
+};
+Object.assign(SIC, {
+  tormenta: c => SVGI('<path d="M5 9a4 4 0 0 1 4-5 5 5 0 0 1 9 2 3 3 0 0 1 0 6H6a3 3 0 0 1-1-3z" fill="C" opacity=".55"/><path d="M8 12l-2 5h3l-1 5 4-7H9l2-3zM15 12l-2 4h3l-2 5 5-6h-3l2-3z" fill="C"/>', c),
+  canon: c => SVGI('<circle cx="6" cy="16" r="3.5" fill="C"/><circle cx="12" cy="10" r="2.8" fill="C" opacity=".85"/><circle cx="17" cy="5.5" r="2.2" fill="C" opacity=".7"/><path d="M4 21c3 0 5-2 5-5" stroke="C" stroke-width="1.8" fill="none"/>', c),
+  roca: c => SVGI('<path d="M4 15l3-7 6-3 6 3 2 7-4 5H8z" fill="C"/><path d="M7 8l4 4 6-1M11 12l-1 7" stroke="#0E1A1F" stroke-width="1.2" opacity=".45" fill="none"/>', c),
+  muro: c => SVGI('<rect x="3" y="5" width="8" height="4" rx="1" fill="C"/><rect x="12" y="5" width="9" height="4" rx="1" fill="C"/><rect x="3" y="10" width="5" height="4" rx="1" fill="C"/><rect x="9" y="10" width="8" height="4" rx="1" fill="C"/><rect x="18" y="10" width="3" height="4" rx="1" fill="C"/><rect x="3" y="15" width="8" height="4" rx="1" fill="C"/><rect x="12" y="15" width="9" height="4" rx="1" fill="C"/>', c),
+  planta: c => SVGI('<path d="M12 22V12" stroke="#3E8E3A" stroke-width="2"/><path d="M12 17c-3-1-5-3-5-5 3 0 5 2 5 5z" fill="#5FC04A"/><path d="M6 7c2-4 10-4 12 0l-6 3z" fill="C"/><path d="M6 7c2 4 10 4 12 0l-6-1z" fill="#D8344A"/><path d="M8 7l1 1.5 1-1.5 1 1.5 1-1.5 1 1.5 1-1.5 1 1.5 1-1.5" stroke="#FFF" stroke-width=".9" fill="none"/>', c),
+  torreta: c => SVGI('<path d="M7 22h10l-2-5H9z" fill="#7A6A5A"/><path d="M12 2l4 6-1 8H9L8 8z" fill="C"/><path d="M12 2v14" stroke="#fff" stroke-width=".8" opacity=".6"/>', c)
+});
+for (const [k, v] of Object.entries(PODERES46)) { SP[k] = v; if (v.fx.m) MARCA[k] = [v.fx.m]; }
+ST.poison = ['Envenenada', '#9BE05A']; ST.slow = ['Lenta', '#FFD27A']; ST.vul = ['Defensa rota', '#E0C49A'];
+CB.push(['tormenta', 'wet', '¡Tormenta eléctrica!', 'Tormenta sobre mojada: daño ×1,6'], ['caldero', 'burn', '¡Caldo hirviendo!', 'Caldero sobre quemada: daño ×1,6'], ['roca', 'frozen', '¡Rompehielos!', 'Roca sobre congelada: daño ×1,6'], ['canon', 'blind', '¡A ciegas!', 'Cañón sobre ciega: daño ×1,6']);
+/* g46 · íconos pintados (ChatGPT) para cada hechizo: van dentro de un <svg> para que todo lo de antes (tamaños, brillo, siluetas) siga igual */
+const ICIMG = {}; 'confeti abrazo rayo burbuja hongo hielo fuego avispitas iman estrellas tornado risa siesta clones espejo sapo chispa petalos rocio polen semilla zarza viento brasas granizo enjambre campana relampago niebla raices ola musgo farol meteoros vendaval ortigas telarana prisma trueno girasol sombra hada arcoiris cristal chasquido esponja pasoluz atrapadora urraca cometa luna fenix dragon aurora arbol'.split(' ').forEach(k => ICIMG[k] = k);
+Object.assign(ICIMG, { supernova: 'xdestello', vortice: 'xvortice', reloj: 'xreloj', caldero: 'xcaldero', prision: 'xcristal', hojas: 'xhojas', pluma: 'xpluma' });   /* g46 */
+const ico = (id, c) => ICIMG[id] ? `<svg viewBox="0 0 24 24" aria-hidden="true"><image href="../img/hechizos/ic/${ICIMG[id]}.webp?v=g46" x="-2.5" y="-2.5" width="29" height="29"/></svg>` : (SIC[id] || SIC.estrellas)(c || (SP[id] || ULT[id] || {}).c || '#fff');
 
 
 /* ---------- carta de hechizo con marco botánico ---------- */
@@ -1467,10 +1497,12 @@ const Duelo = (() => {
   function dano(src, tgt, d, esHechizo, mult) {
     if (S.fin) return 0;
     if (tgt.esq && tgt.esq.t < tgt.esq.d * .9 && !(src.ultV > S.t)) { esquivo(tgt); return 0; }
+    /* g46 · Muro de piedra: frena todo (un Definitivo lo rompe y pega a la mitad) */
+    if (tgt.muro > S.t && src !== tgt) { if (src.ultV > S.t) { tgt.muro = 0; if (tgt.vMuro) { tgt.vMuro.cerrar(); tgt.vMuro = null; } call('¡Rompe el muro!', '#E0C49A', tgt.side); d *= .5; } else { if (tgt.vMuro) tgt.vMuro.golpe(); num(tgt, '¡El muro!', '#E0C49A'); estBal('muro'); return 0; } }
     /* g45 · Paso de luciérnaga: 1,2 s sin recibir nada (salvo un Definitivo) */
     if (tgt.tp > S.t && src !== tgt && !(src.ultV > S.t)) { if (!tgt.tpOk) { tgt.tpOk = 1; call('¡Te atravesó!', '#9FF0E0', tgt.side); } else num(tgt, '¡Nada!', '#9FF0E0'); estBal('tp'); return 0; }
     /* g33: a veces esquiva sola (más si está en su último aliento); los definitivos no se esquivan así */
-    if (src !== tgt && !(src.ultV > S.t) && !(tgt.st.bubble > 0) && Math.random() < (esHechizo ? DBAL.evadeH : DBAL.evade) + (tgt.aliento ? DBAL.alientoEv : 0)) { estBal('evade'); num(tgt, '¡Evade!', '#6CCBFF'); tgt.dx += (tgt.side === 'yo' ? -1 : 1) * 26; tgt.feliz = Math.max(tgt.feliz || 0, .8); return 0; }
+    if (src !== tgt && !(src.ultV > S.t) && !(tgt.st.bubble > 0) && Math.random() < (esHechizo ? DBAL.evadeH : DBAL.evade) + (tgt.evaX > S.t ? .25 : 0) + (tgt.aliento ? DBAL.alientoEv : 0)) { estBal('evade'); num(tgt, '¡Evade!', '#6CCBFF'); tgt.dx += (tgt.side === 'yo' ? -1 : 1) * 26; tgt.feliz = Math.max(tgt.feliz || 0, .8); return 0; }
     if (src.st.blind > 0 && Math.random() < .33) { num(tgt, '¡Falló!', '#B1C4BC'); return 0; }
     /* g37 · el Definitivo siempre se siente: el Espejo no lo devuelve (frena el 30 %) y un clon frena la mitad (decisión de Pablo, 14/12) */
     const esUlt = src !== tgt && src.ultV > S.t; let freno = 1;
@@ -1486,7 +1518,8 @@ const Duelo = (() => {
     /* g45 · Burbuja atrapadora: cualquier golpe la revienta y pega 20 % más */
     if (tgt.st.bubble > 0 && src !== tgt) { d *= 1.2; reventar(tgt, '¡Pop!'); }
     /* g33: bloqueo con azar (los definitivos no se bloquean) */
-    let bloq = false; if (src !== tgt && !(src.ultV > S.t) && Math.random() < DBAL.bloq) { bloq = true; crit = false; d *= DBAL.bloqX; estBal('bloq'); call('¡Bloquea!', '#C9FF9E', tgt.side); ring(pos(tgt.side).x, pos(tgt.side).y - 10, '#C9FF9E', 90); }
+    if (tgt.st.vul > 0 && src !== tgt) d *= 1.35;   /* g46 · defensa rota por la Roca gigante */
+    let bloq = false; if (src !== tgt && !(src.ultV > S.t) && !(tgt.st.vul > 0) && Math.random() < DBAL.bloq) { bloq = true; crit = false; d *= DBAL.bloqX; estBal('bloq'); call('¡Bloquea!', '#C9FF9E', tgt.side); ring(pos(tgt.side).x, pos(tgt.side).y - 10, '#C9FF9E', 90); }
     /* g45 · Esponja de luz: se traga el 60 % del hechizo (todo si fue defensa perfecta); vuelve mitad cura y mitad carga */
     if (esHechizo && src !== tgt && tgt.esp && S.t <= tgt.esp.hasta && !esUlt) {
       const ab = d * tgt.esp.k; d -= ab; tgt.esp = null; const cu = Math.round(ab / 2), ca = ab / 2 * .012;
@@ -1508,7 +1541,7 @@ const Duelo = (() => {
     return d;
   }
   function curar(f, n) { f.hp = Math.min(f.max, f.hp + n); num(f, '+' + n, '#5AD594', true); const p = pos(f.side); for (let i = 0; i < 14; i++) P.add({ x: p.x + rnd(-40, 40), y: p.y + rnd(-20, 30), vx: rnd(-20, 20), vy: rnd(-90, -50), life: 1, size: 9, color: '#FF85B4', drag: .5 }); }
-  function marcar(o, k, s) { if (S.fin) return; if (o.tp > S.t && NEG[k] && !(otro(o).ultV > S.t)) return;   /* g45 */ if (CTX && CTX.vuelo && CTX.vuelo.mult != null && CTX.vuelo.mult < .5) return; if (o.esq && o.esq.t < o.esq.d * .9 && NEG[k] && !(otro(o).ultV > S.t)) return; o.st[k] = Math.max(o.st[k] || 0, s); }
+  function marcar(o, k, s) { if (S.fin) return; if ((o.tp > S.t || o.muro > S.t) && NEG[k] && !(otro(o).ultV > S.t)) return;   /* g45 · g46: el muro también frena las marcas */ if (CTX && CTX.vuelo && CTX.vuelo.mult != null && CTX.vuelo.mult < .5) return; if (o.esq && o.esq.t < o.esq.d * .9 && NEG[k] && !(otro(o).ultV > S.t)) return; o.st[k] = Math.max(o.st[k] || 0, s); }
   /* cadena: hechizos tuyos seguidos (3,5 s entre uno y otro) suben el multiplicador */
   function cadena(f, extra) {
     if (f !== S.yo) return 1;
@@ -1523,9 +1556,11 @@ const Duelo = (() => {
     const prev = CTX; CTX = c; try { lanzar0(f, id, ult, deCast); } finally { CTX = prev; }
     if (!nv) return;
     const hits = [...new Set(c.hits)].filter(x => x > 0).sort((a, b) => a - b);
-    let r = null; try { r = VFXR.lanzar(id, { de: f.side, a: otro(f).side, hits, esquiva: s2 => esquivando(s2) || (s2 === 'yo' ? S.yo : S.el).tp > S.t, fija: id in VFXR.ESCUDO, info: c.info }); } catch (e) {}
+    let r = null; try { r = VFXR.lanzar(id, { de: f.side, a: otro(f).side, hits, esquiva: s2 => esquivando(s2) || (s2 === 'yo' ? S.yo : S.el).tp > S.t, fija: id in VFXR.ESCUDO, info: c.info, dur: (SP[id] && SP[id].fx && (SP[id].fx.muro || (SP[id].fx.n && SP[id].fx.cada && SP[id].fx.n * SP[id].fx.cada + .4))) || 0 }); } catch (e) {}
     if (r && r.burbuja) { if (f.vBur) f.vBur.cerrar(); f.vBur = r.burbuja; }
     if (r && r.esponja) { if (f.vEsp) f.vEsp.cerrar(); f.vEsp = r.esponja; }   /* g45 */
+    if (r && r.muro) { if (f.vMuro) f.vMuro.cerrar(); f.vMuro = r.muro; }   /* g46 */
+    if (r && r.inv && c.invoc) c.invoc.vis = r.inv;
     if (c.vuelo && hits.length) { c.vuelo.T = hits[0]; c.vuelo.proy = (r && r.proy) || []; S.chqSeg = S.chqSeg || 0; registrarVuelo(c.vuelo); }
   }
   function lanzar0(f, id, ult, deCast) {
@@ -1624,7 +1659,7 @@ const Duelo = (() => {
   function elegirDef(o, id) {
     const dfs = o.sp.filter(x => DEFENSA[x.id] && x.t <= 0); if (!dfs.length) return null;
     const grande = ((SP[id] || {}).q || 3) >= 4 || (DMG[id] || 0) >= 14;
-    return (grande && dfs.find(x => x.id === 'esponja')) || (o.hp / o.max < .5 && dfs.find(x => x.id === 'pasoluz')) || dfs.find(x => x.id !== 'esponja' && x.id !== 'pasoluz') || dfs[0];
+    return (grande && dfs.find(x => x.id === 'muro')) || (grande && dfs.find(x => x.id === 'esponja')) || (o.hp / o.max < .5 && dfs.find(x => x.id === 'pasoluz')) || dfs.find(x => x.id !== 'esponja' && x.id !== 'pasoluz') || dfs[0];
   }
   /* ataque básico: un aletazo que tira una ráfaga del elemento de sus alas */
   function aletazo(f) {
@@ -1647,6 +1682,14 @@ const Duelo = (() => {
       case 'chorro': fxp({ k: 'stream', a: src, b: B, c, c2: '#FFFFFF', t: 0, life: ult ? .9 : .45, n: ult ? 7 : 4 }); en(ult ? 820 : 420, () => { dano(f, o, D(fx.d), 1, m); marca(); P.burst(B.x, B.y, c, ult ? 50 : 22, ult ? 380 : 260, .6, 10); if (ult) S.shake = 16; }); break;
       case 'proy': for (let i = 0; i < (fx.n || 6); i++) fxp({ k: 'dot', a: src, b: { x: B.x + rnd(-26, 26), y: B.y + rnd(-18, 18) }, c, t: -i * .035, life: .45 }); en(480, () => { dano(f, o, D(fx.d), 1, m); marca(); P.burst(B.x, B.y, c, 20, 240, .5, 10); }); break;
       case 'lluvia': for (let i = 0; i < (fx.n || 4); i++) { fxp({ k: 'star', x: B.x + rnd(-50, 50), y: B.y, t: -i * .14, life: .45 }); en(450 + i * 140, () => { P.burst(B.x + rnd(-30, 30), B.y, c, 10, 200, .4, 8); dano(f, o, D(fx.d), 0, m); if (i === 0) marca(); }); } break;
+      /* g46 · ráfaga: n golpes seguidos; cada uno se puede esquivar (se decide al lanzar, así el dibujo lo sabe) */
+      case 'multi': { const inf = CTX ? CTX.info : {}; inf.fal = [];
+        for (let i = 0; i < fx.n; i++) { inf.fal.push(Math.random() < .2); en((fx.t0 || 300) + i * (fx.gap || 200), () => {
+          if (inf.fal[i]) { num(o, '¡Esquiva!', '#6CCBFF'); o.dx += (o.side === 'yo' ? -1 : 1) * 18; return; }
+          const dd = dano(f, o, D(fx.d), 1, m); if (dd && i === 0) marca(); if (dd && fx.roba) { const r2 = Math.min(o.ch, fx.roba / fx.n); o.ch -= r2; f.ch = Math.min(1, f.ch + r2); } }); }
+        if (fx.roba) en((fx.t0 || 300) + 50, () => num(o, '−carga', '#B48BFF')); break; }
+      case 'invoca': { const inv = { f, tipo: fx.tipo, n: fx.n, d: D(fx.d), cada: fx.cada, next: S.t + .9, vis: null }; S.inv = S.inv || []; S.inv.push(inv); if (CTX) CTX.invoc = inv; break; }
+      case 'nova': en(650, () => { if (dano(f, o, D(fx.d), 1, m)) marca(); flash(.6, '#FFF6D0'); S.shake = 18; }); break;
       case 'marca': fxp({ k: 'puff', x: B.x, y: B.y, t: 0, life: .5 }); for (let i = 0; i < 8; i++) fxp({ k: 'dot', a: src, b: B, c, t: -i * .04, life: .4 }); en(300, () => { if (dano(f, o, D(fx.d || 6), 1, m)) marca(); }); break;   /* g33: también pegan un poco (antes, 0) */
     }
     if (fx.heal) en(fx.k === 'yo' ? 0 : 300, () => curar(f, fx.heal));
@@ -1655,6 +1698,9 @@ const Duelo = (() => {
     if (fx.cl) { f.cl = fx.cl; P.burst(A.x, A.y, c, 22, 230, .5, 10); }
     if (fx.limpia) { let n = fx.limpia; for (const kk in f.st) if (NEG[kk] && f.st[kk] > 0 && n-- > 0) f.st[kk] = 0; }
     if (fx.carga) f.ch = Math.min(1, f.ch + fx.carga);
+    if (fx.muro) { f.muro = S.t + fx.muro; call('¡Muro de piedra!', '#E0C49A', f.side); }   /* g46 */
+    if (fx.vul) en(480, () => { if (!(o.tp > S.t)) marcar(o, 'vul', fx.vul); });
+    if (fx.esq) { f.evaX = S.t + fx.esq; }
   }
   /* ---------- automático y ×2 (se recuerdan) ---------- */
   let AUTO = false, VEL = 1; try { AUTO = localStorage.getItem('nwp:auto') === '1'; VEL = localStorage.getItem('nwp:vel') === '2' ? 2 : 1; } catch (e) {}
@@ -1663,11 +1709,12 @@ const Duelo = (() => {
   $('dVel').addEventListener('click', () => { VEL = VEL === 1 ? 2 : 1; try { localStorage.setItem('nwp:vel', String(VEL)); } catch (e) {} pintarTg(); });
   pintarTg();
   /* ---------- preparar un hechizo: se ve venir (barra arriba de la luciérnaga) ---------- */
-  const DEFENSA = { burbuja: 1, espejo: 1, prisma: 1, musgo: 1, clones: 1, sombra: 1, esponja: 1, pasoluz: 1 }, INSTANTE = { chasquido: 1 };   /* g45 */
+  const DEFENSA = { burbuja: 1, espejo: 1, prisma: 1, musgo: 1, clones: 1, sombra: 1, esponja: 1, pasoluz: 1, muro: 1 }, INSTANTE = { chasquido: 1, hojas: 1 };   /* g45 · g46: muro y esfera de hojas */
   /* g34 · qué pose usa cada momento (con las poses nuevas) */
   const GESTO2 = { proy: 'lanza', rafaga: 'lanza', hojas: 'lanza', enjambre: 'lanza', haz: 'lanza', hielo: 'lanza', cristal: 'lanza', polen: 'lanza', eco: 'lanza', tela: 'lanza', ola: 'lanza', tornado: 'lanza', semilla: 'lanza', avispas: 'lanza', risa: 'lanza', iman: 'lanza', arcoiris: 'lanza', dragon: 'lanza',
     suelo: 'suelo', arbol: 'suelo', cura: 'cura', fenix: 'cura', burbuja: 'escudo', manto: 'escudo', prisma: 'escudo', espejo: 'escudo', clones: 'escudo', sombra: 'escudo',
-    chasquido: 'golpe', esponja: 'escudo', pasoluz: 'esquiva', atrapadora: 'lanza', urraca: 'lanza' };   /* g45 */
+    chasquido: 'golpe', esponja: 'escudo', pasoluz: 'esquiva', atrapadora: 'lanza', urraca: 'lanza',
+    tormenta: 'invoca', canon: 'lanza', roca: 'lanza', muro: 'suelo', planta: 'suelo', torreta: 'suelo', supernova: 'invoca', vortice: 'lanza', reloj: 'invoca', caldero: 'invoca', prision: 'lanza', hojasE: 'cura', pluma: 'lanza' };   /* g46 */
   function pose2(f, t) {
     if (S.ko === f) return 'cae';
     if (f.an && f.an.k === 'cast') { if (f.an.ult) return 'def'; const tp = typeof VFXR !== 'undefined' ? VFXR.TIPO[f.an.id] : ''; return GESTO2[tp] || 'invoca'; }
@@ -1739,7 +1786,7 @@ const Duelo = (() => {
     return true;
   }
   /* ---------- esquivar a un costado (cada 8 s) ---------- */
-  const NEG = { frozen: 1, wet: 1, burn: 1, sleep: 1, frog: 1, spin: 1, laugh: 1, blind: 1 }, ESQ_CD = 8;
+  const NEG = { frozen: 1, wet: 1, burn: 1, sleep: 1, frog: 1, spin: 1, laugh: 1, blind: 1, bubble: 1, poison: 1, slow: 1, vul: 1 }, ESQ_CD = 8;
   function esquivar(f, dir) {
     if (!S || S.fin || S.pausa || f.esqCd > 0 || f.esq) return false;
     if (!libre(f)) { if (f === S.yo) call('No puedes: estás ' + porque(f), '#B1C4BC', 'yo', true); return false; }
@@ -1815,9 +1862,10 @@ const Duelo = (() => {
     if (S.pausa) return; S.t += dt; if (NV()) VFX.paso(dt);
     S.ev.sort((a, b) => a.at - b.at); while (S.ev.length && S.ev[0].at <= S.t) S.ev.shift().fn();
     for (const f of [S.yo, S.el]) {
-      for (const k in f.st) { if (f.st[k] > 0) { f.st[k] -= dt; if (k === 'burn' && !S.fin) { f.bt = (f.bt || 0) + dt; if (f.bt >= 1) { f.bt = 0; f.hp = Math.max(0, f.hp - 3); num(f, '−3', '#FF8A5B'); if (f.hp <= 0) terminar(otro(f)); } } } }
+      for (const k in f.st) { if (f.st[k] > 0) { f.st[k] -= dt; if (k === 'poison' && !S.fin) { f.pt = (f.pt || 0) + dt; if (f.pt >= 1) { f.pt = 0; f.hp = Math.max(0, f.hp - 2); num(f, '−2', '#9BE05A'); if (f.hp <= 0) terminar(otro(f)); } } if (k === 'burn' && !S.fin) { f.bt = (f.bt || 0) + dt; if (f.bt >= 1) { f.bt = 0; f.hp = Math.max(0, f.hp - 3); num(f, '−3', '#FF8A5B'); if (f.hp <= 0) terminar(otro(f)); } } } }
       f.bcd = Math.max(0, (f.bcd || 0) - dt);
       /* g45 · esponja que vence, burbuja que se va, cartas copiadas que se van, flotar dentro de la burbuja */
+      if (f.vMuro && !(f.muro > S.t)) { f.vMuro.cerrar(); f.vMuro = null; }   /* g46 */
       if (f.esp && S.t > f.esp.hasta) { f.esp = null; if (f.vEsp) { f.vEsp.cerrar(); f.vEsp = null; } }
       if (f.vAtr && !(f.st.bubble > 0)) reventar(f, '¡Libre!');
       if (f.st.bubble > 0) f.dy = Math.min(f.dy, -H * .035);
@@ -1828,18 +1876,23 @@ const Duelo = (() => {
       f.boost = Math.max(0, f.boost - dt); f.fl = Math.max(0, f.fl - dt * 4); f.dx *= Math.exp(-8 * dt); f.dy *= Math.exp(-6 * dt);
       if (S.fin) continue;
       f.ch = Math.min(1, f.ch + dt / 24);
-      for (const s of f.sp) s.t = Math.max(0, s.t - dt);
+      for (const s of f.sp) s.t = Math.max(0, s.t - dt * (f.st.slow > 0 ? .5 : 1));   /* g46 · Reloj de arena */
       if (!libre(f)) continue;
       if (f !== S.yo) { f.basic -= dt; if (f.basic <= 0 && !f.cast) { f.basic = 1.5; aletazo(f); } }
       if (f === S.el) ia(f, dt);
       if (f === S.yo && AUTO) { ia(f, dt); if (f.bcd <= 0 && !f.cast && libre(f) && !S.fin) { f.bcd = 1.05; aletazo(f); cadena(f, 0); } }
     }
+    /* g46 · invocaciones (planta, torreta): atacan solas cada tanto */
+    if (S.inv && !S.fin) for (let i = S.inv.length - 1; i >= 0; i--) { const v = S.inv[i]; if (S.t < v.next) continue; v.next = S.t + v.cada; v.n--; const o = otro(v.f), fal = Math.random() < .15 || (o.esq && o.esq.t < o.esq.d * .9) || o.tp > S.t;
+      if (v.vis) try { v.vis.atacar(o.side, v.tipo === 'torreta' ? .25 : .2, () => fal); } catch (e) {}
+      const vv = v; en(v.tipo === 'torreta' ? 250 : 200, () => { if (S.fin) return; if (fal) num(o, '¡Esquiva!', '#6CCBFF'); else dano(vv.f, o, vv.d, 1); });
+      if (v.n <= 0) { if (v.vis) { const vis = v.vis; en(400, () => vis.cerrar()); } S.inv.splice(i, 1); } }
     if (!S.fin && S.t > DUR) terminar(S.yo.hp / S.yo.max >= S.el.hp / S.el.max ? S.yo : S.el);
     S.uiT -= dt; if (S.uiT <= 0) { S.uiT = .08; ui(); }
   }
   function ui() {
     const hp = (f, F, L, Sh, Tx, Sx) => { const k = f.hp / f.max * 100; $(F).style.width = k + '%'; $(F).classList.toggle('low', k < 30); $(L).style.width = k + '%'; $(Sh).style.width = Math.min(100, f.sh / f.max * 100) + '%'; $(Tx).textContent = Math.round(f.hp) + ' / ' + f.max;
-      const h = Object.keys(f.st).filter(k => f.st[k] > 0).map(k => `<span style="background:${ST[k][1]};color:#0E1A1F">${ST[k][0]}</span>`).join('') + (f.mir ? '<span>Espejo</span>' : '') + (f.cl ? '<span>Clones ' + f.cl + '</span>' : '') + (f.esp ? '<span style="background:#FFD27A;color:#0E1A1F">Esponja</span>' : '') + (f.tp > S.t ? '<span style="background:#9FF0E0;color:#0E1A1F">Luciérnagas</span>' : '');
+      const h = Object.keys(f.st).filter(k => f.st[k] > 0).map(k => `<span style="background:${ST[k][1]};color:#0E1A1F">${ST[k][0]}</span>`).join('') + (f.mir ? '<span>Espejo</span>' : '') + (f.cl ? '<span>Clones ' + f.cl + '</span>' : '') + (f.esp ? '<span style="background:#FFD27A;color:#0E1A1F">Esponja</span>' : '') + (f.tp > S.t ? '<span style="background:#9FF0E0;color:#0E1A1F">Luciérnagas</span>' : '') + (f.muro > S.t ? '<span style="background:#E0C49A;color:#0E1A1F">Muro</span>' : '');
       if ($(Sx).dataset.h !== h) { $(Sx).innerHTML = h; $(Sx).dataset.h = h; } };
     hp(S.el, 'hrF', 'hrL', 'hrS', 'hrT', 'stR'); hp(S.yo, 'hyF', 'hyL', 'hyS', 'hyT', 'stY');
     $('rvU').style.setProperty('--p', (S.el.usada ? 0 : S.el.ch * 100) + '%'); $('rvU').querySelector('span').textContent = S.el.usada ? 'Definitivos usados' : 'Definitivo · ' + (2 - S.el.usadas);
@@ -2379,11 +2432,11 @@ $('salirApp').addEventListener('click', () => { try { parent.postMessage('nw-are
 <script src="arte/piezas.js?v=g25"></script>
 <script src="arte/clips.js?v=g25"></script>
 <script src="arte/rig.js?v=g25"></script>
-<script src="vfx/motor.js?v=g45"></script>
-<script src="vfx/recetas.js?v=g45"></script>
+<script src="vfx/motor.js?v=g46"></script>
+<script src="vfx/recetas.js?v=g46"></script>
 <script src="efectos.js?v=g29"></script>
-<script src="vfx/copa.js?v=g45"></script>
-<script src="torneo.js?v=g45"></script>
+<script src="vfx/copa.js?v=g46"></script>
+<script src="torneo.js?v=g46"></script>
 <script src="tienda.js?v=g26"></script>
 </body>
 </html>
