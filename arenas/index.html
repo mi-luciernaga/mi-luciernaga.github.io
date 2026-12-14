@@ -1318,6 +1318,68 @@ function carta(id, o) {
 const Duelo = (() => {
   const cv = $('bv'); let g, W, H, raf = 0, on = false, last = 0, T = 0, S = null, R0 = null;
   const P = new Parts(700);
+  /* ---------- g30 · motor de efectos único (arenas/vfx) y choques en el aire ----------
+     CTX marca qué hechizo se está lanzando: si tiene receta, sus dibujos viejos no se agregan
+     (el daño, las marcas y los tiempos siguen idénticos). */
+  let CTX = null; const VUELOS = [];
+  const VIS = { gust: 1, stream: 1, dot: 1, bolt: 1, star: 1, mush: 1, note: 1, puff: 1, drain: 1, wasp: 1, comet: 1, rune: 1, spin: 1, impact: 1, ring: 1 };
+  const NV = () => typeof VFX !== 'undefined' && typeof VFXR !== 'undefined';
+  function fxp(o) { if (CTX && CTX.nuevo && VIS[o.k]) return; S.fx.push(o); }
+  { const pb = P.burst.bind(P); P.burst = (...a) => { if (CTX && CTX.nuevo) return; pb(...a); }; }
+  /* daño base de los hechizos que viajan (para el «¡Kaboom!»: cada una recibe el 40 %) */
+  const DMG = { fuego: 12, viento: 12, vendaval: 16, tornado: 14, semilla: 12, ortigas: 10, zarza: 10, enjambre: 16 };
+  const ELEM = { fuego: 'fuego', viento: 'viento', vendaval: 'viento', tornado: 'viento', semilla: 'nat', ortigas: 'nat', zarza: 'nat', enjambre: 'luz' };
+  const GANA = { agua: 'fuego', fuego: 'nat', nat: 'rayo', rayo: 'agua', viento: 'magia' };
+  function hostDuelo() {
+    const base = H * .27 / 300 * 1.9;
+    const an = lado => { const f = lado === 'yo' ? S.yo : S.el, p = pos(lado), back = lado === 'yo', hh = back ? H * .27 : H * .155, x = p.x + (f.dx || 0), y = p.y + (f.dy || 0);
+      return back ? { x, h: hh, mano: { x: x + hh * .13, y: y - hh * .1 }, pecho: { x, y: y - hh * .05 }, pie: { x, y: y + hh * .47 }, alaI: { x: x - hh * .28, y: y - hh * .18 }, alaD: { x: x + hh * .28, y: y - hh * .18 } }
+        : { x, h: hh, mano: { x: x - hh * .12, y: y + hh * .02 }, pecho: { x, y }, pie: { x, y: y + hh * .48 }, alaI: { x: x - hh * .38, y: y - hh * .15 }, alaD: { x: x + hh * .38, y: y - hh * .15 } }; };
+    return { an, u: y => { const a = pos('el').y, b = pos('yo').y; return base * (.574 + .426 * Math.max(0, Math.min(1.2, (y - a) / (b - a)))); }, flat: l => l === 'yo' ? .3 : .26,
+      temblor: n => { S.shake = Math.max(S.shake, n); }, pausa: t => { S.stop = Math.max(S.stop || 0, t); }, destello: (a, c) => flash(a, c) };
+  }
+  const esquivando = s => { const o = s === 'yo' ? S.yo : S.el; return !!(o.esq && o.esq.t < o.esq.d * .9 && !(otro(o).ultV > S.t)); };
+  /* ---------- choques en el aire (Resolutor): el resultado se decide antes de dibujarlo ---------- */
+  function peso(v, o) { const e = ELEM[v.id], e2 = ELEM[o.id]; let p = (SP[v.id] || {}).q || 3; if (GANA[e] === e2) p += 2; if (e === 'fuego' && e2 === 'viento') p += 2; return p; }
+  /* azar de los choques (las pruebas pueden fijarlo con window.__nwChq = [números]) */
+  const azarChq = () => (window.__nwChq && window.__nwChq.length ? window.__nwChq.shift() : Math.random());
+  function registrarVuelo(v) {
+    for (let i = VUELOS.length - 1; i >= 0; i--) if (VUELOS[i].fin || S.t >= VUELOS[i].t0 + VUELOS[i].T) VUELOS.splice(i, 1);
+    const o = VUELOS.find(x => x.f !== v.f && S.t < x.t0 + x.T - .12);
+    VUELOS.push(v);
+    if (!o || S.fin || S.t - (S.chq == null ? -9 : S.chq) < 5 || (S.chqSeg || 0) >= 2) return;
+    if (azarChq() >= .5) return;
+    const tA = o.t0, TA = o.T, tB = v.t0, TB = v.T, tm = (1 + tA / TA + tB / TB) / (1 / TA + 1 / TB);
+    if (!(tm > S.t + .03 && tm < Math.min(tA + TA, tB + TB) - .02)) return;
+    S.chq = S.t; S.chqSeg = (S.chqSeg || 0) + 1;
+    resolverChoque(o, v, tm);
+  }
+  function cancelar(v) { v.fin = true; S.ev = S.ev.filter(e => !v.evs.includes(e)); }
+  function resolverChoque(a, b, tm) {
+    const pa = peso(a, b), pb = peso(b, a), dif = Math.abs(pa - pb), fu = pa >= pb ? a : b, de = fu === a ? b : a, r = azarChq();
+    let tipo;
+    if (dif <= 1) tipo = r < .5 ? 'kaboom' : r < .75 ? 'cruzan' : 'anulan';
+    else if (dif <= 3) tipo = r < .25 ? 'kaboom' : r < .75 ? 'parcial' : r < .9 ? 'rebote' : 'anulan';
+    else tipo = r < .1 ? 'kaboom' : r < .8 ? 'parcial' : 'rebote';
+    const ha = VFX.an(a.f.side).mano, hb = VFX.an(b.f.side).mano, fa = Math.min(.9, Math.max(.1, (tm - a.t0) / a.T)), M = { x: ha.x + (hb.x - ha.x) * fa, y: ha.y + (hb.y - ha.y) * fa };
+    const ir = v => { for (const h of v.proy || []) h.desviar({ x: M.x + rnd(-6, 6), y: M.y + rnd(-6, 6) }, tm - S.t, null); };
+    const enT = fn => en((tm - S.t) * 1000, fn);
+    if (tipo === 'cruzan') { enT(() => { VFX.choque('cruzan', M); call('¡Se cruzaron!', '#FFE9A0', 'yo', true); }); return; }
+    if (tipo === 'kaboom' || tipo === 'anulan') { cancelar(a); cancelar(b); ir(a); ir(b);
+      enT(() => { VFX.choque(tipo, M);
+        if (tipo === 'anulan') { banner('¡Se anularon!', '#FFE9A0'); for (const f of [S.yo, S.el]) f.ch = Math.min(1, f.ch + .05); return; }
+        banner('¡Kaboom!', '#FFCB3D'); vib([20, 30, 40]);
+        en(120, () => { for (const v of [a, b]) { const t = otro(v.f); dano(v.f, t, Math.max(3, Math.round(.4 * (v.dmg || 10))), 0); } }); });
+      return; }
+    cancelar(de); ir(de);
+    if (tipo === 'parcial') { fu.mult = Math.max(.3, 1 - Math.min(pa, pb) / Math.max(pa, pb)); for (const h of fu.proy || []) h.escala = .75;
+      enT(() => { VFX.choque('parcial', M); call('¡Choque!', '#FFE9A0', fu.f.side, true); dano(fu.f, de.f, 3, 0); }); return; }
+    /* rebote: el débil vuelve a quien lo lanzó, con la mitad del daño y su marca */
+    enT(() => { VFX.choque('rebote', M); call('¡Rebotó!', '#FFE9A0', de.f.side, true);
+      const look = ELEM[de.id] === 'fuego' ? 'fuegoChico' : ELEM[de.id] === 'viento' ? 'vientoChico' : ELEM[de.id] === 'nat' ? 'hoja' : 'luz';
+      VFX.proyectil({ de: M, a: () => VFX.an(de.f.side).pecho, dur: .4, look, img: look === 'hoja' ? 'hoja0' : null, curva: .15, lado: 1, alLlegar: p => { if (!esquivando(de.f.side)) VFX.impacto('chico', p.x, p.y, 1.3, '#FFE9A0'); } });
+      en(400, () => { const d = dano(otro(de.f), de.f, Math.max(3, Math.round(.5 * (de.dmg || 10))), 0); if (d) for (const k of (MARCA[de.id] || [])) marcar(de.f, k, 3); }); });
+  }
   const DUR = 90;
   function luch(side, r, b, key) {
     const sp = b.s.filter(id => SP[id]).slice(0, 4).map(id => ({ id, t: SP[id].cd === 10 ? 0 : SP[id].cd === 20 ? 4 : 10, listo: 0 }));
@@ -1328,6 +1390,7 @@ const Duelo = (() => {
     const b = YO.b[YO.sel] || YO.b[0];
     S = { t: 0, yo: luch('yo', YO.yo, b, 'yo'), el: luch('el', r, { s: r.b, u: r.u }, r.key), ev: [], fx: [], shake: 0, fin: 0, slow: 1, slowT: 0, stop: 0, motes: [], uiT: 0, chain: 0, lastHit: -9, mejor: 0, cam: { z: 1, x: 0, y: 0 }, pausa: 1 };
     for (let i = 0; i < 40; i++) S.motes.push({ x: rnd(0, W), y: rnd(0, H * .62), v: rnd(6, 18), ph: rnd(0, 6) });
+    VUELOS.length = 0; if (NV()) { VFX.limpiar(); VFX.conectar(hostDuelo()); }
     $('rvN').textContent = r.ln; $('rvL').textContent = r.p ? '· de ' + r.p : r.tipo === 'practica' ? '· práctica' : '';
     $('yoN').textContent = YO.yo.ln;
     $('dSp').innerHTML = S.yo.sp.map((s, i) => `<button type="button" class="cd" id="cd${i}" data-i="${i}" style="--rc:${RCOL[SP[s.id].q]};--p:0%" aria-label="${esc(SP[s.id].n)}"><span class="cb">COMBO</span>${ico(s.id)}<b>${esc(SP[s.id].n)}</b><i></i><span class="t"></span></button>`).join('') + '<span class="cd vac" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M7 11V8a5 5 0 0 1 10 0v3" fill="none" stroke="currentColor" stroke-width="2.2"/><rect x="5" y="11" width="14" height="10" rx="2" fill="currentColor"/></svg><b>Pronto</b></span>'.repeat(Math.max(0, 4 - S.yo.sp.length));
@@ -1359,9 +1422,9 @@ const Duelo = (() => {
   function banner(t, c) { const b = $('bBanner'); b.textContent = t; b.style.color = c || 'var(--luz)'; b.classList.remove('go'); void b.offsetWidth; b.classList.add('go'); }
   function comboTxt(t, sub) { const c = $('combo'); c.querySelector('b').textContent = t; c.querySelector('small').textContent = sub || ''; c.classList.remove('go'); void c.offsetWidth; c.classList.add('go'); }
   function flash(a, col) { const f = $('flash'); f.style.background = col || '#fff'; f.style.transition = 'none'; f.style.opacity = a * (RM ? .4 : 1); requestAnimationFrame(() => { f.style.transition = 'opacity .35s'; f.style.opacity = 0; }); }
-  function num(f, txt, c, big) { const p = pos(f.side); S.fx.push({ k: 'num', x: p.x + rnd(-24, 24) + (f.side === 'yo' ? 50 : 0), y: p.y - (f.side === 'yo' ? 80 : 60), txt, c, big, t: 0, life: 1.1 }); }
-  function ring(x, y, c, r) { S.fx.push({ k: 'ring', x, y, c, r: r || 90, t: 0, life: .5 }); }
-  function en(ms, fn) { S.ev.push({ at: S.t + ms / 1000, fn }); }
+  function num(f, txt, c, big) { const p = pos(f.side); fxp({ k: 'num', x: p.x + rnd(-24, 24) + (f.side === 'yo' ? 50 : 0), y: p.y - (f.side === 'yo' ? 80 : 60), txt, c, big, t: 0, life: 1.1 }); }
+  function ring(x, y, c, r) { fxp({ k: 'ring', x, y, c, r: r || 90, t: 0, life: .5 }); }
+  function en(ms, fn) { const c = CTX, ev = { at: S.t + ms / 1000, fn: c ? () => { const p = CTX; CTX = c; try { fn(); } finally { CTX = p; } } : fn }; S.ev.push(ev); if (c) { c.hits.push(ms / 1000); if (c.vuelo) c.vuelo.evs.push(ev); } return ev; }
   function lento(f, s) { S.slow = f; S.slowT = s; }
   /* daño con azar: crítico, ceguera, espejo, clones, escudo, sapo, combo */
   function dano(src, tgt, d, esHechizo, mult) {
@@ -1370,24 +1433,24 @@ const Duelo = (() => {
     if (src.st.blind > 0 && Math.random() < .33) { num(tgt, '¡Falló!', '#B1C4BC'); return 0; }
     if (esHechizo && tgt.mir) { tgt.mir = 0; call('¡Reflejado!', '#DDE6F0', tgt.side); flash(.25); return dano(tgt, src, d, false); }
     if (tgt.cl > 0) { tgt.cl--; num(tgt, '¡Era un clon!', '#6CCBFF'); P.burst(pos(tgt.side).x + (tgt.cl ? 60 : -60), pos(tgt.side).y, '#6CCBFF', 14, 200, .4, 10); return 0; }
-    d = d * (mult || 1);
+    d = d * (mult || 1); if (CTX && CTX.vuelo && CTX.vuelo.mult) d *= CTX.vuelo.mult;
     const crit = Math.random() < .12; if (crit) d *= 1.5; if (tgt.st.frog > 0) d *= 1.25;
     d = Math.round(d);
-    if (tgt.sh > 0) { const a = Math.min(tgt.sh, d); tgt.sh -= a; d -= a; if (!d) { num(tgt, 'Bloqueado', '#8FD4FF'); ring(pos(tgt.side).x, pos(tgt.side).y, '#8FD4FF', 80); return 0; } }
-    tgt.hp = Math.max(0, tgt.hp - d); tgt.ch = Math.min(1, tgt.ch + d * .004); src.ch = Math.min(1, src.ch + d * .002); tgt.fl = 1; if (tgt.st.sleep > 0) tgt.st.sleep = 0;
+    if (tgt.sh > 0) { if (tgt.vBur) tgt.vBur.golpe(); const a = Math.min(tgt.sh, d); tgt.sh -= a; d -= a; if (tgt.sh <= 0 && tgt.vBur) { tgt.vBur.cerrar(); tgt.vBur = null; } if (!d) { num(tgt, 'Bloqueado', '#8FD4FF'); ring(pos(tgt.side).x, pos(tgt.side).y, '#8FD4FF', 80); return 0; } }
+    if (esHechizo) S.chqSeg = 0; tgt.hp = Math.max(0, tgt.hp - d); tgt.ch = Math.min(1, tgt.ch + d * .004); src.ch = Math.min(1, src.ch + d * .002); tgt.fl = 1; if (tgt.st.sleep > 0) tgt.st.sleep = 0;
     const p = pos(tgt.side); P.burst(p.x, p.y - 10, '#FFFFFF', crit ? 20 : 9, crit ? 360 : 230, .35, 11); if (esHechizo) ring(p.x, p.y - 10, '#FFFFFF', crit ? 120 : 80);
     num(tgt, (crit ? '¡' : '−') + d + (crit ? '!' : ''), crit ? '#FFCB3D' : '#FFFFFF', crit || d >= 25);
     S.shake = Math.max(S.shake, crit ? 12 : d >= 25 ? 9 : 3); if (d >= 25 || crit) S.stop = .06;
     if (crit) { call('¡Crítico!', '#FFCB3D', tgt.side); vib(30); src.feliz = 1.4; }
     tgt.dolor = crit || d >= 25 ? 1 : .7; if (d >= 25) src.feliz = Math.max(src.feliz || 0, 1);
     tgt.an = { k: 'hit', t: 0, d: crit || d >= 25 ? .5 : .36, f: crit || d >= 25 ? 1.6 : 1 };
-    if (esHechizo || crit) S.fx.push({ k: 'impact', x: p.x, y: p.y - 10, c: crit ? '#FFCB3D' : '#FFFFFF', t: 0, life: .3, r: crit ? 90 : 60 });
+    if (esHechizo || crit) fxp({ k: 'impact', x: p.x, y: p.y - 10, c: crit ? '#FFCB3D' : '#FFFFFF', t: 0, life: .3, r: crit ? 90 : 60 });
     if (tgt.cast && !tgt.cast.ult && d >= 14) cortar(tgt, '¡Interrumpido!');
     if (tgt.hp <= 0) terminar(src);
     return d;
   }
   function curar(f, n) { f.hp = Math.min(f.max, f.hp + n); num(f, '+' + n, '#5AD594', true); const p = pos(f.side); for (let i = 0; i < 14; i++) P.add({ x: p.x + rnd(-40, 40), y: p.y + rnd(-20, 30), vx: rnd(-20, 20), vy: rnd(-90, -50), life: 1, size: 9, color: '#FF85B4', drag: .5 }); }
-  function marcar(o, k, s) { if (S.fin) return; if (o.esq && o.esq.t < o.esq.d * .9 && NEG[k] && !(otro(o).ultV > S.t)) return; o.st[k] = Math.max(o.st[k] || 0, s); }
+  function marcar(o, k, s) { if (S.fin) return; if (CTX && CTX.vuelo && CTX.vuelo.mult != null && CTX.vuelo.mult < .5) return; if (o.esq && o.esq.t < o.esq.d * .9 && NEG[k] && !(otro(o).ultV > S.t)) return; o.st[k] = Math.max(o.st[k] || 0, s); }
   /* cadena: hechizos tuyos seguidos (3,5 s entre uno y otro) suben el multiplicador */
   function cadena(f, extra) {
     if (f !== S.yo) return 1;
@@ -1397,10 +1460,20 @@ const Duelo = (() => {
   }
   /* ---------- lanzar ---------- */
   function lanzar(f, id, ult, deCast) {
+    const nv = NV() && VFXR.tiene(id), viaja = nv && !ult && VFXR.viaja(id);
+    const c = { nuevo: nv, hits: [], vuelo: viaja ? { f, id, t0: S.t, T: 0, evs: [], mult: null, dmg: DMG[id] || 10 } : null };
+    const prev = CTX; CTX = c; try { lanzar0(f, id, ult, deCast); } finally { CTX = prev; }
+    if (!nv) return;
+    const hits = [...new Set(c.hits)].filter(x => x > 0).sort((a, b) => a - b);
+    let r = null; try { r = VFXR.lanzar(id, { de: f.side, a: otro(f).side, hits, esquiva: esquivando, fija: id === 'burbuja' }); } catch (e) {}
+    if (r && r.burbuja) { if (f.vBur) f.vBur.cerrar(); f.vBur = r.burbuja; }
+    if (c.vuelo && hits.length) { c.vuelo.T = hits[0]; c.vuelo.proy = (r && r.proy) || []; S.chqSeg = S.chqSeg || 0; registrarVuelo(c.vuelo); }
+  }
+  function lanzar0(f, id, ult, deCast) {
     const o = otro(f), A = pos(f.side), B = pos(o.side), def = ult ? ULT[id] : SP[id], c = def.c;
     f.boost = .55; f.an = { k: 'cast', t: 0, d: ult ? .75 : .5 };
-    for (let i = 0; i < (ult ? 8 : 5); i++) S.fx.push({ k: 'gust', a: { x: A.x, y: A.y - 10 }, b: B, c, t: -i * .03, life: .38, o: (i - 2) * 16 });
-    S.fx.push({ k: 'rune', x: A.x, y: A.y + (f.side === 'yo' ? 90 : 60), c, r: f.side === 'yo' ? 110 : 70, t: 0, life: .7 });
+    for (let i = 0; i < (ult ? 8 : 5); i++) fxp({ k: 'gust', a: { x: A.x, y: A.y - 10 }, b: B, c, t: -i * .03, life: .38, o: (i - 2) * 16 });
+    fxp({ k: 'rune', x: A.x, y: A.y + (f.side === 'yo' ? 90 : 60), c, r: f.side === 'yo' ? 110 : 70, t: 0, life: .7 });
     if (!ult && !deCast) { if (f.side === 'el') anuncio(f.n, id, def.n, c); else call(def.n, c, 'yo', true); }
     const ataca = !['abrazo', 'burbuja', 'espejo', 'clones'].includes(id);
     if (f.side === 'yo' && !ult) { const i = f.sp.findIndex(s => s.id === id); const e = $('cd' + i); if (e) { e.classList.remove('fire'); void e.offsetWidth; e.classList.add('fire'); } }
@@ -1409,49 +1482,54 @@ const Duelo = (() => {
     if (cb) { o.st[cb[1]] = 0; f.feliz = 1.6; o.dolor = 1; if (f === S.yo) { comboTxt(cb[2], S.chain >= 2 ? 'Combo ×' + S.chain : ''); vib(40); } else call(cb[2], '#FFCB3D', o.side); flash(.18, '#FFE9A0'); }
     const k = cb ? cb[2] : '';
     const src = { x: A.x, y: A.y - (f.side === 'yo' ? 30 : 10) };
-    const chorro = (col, col2, n, ms) => { S.fx.push({ k: 'stream', a: src, b: B, c: col, c2: col2, t: 0, life: ms / 1000, n }); };
+    const chorro = (col, col2, n, ms) => { fxp({ k: 'stream', a: src, b: B, c: col, c2: col2, t: 0, life: ms / 1000, n }); };
     switch (id) {
       case 'hielo': chorro('#BFEFFF', '#FFFFFF', 3, 450); en(420, () => { dano(f, o, 18 + (k === '¡Choque térmico!' ? 14 : 0), 1, m); marcar(o, 'frozen', k === '¡Congelación total!' ? 3 : 1.5); P.burst(B.x, B.y, '#BFEFFF', 26, 280, .6, 10); }); break;
       case 'fuego': chorro('#FF8A5B', '#FFE14D', 4, 450); en(420, () => { dano(f, o, (12 + (k === '¡Vapor!' ? 10 : 0)) * (k === '¡Ancas asadas!' ? 2 : 1), 1, m); marcar(o, 'burn', 4); if (k === '¡Vapor!' || k === '¡Neblina!') { marcar(o, 'blind', 3); for (let i = 0; i < 20; i++) P.add({ x: B.x + rnd(-50, 50), y: B.y + rnd(-30, 30), vx: rnd(-20, 20), vy: rnd(-40, -10), life: 1.4, size: rnd(18, 30), color: '#DDE6F0', drag: .5, alpha: .35, grow: 1 }); } }); break;
-      case 'rayo': en(250, () => { S.fx.push({ k: 'bolt', x: B.x, y: B.y, t: 0, life: .35 }); if (k === '¡Electrocución!') { S.fx.push({ k: 'bolt', x: B.x - 30, y: B.y, t: -.08, life: .35 }); S.fx.push({ k: 'bolt', x: B.x + 30, y: B.y, t: -.16, life: .35 }); } flash(k ? .55 : .35, '#FFF6B0'); dano(f, o, k === '¡Electrocución!' ? 24 : 12 + (k === '¡Hielo partido!' ? 20 : 0), 1, m); marcar(o, 'charged', 5); if (k === '¡Hielo partido!') P.burst(B.x, B.y, '#E8FBFF', 40, 380, .7, 9); }); break;
-      case 'burbuja': f.sh = 24; P.burst(A.x, A.y, '#8FD4FF', 18, 180, .5, 10); for (let i = 0; i < 10; i++) S.fx.push({ k: 'dot', a: src, b: { x: B.x + rnd(-30, 30), y: B.y + rnd(-20, 20) }, c: '#4FB3FF', t: -i * .03, life: .45 }); en(450, () => marcar(o, 'wet', 6)); break;
-      case 'tornado': S.fx.push({ k: 'spin', side: o.side, t: 0, life: 1.6 }); en(200, () => { dano(f, o, 14 + (k === '¡Torbellino de fuego!' ? 15 : k === '¡Tormenta!' ? 18 : 0), 1, m); marcar(o, 'spin', 1.5); if (k === '¡Torbellino de fuego!') marcar(o, 'burn', 5); }); break;
-      case 'risa': for (let i = 0; i < 18; i++) S.fx.push({ k: 'dot', a: src, b: B, c: i % 2 ? '#FF85B4' : '#FFE9A0', t: -i * .02, life: .5 }); en(500, () => { if (o.mir) { o.mir = 0; call('¡Reflejado!', '#DDE6F0', o.side); marcar(f, 'laugh', 2.5); return; } marcar(o, 'laugh', k === '¡Carcajada!' ? 4 : 2.5); for (let i = 0; i < 5; i++) en(i * 350, () => num(o, ['¡ja!', '¡jaja!', 'jiji'][i % 3], '#FF85B4')); }); break;
-      case 'avispitas': for (let i = 0; i < 3; i++) { S.fx.push({ k: 'wasp', a: src, b: B, t: -i * .15, life: .7, o: i }); en(700 + i * 150, () => dano(f, o, 7, 0, m * (k ? 1.5 : 1))); } if (k) en(1100, () => marcar(o, 'laugh', 1.5)); break;
+      case 'rayo': en(250, () => { fxp({ k: 'bolt', x: B.x, y: B.y, t: 0, life: .35 }); if (k === '¡Electrocución!') { fxp({ k: 'bolt', x: B.x - 30, y: B.y, t: -.08, life: .35 }); fxp({ k: 'bolt', x: B.x + 30, y: B.y, t: -.16, life: .35 }); } flash(k ? .55 : .35, '#FFF6B0'); dano(f, o, k === '¡Electrocución!' ? 24 : 12 + (k === '¡Hielo partido!' ? 20 : 0), 1, m); marcar(o, 'charged', 5); if (k === '¡Hielo partido!') P.burst(B.x, B.y, '#E8FBFF', 40, 380, .7, 9); }); break;
+      case 'burbuja': f.sh = 24; P.burst(A.x, A.y, '#8FD4FF', 18, 180, .5, 10); for (let i = 0; i < 10; i++) fxp({ k: 'dot', a: src, b: { x: B.x + rnd(-30, 30), y: B.y + rnd(-20, 20) }, c: '#4FB3FF', t: -i * .03, life: .45 }); en(450, () => marcar(o, 'wet', 6)); break;
+      case 'tornado': fxp({ k: 'spin', side: o.side, t: 0, life: 1.6 }); en(200, () => { dano(f, o, 14 + (k === '¡Torbellino de fuego!' ? 15 : k === '¡Tormenta!' ? 18 : 0), 1, m); marcar(o, 'spin', 1.5); if (k === '¡Torbellino de fuego!') marcar(o, 'burn', 5); }); break;
+      case 'risa': for (let i = 0; i < 18; i++) fxp({ k: 'dot', a: src, b: B, c: i % 2 ? '#FF85B4' : '#FFE9A0', t: -i * .02, life: .5 }); en(500, () => { if (o.mir) { o.mir = 0; call('¡Reflejado!', '#DDE6F0', o.side); marcar(f, 'laugh', 2.5); return; } marcar(o, 'laugh', k === '¡Carcajada!' ? 4 : 2.5); for (let i = 0; i < 5; i++) en(i * 350, () => num(o, ['¡ja!', '¡jaja!', 'jiji'][i % 3], '#FF85B4')); }); break;
+      case 'avispitas': for (let i = 0; i < 3; i++) { fxp({ k: 'wasp', a: src, b: B, t: -i * .15, life: .7, o: i }); en(700 + i * 150, () => dano(f, o, 7, 0, m * (k ? 1.5 : 1))); } if (k) en(1100, () => marcar(o, 'laugh', 1.5)); break;
       case 'espejo': f.mir = 1; P.burst(A.x, A.y - 20, '#FFFFFF', 16, 200, .5, 10); ring(A.x, A.y - 20, '#DDE6F0', 120); break;
       case 'confeti': for (let i = 0; i < 46; i++) P.add({ x: B.x + rnd(-80, 80), y: B.y - 140 - rnd(0, 60), vx: rnd(-30, 30), vy: rnd(60, 160), g: 120, life: 1.3, size: rnd(4, 7), color: ['#FF85B4', '#FFCB3D', '#6FE3C1', '#4FB3FF', '#FF8A5B'][i % 5], drag: .4 }); en(300, () => { dano(f, o, 8, 1, m); marcar(o, 'blind', 3); if (k === '¡Fiesta!') marcar(o, 'laugh', (o.st.laugh || 0) + 2); }); break;
-      case 'hongo': S.fx.push({ k: 'mush', x: B.x, y: B.y, t: 0, life: 1 }); en(420, () => dano(f, o, 15, 1, m * (k === '¡Despertador!' ? 2.5 : k === '¡Aplastado!' ? 2 : 1))); break;
-      case 'siesta': for (let i = 0; i < 6; i++) S.fx.push({ k: 'note', a: src, b: B, t: -i * .1, life: .8 }); en(800, () => { if (o.mir) { o.mir = 0; call('¡Reflejado!', '#DDE6F0', o.side); marcar(f, 'sleep', 4); return; } marcar(o, 'sleep', k ? 5 : 4); }); break;
+      case 'hongo': fxp({ k: 'mush', x: B.x, y: B.y, t: 0, life: 1 }); en(420, () => dano(f, o, 15, 1, m * (k === '¡Despertador!' ? 2.5 : k === '¡Aplastado!' ? 2 : 1))); break;
+      case 'siesta': for (let i = 0; i < 6; i++) fxp({ k: 'note', a: src, b: B, t: -i * .1, life: .8 }); en(800, () => { if (o.mir) { o.mir = 0; call('¡Reflejado!', '#DDE6F0', o.side); marcar(f, 'sleep', 4); return; } marcar(o, 'sleep', k ? 5 : 4); }); break;
       case 'abrazo': curar(f, 18); break;
-      case 'sapo': S.fx.push({ k: 'puff', x: B.x, y: B.y, t: 0, life: .5 }); en(150, () => { if (o.mir) { o.mir = 0; call('¡Reflejado!', '#DDE6F0', o.side); marcar(f, 'frog', 3); return; } marcar(o, 'frog', k ? 4.5 : 3); P.burst(B.x, B.y, '#5AD594', 26, 230, .5, 12); }); break;
+      case 'sapo': fxp({ k: 'puff', x: B.x, y: B.y, t: 0, life: .5 }); en(150, () => { if (o.mir) { o.mir = 0; call('¡Reflejado!', '#DDE6F0', o.side); marcar(f, 'frog', 3); return; } marcar(o, 'frog', k ? 4.5 : 3); P.burst(B.x, B.y, '#5AD594', 26, 230, .5, 12); }); break;
       case 'clones': f.cl = 2; P.burst(A.x, A.y, '#6CCBFF', 22, 230, .5, 10); break;
-      case 'iman': S.fx.push({ k: 'drain', a: B, b: src, t: 0, life: .6 }); en(500, () => { dano(f, o, 10, 1, m); const r = Math.min(o.ch, k ? .6 : .3); o.ch -= r; f.ch = Math.min(1, f.ch + r); num(o, '−carga', '#FFE14D'); }); break;
-      case 'estrellas': for (let i = 0; i < 5; i++) { S.fx.push({ k: 'star', x: B.x + rnd(-50, 50), y: B.y, t: -i * .14, life: .45 }); en(450 + i * 140, () => dano(f, o, 5, 0, m * (k ? 1.5 : 1))); } break;
+      case 'iman': fxp({ k: 'drain', a: B, b: src, t: 0, life: .6 }); en(500, () => { dano(f, o, 10, 1, m); const r = Math.min(o.ch, k ? .6 : .3); o.ch -= r; f.ch = Math.min(1, f.ch + r); num(o, '−carga', '#FFE14D'); }); break;
+      case 'estrellas': for (let i = 0; i < 5; i++) { fxp({ k: 'star', x: B.x + rnd(-50, 50), y: B.y, t: -i * .14, life: .45 }); en(450 + i * 140, () => dano(f, o, 5, 0, m * (k ? 1.5 : 1))); } break;
       /* definitivos: escena propia */
-      case 'cometa': S.fx.push({ k: 'comet', x: B.x, y: B.y, t: 0, life: .9 }); en(900, () => { flash(.85, '#FFE9A0'); S.shake = 24; P.burst(B.x, B.y, '#FFCB3D', 70, 480, .9, 16); P.burst(B.x, B.y, '#FFFFFF', 30, 300, .5, 10); ring(B.x, B.y, '#FFCB3D', 220); dano(f, o, 50, 1, m); }); break;
-      case 'fenix': S.fx.push({ k: 'phoenix', x: A.x, y: A.y, t: 0, life: 1.6 }); en(500, () => { curar(f, 50); ring(A.x, A.y, '#FFB13D', 200); }); en(1000, () => { marcar(o, 'burn', 5); dano(f, o, 10, 0, m); flash(.4, '#FFB13D'); }); break;
-      case 'luna': S.fx.push({ k: 'moon', x: B.x, y: B.y, t: 0, life: 1.9 }); en(1000, () => { flash(.5, '#DDE6FF'); dano(f, o, 26, 1, m); marcar(o, 'sleep', 4); ring(B.x, B.y, '#DDE6FF', 200); }); break;
+      case 'cometa': fxp({ k: 'comet', x: B.x, y: B.y, t: 0, life: .9 }); en(900, () => { flash(.85, '#FFE9A0'); S.shake = 24; P.burst(B.x, B.y, '#FFCB3D', 70, 480, .9, 16); P.burst(B.x, B.y, '#FFFFFF', 30, 300, .5, 10); ring(B.x, B.y, '#FFCB3D', 220); dano(f, o, 50, 1, m); }); break;
+      case 'fenix': fxp({ k: 'phoenix', x: A.x, y: A.y, t: 0, life: 1.6 }); en(500, () => { curar(f, 50); ring(A.x, A.y, '#FFB13D', 200); }); en(1000, () => { marcar(o, 'burn', 5); dano(f, o, 10, 0, m); flash(.4, '#FFB13D'); }); break;
+      case 'luna': fxp({ k: 'moon', x: B.x, y: B.y, t: 0, life: 1.9 }); en(1000, () => { flash(.5, '#DDE6FF'); dano(f, o, 26, 1, m); marcar(o, 'sleep', 4); ring(B.x, B.y, '#DDE6FF', 200); }); break;
       default: { const fx = def.fx; if (fx) gen(f, o, fx, c, A, B, src, k, m, ult); break; }
-      case 'dragon': S.fx.push({ k: 'dragon', a: src, b: B, t: 0, life: 1.3 }); en(850, () => { S.shake = 20; dano(f, o, 40, 1, m); marcar(o, 'burn', 4); P.burst(B.x, B.y, '#FF6B6B', 50, 420, .8, 14); }); break;
+      case 'dragon': fxp({ k: 'dragon', a: src, b: B, t: 0, life: 1.3 }); en(850, () => { S.shake = 20; dano(f, o, 40, 1, m); marcar(o, 'burn', 4); P.burst(B.x, B.y, '#FF6B6B', 50, 420, .8, 14); }); break;
     }
   }
   /* ataque básico: un aletazo que tira una ráfaga del elemento de sus alas */
   function aletazo(f) {
+    const nv = NV() && (f.el === 'viento' || f.el === 'fuego'), prev = CTX; CTX = { nuevo: nv, hits: [], vuelo: null };
+    try { aletazo0(f); } finally { CTX = prev; }
+    if (nv) { try { VFXR.aletazo(f.el, f.side, otro(f).side, .3, esquivando); } catch (e) {} }
+  }
+  function aletazo0(f) {
     const o = otro(f), A = pos(f.side), B = pos(o.side), c = ELC[f.el] || '#6FE3C1';
     f.boost = Math.max(f.boost, .35);
-    for (let i = 0; i < 4; i++) S.fx.push({ k: 'gust', a: { x: A.x, y: A.y - 10 }, b: B, c, t: -i * .045, life: .34, o: (i - 1.5) * 14 });
-    if (f.el === 'rayo') for (let i = 0; i < 3; i++) S.fx.push({ k: 'dot', a: { x: A.x, y: A.y - 10 }, b: B, c: '#FFF6B0', t: -i * .05, life: .3 });
-    en(300, () => { const d = dano(f, o, f === S.yo ? 4 : 5, 0); if (!d) return; if (f.el === 'rayo') S.fx.push({ k: 'bolt', x: B.x, y: B.y, t: 0, life: .22 }); P.burst(B.x, B.y, c, f.el === 'fuego' ? 14 : 10, 200, .4, 8); if (f.el === 'fuego') P.burst(B.x, B.y, '#FFE14D', 6, 140, .3, 7); });
+    for (let i = 0; i < 4; i++) fxp({ k: 'gust', a: { x: A.x, y: A.y - 10 }, b: B, c, t: -i * .045, life: .34, o: (i - 1.5) * 14 });
+    if (f.el === 'rayo') for (let i = 0; i < 3; i++) fxp({ k: 'dot', a: { x: A.x, y: A.y - 10 }, b: B, c: '#FFF6B0', t: -i * .05, life: .3 });
+    en(300, () => { const d = dano(f, o, f === S.yo ? 4 : 5, 0); if (!d) return; if (f.el === 'rayo') fxp({ k: 'bolt', x: B.x, y: B.y, t: 0, life: .22 }); P.burst(B.x, B.y, c, f.el === 'fuego' ? 14 : 10, 200, .4, 8); if (f.el === 'fuego') P.burst(B.x, B.y, '#FFE14D', 6, 140, .3, 7); });
   }
   function gen(f, o, fx, c, A, B, src, k, m, ult) {
     const mul = (k ? 1.6 : 1) * (ult ? 1 : 1), D = n => Math.round(n * mul), marca = () => { if (fx.m) marcar(o, fx.m, fx.ms || 3); if (fx.m2) marcar(o, fx.m2, fx.ms || 3); };
     if (ult) { flash(.5, c); S.shake = 12; }
     switch (fx.k) {
-      case 'rayo': for (let i = 0; i < (fx.n || 1); i++) en(200 + i * 230, () => { S.fx.push({ k: 'bolt', x: B.x + rnd(-24, 24), y: B.y, t: 0, life: .35 }); P.burst(B.x, B.y, c, 16, 260, .4, 9); dano(f, o, D(fx.d), 1, m); if (i === 0) marca(); }); break;
-      case 'chorro': S.fx.push({ k: 'stream', a: src, b: B, c, c2: '#FFFFFF', t: 0, life: ult ? .9 : .45, n: ult ? 7 : 4 }); en(ult ? 820 : 420, () => { dano(f, o, D(fx.d), 1, m); marca(); P.burst(B.x, B.y, c, ult ? 50 : 22, ult ? 380 : 260, .6, 10); if (ult) S.shake = 16; }); break;
-      case 'proy': for (let i = 0; i < (fx.n || 6); i++) S.fx.push({ k: 'dot', a: src, b: { x: B.x + rnd(-26, 26), y: B.y + rnd(-18, 18) }, c, t: -i * .035, life: .45 }); en(480, () => { dano(f, o, D(fx.d), 1, m); marca(); P.burst(B.x, B.y, c, 20, 240, .5, 10); }); break;
-      case 'lluvia': for (let i = 0; i < (fx.n || 4); i++) { S.fx.push({ k: 'star', x: B.x + rnd(-50, 50), y: B.y, t: -i * .14, life: .45 }); en(450 + i * 140, () => { P.burst(B.x + rnd(-30, 30), B.y, c, 10, 200, .4, 8); dano(f, o, D(fx.d), 0, m); if (i === 0) marca(); }); } break;
-      case 'marca': S.fx.push({ k: 'puff', x: B.x, y: B.y, t: 0, life: .5 }); for (let i = 0; i < 8; i++) S.fx.push({ k: 'dot', a: src, b: B, c, t: -i * .04, life: .4 }); en(300, marca); break;
+      case 'rayo': for (let i = 0; i < (fx.n || 1); i++) en(200 + i * 230, () => { fxp({ k: 'bolt', x: B.x + rnd(-24, 24), y: B.y, t: 0, life: .35 }); P.burst(B.x, B.y, c, 16, 260, .4, 9); dano(f, o, D(fx.d), 1, m); if (i === 0) marca(); }); break;
+      case 'chorro': fxp({ k: 'stream', a: src, b: B, c, c2: '#FFFFFF', t: 0, life: ult ? .9 : .45, n: ult ? 7 : 4 }); en(ult ? 820 : 420, () => { dano(f, o, D(fx.d), 1, m); marca(); P.burst(B.x, B.y, c, ult ? 50 : 22, ult ? 380 : 260, .6, 10); if (ult) S.shake = 16; }); break;
+      case 'proy': for (let i = 0; i < (fx.n || 6); i++) fxp({ k: 'dot', a: src, b: { x: B.x + rnd(-26, 26), y: B.y + rnd(-18, 18) }, c, t: -i * .035, life: .45 }); en(480, () => { dano(f, o, D(fx.d), 1, m); marca(); P.burst(B.x, B.y, c, 20, 240, .5, 10); }); break;
+      case 'lluvia': for (let i = 0; i < (fx.n || 4); i++) { fxp({ k: 'star', x: B.x + rnd(-50, 50), y: B.y, t: -i * .14, life: .45 }); en(450 + i * 140, () => { P.burst(B.x + rnd(-30, 30), B.y, c, 10, 200, .4, 8); dano(f, o, D(fx.d), 0, m); if (i === 0) marca(); }); } break;
+      case 'marca': fxp({ k: 'puff', x: B.x, y: B.y, t: 0, life: .5 }); for (let i = 0; i < 8; i++) fxp({ k: 'dot', a: src, b: B, c, t: -i * .04, life: .4 }); en(300, marca); break;
     }
     if (fx.heal) en(fx.k === 'yo' ? 0 : 300, () => curar(f, fx.heal));
     if (fx.sh) { f.sh = (f.sh || 0) + fx.sh; P.burst(A.x, A.y, c, 18, 180, .5, 10); ring(A.x, A.y - 20, c, 120); }
@@ -1471,7 +1549,7 @@ const Duelo = (() => {
   const tCast = id => { const cd = (SP[id] || {}).cd || 10; return cd >= 40 ? 1.3 : cd >= 20 ? .95 : .65; };
   function preparar(f, id) {
     const def = SP[id], o = otro(f); f.cast = { id, t: 0, d: tCast(id) }; f.boost = Math.max(f.boost, .3);
-    S.fx.push({ k: 'rune', x: pos(f.side).x, y: pos(f.side).y + (f.side === 'yo' ? 90 : 60), c: def.c, r: f.side === 'yo' ? 110 : 70, t: 0, life: f.cast.d + .2 });
+    if (!(NV() && VFXR.carga(id, f.side, f.cast.d))) fxp({ k: 'rune', x: pos(f.side).x, y: pos(f.side).y + (f.side === 'yo' ? 90 : 60), c: def.c, r: f.side === 'yo' ? 110 : 70, t: 0, life: f.cast.d + .2 });
     if (f === S.el) {
       anuncio(f.n, id, def.n, def.c, 'prepara'); S.aviso = f.cast.d + .35;
       if (AUTO) { /* en automático, tu luciérnaga también se defiende sola */
@@ -1595,7 +1673,7 @@ const Duelo = (() => {
   function estadoYo(r) { if (r && r.trTotal != null && YO.yo) { YO.yo.tr = r.trTotal; YO.yo.liga = r.liga; } if (r && r.mis) YO.mis = r.mis; }
   /* ---------- simulación ---------- */
   function step(dt) {
-    if (S.pausa) return; S.t += dt;
+    if (S.pausa) return; S.t += dt; if (NV()) VFX.paso(dt);
     S.ev.sort((a, b) => a.at - b.at); while (S.ev.length && S.ev[0].at <= S.t) S.ev.shift().fn();
     for (const f of [S.yo, S.el]) {
       for (const k in f.st) { if (f.st[k] > 0) { f.st[k] -= dt; if (k === 'burn' && !S.fin) { f.bt = (f.bt || 0) + dt; if (f.bt >= 1) { f.bt = 0; f.hp = Math.max(0, f.hp - 3); num(f, '−3', '#FF8A5B'); if (f.hp <= 0) terminar(otro(f)); } } } }
@@ -1687,7 +1765,7 @@ const Duelo = (() => {
     if (f.st.wet > 0 && Math.random() < .3) P.add({ x: x + rnd(-40, 40), y: y + rnd(-30, 10), vx: 0, vy: rnd(60, 110), life: .5, size: rnd(3, 5), color: '#4FB3FF', drag: 0 });
     if (f.st.charged > 0 && Math.random() < .25) { g.strokeStyle = '#FFF6B0'; g.lineWidth = 2; g.beginPath(); let a = rnd(0, 6.283), r = 50 * s * 2.4; g.moveTo(x + Math.cos(a) * r, y + Math.sin(a) * r); for (let i = 0; i < 3; i++) { a += rnd(.3, .7); r = rnd(30, 60) * s * 2.4; g.lineTo(x + Math.cos(a) * r, y + Math.sin(a) * r); } g.stroke(); }
     if (f.st.burn > 0 && Math.random() < .5) P.add({ x: x + rnd(-30, 30), y: y + rnd(-10, 30), vx: rnd(-10, 10), vy: rnd(-90, -50), life: .6, size: rnd(6, 10), color: Math.random() < .5 ? '#FF8A5B' : '#FFE14D', drag: 1 });
-    if (f.sh > 0) { g.globalAlpha = .4 + .15 * Math.sin(t * 5); g.strokeStyle = '#BFE6FF'; g.lineWidth = 2.4; const R = back ? 110 : 70; g.beginPath(); for (let i = 0; i < 7; i++) { const a = i * Math.PI / 3 + t * .6; g[i ? 'lineTo' : 'moveTo'](x + Math.cos(a) * R, y - 16 + Math.sin(a) * R); } g.stroke(); g.globalAlpha = .25; g.drawImage(glow('#4FB3FF', 64), x - R, y - R - 16, R * 2, R * 2); g.globalAlpha = 1; }
+    if (f.sh > 0 && !f.vBur) { g.globalAlpha = .4 + .15 * Math.sin(t * 5); g.strokeStyle = '#BFE6FF'; g.lineWidth = 2.4; const R = back ? 110 : 70; g.beginPath(); for (let i = 0; i < 7; i++) { const a = i * Math.PI / 3 + t * .6; g[i ? 'lineTo' : 'moveTo'](x + Math.cos(a) * R, y - 16 + Math.sin(a) * R); } g.stroke(); g.globalAlpha = .25; g.drawImage(glow('#4FB3FF', 64), x - R, y - R - 16, R * 2, R * 2); g.globalAlpha = 1; }
     if (f.mir) { g.globalAlpha = .5 + .3 * Math.sin(t * 6); g.strokeStyle = '#FFFFFF'; g.lineWidth = 2; const R = back ? 60 : 40, cx = x + (back ? 70 : -50), cy = y - 30; g.beginPath(); g.moveTo(cx, cy - R); g.lineTo(cx + R * .6, cy); g.lineTo(cx, cy + R); g.lineTo(cx - R * .6, cy); g.closePath(); g.stroke(); g.globalAlpha = 1; }
     g.globalCompositeOperation = 'source-over';
     if (f.st.blind > 0) { g.fillStyle = 'rgba(255,255,255,.55)'; for (let i = 0; i < 3; i++) { const a = t * 3 + i * 2.1; g.beginPath(); g.arc(x + Math.cos(a) * 36, y - 60 * s * 2.4 + Math.sin(a) * 8, 4, 0, 6.283); g.fill(); } }
@@ -1735,6 +1813,7 @@ const Duelo = (() => {
     const PE = pos('el'), PY = pos('yo'); plat(PE.x, PE.y + 64, 92, 20, S.el.aura); plat(PY.x, PY.y + 96, 132, 26, S.yo.aura);
     /* las runas del lanzamiento van debajo de las luciérnagas */
     for (const f of S.fx) if (f.k === 'rune' && f.t >= 0 && f.t < f.life) { const k = f.t / f.life, a = Math.sin(k * Math.PI); g.save(); g.translate(f.x, f.y); g.scale(1, .32); g.rotate(T * 2); g.globalCompositeOperation = 'lighter'; g.globalAlpha = a * .9; g.strokeStyle = f.c; g.lineWidth = 4; g.setLineDash([14, 10]); g.beginPath(); g.arc(0, 0, f.r * (.7 + k * .4), 0, 6.283); g.stroke(); g.setLineDash([]); g.lineWidth = 2; g.beginPath(); g.arc(0, 0, f.r * (.45 + k * .3), 0, 6.283); g.stroke(); g.globalAlpha = a * .6; g.drawImage(glow(f.c, 64), -f.r, -f.r, f.r * 2, f.r * 2); g.restore(); }
+    if (NV()) VFX.dibujar(g, 'piso');
     luchador(S.el, T, dt); luchador(S.yo, T, dt); castBar(S.el); castBar(S.yo);
     for (const f of S.fx) {
       f.t += dt; const k = clamp(f.t / f.life, 0, 1); if (f.t < 0 || f.k === 'rune') continue;
@@ -1761,6 +1840,7 @@ const Duelo = (() => {
     }
     S.fx = S.fx.filter(f => f.t < f.life);
     P.step(dt, 0); P.draw(g);
+    if (NV()) VFX.dibujar(g, 'frente');
     g.restore();
     /* líneas de velocidad mientras dura el Definitivo */
     if (S.ulT > 0 && !RM) { S.ulT -= dt; const a0 = Math.min(1, S.ulT); g.save(); g.globalCompositeOperation = 'lighter'; g.strokeStyle = S.ulC || '#FFF'; for (let i = 0; i < 26; i++) { const a = rnd(0, 6.283), r1 = rnd(.42, .55) * Math.max(W, H), r2 = r1 + rnd(60, 160); g.globalAlpha = a0 * rnd(.15, .5); g.lineWidth = rnd(1, 3); g.beginPath(); g.moveTo(W / 2 + Math.cos(a) * r1, H * .4 + Math.sin(a) * r1); g.lineTo(W / 2 + Math.cos(a) * r2, H * .4 + Math.sin(a) * r2); g.stroke(); } g.restore(); }
@@ -1795,7 +1875,7 @@ const Duelo = (() => {
   function salir() { on = false; cancelAnimationFrame(raf); $('ovSur').classList.remove('on'); mostrar('menu'); }
   function activo() { return on; }
   function atras() { if (!on) return; if (S && !S.fin && !$('ovWin').classList.contains('on')) { S.pausa = 2; $('ovSur').classList.add('on'); } else { $('ovWin').classList.remove('on'); api('listo').catch(() => {}); salir(); } }
-  return { abrir, salir, activo, atras, _S: () => S };
+  return { abrir, salir, activo, atras, _S: () => S, _lanzar: (l, id, ult) => lanzar(l === 'yo' ? S.yo : S.el, id, ult), _prep: (l, id) => preparar(l === 'yo' ? S.yo : S.el, id), _aletazo: l => aletazo(l === 'yo' ? S.yo : S.el) };
 })();
 
 /* =====================================================================
@@ -2142,7 +2222,10 @@ $('salirApp').addEventListener('click', () => { try { parent.postMessage('nw-are
 <script src="arte/piezas.js?v=g25"></script>
 <script src="arte/clips.js?v=g25"></script>
 <script src="arte/rig.js?v=g25"></script>
+<script src="vfx/motor.js?v=g31"></script>
+<script src="vfx/recetas.js?v=g31"></script>
 <script src="efectos.js?v=g29"></script>
+<script src="vfx/copa.js?v=g31"></script>
 <script src="torneo.js?v=g29"></script>
 <script src="tienda.js?v=g26"></script>
 </body>
