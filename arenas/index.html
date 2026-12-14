@@ -531,7 +531,7 @@ const FF2N = (() => { try { return !!(parent && parent.NW_FF2); } catch (e) { re
 const PELEA = (() => {
   if (!FF2N) return null;
   const S = {"c_hcarga":[220,278],"c_hlanza":[308,275],"c_hinvoca":[212,340],"c_hsuelo":[224,245],"c_hdefensa":[224,303],"c_hcura":[186,314],"c_quieta0":[180,330],"c_quieta1":[176,333],"c_paso0":[180,309],"c_paso1":[172,298],"c_prepara":[155,287],"c_golpe":[196,268],"c_duele":[173,278],"c_hechizo":[289,341],"c_esquiva":[284,284],"c_festeja":[235,336],"c_cae":[284,163],"f_quieta":[191,250],"f_golpe":[197,249],"f_hechizo":[191,245],"f_festeja":[187,246],"f_duele":[171,228],"f_esquiva":[238,226],"f_zap":[36,43],"e_quieta":[262,470],"e_quieta2":[276,456],"e_hechizo":[253,442],"e_duele":[240,391],"e_festeja":[268,437],"tort_quieta0":[169,149],"tort_quieta1":[168,150],"tort_paso0":[166,143],"tort_paso1":[174,147],"tort_prepara":[158,178],"tort_ataca":[183,157],"tort_duele":[172,159],"rana_quieta0":[147,161],"rana_quieta1":[150,172],"rana_paso0":[158,164],"rana_paso1":[152,166],"rana_prepara":[165,178],"rana_ataca":[182,174],"rana_duele":[161,159],"a_garrote":[147,153],"a_cuchillo":[124,150],"a_lanza":[149,155],"a_maza":[156,154],"a_cerbatana":[149,117],"a_dardo":[92,66],"a_bumeran":[142,115],"a_escudo":[143,145],"a_bellota":[127,140],"a_hacha":[141,155]}
-, IM = {}, V = '?v=b6';
+, IM = {}, V = '?v=b7';
   /* cuadros dibujados mirando a la IZQUIERDA: se espejan para que miren a la rival (antes saltaba «para atrás» al lanzar) */
   const INV = { c_hechizo: 1, c_esquiva: 1, c_festeja: 1 };
   const im = k => { if (!S[k]) return null; let i = IM[k]; if (!i) { i = IM[k] = new Image(); i.decoding = 'async'; i.src = '../img/pelea/' + k + '.webp' + V; } return i.complete && i.naturalWidth ? i : null; };
@@ -544,7 +544,9 @@ const PELEA = (() => {
   const ARMA = { ramita: 'garrote', aguijon: 'cuchillo', espina: 'lanza', pinza: 'maza', gota: 'cerbatana', pluma: 'bumeran', petalo: 'escudo', bellota: 'bellota', piedra: 'hacha' };
   /* g36 · compañeros nuevos (dibujos de ChatGPT, quieta = 160) */
   Object.assign(S, {"abeja_paso0":[140,152],"oruga_paso1":[152,160],"arana_prepara":[209,228],"lagarto_quieta1":[184,182],"abeja_festeja":[142,160],"oruga_paso0":[164,159],"abeja_quieta0":[142,160],"raton_ataca":[236,156],"escorpion_prepara":[137,176],"lagarto_prepara":[202,166],"abeja_ataca":[233,162],"arana_quieta1":[192,169],"arana_duele":[159,158],"abeja_duele":[146,159],"arana_quieta0":[196,160],"arana_ataca":[253,158],"oruga_prepara":[144,181],"raton_paso0":[132,160],"arana_defiende":[202,166],"escorpion_ataca":[149,174],"arana_paso1":[192,169],"lagarto_quieta0":[197,160],"lagarto_paso1":[172,172],"escorpion_duele":[140,163],"lagarto_festeja":[207,190],"raton_festeja":[118,168],"lagarto_esquiva":[181,161],"oruga_quieta0":[152,160],"abeja_prepara":[177,161],"raton_prepara":[149,152],"escorpion_paso1":[151,160],"raton_defiende":[137,141],"lagarto_paso0":[202,166],"oruga_duele":[121,156],"raton_quieta0":[132,160],"raton_paso1":[145,149],"escorpion_quieta1":[134,167],"raton_quieta1":[145,149],"lagarto_duele":[195,168],"escorpion_quieta0":[151,160],"abeja_quieta1":[140,152],"abeja_paso1":[143,152],"escorpion_paso0":[124,166],"oruga_ataca":[191,168],"oruga_quieta1":[142,176],"raton_duele":[137,141],"arana_paso0":[222,156],"lagarto_ataca":[172,172],"escorpion_festeja":[129,162]});
-  const PET = { escarabajo: 'tort', grillo: 'rana', abeja: 'abeja', raton: 'raton', arana: 'arana', lagarto: 'lagarto', escorpion: 'escorpion', oruga: 'oruga' };
+  /* g38 · Mari, Hormigas, Avispón, Libélula, Mantis y Escarabajo dorado (dibujos de Pablo; quieta = 160, míticos más grandes) */
+  Object.assign(S, {"mari_quieta0":[133,160],"mari_quieta1":[136,148],"mari_paso0":[160,169],"mari_paso1":[172,153],"mari_prepara":[165,132],"mari_ataca":[196,158],"mari_duele":[160,142],"mari_defiende":[114,138],"mari_escudo":[200,141],"mari_cura":[143,141],"mari_festeja":[168,171],"hormiga_quieta0":[88,105],"hormiga_quieta1":[114,95],"hormiga_paso0":[117,105],"hormiga_paso1":[114,95],"hormiga_prepara":[146,106],"hormiga_ataca":[143,116],"hormiga_lanza":[96,97],"hormiga_duele":[134,116],"hormiga_festeja":[143,116],"avispon_quieta0":[153,171],"avispon_quieta1":[166,172],"avispon_paso0":[156,154],"avispon_paso1":[136,156],"avispon_prepara":[156,154],"avispon_ataca":[167,160],"avispon_especial":[163,169],"avispon_esquiva":[152,172],"avispon_duele":[136,156],"avispon_festeja":[166,172],"libelula_quieta0":[177,151],"libelula_quieta1":[165,142],"libelula_paso0":[165,142],"libelula_paso1":[177,151],"libelula_prepara":[220,159],"libelula_ataca":[206,152],"libelula_lanza":[206,152],"libelula_defiende":[184,165],"libelula_duele":[125,171],"libelula_festeja":[165,142],"mantis_quieta0":[153,202],"mantis_quieta1":[148,204],"mantis_paso0":[178,200],"mantis_paso1":[179,197],"mantis_prepara":[195,178],"mantis_ataca":[193,167],"mantis_especial":[238,188],"mantis_lanza":[163,167],"mantis_cura":[174,172],"mantis_despertar":[204,174],"mantis_defiende":[184,182],"mantis_esquiva":[181,158],"mantis_duele":[176,143],"mantis_cae":[193,158],"mantis_festeja":[167,203],"dorado_quieta0":[192,193],"dorado_quieta1":[181,181],"dorado_paso0":[207,154],"dorado_paso1":[230,139],"dorado_prepara":[167,214],"dorado_ataca":[227,160],"dorado_lanza":[311,163],"dorado_escudo":[216,166],"dorado_defiende":[206,189],"dorado_especial":[257,173],"dorado_cura":[192,228],"dorado_esquiva":[173,192],"dorado_duele":[135,169],"dorado_cae":[202,121],"dorado_festeja":[195,185]});
+  const PET = { escarabajo: 'tort', grillo: 'rana', abeja: 'abeja', raton: 'raton', arana: 'arana', lagarto: 'lagarto', escorpion: 'escorpion', oruga: 'oruga', mariquita: 'mari', hormigas: 'hormiga', avispon: 'avispon', libelula: 'libelula', mantis: 'mantis', dorado: 'dorado' };
   /* dónde se agarra cada arma (0..1 de su dibujo): un poco más arriba del final del mango, así el puño lo tapa */
   const GRIP = { garrote: [.26, .74], lanza: [.24, .76], maza: [.24, .76], hacha: [.27, .8], cuchillo: [.22, .8], cerbatana: [.22, .75], bumeran: [.16, .8], escudo: [.5, .5], bellota: [.5, .62] }, ARMA_ESC = .72, PUNO = .07;
   /* silueta blanca de cada cuadro (para el destello al recibir un golpe), una vez */
@@ -571,7 +573,8 @@ const PELEA = (() => {
     g.restore(); return true;
   }
   function icono(id) { const a = ARMA[id]; return a ? '../img/pelea/a_' + a + '.webp' + V : ''; }
-  return { S, im, pies, centro, arma, icono, ARMA, PET, listo: () => !!im('c_quieta0') && !!im('f_quieta') && !!im('e_quieta'), listo2: () => !!im('e2_quieta0') && !!im('f2_quieta0') };
+  function iconoPet(id) { const a = PET[id]; return a ? '../img/pelea/' + a + '_quieta0.webp' + V : ''; }   /* g38 */
+  return { S, im, pies, centro, arma, icono, iconoPet, ARMA, PET, listo: () => !!im('c_quieta0') && !!im('f_quieta') && !!im('e_quieta'), listo2: () => !!im('e2_quieta0') && !!im('f2_quieta0') };
 })();
 function arte(av, giro) {
   av = String(av || ''); const ak = av + (giro ? '#34' : '');
@@ -1446,9 +1449,11 @@ const Duelo = (() => {
     /* g33: a veces esquiva sola (más si está en su último aliento); los definitivos no se esquivan así */
     if (src !== tgt && !(src.ultV > S.t) && Math.random() < (esHechizo ? DBAL.evadeH : DBAL.evade) + (tgt.aliento ? DBAL.alientoEv : 0)) { estBal('evade'); num(tgt, '¡Evade!', '#6CCBFF'); tgt.dx += (tgt.side === 'yo' ? -1 : 1) * 26; tgt.feliz = Math.max(tgt.feliz || 0, .8); return 0; }
     if (src.st.blind > 0 && Math.random() < .33) { num(tgt, '¡Falló!', '#B1C4BC'); return 0; }
-    if (esHechizo && tgt.mir) { tgt.mir = 0; call('¡Reflejado!', '#DDE6F0', tgt.side); flash(.25); return dano(tgt, src, d, false); }
-    if (tgt.cl > 0) { tgt.cl--; num(tgt, '¡Era un clon!', '#6CCBFF'); P.burst(pos(tgt.side).x + (tgt.cl ? 60 : -60), pos(tgt.side).y, '#6CCBFF', 14, 200, .4, 10); return 0; }
-    d = d * (mult || 1); if (CTX && CTX.vuelo && CTX.vuelo.mult) d *= CTX.vuelo.mult;
+    /* g37 · el Definitivo siempre se siente: el Espejo no lo devuelve (frena el 30 %) y un clon frena la mitad (decisión de Pablo, 14/12) */
+    const esUlt = src !== tgt && src.ultV > S.t; let freno = 1;
+    if (esHechizo && tgt.mir) { tgt.mir = 0; if (esUlt) { freno *= .7; call('¡El espejo frena un poco!', '#DDE6F0', tgt.side); flash(.15); } else { call('¡Reflejado!', '#DDE6F0', tgt.side); flash(.25); return dano(tgt, src, d, false); } }
+    if (tgt.cl > 0) { tgt.cl--; P.burst(pos(tgt.side).x + (tgt.cl ? 60 : -60), pos(tgt.side).y, '#6CCBFF', 14, 200, .4, 10); if (esUlt) { freno *= .5; num(tgt, '¡El clon frena la mitad!', '#6CCBFF'); } else { num(tgt, '¡Era un clon!', '#6CCBFF'); return 0; } }
+    d = d * (mult || 1) * freno; if (CTX && CTX.vuelo && CTX.vuelo.mult) d *= CTX.vuelo.mult;
     if (esHechizo) d *= DBAL.hMult;
     if (src !== tgt) d *= Math.max(.75, Math.min(1.35, 1 + (tgt.hp / tgt.max - src.hp / src.max) * DBAL.empuje));
     if (src.aliento) d *= DBAL.alientoX;
@@ -2264,11 +2269,11 @@ $('salirApp').addEventListener('click', () => { try { parent.postMessage('nw-are
 <script src="arte/piezas.js?v=g25"></script>
 <script src="arte/clips.js?v=g25"></script>
 <script src="arte/rig.js?v=g25"></script>
-<script src="vfx/motor.js?v=g36"></script>
-<script src="vfx/recetas.js?v=g36"></script>
+<script src="vfx/motor.js?v=g39"></script>
+<script src="vfx/recetas.js?v=g37"></script>
 <script src="efectos.js?v=g29"></script>
-<script src="vfx/copa.js?v=g36"></script>
-<script src="torneo.js?v=g36"></script>
+<script src="vfx/copa.js?v=g39"></script>
+<script src="torneo.js?v=g39"></script>
 <script src="tienda.js?v=g26"></script>
 </body>
 </html>
