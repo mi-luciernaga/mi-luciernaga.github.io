@@ -1,6 +1,6 @@
 'use strict';
 /* =====================================================================
-   Arenas · recetas de efectos (VFXR) · 13/12/2026 · versión g30
+   Arenas · recetas de efectos (VFXR) · 13/12/2026 · versión g32 (los 50 hechizos)
    Qué dibuja cada hechizo con el motor VFX. No decide nada del combate:
    recibe los tiempos en que el juego ya aplica el daño (hits, en segundos
    desde que se suelta) y llega justo ahí. Un hechizo sin receta sigue con
@@ -10,11 +10,25 @@ const VFXR = (() => {
   const TIPO = {
     fuego: 'proy', viento: 'rafaga', vendaval: 'rafaga', tornado: 'rafaga', semilla: 'hojas', ortigas: 'hojas', zarza: 'hojas', enjambre: 'enjambre', girasol: 'haz',
     brasas: 'lluviaFuego', meteoros: 'lluviaFuego', estrellas: 'lluviaEstrella', petalos: 'lluviaPetalo', rayo: 'rayo', chispa: 'rayo', relampago: 'rayo', trueno: 'rayo',
-    raices: 'suelo', burbuja: 'burbuja', abrazo: 'cura', farol: 'cura', hada: 'cura', rocio: 'cura', aire: 'cura', cometa: 'cometa'
+    raices: 'suelo', burbuja: 'burbuja', abrazo: 'cura', farol: 'cura', hada: 'cura', rocio: 'cura', aire: 'cura', cometa: 'cometa',
+    /* g32: el resto */
+    hielo: 'hielo', cristal: 'cristal', polen: 'polen', campana: 'eco', telarana: 'tela', ola: 'ola', granizo: 'lluviaHielo',
+    confeti: 'confeti', hongo: 'hongo', avispitas: 'avispas', iman: 'iman', risa: 'risa', siesta: 'notas', niebla: 'niebla', sapo: 'sapo',
+    clones: 'clones', sombra: 'sombra', espejo: 'espejo', prisma: 'prisma', musgo: 'manto', arcoiris: 'arcoiris',
+    luna: 'luna', fenix: 'fenix', dragon: 'dragon', aurora: 'aurora', arbol: 'arbol'
   };
   /* los que viajan por el aire y pueden chocar con otro */
-  const VUELA = { proy: 1, rafaga: 1, hojas: 1, enjambre: 1 };
-  const COL = { proy: '#FF8A3C', rafaga: '#7BE36A', hojas: '#7BE36A', enjambre: '#FFCB3D', haz: '#FFCB3D', lluviaFuego: '#FF8A3C', lluviaEstrella: '#FFE9A0', lluviaPetalo: '#FF9AC0', rayo: '#7CC8FF', suelo: '#A8E05A', burbuja: '#8FD4FF', cura: '#FFCB3D', cometa: '#FFCB3D' };
+  const VUELA = { proy: 1, rafaga: 1, hojas: 1, enjambre: 1, hielo: 1, cristal: 1, polen: 1, eco: 1, tela: 1 };
+  const COL = { proy: '#FF8A3C', rafaga: '#7BE36A', hojas: '#7BE36A', enjambre: '#FFCB3D', haz: '#FFCB3D', lluviaFuego: '#FF8A3C', lluviaEstrella: '#FFE9A0', lluviaPetalo: '#FF9AC0', rayo: '#7CC8FF', suelo: '#A8E05A', burbuja: '#8FD4FF', cura: '#FFCB3D', cometa: '#FFCB3D',
+    hielo: '#9FDFFF', cristal: '#B8D2FF', polen: '#FFE9A0', eco: '#DDE6F0', tela: '#E6E6F0', ola: '#4FB3FF', lluviaHielo: '#BFEFFF', confeti: '#FF85B4', hongo: '#FF6B6B', avispas: '#FFCB3D', iman: '#FFE14D',
+    risa: '#FF85B4', notas: '#B79BFF', niebla: '#CFE3FF', sapo: '#5AD594', clones: '#6CCBFF', sombra: '#9A8ACB', espejo: '#DDE6F0', prisma: '#DCC8FF', manto: '#6FBF5A', arcoiris: '#FF85B4',
+    luna: '#DDE6FF', fenix: '#FFB13D', dragon: '#FF6B6B', aurora: '#6FE3C1', arbol: '#5AD594' };
+  /* escudos que quedan puestos mientras duran (color de la burbuja) */
+  const ESCUDO = { burbuja: '', musgo: '#6FBF5A', prisma: '#DCC8FF', arbol: '#5AD594' };
+  /* hechizos que se tira a sí misma (en la Copa salen sin viaje) */
+  const PROPIO = { burbuja: 1, abrazo: 1, farol: 1, hada: 1, rocio: 1, aire: 1, clones: 1, sombra: 1, espejo: 1, prisma: 1, musgo: 1 };
+  /* tiempos de llegada en la Copa (desde que se suelta; el golpe de la Copa cae a los 0,56 s) */
+  function tiemposCopa(id) { const t = TIPO[id] || ''; if (t.indexOf('lluvia') === 0) return [.5, .56, .62]; if (t === 'avispas') return [.42, .49, .56]; if (t === 'fenix' || t === 'aurora') return [.22, .56]; return [.56]; }
   const CURA = { abrazo: '#FF85B4', farol: '#FFCB3D', hada: '#FFC2F0', rocio: '#8FD4FF', aire: '#7BE3A6' };
   const tiene = id => !!TIPO[id] && typeof VFX !== 'undefined';
   const viaja = id => !!VUELA[TIPO[id]];
@@ -54,6 +68,35 @@ const VFXR = (() => {
       case 'suelo': VFX.suelo(de, a, t, c); break;
       case 'burbuja': return { burbuja: VFX.burbuja(de, ctx.fija ? 0 : 1.7), proy: out };
       case 'cura': VFX.cura(de, c, 1.2); break;
+      /* ---------- g32 ---------- */
+      case 'hielo': case 'cristal': {
+        VFX.salida(de, c);
+        out.push(VFX.proyectil({ de: VFX.an(de).mano, a: () => VFX.an(a).pecho, dur: t, look: tipo, curva: tipo === 'cristal' ? .06 : .14, lado, alLlegar: p => { if (pasa()) return VFX.impacto('chico', p.x, p.y, 1, c); VFX.impacto('hielo', p.x, p.y, tipo === 'cristal' ? 1.35 : 1); if (tipo === 'hielo') VFX.escarcha(a); } }));
+        break; }
+      case 'polen': VFX.salida(de, c); out.push(VFX.proyectil({ de: VFX.an(de).mano, a: () => VFX.an(a).pecho, dur: t, look: 'nube', curva: .2, lado, alLlegar: p => { if (pasa()) return; VFX.impacto('chico', p.x, p.y, 1.2, '#FFE14D'); VFX.nube(a, '#FFE9A0', 1.4); } })); break;
+      case 'eco': VFX.salida(de, c); out.push(VFX.proyectil({ de: VFX.an(de).mano, a: () => VFX.an(a).pecho, dur: t, look: 'eco', curva: .08, lado, alLlegar: p => { if (pasa()) return; const k = VFX.an(a).h; for (let i = 0; i < 3; i++) VFX.en(i * .1, () => VFX.onda(p.x, p.y, k * (.5 + i * .25), '#DDE6F0', 1, .45)); VFX.impacto('luz', p.x, p.y, .9); } })); break;
+      case 'tela': VFX.salida(de, '#FFFFFF'); out.push(VFX.proyectil({ de: VFX.an(de).mano, a: () => VFX.an(a).pecho, dur: t, look: 'tela', curva: .1, lado, alLlegar: () => { if (pasa()) return; VFX.tela(a, 0, 2.2); } })); break;
+      case 'ola': VFX.salida(de, c); out.push(VFX.proyectil({ de: VFX.an(de).mano, a: () => VFX.an(a).pecho, dur: t, look: 'agua', curva: .18, lado, alLlegar: p => { if (pasa()) return; VFX.impacto('agua', p.x, p.y, 1.2); } })); break;
+      case 'lluviaHielo': VFX.salida(de, c); VFX.lluvia(a, 'hielo', hits, c); VFX.en(hits[hits.length - 1], () => VFX.escarcha(a)); break;
+      case 'confeti': VFX.salida(de, c); VFX.confeti(a, t); break;
+      case 'hongo': VFX.salida(de, c); VFX.hongo(a, t); break;
+      case 'avispas': VFX.salida(de, c); hits.slice(0, 3).forEach((ti, i) => out.push(VFX.proyectil({ de: VFX.an(de).mano, a: () => VFX.an(a).pecho, dur: Math.max(.2, ti), look: 'chispa', estilo: { s: 40, ancho: 16 }, curva: .3 + i * .08, lado: i % 2 ? 1 : -1, alLlegar: p => { if (!pasa()) VFX.impacto('chico', p.x, p.y, 1.1, '#FFCB3D'); } }))); break;
+      case 'iman': VFX.salida(de, c); VFX.drenar(de, a, t, c); break;
+      case 'risa': VFX.salida(de, c); for (let i = 0; i < 10; i++) out.push(VFX.proyectil({ de: VFX.an(de).mano, a: () => VFX.an(a).pecho, dur: Math.max(.2, t - .12 + i * .012), look: 'chispa', c: i % 2 ? '#FF85B4' : '#FFE9A0', estilo: { s: 24, ancho: 10 }, curva: .12 + (i % 5) * .07, lado: i % 2 ? 1 : -1, alLlegar: i === 9 ? () => { if (!pasa()) VFX.nube(a, '#FFC2DC', 1); } : null })); break;
+      case 'notas': VFX.notas(de, a, t, c); break;
+      case 'niebla': VFX.salida(de, c); VFX.en(Math.max(0, t - .2), () => VFX.nube(a, '#CFE3FF', 2.4, true)); break;
+      case 'sapo': VFX.salida(de, c); VFX.en(Math.max(0, t - .1), () => { VFX.nube(a, '#5AD594', .9, true); const B = VFX.an(a).pecho; VFX.chispas(B.x, B.y, '#9BF0BF', 18, 320); VFX.onda(B.x, B.y, VFX.an(a).h * .7, '#5AD594', .8, .45); }); break;
+      case 'clones': VFX.clones(de, c, 2); break;
+      case 'sombra': VFX.clones(de, c, 3, true); break;
+      case 'espejo': VFX.espejo(de, c); break;
+      case 'prisma': VFX.espejo(de, c, true); return { burbuja: VFX.burbuja(de, ctx.fija ? 0 : 1.7, ESCUDO.prisma), proy: out };
+      case 'manto': { const A = VFX.an(de); VFX.salida(de, c, A.pecho); return { burbuja: VFX.burbuja(de, ctx.fija ? 0 : 1.7, ESCUDO.musgo), proy: out }; }
+      case 'arcoiris': VFX.salida(de, c); ['#FF6B6B', '#FFCB3D', '#6FE3C1', '#4FB3FF', '#B48BFF'].forEach((cc, i) => VFX.haz(de, a, t, cc, 'tira_oro@' + cc, (i - 2) * 7, .5)); VFX.en(t, () => { if (!pasa()) { const B = VFX.an(a).pecho; VFX.impacto('chico', B.x, B.y, 1.6, '#FFE9A0'); VFX.confeti(a, 0); } }); break;
+      case 'luna': VFX.luna(a, t, c); break;
+      case 'fenix': VFX.fenix(de, a, hits.length > 1 ? hits[0] : t * .5, hits[hits.length - 1]); break;
+      case 'dragon': VFX.salida(de, c); out.push(VFX.proyectil({ de: VFX.an(de).mano, a: () => VFX.an(a).pecho, dur: t, look: 'dragon', curva: .38, lado, alLlegar: p => { VFX.impacto('fuego', p.x, p.y, 1.7); VFX.quemadura(a); } })); break;
+      case 'aurora': { const tl = hits[hits.length - 1]; VFX.aurora(a, tl); VFX.en(hits.length > 1 ? hits[0] : tl, () => VFX.cura(de, '#6FE3C1', 1)); break; }
+      case 'arbol': VFX.suelo(de, a, t, c); VFX.en(.1, () => VFX.salida(de, c, VFX.an(de).pecho)); return { burbuja: VFX.burbuja(de, ctx.fija ? 0 : 1.7, ESCUDO.arbol), proy: out };
       case 'cometa': {
         const B = VFX.an(a), arr = { x: B.x - B.h * 2.2, y: B.pecho.y - B.h * 3.2 };
         out.push(VFX.proyectil({ de: arr, a: () => VFX.an(a).pecho, dur: t, look: 'fuego', curva: .05, lado: 1, estilo: { s: 190, ancho: 130, halo: 170 },
@@ -63,11 +106,13 @@ const VFXR = (() => {
     return { proy: out };
   }
   /* ataque básico (aletazo) de viento o de fuego: chiquito y rápido */
+  const ALE = { viento: ['vientoChico', '#B8FFD0'], fuego: ['fuegoChico', '#FFB13D'], rayo: ['rayito', '#FFF6B0'], hielo: ['hieloChico', '#DFF6FF'] };
   function aletazo(el, de, a, t, esquiva) {
-    if (typeof VFX === 'undefined' || (el !== 'viento' && el !== 'fuego')) return false;
-    const look = el === 'fuego' ? 'fuegoChico' : 'vientoChico', c = el === 'fuego' ? '#FFB13D' : '#B8FFD0', A = VFX.an(de), ala = Math.random() < .5 ? A.alaI : A.alaD;
-    VFX.proyectil({ de: ala, a: () => VFX.an(a).pecho, dur: t, look, curva: .12, lado: Math.random() < .5 ? 1 : -1, alLlegar: p => { if (esquiva && esquiva(a)) return; VFX.impacto('chico', p.x, p.y, 1.2, c); } });
+    if (typeof VFX === 'undefined' || !ALE[el]) return false;
+    const [look, c] = ALE[el], A = VFX.an(de), ala = Math.random() < .5 ? A.alaI : A.alaD;
+    VFX.proyectil({ de: ala, a: () => VFX.an(a).pecho, dur: t, look, curva: .12, lado: Math.random() < .5 ? 1 : -1, alLlegar: p => { if (esquiva && esquiva(a)) return; if (el === 'rayo') { VFX.impacto('chico', p.x, p.y, 1.3, c); VFX.chispas(p.x, p.y, '#FFE14D', 8, 300); } else VFX.impacto('chico', p.x, p.y, 1.2, c); } });
     return true;
   }
-  return { tiene, viaja, color, carga, lanzar, aletazo, TIPO };
+  const aletazoTiene = el => !!ALE[el];
+  return { tiene, viaja, color, carga, lanzar, aletazo, aletazoTiene, tiemposCopa, ESCUDO, PROPIO, TIPO };
 })();
