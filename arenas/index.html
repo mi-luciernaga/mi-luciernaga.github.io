@@ -528,21 +528,24 @@ const FF2N = (() => { try { return !!(parent && parent.NW_FF2); } catch (e) { re
    Tamaños a 2× (se dibujan a la mitad). Solo con la luciérnaga nueva. */
 const PELEA = (() => {
   if (!FF2N) return null;
-  const S = {"c_quieta0":[180,330],"c_quieta1":[176,333],"c_paso0":[180,309],"c_paso1":[172,298],"c_prepara":[155,287],"c_golpe":[196,268],"c_duele":[173,278],"c_hechizo":[289,341],"c_esquiva":[284,284],"c_festeja":[235,336],"c_cae":[284,163],"f_quieta":[191,250],"f_golpe":[197,249],"f_hechizo":[191,245],"f_festeja":[187,246],"f_duele":[171,228],"f_esquiva":[238,226],"f_zap":[36,43],"e_quieta":[262,470],"e_quieta2":[276,456],"e_hechizo":[253,442],"e_duele":[240,391],"e_festeja":[268,437],"tort_quieta0":[169,149],"tort_quieta1":[168,150],"tort_paso0":[166,143],"tort_paso1":[174,147],"tort_prepara":[158,178],"tort_ataca":[183,157],"tort_duele":[172,159],"rana_quieta0":[147,161],"rana_quieta1":[150,172],"rana_paso0":[158,164],"rana_paso1":[152,166],"rana_prepara":[165,178],"rana_ataca":[182,174],"rana_duele":[161,159],"a_garrote":[147,153],"a_cuchillo":[124,150],"a_lanza":[149,155],"a_maza":[156,154],"a_cerbatana":[149,117],"a_dardo":[92,66],"a_bumeran":[142,115],"a_escudo":[143,145],"a_bellota":[127,140],"a_hacha":[141,155]}
-, IM = {}, V = '?v=b1';
+  const S = {"c_hcarga":[220,278],"c_hlanza":[308,275],"c_hinvoca":[212,340],"c_hsuelo":[224,245],"c_hdefensa":[224,303],"c_hcura":[186,314],"c_quieta0":[180,330],"c_quieta1":[176,333],"c_paso0":[180,309],"c_paso1":[172,298],"c_prepara":[155,287],"c_golpe":[196,268],"c_duele":[173,278],"c_hechizo":[289,341],"c_esquiva":[284,284],"c_festeja":[235,336],"c_cae":[284,163],"f_quieta":[191,250],"f_golpe":[197,249],"f_hechizo":[191,245],"f_festeja":[187,246],"f_duele":[171,228],"f_esquiva":[238,226],"f_zap":[36,43],"e_quieta":[262,470],"e_quieta2":[276,456],"e_hechizo":[253,442],"e_duele":[240,391],"e_festeja":[268,437],"tort_quieta0":[169,149],"tort_quieta1":[168,150],"tort_paso0":[166,143],"tort_paso1":[174,147],"tort_prepara":[158,178],"tort_ataca":[183,157],"tort_duele":[172,159],"rana_quieta0":[147,161],"rana_quieta1":[150,172],"rana_paso0":[158,164],"rana_paso1":[152,166],"rana_prepara":[165,178],"rana_ataca":[182,174],"rana_duele":[161,159],"a_garrote":[147,153],"a_cuchillo":[124,150],"a_lanza":[149,155],"a_maza":[156,154],"a_cerbatana":[149,117],"a_dardo":[92,66],"a_bumeran":[142,115],"a_escudo":[143,145],"a_bellota":[127,140],"a_hacha":[141,155]}
+, IM = {}, V = '?v=b2';
+  /* cuadros dibujados mirando a la IZQUIERDA: se espejan para que miren a la rival (antes saltaba «para atrás» al lanzar) */
+  const INV = { c_hechizo: 1, c_esquiva: 1, c_festeja: 1 };
   const im = k => { if (!S[k]) return null; let i = IM[k]; if (!i) { i = IM[k] = new Image(); i.decoding = 'async'; i.src = '../img/pelea/' + k + '.webp' + V; } return i.complete && i.naturalWidth ? i : null; };
   Object.keys(S).forEach(k => { if (!/^a_/.test(k)) im(k); });
   /* id de siempre → dibujo nuevo (los ids no cambian: viajan en el código público y en las partidas guardadas) */
   const ARMA = { ramita: 'garrote', aguijon: 'cuchillo', espina: 'lanza', pinza: 'maza', gota: 'cerbatana', pluma: 'bumeran', petalo: 'escudo', bellota: 'bellota', piedra: 'hacha' };
   const PET = { escarabajo: 'tort', grillo: 'rana' };
-  const GRIP = { garrote: [.14, .86], lanza: [.1, .9], maza: [.12, .88], hacha: [.2, .88], cuchillo: [.16, .9], cerbatana: [.12, .85], bumeran: [.18, .82], escudo: [.5, .5], bellota: [.5, .62] };
+  /* dónde se agarra cada arma (0..1 de su dibujo): un poco más arriba del final del mango, así el puño lo tapa */
+  const GRIP = { garrote: [.26, .74], lanza: [.24, .76], maza: [.24, .76], hacha: [.27, .8], cuchillo: [.22, .8], cerbatana: [.22, .75], bumeran: [.16, .8], escudo: [.5, .5], bellota: [.5, .62] }, ARMA_ESC = .72, PUNO = .07;
   /* silueta blanca de cada cuadro (para el destello al recibir un golpe), una vez */
   const BL = {};
   function blanco(k, i) { if (BL[k]) return BL[k]; const c = document.createElement('canvas'); c.width = i.naturalWidth; c.height = i.naturalHeight; const x = c.getContext('2d'); x.drawImage(i, 0, 0); x.globalCompositeOperation = 'source-in'; x.fillStyle = '#fff'; x.fillRect(0, 0, c.width, c.height); return BL[k] = c; }
   /* dibuja el cuadro k con su centro de abajo (los pies) en (x, y) y alto de referencia h (el de «quieta») */
   function pies(g, k, x, y, h, o = {}) {
     const i = im(k); if (!i) return false; const ref = o.ref || 330, f = h / ref, w = S[k][0] * f, hh = S[k][1] * f;
-    g.save(); g.translate(x, y); if (o.rot) g.rotate(o.rot); g.scale((o.flip ? -1 : 1) * (o.sx || 1), o.sy || 1); if (o.a != null) g.globalAlpha *= o.a;
+    g.save(); g.translate(x, y); if (o.rot) g.rotate(o.rot); g.scale(((!o.flip) !== (!INV[k]) ? -1 : 1) * (o.sx || 1), o.sy || 1); if (o.a != null) g.globalAlpha *= o.a;
     g.drawImage(i, -w / 2, -hh, w, hh);
     if (o.flash > .02) { const b = blanco(k, i); g.globalCompositeOperation = 'lighter'; g.globalAlpha *= Math.min(1, o.flash); g.drawImage(b, -w / 2, -hh, w, hh); }
     g.restore(); return true;
@@ -550,9 +553,14 @@ const PELEA = (() => {
   /* igual pero centrado en (x, y) */
   function centro(g, k, x, y, h, o = {}) { if (!S[k]) return false; const f = h / (o.ref || 330); return pies(g, k, x, y + S[k][1] * f / 2, h, o); }
   function arma(g, id, x, y, h, frame, hand, o = {}) {
-    const a = ARMA[id], i = a && im('a_' + a); if (!i || !hand) return false; const f = h / 330, fw = S[frame][0] * f, fh = S[frame][1] * f, aw = S['a_' + a][0] * f * .8, ah = S['a_' + a][1] * f * .8, gp = GRIP[a] || [.15, .88];
-    g.save(); g.translate(x, y); g.scale(o.flip ? -1 : 1, 1); g.translate((hand[0] - .5) * fw, (hand[1] - 1) * fh); g.rotate(((a === 'escudo' || a === 'bellota') ? hand[2] * .25 : hand[2] + 45) * Math.PI / 180);
-    g.drawImage(i, -gp[0] * aw, -gp[1] * ah, aw, ah); g.restore(); return true;
+    const a = ARMA[id], i = a && im('a_' + a); if (!i || !hand) return false; const f = h / 330, fw = S[frame][0] * f, fh = S[frame][1] * f, aw = S['a_' + a][0] * f * ARMA_ESC, ah = S['a_' + a][1] * f * ARMA_ESC, gp = GRIP[a] || [.15, .88];
+    const hx = (hand[0] - .5) * fw, hy = (hand[1] - 1) * fh, fl = (!o.flip) !== (!INV[frame]);
+    g.save(); g.translate(x, y); g.scale(fl ? -1 : 1, 1);
+    g.save(); g.translate(hx, hy); g.rotate(((a === 'escudo' || a === 'bellota') ? hand[2] * .25 : hand[2] + 45) * Math.PI / 180);
+    g.drawImage(i, -gp[0] * aw, -gp[1] * ah, aw, ah); g.restore();
+    /* el puño encima del mango (un círculo chico del mismo cuadro): así se ve agarrada y no flotando */
+    const fi = im(frame); if (fi && a !== 'escudo' && a !== 'bellota') { const r = PUNO * fw; g.beginPath(); g.arc(hx, hy, r, 0, 6.283); g.clip(); if (o.a != null) g.globalAlpha *= o.a; g.drawImage(fi, -fw / 2, -fh, fw, fh); }
+    g.restore(); return true;
   }
   function icono(id) { const a = ARMA[id]; return a ? '../img/pelea/a_' + a + '.webp' + V : ''; }
   return { S, im, pies, centro, arma, icono, ARMA, PET, listo: () => !!im('c_quieta0') && !!im('f_quieta') && !!im('e_quieta') };
@@ -1090,7 +1098,7 @@ const Canto = (() => {
     api('canto', { pts: S.score, nivel: cf.n || 0, est, gano, des: !!cf.des, fin: !!cf.sinfin }).then(r => {
       r = r || {}; YO && YO.cs && cf.n && gano && (YO.cs[cf.n] = Math.max(YO.cs[cf.n] || 0, est)); if (cf.des && gano && YO) YO.csd = 1;
       $('eD').innerHTML = '+' + ((r.dia || 0) + (r.extra || 0)) + ' ' + PBI;
-      const t = []; if (r.est) t.push('+' + r.est + ' estrella' + (r.est > 1 ? 's' : '') + ' nueva' + (r.est > 1 ? 's' : '')); if (r.cofre) t.push('¡Terminaste el mundo: cofre de hechizos!'); if (r.des) t.push('Desafío del día: +15 § y +1 al cofre');
+      const t = []; if (r.est) t.push('+' + r.est + ' estrella' + (r.est > 1 ? 's' : '') + ' nueva' + (r.est > 1 ? 's' : '')); if (r.cofre) t.push('¡Terminaste el mundo: cofre de la Arena!'); if (r.des) t.push('Desafío del día: +15 § y +1 al cofre');
       if (cf.sinfin) t.push(r.nuevo ? '¡Nuevo récord!' : r.rec ? 'Tu récord: ' + (+r.rec).toLocaleString('es-AR') : ''); if (r.tope) t.push('Hoy ya juntaste los 60 § del día');
       $('eRec').innerHTML = esc(t.filter(Boolean).join(' · ')).replace(/§/g, PBI);
     }).catch(() => { $('eD').innerHTML = '+0 ' + PBI; });
@@ -1581,7 +1589,7 @@ const Duelo = (() => {
     else { tr.textContent = '0'; const f = () => { if (n === to) return; n += Math.sign(to); tr.textContent = (to > 0 ? '+' : '') + n; setTimeout(f, 26); }; f(); }
     $('wD').innerHTML = '+' + (r.dia || 0) + ' ' + PBI;
     const cof = r.cof || 0, de = r.cofN || 3; $('wCof').style.setProperty('--p', Math.min(100, cof / de * 100) + '%'); $('wCofN').textContent = Math.min(cof, de) + '/' + de; $('wCof').querySelector('i').style.setProperty('--p', Math.min(100, cof / de * 100) + '%');
-    $('wNota').textContent = r.cofre ? '¡Tienes un cofre de hechizos para abrir!' : r.nota || (r.tope ? 'Hoy ya juntaste todos los puntos de batalla del día (60). Los trofeos siguen contando.' : '');
+    $('wNota').textContent = r.cofre ? '¡Tienes un cofre de la Arena para abrir!' : r.nota || (r.tope ? 'Hoy ya juntaste todos los puntos de batalla del día (60). Los trofeos siguen contando.' : '');
     estadoYo(r);
   }
   function estadoYo(r) { if (r && r.trTotal != null && YO.yo) { YO.yo.tr = r.trTotal; YO.yo.liga = r.liga; } if (r && r.mis) YO.mis = r.mis; }
@@ -1870,7 +1878,7 @@ function pintarCaja() {
   const b = $('hCajaAb'); if (b) b.onclick = () => Cofre.abrir('caja');
 }
 $('hMis').addEventListener('click', async e => {
-  const b = e.target.closest('[data-mis]'); if (b) { b.disabled = true; const r = await api('reclamar', b.dataset.mis).catch(() => null); if (r && r.ok) { toast(r.cofre ? '¡Ganaste un cofre de hechizos!' : '+' + (r.dia || 0) + ' §'); vib(20); } await refrescar(); return; }
+  const b = e.target.closest('[data-mis]'); if (b) { b.disabled = true; const r = await api('reclamar', b.dataset.mis).catch(() => null); if (r && r.ok) { toast(r.cofre ? '¡Ganaste un cofre de la Arena!' : '+' + (r.dia || 0) + ' §'); vib(20); } await refrescar(); return; }
   if (e.target.closest('[data-est]')) api('estudiar').catch(() => {});
 });
 $('hCta').addEventListener('click', async e => {
@@ -2134,7 +2142,8 @@ $('salirApp').addEventListener('click', () => { try { parent.postMessage('nw-are
 <script src="arte/piezas.js?v=g25"></script>
 <script src="arte/clips.js?v=g25"></script>
 <script src="arte/rig.js?v=g25"></script>
-<script src="torneo.js?v=g26"></script>
+<script src="efectos.js?v=g29"></script>
+<script src="torneo.js?v=g29"></script>
 <script src="tienda.js?v=g26"></script>
 </body>
 </html>
