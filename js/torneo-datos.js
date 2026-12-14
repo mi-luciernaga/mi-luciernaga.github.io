@@ -8,12 +8,12 @@
   var K = 'a1:nw:torneo', DIA_XP = 6, DIA_EST = 2, COPA_DIAM = 30;
   /* catálogo (los nombres y dibujos viven en arenas/torneo.js; acá, ids y códigos de 2 letras para el código público) */
   var ARMAS = { espina: 'es', aguijon: 'ag', bellota: 'be', ramita: 'ra', petalo: 'pe', gota: 'go', pluma: 'pl', piedra: 'pi', pinza: 'pz' };
-  var MASC = { abeja: 'ab', mariquita: 'ma', hormigas: 'ho', escarabajo: 'ec', avispon: 'av', libelula: 'li', mantis: 'mn', grillo: 'gr' };
+  var MASC = { abeja: 'ab', mariquita: 'ma', hormigas: 'ho', escarabajo: 'ec', avispon: 'av', libelula: 'li', mantis: 'mn', grillo: 'gr', raton: 'rt', arana: 'ar', lagarto: 'lg', escorpion: 'sc', oruga: 'or' };   /* g36: 5 nuevos (códigos al final) */
   var TAL = { contra: 'co', corteza: 'cr', aire: 'ai', furia: 'fu', hechicera: 'he', lince: 'lx', desarme: 'de', manada: 'mp' };
   var RARAS = { avispon: 1, mantis: 1, aire: 1, manada: 1 };
   /* rareza de cada cosa (1 común … 7 mítica): cuanto más rara, menos sale al subir de nivel; nunca es imposible */
   var Q = { espina: 3, aguijon: 4, bellota: 4, ramita: 2, petalo: 3, gota: 3, pluma: 2, piedra: 3, pinza: 5,
-    abeja: 3, mariquita: 4, hormigas: 4, escarabajo: 5, avispon: 6, libelula: 5, mantis: 7, grillo: 5,
+    abeja: 3, mariquita: 4, hormigas: 4, escarabajo: 5, avispon: 6, libelula: 5, mantis: 7, grillo: 5, raton: 4, arana: 5, lagarto: 4, escorpion: 6, oruga: 4,
     contra: 4, corteza: 3, aire: 6, furia: 4, hechicera: 5, lince: 4, desarme: 4, manada: 6 };
   var PESO = { 1: 10, 2: 8, 3: 6, 4: 4, 5: 2.2, 6: 1, 7: .45 };
   /* tienda de la Arena (todo con puntos de batalla desde la etapa 3) */
@@ -30,7 +30,7 @@
   function misHech() { try { var A = window.NW_ARENA; if (A && A.estado) return (A.estado().h || []).slice(); } catch (e) {} try { var o = JSON.parse(localStorage.getItem('a1:nw:arena') || '{}') || {}; return Object.keys(o.h || {}); } catch (e) { return []; } }
   var STATS = ['fu', 'ag', 'ra', 'vi'];
   /* compañeros con dibujo nuevo (los demás quedan bloqueados hasta que lleguen sus hojas): tortuga = escarabajo, rana = grillo */
-  var PET_OK = ['escarabajo', 'grillo'];
+  var PET_OK = ['escarabajo', 'grillo', 'abeja', 'raton', 'arana', 'lagarto', 'escorpion', 'oruga'];   /* g36: los que ya tienen dibujo */
   function petOk(k) { return !window.NW_FF2 || PET_OK.indexOf(k) >= 0; }
 
   function pad(n) { return (n < 10 ? '0' : '') + n; }
