@@ -55,7 +55,8 @@
   function qh(id) { try { var A = window.NW_ARENA; if (A && A.estado) { var h = (A.estado().hech || []).filter(function (x) { return x.id === id; })[0]; if (h) return int(h.q, 1, 7); } } catch (e) {} return QH[id] || 3; }
   function hechCopa() { return HB.filter(function (k) { return !NO_COPA[k]; }); }
   var st = null;
-  function base() { return { v: V_COPA, hs: [], lv: 1, xp: 0, fu: 3, ag: 3, ra: 3, vi: 3, arm: [], pet: [], tal: [], pend: null, dia: { d: '', n: 0 }, copa: { d: '', r: 0, out: 0, gano: 0, riv: [] }, copas: 0, w: 0, l: 0, hist: [], riv: { d: '', n: 0 }, visto: 0 }; }
+  var TY = { agil: 'a', fuerte: 'f', maga: 'm', domadora: 'd', guardiana: 'g', sanadora: 's' }, iTY = { a: 'agil', f: 'fuerte', m: 'maga', d: 'domadora', g: 'guardiana', s: 'sanadora' };   /* g42 · tipos de luciérnaga */
+  function base() { return { v: V_COPA, hs: [], ty: '', tyT: 0, lv: 1, xp: 0, fu: 3, ag: 3, ra: 3, vi: 3, arm: [], pet: [], tal: [], pend: null, dia: { d: '', n: 0 }, copa: { d: '', r: 0, out: 0, gano: 0, riv: [] }, copas: 0, w: 0, l: 0, hist: [], riv: { d: '', n: 0 }, visto: 0 }; }
   function cargar() {
     if (st) return st;
     var b = base(), x = rj(K, null);
@@ -86,14 +87,14 @@
   var iARM = inv(ARMAS), iMASC = inv(MASC), iTAL = inv(TAL);
   function codigo() {
     cargar();
-    return [st.lv, st.fu, st.ag, st.ra, st.vi].join('.') + '|' + st.arm.map(function (k) { return ARMAS[k]; }).join(',') + '|' + st.pet.map(function (k) { return MASC[k]; }).join(',') + '|' + st.tal.map(function (k) { return TAL[k]; }).join(',') + '|' + bitsDe(st.hs);   /* g39: los hechizos de la Copa */
+    return [st.lv, st.fu, st.ag, st.ra, st.vi].join('.') + '|' + st.arm.map(function (k) { return ARMAS[k]; }).join(',') + '|' + st.pet.map(function (k) { return MASC[k]; }).join(',') + '|' + st.tal.map(function (k) { return TAL[k]; }).join(',') + '|' + bitsDe(st.hs) + '|' + (TY[st.ty] || '');   /* g39: los hechizos de la Copa */
   }
   function leer(tz) {
     if (typeof tz !== 'string' || tz.length > 120) return null;
     var p = tz.split('|'), n = (p[0] || '').split('.').map(Number);
     if (n.length !== 5 || n.some(function (v) { return !isFinite(v); })) return null;
     var dec = function (s, m) { return (s || '').split(',').map(function (c) { return m[c]; }).filter(Boolean); };
-    return { lv: int(n[0], 1, 50), fu: int(n[1], 1, 99), ag: int(n[2], 1, 99), ra: int(n[3], 1, 99), vi: int(n[4], 1, 99), arm: dec(p[1], iARM), pet: dec(p[2], iMASC), tal: dec(p[3], iTAL), h: p.length > 4 ? deBits(p[4]) : null };
+    return { lv: int(n[0], 1, 50), fu: int(n[1], 1, 99), ag: int(n[2], 1, 99), ra: int(n[3], 1, 99), vi: int(n[4], 1, 99), arm: dec(p[1], iARM), pet: dec(p[2], iMASC), tal: dec(p[3], iTAL), h: p.length > 4 ? deBits(p[4]) : null, ty: iTY[p[5]] || '' };
   }
   /* luciérnagas que todavía no jugaron el Torneo: se arman solas (siempre igual para la misma) con tu nivel ±1 */
   function armar(seed, lv) {
@@ -108,11 +109,12 @@
     }
     /* g39 · como una luciérnaga de verdad: compañero desde el nivel 2 y hechizos de la Copa según su nivel */
     if (lv >= 2 && !o.pet.length && M.length) o.pet.push(M[Math.floor(r() * M.length)]);
+    o.ty = ['agil', 'fuerte', 'maga', 'domadora', 'guardiana', 'sanadora'][Math.floor(r() * 6)];   /* g42 */
     var H = hechCopa(), nh = Math.min(14, 3 + (lv >= 5) + Math.floor(Math.max(0, lv - 5) / 3));   /* g40 */ o.h = [];
     while (o.h.length < nh) { var hx = H[Math.floor(r() * H.length)]; if (o.h.indexOf(hx) < 0) o.h.push(hx); }
     return o;
   }
-  function yoFicha() { cargar(); return { lv: st.lv, fu: st.fu, ag: st.ag, ra: st.ra, vi: st.vi, arm: st.arm.slice(), pet: st.pet.slice(), tal: st.tal.slice(), hs: st.hs.slice() }; }
+  function yoFicha() { cargar(); return { lv: st.lv, fu: st.fu, ag: st.ag, ra: st.ra, vi: st.vi, arm: st.arm.slice(), pet: st.pet.slice(), tal: st.tal.slice(), hs: st.hs.slice(), ty: st.ty || '' }; }
 
   /* ---------- rivales: los mismos de la liga (sin consultas nuevas) ---------- */
   function pool() {
@@ -250,9 +252,11 @@
       vic: porVictorias(st.lv),
       hoy: { n: d.n, de: t, quedan: Math.max(0, t - d.n), estudio: estudio(), extra: DIA_EST },
       tienda: { peleas: { p: TIENDA.peleas.p, n: TIENDA.peleas.n, hoy: d.c || 0, de: TIENDA.peleas.dia }, revancha: { p: TIENDA.revancha.p, hoy: d.rv || 0, puede: st.copa.d === hoy() && !!st.copa.out && !st.copa.gano }, otros: { p: TIENDA.otros.p, puede: !!st.pend && !st.pendR && st.pend[0].t !== 'cofre', pend: !!st.pend, usado: !!st.pendR }, saldo: saldo() }, copa: { d: st.copa.d === hoy(), r: st.copa.r, out: st.copa.out, gano: st.copa.gano, on: st.copa.d === hoy() ? st.copa.on || 0 : 0 },
-      copas: st.copas, w: st.w, l: st.l, hist: st.hist, visto: st.visto, ficha: yoFicha(), hs: st.hs.slice(), reset: st.reset || 0 };
+      copas: st.copas, w: st.w, l: st.l, hist: st.hist, visto: st.visto, ficha: yoFicha(), hs: st.hs.slice(), reset: st.reset || 0, ty: st.ty || '', tyCambio: !st.ty || Date.now() - (st.tyT || 0) > 7 * 864e5 };
   }
   function visto() { cargar(); st.visto = Date.now(); guardar(); return true; }
+  /* g42 · elegir el tipo (la primera vez, o cambiarlo una vez por semana) */
+  function elegirTipo(t) { cargar(); if (!iTY[TY[t]]) return { ok: false }; if (st.ty && Date.now() - (st.tyT || 0) < 7 * 864e5) return { ok: false, no: 'semana' }; st.ty = t; st.tyT = Date.now(); guardar(); return { ok: true, estado: estado() }; }
   function resetVisto() { cargar(); delete st.reset; guardar(); return true; }   /* g39 */
-  window.NW_TORNEO = { sumar: sumar, bits: bitsDe, deBits: deBits, HB: HB, petOk: petOk, estado: estado, rivales: rivales, resultado: resultado, elegir: elegir, comprar: comprar, copa: copa, porKey: porKey, codigo: codigo, leer: leer, visto: visto, resetVisto: resetVisto, hash: hash, _st: function () { return cargar(); } };
+  window.NW_TORNEO = { sumar: sumar, bits: bitsDe, deBits: deBits, HB: HB, petOk: petOk, estado: estado, rivales: rivales, resultado: resultado, elegir: elegir, comprar: comprar, copa: copa, porKey: porKey, codigo: codigo, leer: leer, visto: visto, resetVisto: resetVisto, elegirTipo: elegirTipo, hash: hash, _st: function () { return cargar(); } };
 })();
