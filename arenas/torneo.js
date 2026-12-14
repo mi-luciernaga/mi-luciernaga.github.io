@@ -17,14 +17,20 @@ const Torneo = (() => {
     pinza: { n: 'Maza de púas', d: 'Pesada: mucho daño.', c: '#6FA3FF', q: 5, dmg: 8, sp: 0 }
   };
   const MASC = {
-    abeja: { n: 'Zumbi', t: 'abeja', rol: 'Rápida', d: 'Pica seguido, poco daño.', c: '#FFD84D', q: 3, hp: 30, dmg: 4, sp: 6, ag: 8 },
+    abeja: { n: 'Zumbi', t: 'abeja', rol: 'Rápida', d: 'Pica seguido y de lejos, poco daño.', c: '#FFD84D', q: 3, hp: 30, dmg: 4, sp: 6, ag: 8, lejos: 1 },
     mariquita: { n: 'Mari', t: 'mariquita', rol: 'Cura', d: 'Cada tanto te cura un poco.', c: '#FF6B6B', q: 4, hp: 36, dmg: 2, sp: 4, ag: 4, cura: 1 },
     hormigas: { n: 'Hormigas', t: 'tres hormigas', rol: 'Equipo', d: 'Tres hormiguitas que atacan juntas.', c: '#B1C4BC', q: 4, hp: 18, dmg: 3, sp: 4.5, ag: 5, n: 3 },
     escarabajo: { n: 'Tortuga', t: 'tortuga', rol: 'Tanque', d: 'Lenta y dura: se pone delante de los golpes.', c: '#6FA3FF', q: 5, hp: 80, dmg: 5, sp: 2.5, ag: 1, tanque: 1 },
     avispon: { n: 'Avispón', t: 'avispón', rol: 'Feroz', d: 'Muerde fuerte y no para.', c: '#FF8A5B', q: 6, hp: 44, dmg: 9, sp: 5, ag: 6 },
     libelula: { n: 'Libélula', t: 'libélula', rol: 'Veloz', d: 'La más rápida del bosque.', c: '#6FE3C1', q: 5, hp: 28, dmg: 5, sp: 8, ag: 12 },
     mantis: { n: 'Mantis', t: 'mantis', rol: 'Épica', d: 'Pocos golpes, pero cada uno vale por tres.', c: '#8FCB4A', q: 7, hp: 50, dmg: 14, sp: 2.4, ag: 6 },
-    grillo: { n: 'Rana', t: 'rana', rol: 'Canta', d: 'Su croar duerme a la rival un ratito.', c: '#C9925A', q: 5, hp: 32, dmg: 3, sp: 4, ag: 5, duerme: 1 }
+    grillo: { n: 'Rana', t: 'rana', rol: 'Canta', d: 'Su croar duerme a la rival un ratito.', c: '#C9925A', q: 5, hp: 32, dmg: 3, sp: 4, ag: 5, duerme: 1 },
+    /* g36 · compañeros nuevos */
+    raton: { n: 'Bellotín', t: 'ratón de hojas', rol: 'Defensor', d: 'Te cuida: ataja golpes con su escudo de bellota y lo lanza como bumerán.', c: '#6FBF5A', q: 4, hp: 46, dmg: 5, sp: 3.5, ag: 6, escudo: .22, lejos: 1 },
+    arana: { n: 'Tejedora', t: 'araña del bosque', rol: 'Atrapa', d: 'Su red mágica deja atrapada a la rival.', c: '#B48BFF', q: 5, hp: 34, dmg: 4, sp: 4, ag: 5, atrapa: .2, red: .25, lejos: 1 },
+    lagarto: { n: 'Lagartija', t: 'lagartija de hojas', rol: 'Ráfaga', d: 'Rapidísima: pega 2 o 3 veces seguidas.', c: '#FF9A3B', q: 4, hp: 26, dmg: 3, sp: 6.5, ag: 11, multi: .42 },
+    escorpion: { n: 'Farolito', t: 'escorpión farol', rol: 'Pesado', d: 'Ataca poco, pero cada pinzazo pega muchísimo y puede quemar.', c: '#FF6B3D', q: 6, hp: 58, dmg: 16, sp: 1.8, ag: 2, quema: .25 },
+    oruga: { n: 'Orugui', t: 'oruga hojita', rol: 'Cura', d: 'Casi no pega, pero te cura y cura a tus compañeros.', c: '#5AD594', q: 4, hp: 40, dmg: 2, sp: 3.5, ag: 3, cura: 2 }
   };
   const TAL = {
     contra: { n: 'Contraataque', d: 'Después de esquivar, a veces devuelve el golpe.', c: '#6CCBFF', q: 4 },
@@ -42,7 +48,7 @@ const Torneo = (() => {
   /* g33 · BALANCE de la Copa (pedido de Pablo 14/12: más daño de hechizos, críticos, esquivas y bloqueos, que se usen todos, peleas parejas hasta el final).
      Todos los números en un solo lugar; medido con 3.000 peleas simuladas (ver MAPA sección 49). */
   const BAL = { vida: 1.3, hProb: .5, hCd: 2, hMult: 1.15, hMin: 6, hEstado: 10, hCura: 1.3, hEsc: 1.3, hCrit: .14, hCritX: 1.7, hEsqB: .08, hEsqP: .012, hEsqMax: .3,
-    esqB: .15, esqP: .02, esqMin: .07, esqMax: .5, bloq: .11, bloqX: .3, crit: .13, contra: .14, aliento: .35, alientoX: 1.3, alientoEsq: .1, empuje: .8 };
+    esqB: .15, esqP: .02, esqMin: .07, esqMax: .5, bloq: .11, bloqX: .3, crit: .13, contra: .14, aliento: .35, alientoX: 1.3, alientoEsq: .1, empuje: .8, hFu: .03, bloqAg: .01 };   /* g36: fuerza también en hechizos (+3 % por punto sobre 3) y agilidad también bloquea (+1 % por punto de diferencia) */
   function efecto(id) {
     if (VIEJOS[id]) return VIEJOS[id];
     const s = SP[id], fx = s && s.fx; if (!fx) return { d: 10 };
@@ -77,6 +83,7 @@ const Torneo = (() => {
       /* g33 · empuje: la que va perdiendo pega un poco más y la que va ganando un poco menos (peleas parejas hasta el final) */
       if (a !== b && a.side !== b.side) { const pa = M[a.side].hp / M[a.side].max, pb = M[b.side].hp / M[b.side].max; d *= Math.max(.75, Math.min(1.35, 1 + (pb - pa) * BAL.empuje)); }
       if (b.main) { if (b.tal.corteza) d *= .85; if (b.w === 'petalo') d *= .85; if (b.sh > 0) { const s = Math.min(b.sh, d); b.sh -= s; d -= s; } }
+      if (!b.main && b.pet && MASC[b.pet].red && r() < MASC[b.pet].red) d *= .5;   /* g36 · Tejedora se cubre con su red */
       d = Math.max(1, Math.round(d)); b.hp -= d; return d;
     }
     /* mazo: los hechizos salen sin repetirse hasta usarlos todos (después se mezcla otra vez) */
@@ -114,7 +121,7 @@ const Torneo = (() => {
           const e = { k: 'hech', a: a.id, b: b.id, sp: id };
           /* g33: todo hechizo de ataque pega (los de estado, como Risa o Siesta, también hacen un poco de daño) y puede ser crítico */
           const base = fx.d ? BAL.hMin + fx.d * BAL.hMult : fx.m ? BAL.hEstado : 0;
-          if (base) { if (b.cl > 0) { b.cl--; e.clon = 1; } else if (r() < Math.max(.03, Math.min(BAL.hEsqMax, BAL.hEsqB + (b.ag - a.ag) * BAL.hEsqP + (b.aliento ? BAL.alientoEsq : 0)))) e.esq = 1; else { let d = base * (1 + a.lv * .02) * (.9 + r() * .2) * (a.aliento ? BAL.alientoX : 1); if (r() < BAL.hCrit + (a.tal.lince ? .06 : 0)) { d *= BAL.hCritX; e.crit = 1; } e.d = herir(a, b, d); if (fx.m === 'quema') b.quema = 3; if (fx.m === 'quieta') b.quieta = 1; if (fx.m === 'ciega') b.ciega = 2; e.m = fx.m || ''; } }
+          if (base) { if (b.cl > 0) { b.cl--; e.clon = 1; } else if (r() < Math.max(.03, Math.min(BAL.hEsqMax, BAL.hEsqB + (b.ag - a.ag) * BAL.hEsqP + (b.aliento ? BAL.alientoEsq : 0)))) e.esq = 1; else { let d = base * (1 + a.lv * .02) * (1 + Math.max(0, a.fu - 3) * BAL.hFu) * (.9 + r() * .2) * (a.aliento ? BAL.alientoX : 1); if (r() < BAL.hCrit + (a.tal.lince ? .06 : 0)) { d *= BAL.hCritX; e.crit = 1; } e.d = herir(a, b, d); if (fx.m === 'quema') b.quema = 3; if (fx.m === 'quieta') b.quieta = 1; if (fx.m === 'ciega') b.ciega = 2; e.m = fx.m || ''; } }
           if (fx.heal) { const c = Math.round(Math.min(a.max - a.hp, fx.heal * BAL.hCura * (1 + a.lv * .02))); a.hp += c; e.cura = c; }
           if (fx.sh) { a.sh += Math.round(fx.sh * BAL.hEsc); e.sh = Math.round(fx.sh * BAL.hEsc); }
           if (fx.cl) { a.cl = fx.cl; e.cl = fx.cl; }
@@ -129,6 +136,8 @@ const Torneo = (() => {
       const bAg = b.main ? b.ag : b.ag, aAg = a.main ? a.ag : a.ag;
       let pEsq = Math.max(BAL.esqMin, Math.min(BAL.esqMax, BAL.esqB + (bAg - aAg) * BAL.esqP + (b.main && b.w === 'ramita' ? .06 : 0) + (b.main && b.aliento ? BAL.alientoEsq : 0)));
       if (b.main && b.cl > 0) { b.cl--; e.clon = 1; push(e); continue; }
+      /* g36 · Bellotín ataja con su escudo los golpes que van a su luciérnaga */
+      if (b.main) { const gd = vivos(b.side).find(x => !x.main && MASC[x.pet].escudo && x.quieta <= 0); if (gd && r() < MASC[gd.pet].escudo) { e.ataja = gd.id; e.d = 0; push(e); continue; } }
       if (r() < pEsq) {
         e.esq = 1; push(e);
         if (b.main && r() < (b.tal.contra ? .45 : BAL.contra) && a.hp > 0) { const d = herir(b, a, (3 + b.fu * 1.1) * (.85 + r() * .3)); push({ k: 'contra', a: b.id, b: a.id, d }); despues(a); }
@@ -142,13 +151,22 @@ const Torneo = (() => {
         if (r() < BAL.crit + (a.tal.lince ? .09 : 0)) { d *= 2; e.crit = 1; }
       } else d = a.dmg * (.8 + r() * .4);
       /* g33: bloqueo (con escudo o garrote, más) */
-      if (b.main && r() < BAL.bloq + (b.w === 'petalo' ? .12 : 0) + (b.w === 'ramita' ? .06 : 0) + (b.tal.corteza ? .04 : 0)) { d *= BAL.bloqX; e.bloq = 1; e.crit = 0; }
+      if (b.main && r() < BAL.bloq + Math.max(-.06, Math.min(.12, (b.ag - (a.main ? a.ag : a.ag || 0)) * BAL.bloqAg)) + (b.w === 'petalo' ? .12 : 0) + (b.w === 'ramita' ? .06 : 0) + (b.tal.corteza ? .04 : 0)) { d *= BAL.bloqX; e.bloq = 1; e.crit = 0; }
       e.d = herir(a, b, d);
       if (a.main && a.w === 'piedra' && r() < .15) { b.quieta = 1; e.marea = 1; }
       if (!a.main && MASC[a.pet].duerme && r() < .2) { b.quieta = 1; e.duerme = 1; }
+      if (!a.main && MASC[a.pet].atrapa && r() < MASC[a.pet].atrapa) { b.quieta = 1; e.atrapa = 1; }   /* g36 · Tejedora */
+      if (!a.main && MASC[a.pet].quema && b.main && r() < MASC[a.pet].quema) { b.quema = 2; e.quema = 1; }   /* g36 · Farolito */
       push(e);
       if (b.main && b.w && b.hp > 0 && ((a.main && a.tal.desarme && r() < .15) || (e.d > b.max * .16 && r() < .2))) { push({ k: 'cae', a: b.id, arma: b.w }); b.w = ''; }
-      if (!a.main && MASC[a.pet].cura) { const o = M[a.side]; if (o.hp > 0 && o.hp < o.max * .6 && r() < .35) { const c = Math.round(o.max * .07); o.hp += c; push({ k: 'cura', a: a.id, b: o.id, d: c }); } }
+      if (!a.main && MASC[a.pet].cura === 2) {   /* g36 · Orugui: cura más y también a los compañeros */
+        const o = M[a.side], herido = vivos(a.side).find(x => !x.main && x !== a && x.hp < x.max * .6);
+        if (o.hp > 0 && o.hp < o.max * .7 && r() < .4) { const c = Math.round(o.max * .1); o.hp = Math.min(o.max, o.hp + c); push({ k: 'cura', a: a.id, b: o.id, d: c }); }
+        else if (herido && r() < .35) { const c = Math.round(herido.max * .25); herido.hp = Math.min(herido.max, herido.hp + c); push({ k: 'cura', a: a.id, b: herido.id, d: c }); }
+      }
+      else if (!a.main && MASC[a.pet].cura) { const o = M[a.side]; if (o.hp > 0 && o.hp < o.max * .6 && r() < .35) { const c = Math.round(o.max * .07); o.hp += c; push({ k: 'cura', a: a.id, b: o.id, d: c }); } }
+      /* g36 · Lagartija: después de pegar, a veces pega otra vez (hasta 3 seguidos) */
+      if (!a.main && MASC[a.pet].multi) for (let n = 2; n <= 3 && b.hp > 0 && r() < MASC[a.pet].multi; n++) { const d2 = herir(a, b, a.dmg * (.8 + r() * .4)); push({ k: 'pica', a: a.id, b: b.id, d: d2, multi: n }); }
       despues(b);
     }
     const gana = M.A.hp <= 0 ? 'B' : M.B.hp <= 0 ? 'A' : (M.A.hp / M.A.max >= M.B.hp / M.B.max ? 'A' : 'B');
@@ -828,9 +846,9 @@ ${[['#FFCB3D', 'Tu luciérnaga pelea sola', 'Tú eliges el rival y miras. Se ace
   const B = (id) => `<b style="color:${R.res.U[id].side === 'A' ? '#FFCB3D' : '#FF85B4'}">${esc(nm(id))}</b>`;
   function texto(e) {
     switch (e.k) {
-      case 'golpe': return e.esq ? `${B(e.b)} esquiva el golpe` : e.clon ? `¡Era un clon de ${B(e.b)}!` : e.falla ? `${B(e.a)} no ve nada y falla` : `${B(e.a)} pega con ${ARMAS[e.arma].n.toLowerCase()} · ${e.d}${e.crit ? ' ¡crítico!' : ''}${e.bloq ? ` · ${B(e.b)} lo bloquea` : ''}`;
-      case 'aletazo': return e.esq ? `${B(e.b)} esquiva el aletazo` : e.clon ? `¡Era un clon de ${B(e.b)}!` : e.falla ? `${B(e.a)} no ve nada y falla` : `${B(e.a)} tira una ${ELN[e.el].toLowerCase()} con las alas · ${e.d}${e.crit ? ' ¡crítico!' : ''}${e.bloq ? ` · ${B(e.b)} lo bloquea` : ''}`;
-      case 'pica': return e.esq ? `${B(e.b)} esquiva a ${B(e.a)}` : `${B(e.a)} ataca a ${B(e.b)} · ${e.d}${e.duerme ? ' y la duerme' : ''}`;
+      case 'golpe': if (e.ataja) return `${B(e.ataja)} ataja el golpe de ${B(e.a)} con su escudo`; return e.esq ? `${B(e.b)} esquiva el golpe` : e.clon ? `¡Era un clon de ${B(e.b)}!` : e.falla ? `${B(e.a)} no ve nada y falla` : `${B(e.a)} pega con ${ARMAS[e.arma].n.toLowerCase()} · ${e.d}${e.crit ? ' ¡crítico!' : ''}${e.bloq ? ` · ${B(e.b)} lo bloquea` : ''}`;
+      case 'aletazo': if (e.ataja) return `${B(e.ataja)} ataja el aletazo con su escudo`; return e.esq ? `${B(e.b)} esquiva el aletazo` : e.clon ? `¡Era un clon de ${B(e.b)}!` : e.falla ? `${B(e.a)} no ve nada y falla` : `${B(e.a)} tira una ${ELN[e.el].toLowerCase()} con las alas · ${e.d}${e.crit ? ' ¡crítico!' : ''}${e.bloq ? ` · ${B(e.b)} lo bloquea` : ''}`;
+      case 'pica': return e.esq ? `${B(e.b)} esquiva a ${B(e.a)}` : e.ataja ? `${B(e.ataja)} ataja el golpe con su escudo` : `${B(e.a)} ${e.multi ? '¡pega otra vez!' : 'ataca a ' + B(e.b)} · ${e.d}${e.duerme ? ' y la duerme' : ''}${e.atrapa ? ' y la atrapa en su red' : ''}${e.quema ? ' y la quema' : ''}`;
       case 'hech': { const s = SP[e.sp] || ULT[e.sp]; return `${B(e.a)} tira <b>${esc(s ? s.n : e.sp)}</b>` + (e.d ? ' · ' + e.d : '') + (e.crit ? ' ¡crítico!' : '') + (e.cura ? ' · se cura ' + e.cura : '') + (e.sh ? ' · se cubre' : '') + (e.esq ? ' · ¡lo esquiva!' : '') + (e.clon ? ' · ¡le pega a un clon!' : ''); }
       case 'saca': return `${B(e.a)} saca ${ARMAS[e.arma].n.toLowerCase()}`;
       case 'cae': return `¡A ${B(e.a)} se le cae ${ARMAS[e.arma].n.toLowerCase()}!`;
@@ -859,6 +877,9 @@ ${[['#FFCB3D', 'Tu luciérnaga pelea sola', 'Tú eliges el rival y miras. Se ace
     R.i++; const e = R.res.ev[R.i]; if (!e) { terminar(); return; }
     R.e = e; R.t = 0; R.dur = DUR[e.k] || .8; R.pego = false; R.w = e.w || R.w;
     if (FX3) { R.aleV = false; if ((e.k === 'hech' && e.sp) || e.k === 'aire') FXH.nuevo(e, fxInfo(e)); else if (e.k === 'aletazo' && FXH.aletazo && FXH.aletazo(e, fxInfo(e))) R.aleV = true; else FXH.fin(); }   /* g32: aletazos con el motor nuevo */
+    /* g36 · compañeros que atacan de lejos: el disparo lo dibuja el motor de efectos */
+    if (FX3 && e.k === 'pica' && FXH.mascota) { const u = R.res.U[e.a]; if (u && !u.main && MASC[u.pet] && MASC[u.pet].lejos) { const la = lugar(e.a), bb = blanco(e.b); FXH.mascota(e, { pet: u.pet, de: { x: la.x + la.dir * 20, y: la.y - 14 }, a: { x: bb[0], y: bb[1] }, hh: H * .205, esq: !!e.esq }); } }
+    if (e.multi) R.dur = .42;
     rigEvento(e);
     const tx = texto(e); if (tx) log(tx);
   }
@@ -868,6 +889,10 @@ ${[['#FFCB3D', 'Tu luciérnaga pelea sola', 'Tú eliges el rival y miras. Se ace
     rigImpacto(e);
     if (e.b && e.d && !e.esq && !e.clon) { const l = lugar(e.b); R.anim[e.b] = { k: 'hit', t: 0 }; R.nums.push({ x: l.x, y: l.y - (R.res.U[e.b].main ? 110 : 30), v: '−' + e.d, c: e.crit ? '#FFE14D' : '#fff', t: 0, big: e.crit }); R.shake = Math.max(R.shake, e.crit ? 10 : 4); P.burst(l.x, l.y - (R.res.U[e.b].main ? 50 : 4), e.k === 'aletazo' ? ELC[e.el] : e.k === 'hech' ? (SP[e.sp] || ULT[e.sp] || {}).c || '#fff' : '#FFE9A0', e.crit ? 26 : 14, 240, .5, 9); vib(e.crit ? 30 : 10); }
     if (e.esq && e.b) { const l = lugar(e.b); R.anim[e.b] = { k: 'esq', t: 0 }; R.nums.push({ x: l.x, y: l.y - 120, v: '¡Esquiva!', c: '#6CCBFF', t: 0 }); }
+    /* g36: Bellotín ataja */
+    if (e.ataja) { const l = lugar(e.ataja), lb = lugar(e.b); R.anim[e.ataja] = { k: 'def', t: 0 }; R.nums.push({ x: (l.x + lb.x) / 2, y: lb.y - 140, v: '¡Atajado!', c: '#C9FF9E', t: 0 }); P.burst((l.x + lb.x) / 2, lb.y - 40, '#C9FF9E', 16, 220, .45, 7); R.shake = Math.max(R.shake, 5); }
+    if (e.atrapa && e.b) { const l = lugar(e.b); R.nums.push({ x: l.x, y: l.y - 150, v: '¡Atrapada!', c: '#E6D6FF', t: 0 }); }
+    if (e.quema && e.b) { const l = lugar(e.b); P.burst(l.x, l.y - 30, '#FF8A5B', 18, 200, .5, 8); }
     /* g33: bloqueo, crítico de hechizo y último aliento */
     if (e.bloq && e.b) { const l = lugar(e.b); if (R.res.U[e.b].main) R.anim[e.b] = { k: 'bloq', t: 0 }; R.nums.push({ x: l.x - l.dir * 10, y: l.y - 150, v: '¡Bloquea!', c: '#C9FF9E', t: 0 }); P.burst(l.x + l.dir * 30, l.y - 50, '#FFE9A0', 14, 200, .4, 6); }
     if (e.crit && e.d && e.k === 'hech' && e.b) { const l = lugar(e.b); R.nums.push({ x: l.x, y: l.y - 160, v: '¡Crítico!', c: '#FFE14D', t: 0 }); R.shake = Math.max(R.shake, 12); }
@@ -926,6 +951,7 @@ ${[['#FFCB3D', 'Tu luciérnaga pelea sola', 'Tú eliges el rival y miras. Se ace
   function cuadroPet(id, t) {
     const e = R.e, an = R.anim[id], alt = Math.floor(t / .5 + id.length) % 2;
     if (an && an.k === 'hit') return 'duele';
+    if (an && an.k === 'def') return 'defiende';   /* g36 (Bellotín) */
     if (e && e.a === id && (e.k === 'pica' || e.k === 'golpe') && R.t >= 0) { const q = Math.min(1, R.t / R.dur); return q < .2 ? 'prepara' : q < .55 ? 'ataca' : 'paso' + (Math.floor(t / .12) % 2); }
     return 'quieta' + alt;
   }
@@ -943,7 +969,8 @@ ${[['#FFCB3D', 'Tu luciérnaga pelea sola', 'Tú eliges el rival y miras. Se ace
         else if (k < .58) { a = 1; const q = (k - .38) / .2; o.tilt = l.dir * (.42 - .5 * Math.sin(q * Math.PI)); o.sx = 1.08; o.sy = .95; }
         else { const q = (k - .58) / .42; a = 1 - ease(q); hop = Math.sin(q * Math.PI) * 38; o.tilt = -l.dir * .18 * Math.sin(q * Math.PI); }
         o.x += fx * a; o.y += fy * a - hop; o.flap = 4.6; o.amp = .56;
-      } else if (e.a === id && (e.k === 'golpe' || e.k === 'pica' || e.k === 'contra')) { const tg = lugar(e.b), dist = (tg.x - l.x) * .55, a = k < .45 ? ease(k / .45) : 1 - ease((k - .45) / .55); o.x += dist * a; o.y += (tg.y - l.y) * .5 * a - Math.sin(a * Math.PI) * 24; o.tilt = l.dir * .25 * a; o.flap = 4.2; o.amp = .52; o.tilt = l.dir * (.06 + .28 * a); o.sx = 1 + .06 * a; o.sy = 1 - .05 * a; }
+      } else if (e.a === id && (e.k === 'golpe' || e.k === 'pica' || e.k === 'contra') && !(R.res.U[id].pet && MASC[R.res.U[id].pet] && MASC[R.res.U[id].pet].lejos)) { const tg = lugar(e.b), dist = (tg.x - l.x) * .55, a = k < .45 ? ease(k / .45) : 1 - ease((k - .45) / .55); o.x += dist * a; o.y += (tg.y - l.y) * .5 * a - Math.sin(a * Math.PI) * 24; o.tilt = l.dir * .25 * a; o.flap = 4.2; o.amp = .52; o.tilt = l.dir * (.06 + .28 * a); o.sx = 1 + .06 * a; o.sy = 1 - .05 * a; }
+      if (e.ataja === id && e.b) { const tg = lugar(e.b), a = Math.sin(Math.min(1, k / .5) * Math.PI); o.x += (tg.x - l.x + tg.dir * W * .06) * a; o.y += (tg.y - l.y) * .7 * a - a * 18; }   /* g36 */
       if (e.a === id && e.k === 'aletazo') { const a = Math.sin(Math.min(1, k / .6) * Math.PI); o.x -= l.dir * 14 * a; o.flap = 5.2; o.amp = .66; o.sy = 1 + .05 * a; o.tilt = -l.dir * .12 * a; }
       if (e.a === id && e.k === 'hech') { const a = Math.sin(Math.min(1, k / .7) * Math.PI), gs = gesto(e.sp); o.y -= (gs === 'suelo' ? 0 : gs === 'invoca' ? 22 : 8) * a; o.flap = 3.6; o.amp = .5; o.sx = 1 + (gs === 'suelo' ? 0 : .04) * a; }
       if (e.a === id && e.k === 'saca') o.tilt = -l.dir * .2 * Math.sin(k * Math.PI);
@@ -1060,7 +1087,7 @@ ${[['#FFCB3D', 'Tu luciérnaga pelea sola', 'Tú eliges el rival y miras. Se ace
 
   /* ---------- premio al subir de nivel ---------- */
   function opHtml(o) {
-    if (o.t === 'stat') return { c: STN[o.s][1], pill: 'ATRIBUTO', n: '+' + o.n + ' ' + STN[o.s][0] + (o.s2 ? ' · +' + o.n2 + ' ' + STN[o.s2][0] : ''), d: { fu: 'Pega más fuerte.', ag: 'Esquiva más y pega más seguido.', ra: 'Ataca más veces.', vi: 'Aguanta más golpes.' }[o.s], ic: IC[o.s](STN[o.s][1]) };
+    if (o.t === 'stat') return { c: STN[o.s][1], pill: 'ATRIBUTO', n: '+' + o.n + ' ' + STN[o.s][0] + (o.s2 ? ' · +' + o.n2 + ' ' + STN[o.s2][0] : ''), d: { fu: 'Pega más fuerte, con golpes y hechizos.', ag: 'Esquiva y bloquea más.', ra: 'Ataca más veces.', vi: 'Tiene más vida.' }[o.s], ic: IC[o.s](STN[o.s][1]) };
     if (o.t === 'arma') return { c: ARMAS[o.id].c, q: ARMAS[o.id].q, pill: 'ARMA', n: ARMAS[o.id].n, d: ARMAS[o.id].d, cv: ['arma', o.id] };
     if (o.t === 'masc') return { c: MASC[o.id].c, q: MASC[o.id].q, pill: 'COMPAÑERO', n: MASC[o.id].n + ' · ' + MASC[o.id].t, d: MASC[o.id].d, cv: ['masc', o.id] };
     if (o.t === 'tal') return { c: TAL[o.id].c, q: TAL[o.id].q, pill: 'TALENTO', n: TAL[o.id].n, d: TAL[o.id].d, ic: IC.tal(TAL[o.id].c) };
