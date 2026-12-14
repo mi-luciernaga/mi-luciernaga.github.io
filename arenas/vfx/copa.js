@@ -4,8 +4,8 @@
    Se engancha sobre FXH (efectos.js, H3): si el hechizo tiene receta, lo
    dibuja el motor nuevo; si no, sigue con FXH como antes.
    g32: los 50 hechizos, aletazos de los 4 elementos y choques en el aire.
-   Los choques de la Copa SOLO se dibujan: la Copa ya decidió el turno, así
-   que el ataque que iba a pegar igual pega (no cambia daño ni probabilidades).
+   g37: los choques de la Copa son de verdad (evento «choque» de simular):
+   aquí solo se dibujan con el resultado que ya decidió la pelea.
    Tiempos de la Copa (no cambian): el evento dura 1,75 s, el impacto es al 60 %.
    ===================================================================== */
 (function () {
@@ -38,7 +38,34 @@
     if (VFXR.PROPIO[sp]) { VFX.en(sp === 'aire' ? .25 : .45, () => VFXR.lanzar(sp, { de: 'yo', a: 'el', hits: [.5], lado })); if (sp !== 'aire') VFXR.carga(sp, 'yo', .45); return; }
     VFXR.carga(sp, 'yo', .45);
     const hits = VFXR.tiemposCopa(sp);
-    VFX.en(.49, () => { const r = VFXR.lanzar(sp, { de: 'yo', a: 'el', hits, lado, esquiva: () => !!inf.esq }); choque(inf, sp, r, hits[0]); });
+    VFX.en(.49, () => VFXR.lanzar(sp, { de: 'yo', a: 'el', hits, lado, esquiva: () => !!inf.esq }));
+  };
+  /* g37 · CHOQUE de verdad: las dos lanzan, los hechizos se encuentran en el medio y pasa lo que decidió simular()
+     e = { a, b, sp, sp2, t: kaboom|cruzan|anulan|parcial|rebote, gana, esqA, esqB, clonA, clonB } */
+  const CT = { kaboom: ['¡Kaboom!', '#FFCB3D'], cruzan: ['¡Se cruzaron!', '#FFE9A0'], anulan: ['¡Se anularon!', '#FFE9A0'], parcial: ['¡Choque!', '#FFE9A0'], rebote: ['¡Rebotó!', '#FFE9A0'] };
+  FXH.choque = function (e, inf) {
+    if (!VFXR.tiene(e.sp) || !VFXR.tiene(e.sp2)) { mio = false; return O.nuevo({ k: 'hech', sp: e.sp }, inf); }
+    mio = true; O.fin(); VFX.conectar(host(inf));
+    const lado = (inf.dir || 1) > 0 ? -1 : 1;
+    VFXR.carga(e.sp, 'yo', .45); VFXR.carga(e.sp2, 'el', .45);
+    const h1 = VFXR.tiemposCopa(e.sp), h2 = VFXR.tiemposCopa(e.sp2), t = h1[0], fM = .55, tm = t * fM;
+    VFX.en(.49, () => {
+      const ra = VFXR.lanzar(e.sp, { de: 'yo', a: 'el', hits: h1, lado, esquiva: () => !!(e.esqB || e.clonB) }) || {};
+      const rb = VFXR.lanzar(e.sp2, { de: 'el', a: 'yo', hits: h2, lado: -lado, esquiva: () => !!(e.esqA || e.clonA) }) || {};
+      const pa = ra.proy || [], pb = rb.proy || [];
+      const A = VFX.an('yo').mano, Bm = VFX.an('el').mano;
+      const M = pa.length ? pa[0].pos(pa[0].k(fM)) : { x: (A.x + Bm.x) / 2, y: (A.y + Bm.y) / 2 };
+      const ir = L => { for (const h of L) h.desviar({ x: M.x + (Math.random() - .5) * 12, y: M.y + (Math.random() - .5) * 12 }, tm, null); };
+      const yoGana = e.gana === e.a, fuerte = yoGana ? pa : pb, debil = yoGana ? pb : pa, ladoDeb = yoGana ? 'el' : 'yo';
+      if (e.t === 'kaboom' || e.t === 'anulan') { ir(pa); ir(pb); }
+      else if (e.t === 'parcial' || e.t === 'rebote') { ir(debil); if (e.t === 'parcial') for (const h of fuerte) h.escala = .78; }
+      VFX.en(tm, () => {
+        VFX.choque(e.t, M); const [tx, c] = CT[e.t] || CT.parcial; VFX.texto(M.x, M.y - inf.hh * .8, tx, c);
+        if (e.t === 'kaboom' || e.t === 'anulan') for (const h of pa.concat(pb)) h.cortar();
+        if (e.t === 'parcial' || e.t === 'rebote') for (const h of debil) h.cortar();
+        if (e.t === 'rebote') VFX.proyectil({ de: M, a: () => VFX.an(ladoDeb).pecho, dur: Math.max(.2, t - tm - .02), look: 'luz', curva: .15, lado: 1, alLlegar: p => VFX.impacto('chico', p.x, p.y, 1.3, '#FFE9A0') });
+      });
+    });
   };
   /* aletazo con las alas (lo llama torneo.js si existe): sale a los 0,2 s y pega a los 0,425 s como siempre */
   FXH.aletazo = function (e, inf) {
@@ -47,6 +74,15 @@
     const falla = !!(e.esq || e.clon || e.falla);
     VFX.en(.2, () => VFXR.aletazo(e.el, 'yo', 'el', .225, () => falla));
     return true;
+  };
+  /* g36 · compañeros que atacan de lejos (Zumbi, Bellotín, Tejedora): el golpe de la Copa cae a los 0,315 s */
+  FXH.mascota = function (e, o) {
+    const base = o.hh / 300 * 1.9 * 1.25 * .7, B = o.a;
+    VFX.conectar({ an: () => ({ x: B.x, h: o.hh * .8, mano: B, pecho: B, pie: { x: B.x, y: B.y + o.hh * .45 }, alaI: B, alaD: B }), u: () => base, flat: () => .2, temblor() {}, pausa() {}, destello() {} });
+    const P = e.roca ? ['rocaO', '#C9A57A'] : e.rayo ? ['rayito', '#FFCB3D'] : { abeja: ['chispa', '#FFE14D'], raton: ['escudoO', '#9BF0BF'], arana: ['tela', '#E6D6FF'], mariquita: ['fuegoChico', '#FF8A3C'], libelula: ['aguaL', '#4FB3FF'] }[o.pet] || ['chispa', '#FFE9A0'];   /* g38 */
+    VFX.en(.1, () => VFX.proyectil({ de: o.de, a: B, dur: .21, look: P[0], c: P[1], curva: .16, lado: -1, estilo: o.pet === 'abeja' ? { s: 30, ancho: 14 } : e.rayo ? { s: 90, largo: 2.2, ancho: 40, halo: 90 } : null,
+      alLlegar: p => { if (o.esq) return; VFX.impacto(e.rayo ? 'luz' : o.pet === 'mariquita' ? 'fuego' : o.pet === 'libelula' ? 'agua' : 'chico', p.x, p.y, e.rayo ? 1.3 : o.pet === 'mariquita' || o.pet === 'libelula' ? .55 : .9, P[1]); if (o.pet === 'arana' && e.atrapa) VFX.tela('el', 0, 1.1); } }));
+    if (o.pet === 'raton') VFX.en(.34, () => VFX.proyectil({ de: B, a: o.de, dur: .26, look: 'escudoO', curva: .22, lado: 1 }));   /* el bumerán vuelve */
   };
   FXH.paso = function (dt, k) { reloj += dt; VFX.paso(dt); if (!mio) O.paso(dt, k); };
   FXH.fondo = function (g, k) { VFX.dibujar(g, 'piso'); if (!mio) O.fondo(g, k); };
