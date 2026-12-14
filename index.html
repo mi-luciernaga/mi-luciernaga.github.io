@@ -6073,10 +6073,10 @@ function cerItem(n){if(n&&n.imp)return impItem(n);if(!window.NW_CER||!n)return n
   var gvp=window.NW_GV?NW_GV.preview(n.from,n.name):'',me0=(meta&&meta.name)||'tú',S9=setOf(st),vv=vitGet().c,sh=S9?S9[2].filter(function(id){return(vv[id]||0)>0}).length:0;
   it={q:q2,tall:gvp?1:0,nowhy:1,box:n.mys?'mys':'gift',label:'Regalo de '+n.name,extra:'<div class="cer-plaque"><b>Para '+esc(me0.split(' ')[0])+'</b><span>'+plaque(n.why)+' · de '+nm+'</span></div><div class="cer-chips"><span class="p">+◆ '+trPts(st)+' para tu tienda</span>'+(S9?'<span>'+esc(S9[1])+' '+Math.max(sh,1)+'/4</span>':'')+'</div>'+(window.NW_GV?NW_GV.preview(n.from,n.name):''),top:nm+(n.mys?' te mandó un trofeo misterioso':' te regaló un trofeo'),hint:n.mys?'Toca la caja y descubre qué te tocó':'',fav:fav,art:ped(skSvg(st,200),q2,'nwt-lg'),name:d[0],
    voice:{av:vav,text:(n.mys?'¡Te mandé un trofeo misterioso de <span class="h">♥ '+MYSC+'</span> y te tocó este! ':'¡Te mando esto, que cuesta <span class="h">♥ '+c2+'</span>! ')+esc(C.line(st,n.why,hs)),small:ph?'«'+esc(ph[0])+'»':''},why:C.why(n.why,n.wk)+' ♥',
-   onOpen:function(){try{window.NW_GV&&NW_GV.create({id:n.id,from:n.from,name:n.name,gift:d[0],code:st})}catch(e){}cerSeen(n.id);try{amRender()}catch(e){}},
+   onOpen:function(){try{window.NW_GV&&NW_GV.create({id:n.id,from:n.from,name:n.name,gift:d[0],code:st})}catch(e){}cerSeen(n.id);if(!n.r){n.r=true;try{API.markRead(meta.uid,[n.id]).then(function(){fr.cnt.n=fr.notes.filter(function(x){return!x.r}).length;cacheSave();paint()}).catch(function(){})}catch(e){}}try{amRender()}catch(e){}},/* g39c: el trofeo también queda abierto en la nube */
    acts:[{t:'♥ Agradecerle',k:'p',fn:function(){try{openAm('home');go2('cat',{to:n.from,cat:'p',pc:'c'})}catch(e){}}},{t:'Ver mi vitrina',k:'s',fn:function(){try{v34Go('recompensas');window.NW_LTAB&&NW_LTAB(window.NW_HAS_COL?'col':'arm')}catch(e){}}},{t:'Seguir',k:'s'}]}}
  return it}
-function cerNew(n){if(!n)return false;if(Date.now()-(n.t||0)>14*864e5)return false;if(opGet()[n.id])return false;if(n.imp)return true;if(n.k==='gift'){var s=S();return !!(s&&s.find(n.c)&&s.find(n.c).x&&!(n.r&&s.has(n.c)))}var p=String(n.c||'').split('.');return !!(STK[p[0]]&&STK[p[0]][5]==='g')}
+function cerNew(n){if(!n)return false;if(Date.now()-(n.t||0)>14*864e5)return false;if(opGet()[n.id])return false;if(n.imp)return true;if(n.r)return false;/* g39c: ya abierto en la nube (r:true), aunque este celu haya perdido su lista local (iPhone) */if(n.k==='gift'){var s=S();return !!(s&&s.find(n.c)&&s.find(n.c).x)}var p=String(n.c||'').split('.');return !!(STK[p[0]]&&STK[p[0]][5]==='g')}
 function cerQ(list){if(!list||!list.length||!window.NW_CER)return;list.sort(function(a,b){return a.t-b.t});var its=list.map(cerItem).filter(Boolean);if(its.length)setTimeout(function(){NW_CER.queue(its)},700)}
 function openGift(n){var it=cerItem(n);if(it){NW_CER.show(it);return}openGift0(n)} function openGift0(n){var p=String(n.c||'').split('.'),st=p[0],ph=PH[p[1]],q=STK[st]?STK[st][1]:1,rc=RAR[q]||RAR[1],cost=skCost(st),o=opGet();o[n.id]=1;wj(KOP,o);
  var sh='';try{sh=(S()&&S().base().av.r)||''}catch(e){}var me=window.NW_firefly?NW_firefly(84,{mood:'loved',shirt:sh}):'';
@@ -9047,7 +9047,7 @@ NWDOM.watch('gv',put);setInterval(function(){if(!D.hidden)run()},20000);setTimeo
 <script id="nw-cj" src="js/cuaderno-juegos.js"></script>
 <script id="nw-cam" src="js/camino.js?v=o3"></script>
 <script id="nw-cu" src="js/cursos.js?v=o3"></script>
-<script id="nw-arenas" src="js/arenas-entrada.js?v=g39b"></script>
+<script id="nw-arenas" src="js/arenas-entrada.js?v=g40c"></script>
 <script id="nw-orden" src="js/orden-app.js?v=o1"></script>
 <link id="nw-d4-css" rel="stylesheet" href="css/cuadernos-hoy.css?v=d4">
 <script id="nw-d4" src="js/cuadernos-hoy.js?v=o1"></script>
