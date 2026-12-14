@@ -35,10 +35,10 @@
     if (!inf || !VFXR.tiene(inf.sp)) { mio = false; return O.nuevo(e, inf); }
     mio = true; O.fin(); VFX.conectar(host(inf));
     const sp = inf.sp, lado = (inf.dir || 1) > 0 ? -1 : 1;
-    if (VFXR.PROPIO[sp]) { VFX.en(sp === 'aire' ? .25 : .45, () => VFXR.lanzar(sp, { de: 'yo', a: 'el', hits: [.5], lado })); if (sp !== 'aire') VFXR.carga(sp, 'yo', .45); return; }
+    if (VFXR.PROPIO[sp]) { VFX.en(sp === 'aire' ? .25 : .45, () => VFXR.lanzar(sp, { de: 'yo', a: 'el', hits: [.5], lado, info: e, dur: sp === 'esponja' ? 1.3 : 1.2 })); if (sp !== 'aire') VFXR.carga(sp, 'yo', .45); return; }
     VFXR.carga(sp, 'yo', .45);
     const hits = VFXR.tiemposCopa(sp);
-    VFX.en(.49, () => VFXR.lanzar(sp, { de: 'yo', a: 'el', hits, lado, esquiva: () => !!inf.esq }));
+    VFX.en(.49, () => VFXR.lanzar(sp, { de: 'yo', a: 'el', hits, lado, esquiva: () => !!inf.esq, info: e }));   /* g45: info = el evento (robo, apaga, burbuja…) */
   };
   /* g37 · CHOQUE de verdad: las dos lanzan, los hechizos se encuentran en el medio y pasa lo que decidió simular()
      e = { a, b, sp, sp2, t: kaboom|cruzan|anulan|parcial|rebote, gana, esqA, esqB, clonA, clonB } */

@@ -10,12 +10,12 @@
   /* catálogo (los nombres y dibujos viven en arenas/torneo.js; acá, ids y códigos de 2 letras para el código público) */
   var ARMAS = { espina: 'es', aguijon: 'ag', bellota: 'be', ramita: 'ra', petalo: 'pe', gota: 'go', pluma: 'pl', piedra: 'pi', pinza: 'pz' };
   var MASC = { abeja: 'ab', mariquita: 'ma', hormigas: 'ho', escarabajo: 'ec', avispon: 'av', libelula: 'li', mantis: 'mn', grillo: 'gr', raton: 'rt', arana: 'ar', lagarto: 'lg', escorpion: 'sc', oruga: 'or', dorado: 'do' };   /* g36: 5 nuevos (códigos al final) · g38: escarabajo dorado */
-  var TAL = { contra: 'co', corteza: 'cr', aire: 'ai', furia: 'fu', hechicera: 'he', lince: 'lx', desarme: 'de', manada: 'mp' };
+  var TAL = { contra: 'co', corteza: 'cr', aire: 'ai', furia: 'fu', hechicera: 'he', lince: 'lx', desarme: 'de', manada: 'mp', parpadeo: 'pp', manos: 'mu' };   /* g45 · Parpadeo y Manos de urraca (códigos al final) */
   var RARAS = { avispon: 1, mantis: 1, dorado: 1, aire: 1, manada: 1 };
   /* rareza de cada cosa (1 común … 7 mítica): cuanto más rara, menos sale al subir de nivel; nunca es imposible */
   var Q = { espina: 3, aguijon: 4, bellota: 4, ramita: 2, petalo: 3, gota: 3, pluma: 2, piedra: 3, pinza: 5,
     abeja: 3, mariquita: 4, hormigas: 4, escarabajo: 5, avispon: 6, libelula: 5, mantis: 7, grillo: 5, raton: 4, arana: 5, lagarto: 4, escorpion: 6, oruga: 4, dorado: 7,
-    contra: 4, corteza: 3, aire: 6, furia: 4, hechicera: 5, lince: 4, desarme: 4, manada: 6 };
+    contra: 4, corteza: 3, aire: 6, furia: 4, hechicera: 5, lince: 4, desarme: 4, manada: 6, parpadeo: 4, manos: 5 };
   var PESO = { 1: 10, 2: 8, 3: 6, 4: 4, 5: 2.2, 6: 1, 7: .45 };
   /* tienda de la Arena (todo con puntos de batalla desde la etapa 3) */
   var TIENDA = { peleas: { p: 25, n: 3, dia: 2 }, revancha: { p: 40, dia: 1 }, otros: { p: 30 } };
@@ -24,7 +24,8 @@
      los hechizos nuevos se agregan al final. */
   var HB = ['confeti', 'abrazo', 'rayo', 'burbuja', 'hongo', 'hielo', 'fuego', 'avispitas', 'iman', 'estrellas', 'tornado', 'risa', 'siesta', 'clones', 'espejo', 'sapo',
     'cometa', 'luna', 'fenix', 'dragon', 'chispa', 'petalos', 'rocio', 'polen', 'semilla', 'zarza', 'viento', 'brasas', 'granizo', 'enjambre', 'campana', 'relampago', 'niebla',
-    'raices', 'ola', 'musgo', 'farol', 'meteoros', 'vendaval', 'ortigas', 'telarana', 'prisma', 'trueno', 'girasol', 'sombra', 'hada', 'arcoiris', 'cristal', 'aurora', 'arbol'];
+    'raices', 'ola', 'musgo', 'farol', 'meteoros', 'vendaval', 'ortigas', 'telarana', 'prisma', 'trueno', 'girasol', 'sombra', 'hada', 'arcoiris', 'cristal', 'aurora', 'arbol',
+    'chasquido', 'esponja', 'pasoluz', 'atrapadora', 'urraca'];   /* g45 · habilidades especiales (al final: 55 bits = 10 letras) */
   var B64 = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_';
   function bitsDe(ids) { var on = {}; (ids || []).forEach(function (k) { on[k] = 1; }); var s = ''; for (var i = 0; i < HB.length; i += 6) { var v = 0; for (var j = 0; j < 6; j++) if (on[HB[i + j]]) v |= 1 << j; s += B64[v]; } return s.replace(/A+$/, ''); }
   function deBits(s) { var L = []; String(s || '').split('').forEach(function (ch, i) { var v = B64.indexOf(ch); if (v < 0) return; for (var j = 0; j < 6; j++) if (v & (1 << j) && HB[i * 6 + j]) L.push(HB[i * 6 + j]); }); return L; }
@@ -51,7 +52,8 @@
   var INICIO_COPA = ['rayo', 'fuego', 'viento', 'semilla', 'chispa', 'hielo', 'confeti', 'petalos'];
   var QH = { confeti: 2, abrazo: 2, rayo: 3, burbuja: 2, hongo: 4, hielo: 4, fuego: 4, avispitas: 4, iman: 3, estrellas: 5, tornado: 5, risa: 3, siesta: 5, clones: 5, espejo: 4, sapo: 6,
     chispa: 1, petalos: 2, rocio: 1, polen: 2, semilla: 2, zarza: 3, viento: 3, brasas: 3, granizo: 4, enjambre: 3, campana: 3, relampago: 4, niebla: 4, raices: 4, ola: 4, musgo: 4,
-    farol: 3, meteoros: 6, vendaval: 5, ortigas: 5, telarana: 5, prisma: 6, trueno: 6, girasol: 6, sombra: 6, hada: 5, arcoiris: 7, cristal: 7 };
+    farol: 3, meteoros: 6, vendaval: 5, ortigas: 5, telarana: 5, prisma: 6, trueno: 6, girasol: 6, sombra: 6, hada: 5, arcoiris: 7, cristal: 7,
+    chasquido: 2, esponja: 4, pasoluz: 5, atrapadora: 5, urraca: 4 };   /* g45 */
   function qh(id) { try { var A = window.NW_ARENA; if (A && A.estado) { var h = (A.estado().hech || []).filter(function (x) { return x.id === id; })[0]; if (h) return int(h.q, 1, 7); } } catch (e) {} return QH[id] || 3; }
   function hechCopa() { return HB.filter(function (k) { return !NO_COPA[k]; }); }
   var st = null;

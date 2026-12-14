@@ -234,7 +234,8 @@ html.emb #salirApp{display:none}
 /* g34 · paneles del Duelo más chicos y transparentes (no tapan la pelea) */
 #sBat .plate{width:168px;gap:3px;padding:6px 9px;border-radius:13px;background:rgba(12,22,27,.5);backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px)}#sBat .plate .n{font-size:13px}#sBat .plate .m{font-size:11px;min-height:14px}#sBat .hp{height:9px}#sBat .ann{padding:5px 12px 5px 6px;max-width:250px}
 #dBar{position:absolute;left:10px;right:10px;bottom:calc(12px + env(safe-area-inset-bottom));z-index:5;display:flex;align-items:flex-end;gap:8px;padding:10px;border-radius:26px}
-#dSp{flex:1;display:grid;grid-template-columns:repeat(4,1fr);gap:7px}
+#dSp{flex:1;display:grid;grid-template-columns:repeat(4,1fr);gap:7px}#dSp.c5{grid-template-columns:repeat(5,1fr);gap:5px}#dSp.c5 .cd b{font-size:9px}
+.cd.rob{border-style:dashed;border-color:#FFE9A0;animation:robIn .5s ease-out}.cd.rob .cb{display:block;background:#FFE9A0}.cd .vida{position:absolute;z-index:4;left:6px;bottom:5px;height:4px;border-radius:2px;background:#FFE9A0;box-shadow:0 0 6px #FFE9A0;transition:width .1s linear}@keyframes robIn{0%{transform:translateY(-40px) rotate(-14deg) scale(.6);opacity:0}100%{transform:none;opacity:1}}
 .cd{position:relative;aspect-ratio:3/4;border-radius:16px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;padding:0;cursor:pointer;color:var(--ink);font-family:inherit;background:linear-gradient(170deg,color-mix(in srgb,var(--rc) 34%,#15242B),#0E1A1F 85%);border:2px solid var(--rc);overflow:hidden;transition:transform .1s,box-shadow .2s;touch-action:manipulation}
 .cd::before{content:"";position:absolute;inset:0;background:linear-gradient(115deg,transparent 35%,rgba(255,255,255,.35) 50%,transparent 65%);transform:translateX(-130%)}
 .cd.ready::before{animation:brillo 2.8s ease-in-out infinite}@keyframes brillo{0%,55%{transform:translateX(-130%)}100%{transform:translateX(130%)}}
@@ -266,7 +267,7 @@ html.emb #salirApp{display:none}
 .ann{display:flex;align-items:center;gap:10px;max-width:300px;padding:8px 16px 8px 8px;border-radius:18px;background:linear-gradient(120deg,rgba(14,26,31,.88),rgba(21,36,43,.78));border:1px solid color-mix(in srgb,var(--c) 55%,transparent);box-shadow:0 8px 24px rgba(0,0,0,.45),inset 0 0 0 1px rgba(255,255,255,.04),0 0 22px color-mix(in srgb,var(--c) 25%,transparent);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);animation:annIn .35s cubic-bezier(.2,1.4,.4,1) both}
 .ann.out{animation:annOut .35s ease-in forwards}
 .ann .ai{flex:none;width:36px;height:36px;border-radius:12px;display:grid;place-items:center;background:radial-gradient(circle at 40% 35%,color-mix(in srgb,var(--c) 35%,#1C2F37),#0E1A1F);border:1px solid color-mix(in srgb,var(--c) 60%,transparent)}.ann .ai svg{width:22px;height:22px}
-.ann .at{display:flex;flex-direction:column;line-height:1.1;min-width:0}.ann small{font-size:11.5px;font-weight:700;color:var(--ink2)}.ann b{font:800 17px 'Bricolage Grotesque';color:var(--c);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ann .at{display:flex;flex-direction:column;line-height:1.1;min-width:0}.ann .aq{display:block;margin-top:3px;font-style:normal;font-size:11.5px;line-height:1.3;color:#D9E6DF;white-space:normal;max-width:236px}.ann small{font-size:11.5px;font-weight:700;color:var(--ink2)}.ann b{font:800 17px 'Bricolage Grotesque';color:var(--c);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 @keyframes annIn{0%{opacity:0;transform:translateY(-10px) scale(.92)}100%{opacity:1;transform:none}}@keyframes annOut{to{opacity:0;transform:translateY(-8px) scale(.96)}}
 #dFl{position:absolute;inset:0;z-index:7;pointer-events:none;overflow:hidden}
 .fl{position:absolute;transform:translate(-50%,0);white-space:nowrap;font:800 26px/1 'Bricolage Grotesque';letter-spacing:.01em;background:linear-gradient(180deg,#fff 10%,var(--c) 70%);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 2px 0 rgba(10,18,22,.9)) drop-shadow(0 0 12px color-mix(in srgb,var(--c) 55%,transparent));animation:flUp 1.25s cubic-bezier(.2,1.3,.4,1) forwards}
@@ -1283,6 +1284,23 @@ CB.push(['chispa', 'wet', '¡Chispazo!', 'Chispa sobre mojada: daño ×1,6'], ['
   ['viento', 'burn', '¡Llamarada!', 'Viento sobre quemada: daño ×1,6'], ['vendaval', 'burn', '¡Remolino de fuego!', 'Vendaval sobre quemada: daño ×1,6'], ['granizo', 'wet', '¡Escarcha!', 'Granizo sobre mojada: daño ×1,6'],
   ['brasas', 'spin', '¡Chispas al viento!', 'Brasas sobre girando: daño ×1,6'], ['ola', 'charged', '¡Descarga!', 'Ola sobre cargada: daño ×1,6'], ['meteoros', 'frozen', '¡Deshielo!', 'Meteoros sobre congelada: daño ×1,6'],
   ['cristal', 'frozen', '¡Astillas!', 'Lanza sobre congelada: daño ×1,6'], ['arcoiris', 'wet', '¡Arcoíris doble!', 'Arcoíris sobre mojada: daño ×1,6'], ['ortigas', 'wet', '¡Picazón!', 'Ortigas sobre mojada: daño ×1,6']);
+/* ---------- g45 · HABILIDADES ESPECIALES (doc de VFX, aprobadas el 14/12): reglas nuevas, cada una con su efecto propio ---------- */
+const ESPECIALES = {
+  chasquido: { n: 'Chasquido', q: 2, cd: 10, c: '#C9B8FF', ic: 'chasquido', d: 'Al instante. Si la rival está preparando un hechizo, se lo corta y su carta vuelve con media recarga. Si no, 6 de daño.', fx: { k: 'esp' } },
+  esponja: { n: 'Esponja de luz', q: 4, cd: 20, c: '#FFD27A', ic: 'esponja', d: 'Al instante. El próximo hechizo que te tiren en 3 s pierde el 60 % del daño: la mitad vuelve como cura y la mitad como carga del Definitivo. Justo a tiempo, absorbe todo.', fx: { k: 'esp' } },
+  pasoluz: { n: 'Paso de luciérnaga', q: 5, cd: 20, c: '#9FF0E0', ic: 'pasoluz', d: 'Al instante. Te deshaces en luciérnagas 1,2 s y nada te toca (salvo un Definitivo). Justo a tiempo, reapareces detrás y tu próximo aletazo es crítico.', fx: { k: 'esp' } },
+  atrapadora: { n: 'Burbuja atrapadora', q: 5, cd: 40, c: '#8FD4FF', ic: 'atrapadora', d: 'La encierra en una burbuja 2 s: flota sin lanzar ni aletear. Cualquier golpe la revienta y pega 20 % más.', fx: { k: 'esp', m: 'bubble' } },
+  urraca: { n: 'Urraca de luz', q: 4, cd: 20, c: '#FFE9A0', ic: 'urraca', d: 'Una manita de luz le copia una carta de su mano: la usas una vez en los próximos 10 s y la de ella queda en recarga. Un robo por pelea.', fx: { k: 'esp' } }
+};
+Object.assign(SIC, {
+  chasquido: c => SVGI('<path d="M8 20c-2-1-3-3-3-6l1-6c0-1 2-1 2 0v4l1-7c0-1 2-1 2 0v6l1-5c0-1 2-1 2 0v6c1-2 3-3 4-2l-3 6c-1 3-3 5-7 4z" fill="C"/><path d="M17 3l1.5 2.5M21 7l-2.6.6M19.8 2.8l-.9 2.6" stroke="C" stroke-width="1.8" stroke-linecap="round"/>', c),
+  esponja: c => SVGI('<circle cx="12" cy="12" r="9" fill="C" opacity=".35"/><circle cx="12" cy="12" r="6.5" fill="C"/><circle cx="9.5" cy="10" r="1.3" fill="#0E1A1F" opacity=".45"/><circle cx="14" cy="9" r="1" fill="#0E1A1F" opacity=".45"/><circle cx="13.5" cy="14" r="1.5" fill="#0E1A1F" opacity=".45"/><circle cx="9.5" cy="14.5" r=".9" fill="#0E1A1F" opacity=".45"/>', c),
+  pasoluz: c => SVGI('<circle cx="6" cy="8" r="2.2" fill="C"/><circle cx="11" cy="5" r="1.6" fill="C" opacity=".8"/><circle cx="16" cy="9" r="2" fill="C"/><circle cx="9" cy="13" r="1.4" fill="C" opacity=".7"/><circle cx="18" cy="15" r="2.4" fill="C"/><circle cx="12" cy="19" r="1.8" fill="C" opacity=".85"/><circle cx="5" cy="17" r="1.2" fill="C" opacity=".6"/>', c),
+  atrapadora: c => SVGI('<circle cx="12" cy="12" r="9.5" fill="none" stroke="C" stroke-width="2"/><path d="M6.5 8.5a6.5 6.5 0 0 1 4-3" stroke="#fff" stroke-width="1.6" stroke-linecap="round" opacity=".8"/><circle cx="12" cy="12.5" r="3" fill="C"/><path d="M9 15.5l-1.5 2M15 15.5l1.5 2" stroke="C" stroke-width="1.6" stroke-linecap="round"/>', c),
+  urraca: c => SVGI('<path d="M3 14c3-1 5-4 9-4 3 0 5 1 6 3l3-1-2 3c-1 3-4 5-8 5-4 0-6-2-8-6z" fill="C"/><circle cx="16" cy="13" r="1" fill="#0E1A1F"/><path d="M6 9l2-5 2 5" fill="none" stroke="C" stroke-width="1.6" stroke-linejoin="round"/><rect x="14" y="3" width="5" height="7" rx="1" fill="none" stroke="C" stroke-width="1.4" transform="rotate(15 16 6)"/>', c)
+});
+for (const [k, v] of Object.entries(ESPECIALES)) { SP[k] = v; if (v.fx.m) MARCA[k] = [v.fx.m]; }
+ST.bubble = ['Atrapada', '#8FD4FF'];
 const ico = (id, c) => (SIC[id] || SIC.estrellas)(c || (SP[id] || ULT[id] || {}).c || '#fff');
 
 
@@ -1405,7 +1423,7 @@ const Duelo = (() => {
     VUELOS.length = 0; if (NV()) { VFX.limpiar(); VFX.conectar(hostDuelo()); }
     $('rvN').textContent = r.ln; $('rvL').textContent = r.p ? '· de ' + r.p : r.tipo === 'practica' ? '· práctica' : '';
     $('yoN').textContent = YO.yo.ln;
-    $('dSp').innerHTML = S.yo.sp.map((s, i) => `<button type="button" class="cd" id="cd${i}" data-i="${i}" style="--rc:${RCOL[SP[s.id].q]};--p:0%" aria-label="${esc(SP[s.id].n)}"><span class="cb">COMBO</span>${ico(s.id)}<b>${esc(SP[s.id].n)}</b><i></i><span class="t"></span></button>`).join('') + '<span class="cd vac" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M7 11V8a5 5 0 0 1 10 0v3" fill="none" stroke="currentColor" stroke-width="2.2"/><rect x="5" y="11" width="14" height="10" rx="2" fill="currentColor"/></svg><b>Pronto</b></span>'.repeat(Math.max(0, 4 - S.yo.sp.length));
+    pintarMano();   /* g45: la mano puede tener una quinta carta (copiada por la Urraca) */
     $('dUltI').innerHTML = ico(S.yo.ult); $('dUlt').classList.remove('usado'); $('dUlt').setAttribute('aria-label', 'Definitivo: ' + ULT[S.yo.ult].n);
     $('cnt').classList.remove('on'); ui(true); intro();
   }
@@ -1416,12 +1434,14 @@ const Duelo = (() => {
   }
   const pos = side => side === 'el' ? { x: W * .7, y: H * .25 } : { x: W * .3, y: H * .5 };
   const otro = f => f === S.yo ? S.el : S.yo;
-  const libre = f => !(f.st.frozen > 0 || f.st.sleep > 0 || f.st.frog > 0 || f.st.spin > 0 || f.st.laugh > 0);
-  const porque = f => f.st.frozen > 0 ? 'congelada' : f.st.sleep > 0 ? 'dormida' : f.st.frog > 0 ? 'sapo' : f.st.spin > 0 ? 'girando' : 'tentada';
+  const libre = f => !(f.st.frozen > 0 || f.st.sleep > 0 || f.st.frog > 0 || f.st.spin > 0 || f.st.laugh > 0 || f.st.bubble > 0);   /* g45: atrapada en la burbuja */
+  const porque = f => f.st.bubble > 0 ? 'atrapada en una burbuja' : f.st.frozen > 0 ? 'congelada' : f.st.sleep > 0 ? 'dormida' : f.st.frog > 0 ? 'sapo' : f.st.spin > 0 ? 'girando' : 'tentada';
   /* «Titila usó Rayo del cielo»: un anuncio por vez, arriba */
   function anuncio(quien, id, nom, c, verbo) {
     const box = $('dCall'); box.innerHTML = ''; const d = document.createElement('div'); d.className = 'ann'; d.style.setProperty('--c', c);
-    d.innerHTML = `<span class="ai">${ico(id, c)}</span><span class="at"><small>${esc(quien)} ${verbo || 'usó'}</small><b>${esc(nom)}</b></span>`; box.appendChild(d); setTimeout(() => d.classList.add('out'), verbo ? 2100 : 1500); setTimeout(() => d.remove(), verbo ? 2500 : 1900);
+    /* g45 · la primera vez que la rival usa cada hechizo, una línea corta dice qué hace (para la gente nueva) */
+    S.vistoA = S.vistoA || {}; const que = (SP[id] || ULT[id] || {}).d, nuevoA = !!que && !S.vistoA[id]; if (que) S.vistoA[id] = 1;
+    d.innerHTML = `<span class="ai">${ico(id, c)}</span><span class="at"><small>${esc(quien)} ${verbo || 'usó'}</small><b>${esc(nom)}</b>${nuevoA ? `<em class="aq">${esc(que)}</em>` : ''}</span>`; box.appendChild(d); const dur = (verbo ? 2100 : 1500) + (nuevoA ? 1400 : 0); setTimeout(() => d.classList.add('out'), dur); setTimeout(() => d.remove(), dur + 400);
   }
   /* textos que saltan sobre la luciérnaga: ¡Crítico!, ¡Reflejado!, Poción… */
   function call(txt, c, side, chico) {
@@ -1447,8 +1467,10 @@ const Duelo = (() => {
   function dano(src, tgt, d, esHechizo, mult) {
     if (S.fin) return 0;
     if (tgt.esq && tgt.esq.t < tgt.esq.d * .9 && !(src.ultV > S.t)) { esquivo(tgt); return 0; }
+    /* g45 · Paso de luciérnaga: 1,2 s sin recibir nada (salvo un Definitivo) */
+    if (tgt.tp > S.t && src !== tgt && !(src.ultV > S.t)) { if (!tgt.tpOk) { tgt.tpOk = 1; call('¡Te atravesó!', '#9FF0E0', tgt.side); } else num(tgt, '¡Nada!', '#9FF0E0'); estBal('tp'); return 0; }
     /* g33: a veces esquiva sola (más si está en su último aliento); los definitivos no se esquivan así */
-    if (src !== tgt && !(src.ultV > S.t) && Math.random() < (esHechizo ? DBAL.evadeH : DBAL.evade) + (tgt.aliento ? DBAL.alientoEv : 0)) { estBal('evade'); num(tgt, '¡Evade!', '#6CCBFF'); tgt.dx += (tgt.side === 'yo' ? -1 : 1) * 26; tgt.feliz = Math.max(tgt.feliz || 0, .8); return 0; }
+    if (src !== tgt && !(src.ultV > S.t) && !(tgt.st.bubble > 0) && Math.random() < (esHechizo ? DBAL.evadeH : DBAL.evade) + (tgt.aliento ? DBAL.alientoEv : 0)) { estBal('evade'); num(tgt, '¡Evade!', '#6CCBFF'); tgt.dx += (tgt.side === 'yo' ? -1 : 1) * 26; tgt.feliz = Math.max(tgt.feliz || 0, .8); return 0; }
     if (src.st.blind > 0 && Math.random() < .33) { num(tgt, '¡Falló!', '#B1C4BC'); return 0; }
     /* g37 · el Definitivo siempre se siente: el Espejo no lo devuelve (frena el 30 %) y un clon frena la mitad (decisión de Pablo, 14/12) */
     const esUlt = src !== tgt && src.ultV > S.t; let freno = 1;
@@ -1459,8 +1481,18 @@ const Duelo = (() => {
     if (src !== tgt) d *= Math.max(.75, Math.min(1.35, 1 + (tgt.hp / tgt.max - src.hp / src.max) * DBAL.empuje));
     if (src.aliento) d *= DBAL.alientoX;
     let crit = Math.random() < (esHechizo ? DBAL.critH : DBAL.crit); if (crit) { d *= DBAL.critX; estBal('crit'); } if (tgt.st.frog > 0) d *= 1.25;
+    /* g45 · aletazo por la espalda después de un Paso de luciérnaga perfecto: crítico seguro */
+    if (!esHechizo && src.porDetras && src !== tgt) { src.porDetras = 0; crit = true; d *= 3; call('¡Por la espalda!', '#9FF0E0', src.side); estBal('detras'); }
+    /* g45 · Burbuja atrapadora: cualquier golpe la revienta y pega 20 % más */
+    if (tgt.st.bubble > 0 && src !== tgt) { d *= 1.2; reventar(tgt, '¡Pop!'); }
     /* g33: bloqueo con azar (los definitivos no se bloquean) */
     let bloq = false; if (src !== tgt && !(src.ultV > S.t) && Math.random() < DBAL.bloq) { bloq = true; crit = false; d *= DBAL.bloqX; estBal('bloq'); call('¡Bloquea!', '#C9FF9E', tgt.side); ring(pos(tgt.side).x, pos(tgt.side).y - 10, '#C9FF9E', 90); }
+    /* g45 · Esponja de luz: se traga el 60 % del hechizo (todo si fue defensa perfecta); vuelve mitad cura y mitad carga */
+    if (esHechizo && src !== tgt && tgt.esp && S.t <= tgt.esp.hasta && !esUlt) {
+      const ab = d * tgt.esp.k; d -= ab; tgt.esp = null; const cu = Math.round(ab / 2), ca = ab / 2 * .012;
+      if (cu > 0) en(260, () => curar(tgt, cu)); tgt.ch = Math.min(1, tgt.ch + ca); estBal('esponja');
+      call(d < 1 ? '¡Absorbido!' : '¡La esponja absorbe!', '#FFD27A', tgt.side); if (tgt.vEsp) { tgt.vEsp.absorber((SP[CTX && CTX.id] || {}).c || src.aura || '#FFD27A'); tgt.vEsp = null; }
+      if (d < 1) { num(tgt, '+' + Math.round(ca * 100) + ' % carga', '#FFE14D'); return 0; } }
     d = Math.max(1, Math.round(d));
     if (tgt.sh > 0) { if (tgt.vBur) tgt.vBur.golpe(); const a = Math.min(tgt.sh, d); tgt.sh -= a; d -= a; if (tgt.sh <= 0 && tgt.vBur) { tgt.vBur.cerrar(); tgt.vBur = null; } if (!d) { num(tgt, 'Bloqueado', '#8FD4FF'); ring(pos(tgt.side).x, pos(tgt.side).y, '#8FD4FF', 80); return 0; } }
     if (esHechizo) S.chqSeg = 0; tgt.hp = Math.max(0, tgt.hp - d); tgt.ch = Math.min(1, tgt.ch + d * .004); src.ch = Math.min(1, src.ch + d * .002); tgt.fl = 1; if (tgt.st.sleep > 0) tgt.st.sleep = 0;
@@ -1476,7 +1508,7 @@ const Duelo = (() => {
     return d;
   }
   function curar(f, n) { f.hp = Math.min(f.max, f.hp + n); num(f, '+' + n, '#5AD594', true); const p = pos(f.side); for (let i = 0; i < 14; i++) P.add({ x: p.x + rnd(-40, 40), y: p.y + rnd(-20, 30), vx: rnd(-20, 20), vy: rnd(-90, -50), life: 1, size: 9, color: '#FF85B4', drag: .5 }); }
-  function marcar(o, k, s) { if (S.fin) return; if (CTX && CTX.vuelo && CTX.vuelo.mult != null && CTX.vuelo.mult < .5) return; if (o.esq && o.esq.t < o.esq.d * .9 && NEG[k] && !(otro(o).ultV > S.t)) return; o.st[k] = Math.max(o.st[k] || 0, s); }
+  function marcar(o, k, s) { if (S.fin) return; if (o.tp > S.t && NEG[k] && !(otro(o).ultV > S.t)) return;   /* g45 */ if (CTX && CTX.vuelo && CTX.vuelo.mult != null && CTX.vuelo.mult < .5) return; if (o.esq && o.esq.t < o.esq.d * .9 && NEG[k] && !(otro(o).ultV > S.t)) return; o.st[k] = Math.max(o.st[k] || 0, s); }
   /* cadena: hechizos tuyos seguidos (3,5 s entre uno y otro) suben el multiplicador */
   function cadena(f, extra) {
     if (f !== S.yo) return 1;
@@ -1487,12 +1519,13 @@ const Duelo = (() => {
   /* ---------- lanzar ---------- */
   function lanzar(f, id, ult, deCast) {
     const nv = NV() && VFXR.tiene(id), viaja = nv && !ult && VFXR.viaja(id);
-    const c = { nuevo: nv, hits: [], vuelo: viaja ? { f, id, t0: S.t, T: 0, evs: [], mult: null, dmg: DMG[id] || 10 } : null };
+    const c = { nuevo: nv, id, info: {}, hits: [], vuelo: viaja ? { f, id, t0: S.t, T: 0, evs: [], mult: null, dmg: DMG[id] || 10 } : null };
     const prev = CTX; CTX = c; try { lanzar0(f, id, ult, deCast); } finally { CTX = prev; }
     if (!nv) return;
     const hits = [...new Set(c.hits)].filter(x => x > 0).sort((a, b) => a - b);
-    let r = null; try { r = VFXR.lanzar(id, { de: f.side, a: otro(f).side, hits, esquiva: esquivando, fija: id in VFXR.ESCUDO }); } catch (e) {}
+    let r = null; try { r = VFXR.lanzar(id, { de: f.side, a: otro(f).side, hits, esquiva: s2 => esquivando(s2) || (s2 === 'yo' ? S.yo : S.el).tp > S.t, fija: id in VFXR.ESCUDO, info: c.info }); } catch (e) {}
     if (r && r.burbuja) { if (f.vBur) f.vBur.cerrar(); f.vBur = r.burbuja; }
+    if (r && r.esponja) { if (f.vEsp) f.vEsp.cerrar(); f.vEsp = r.esponja; }   /* g45 */
     if (c.vuelo && hits.length) { c.vuelo.T = hits[0]; c.vuelo.proy = (r && r.proy) || []; S.chqSeg = S.chqSeg || 0; registrarVuelo(c.vuelo); }
   }
   function lanzar0(f, id, ult, deCast) {
@@ -1531,8 +1564,67 @@ const Duelo = (() => {
       case 'fenix': fxp({ k: 'phoenix', x: A.x, y: A.y, t: 0, life: 1.6 }); en(500, () => { curar(f, 50); ring(A.x, A.y, '#FFB13D', 200); }); en(1000, () => { marcar(o, 'burn', 5); dano(f, o, 10, 0, m); flash(.4, '#FFB13D'); }); break;
       case 'luna': fxp({ k: 'moon', x: B.x, y: B.y, t: 0, life: 1.9 }); en(1000, () => { flash(.5, '#DDE6FF'); dano(f, o, 26, 1, m); marcar(o, 'sleep', 4); ring(B.x, B.y, '#DDE6FF', 200); }); break;
       default: { const fx = def.fx; if (fx) gen(f, o, fx, c, A, B, src, k, m, ult); break; }
+      /* ---------- g45 · habilidades especiales ---------- */
+      case 'chasquido': {
+        if (o.cast && !o.cast.ult) {   /* le corta la preparación y su carta vuelve con media recarga */
+          const cid = o.cast.id, s2 = o.sp.find(x => x.id === cid); if (CTX) { CTX.info.corta = 1; CTX.info.col = (SP[cid] || {}).c; }
+          cortar(o, '¡Chasquido!'); if (s2 && !s2.rob) s2.t = SP[cid].cd * .5; estBal('chasquido');
+          banner('¡Hechizo cortado!', '#C9B8FF'); flash(.18, '#E6DEFF'); S.shake = Math.max(S.shake, 6); vib([10, 20, 30]); f.feliz = 1.2; o.dolor = .8;
+          if (f === S.yo) cadena(f, 1);
+        } else { if (!NV()) P.burst(B.x, B.y, c, 14, 220, .4, 8); en(150, () => dano(f, o, 6, 1, m)); }
+        break; }
+      case 'esponja': f.esp = { hasta: S.t + 3, k: .6 }; if (!NV()) { P.burst(A.x, A.y, c, 18, 160, .6, 10); ring(A.x, A.y - 20, c, 120); } break;
+      case 'pasoluz': f.tp = S.t + 1.2; f.tpOk = 0; f.tpDir = f.side === 'yo' ? 1 : -1; if (!NV()) P.burst(A.x, A.y - 10, c, 30, 260, .6, 7); break;
+      case 'atrapadora': en(520, () => {
+          if (o.mir) { o.mir = 0; call('¡Reflejado!', '#DDE6F0', o.side); flash(.2); atrapar(f); return; }
+          if (o.cl > 0) { o.cl--; num(o, '¡Era un clon!', '#6CCBFF'); return; }
+          atrapar(o); }); break;
+      case 'urraca': { const inf = CTX ? CTX.info : {}; en(500, () => {
+          let de = o, a2 = f; if (o.mir) { o.mir = 0; call('¡Reflejado!', '#DDE6F0', o.side); de = f; a2 = o; inf.espejo = 1; }   /* si el espejo la devuelve, te roba a ti */
+          if (de.tp > S.t || (de.esq && de.esq.t < de.esq.d * .9)) { inf.r = 'nada'; if (de.esq) esquivo(de); return; }
+          if (de.cl > 0) { de.cl--; num(de, '¡Era un clon!', '#6CCBFF'); inf.r = 'nada'; return; }
+          inf.r = robar(a2, de, inf); }); break; }
       case 'dragon': fxp({ k: 'dragon', a: src, b: B, t: 0, life: 1.3 }); en(850, () => { S.shake = 20; dano(f, o, 40, 1, m); marcar(o, 'burn', 4); P.burst(B.x, B.y, '#FF6B6B', 50, 420, .8, 14); }); break;
     }
+  }
+  /* ---------- g45 · ayudas de las habilidades especiales ---------- */
+  function atrapar(t) {
+    const antes = t.st.bubble > 0; marcar(t, 'bubble', 2); if (!(t.st.bubble > 0)) { if (t.esq) esquivo(t); return; }
+    if (t.cast) cortar(t, '¡Atrapada!'); if (antes) return;
+    estBal('atrapa'); call('¡Atrapada!', '#8FD4FF', t.side); t.dolor = .6; vib(20);
+    if (NV()) { try { t.vAtr = VFX.burbuja(t.side, 0, '#8FD4FF'); } catch (e) {} }
+    if (Math.random() < .15) en(800, () => { if (t.st.bubble > 0) reventar(t, '¡Plop!'); });   /* a veces se revienta sola */
+  }
+  function reventar(t, txt) {
+    if (!(t.st.bubble > 0) && !t.vAtr) return; t.st.bubble = 0; if (t.vAtr) { t.vAtr.cerrar(); t.vAtr = null; }
+    const p = pos(t.side); P.burst(p.x, p.y - 20, '#BFE6FF', 26, 280, .5, 9); ring(p.x, p.y - 20, '#BFE6FF', 110); call(txt, '#BFE6FF', t.side, true);
+  }
+  /* la urraca le copia una carta: 60 % la copia · 25 % solo se la deja en recarga · 15 % «¡Uy!» (algo que no sirve). Un robo por pelea y por lado */
+  function robar(f, o, inf) {
+    if (f.robo) { const d = dano(f, o, 6, 1); if (d) num(o, 'Picotazo', '#FFE9A0'); return 'picotazo'; }
+    const L = o.sp.filter(x => !x.rob && x.id !== 'urraca' && SP[x.id]);
+    if (!L.length) { call('¡Uy! No había nada', '#FFE9A0', f.side); return 'uy'; }
+    f.robo = 1; const s2 = L[Math.floor(Math.random() * L.length)], x = Math.random(), nom = SP[s2.id].n; inf.id = s2.id; inf.col = SP[s2.id].c;
+    if (x >= .85) { call(f === S.yo ? '¡Uy! Te trajo una hoja seca' : '¡Uy! Le trajo una hoja seca', '#E0C79A', f.side); estBal('uy'); return 'uy'; }
+    s2.t = SP[s2.id].cd; o.fl = .6;
+    if (x >= .6) { call(f === S.yo ? 'Su ' + nom + ' queda en recarga' : 'Tu ' + nom + ' queda en recarga', '#FFE9A0', f.side); estBal('bloquea'); return 'bloquea'; }
+    f.sp.push({ id: s2.id, t: 0, listo: 0, rob: 1, vence: S.t + 10 }); estBal('copia');
+    if (f === S.yo) { pintarMano(); comboTxt('¡Copiaste ' + nom + '!', 'Úsala en 10 s'); vib([15, 30, 15]); }
+    else anuncio(f.n, s2.id, nom, SP[s2.id].c, 'te copió');
+    return 'copia';
+  }
+  /* gastar una carta: las copiadas se usan una vez y se van */
+  function gastar(f, s2) { if (s2.rob) { const i = f.sp.indexOf(s2); if (i >= 0) f.sp.splice(i, 1); if (f === S.yo) pintarMano(); } else s2.t = SP[s2.id].cd; }
+  function pintarMano() {
+    const L = S.yo.sp, n = Math.max(4, L.length);
+    $('dSp').classList.toggle('c5', n > 4);
+    $('dSp').innerHTML = L.map((s2, i) => `<button type="button" class="cd${s2.rob ? ' rob' : ''}" id="cd${i}" data-i="${i}" style="--rc:${RCOL[SP[s2.id].q]};--p:0%" aria-label="${esc(SP[s2.id].n)}${s2.rob ? ' (copiada)' : ''}"><span class="cb">${s2.rob ? 'COPIADA' : 'COMBO'}</span>${ico(s2.id)}<b>${esc(SP[s2.id].n)}</b><i></i><span class="t"></span>${s2.rob ? '<span class="vida"></span>' : ''}</button>`).join('') + '<span class="cd vac" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M7 11V8a5 5 0 0 1 10 0v3" fill="none" stroke="currentColor" stroke-width="2.2"/><rect x="5" y="11" width="14" height="10" rx="2" fill="currentColor"/></svg><b>Pronto</b></span>'.repeat(Math.max(0, 4 - L.length));
+  }
+  /* qué defensa usar contra lo que viene: Esponja si es grande, Paso si queda poca vida */
+  function elegirDef(o, id) {
+    const dfs = o.sp.filter(x => DEFENSA[x.id] && x.t <= 0); if (!dfs.length) return null;
+    const grande = ((SP[id] || {}).q || 3) >= 4 || (DMG[id] || 0) >= 14;
+    return (grande && dfs.find(x => x.id === 'esponja')) || (o.hp / o.max < .5 && dfs.find(x => x.id === 'pasoluz')) || dfs.find(x => x.id !== 'esponja' && x.id !== 'pasoluz') || dfs[0];
   }
   /* ataque básico: un aletazo que tira una ráfaga del elemento de sus alas */
   function aletazo(f) {
@@ -1571,10 +1663,11 @@ const Duelo = (() => {
   $('dVel').addEventListener('click', () => { VEL = VEL === 1 ? 2 : 1; try { localStorage.setItem('nwp:vel', String(VEL)); } catch (e) {} pintarTg(); });
   pintarTg();
   /* ---------- preparar un hechizo: se ve venir (barra arriba de la luciérnaga) ---------- */
-  const DEFENSA = { burbuja: 1, espejo: 1, prisma: 1, musgo: 1, clones: 1, sombra: 1 };
+  const DEFENSA = { burbuja: 1, espejo: 1, prisma: 1, musgo: 1, clones: 1, sombra: 1, esponja: 1, pasoluz: 1 }, INSTANTE = { chasquido: 1 };   /* g45 */
   /* g34 · qué pose usa cada momento (con las poses nuevas) */
   const GESTO2 = { proy: 'lanza', rafaga: 'lanza', hojas: 'lanza', enjambre: 'lanza', haz: 'lanza', hielo: 'lanza', cristal: 'lanza', polen: 'lanza', eco: 'lanza', tela: 'lanza', ola: 'lanza', tornado: 'lanza', semilla: 'lanza', avispas: 'lanza', risa: 'lanza', iman: 'lanza', arcoiris: 'lanza', dragon: 'lanza',
-    suelo: 'suelo', arbol: 'suelo', cura: 'cura', fenix: 'cura', burbuja: 'escudo', manto: 'escudo', prisma: 'escudo', espejo: 'escudo', clones: 'escudo', sombra: 'escudo' };
+    suelo: 'suelo', arbol: 'suelo', cura: 'cura', fenix: 'cura', burbuja: 'escudo', manto: 'escudo', prisma: 'escudo', espejo: 'escudo', clones: 'escudo', sombra: 'escudo',
+    chasquido: 'golpe', esponja: 'escudo', pasoluz: 'esquiva', atrapadora: 'lanza', urraca: 'lanza' };   /* g45 */
   function pose2(f, t) {
     if (S.ko === f) return 'cae';
     if (f.an && f.an.k === 'cast') { if (f.an.ult) return 'def'; const tp = typeof VFXR !== 'undefined' ? VFXR.TIPO[f.an.id] : ''; return GESTO2[tp] || 'invoca'; }
@@ -1592,15 +1685,17 @@ const Duelo = (() => {
     if (f === S.el) {
       anuncio(f.n, id, def.n, def.c, 'prepara'); S.aviso = f.cast.d + .35;
       if (AUTO) { /* en automático, tu luciérnaga también se defiende sola */
-        const dfs = o.sp.filter(x => DEFENSA[x.id] && x.t <= 0);
-        if (dfs.length && Math.random() < .45) { const x = dfs[0], at = f.cast.d * rnd(.5, .92); setTimeout(() => { if (S && !S.fin && f.cast && libre(o) && AUTO) { x.t = SP[x.id].cd; defender(o, x.id); } }, at * 1000); }
+        const ch = o.sp.find(x => x.id === 'chasquido' && x.t <= 0), x = elegirDef(o, id);
+        if (ch && Math.random() < .5) setTimeout(() => { if (S && !S.fin && f.cast && libre(o) && !o.cast && AUTO && ch.t <= 0) { gastar(o, ch); lanzar(o, 'chasquido'); } }, f.cast.d * rnd(.3, .8) * 1000);
+        else if (x && Math.random() < .45) { const at = f.cast.d * rnd(.5, .92); setTimeout(() => { if (S && !S.fin && f.cast && libre(o) && AUTO && x.t <= 0) { gastar(o, x); defender(o, x.id); } }, at * 1000); }
         else if (o.esqCd <= 0 && Math.random() < .35) setTimeout(() => { if (S && !S.fin && AUTO) esquivar(o, Math.random() < .5 ? -1 : 1); }, Math.max(0, f.cast.d - .2) * 1000 + rnd(60, 200));
       }
     }
     else {
       /* la rival reacciona: se defiende con una carta guardada o esquiva al final */
-      const dfs = o.sp.filter(x => DEFENSA[x.id] && x.t <= 0);
-      if (dfs.length && Math.random() < .42) { const x = dfs[0], at = f.cast.d * rnd(.45, .9); setTimeout(() => { if (S && !S.fin && f.cast && libre(o)) { x.t = SP[x.id].cd; defender(o, x.id); } }, at * 1000); }
+      const ch = o.sp.find(x => x.id === 'chasquido' && x.t <= 0), x = elegirDef(o, id);   /* g45: Chasquido cuando tú preparas algo */
+      if (ch && Math.random() < .5) setTimeout(() => { if (S && !S.fin && f.cast && libre(o) && !o.cast && ch.t <= 0) { gastar(o, ch); lanzar(o, 'chasquido'); } }, f.cast.d * rnd(.3, .8) * 1000);
+      else if (x && Math.random() < .42) { const at = f.cast.d * rnd(.45, .9); setTimeout(() => { if (S && !S.fin && f.cast && libre(o) && x.t <= 0) { gastar(o, x); defender(o, x.id); } }, at * 1000); }
       else if (o.esqCd <= 0 && Math.random() < .42) setTimeout(() => { if (S && !S.fin) esquivar(o, Math.random() < .5 ? -1 : 1); }, Math.max(0, f.cast.d - .2) * 1000 + rnd(60, 200));   /* g33: ,3 → ,42 */
     }
   }
@@ -1609,6 +1704,8 @@ const Duelo = (() => {
   function defender(f, id) {
     const o = otro(f), perfecta = o.cast && o.cast.d - o.cast.t < .55;
     lanzar(f, id);
+    if (perfecta && id === 'esponja' && f.esp) f.esp.k = 1;   /* g45: justo a tiempo, absorbe todo */
+    if (perfecta && id === 'pasoluz') { f.porDetras = 1; f.tpDetras = 1; call('¡Detrás de ti!', '#9FF0E0', f.side); }
     if (perfecta) { call('¡Defensa perfecta!', '#6CCBFF', f.side); f.ch = Math.min(1, f.ch + .15); f.sh = (f.sh || 0) + 10; flash(.2, '#CFF3FF'); if (f === S.yo) { vib([15, 30, 15]); cadena(f, 1); } }
   }
   function castBar(f) {
@@ -1627,8 +1724,8 @@ const Duelo = (() => {
     if (s.t > 0) { e.classList.remove('nope'); void e.offsetWidth; e.classList.add('nope'); return; }
     if (!libre(S.yo)) { e.classList.remove('nope'); void e.offsetWidth; e.classList.add('nope'); call('No puedes: estás ' + porque(S.yo), '#B1C4BC', 'yo', true); return; }
     if (S.yo.cast) { e.classList.remove('nope'); void e.offsetWidth; e.classList.add('nope'); return; }
-    s.t = SP[s.id].cd; vib(12);
-    if (DEFENSA[s.id]) defender(S.yo, s.id); else if (s.id === 'abrazo') lanzar(S.yo, s.id); else preparar(S.yo, s.id);
+    const id = s.id; gastar(S.yo, s); vib(12);
+    if (DEFENSA[id]) defender(S.yo, id); else if (id === 'abrazo' || INSTANTE[id]) lanzar(S.yo, id); else preparar(S.yo, id);
   }
   /* ataque básico a mano: tocas la arena y aletea */
   function aletear() {
@@ -1678,14 +1775,14 @@ const Duelo = (() => {
     if (!f.usada && f.ch >= 1 && (o.hp / o.max < .55 || S.t > 40 || f.hp / f.max < .4)) { if (Math.random() < dt * 1.2) usarUlt(f); return; }
     f.wait -= dt; if (f.wait > 0) return;
     const listos = f.sp.filter(s => s.t <= 0); if (!listos.length) return;
-    let elegido = listos.find(s => comboDe(s.id, o.st)) || null;
+    let elegido = listos.find(s => s.rob && !DEFENSA[s.id] && s.id !== 'abrazo') || listos.find(s => comboDe(s.id, o.st)) || null;   /* g45: la carta copiada se usa antes de que se vaya */
     if (!elegido && f.hp / f.max < .7) elegido = listos.find(s => s.id === 'abrazo') || null;
     /* g33: entre los de ataque listos, al azar y prefiriendo el que menos usó (así usa todos, sin repetir siempre el mismo) */
-    if (!elegido) { const at = listos.filter(s => s.id !== 'abrazo' && !DEFENSA[s.id]); if (at.length) { let tot = 0; const w = at.map(s => (tot += 1 / (1 + (s.usos || 0)))); const x = Math.random() * tot; elegido = at[w.findIndex(v => v >= x)]; } }
+    if (!elegido) { let at = listos.filter(s => s.id !== 'abrazo' && !DEFENSA[s.id] && !INSTANTE[s.id]); if (!at.length) at = listos.filter(s => INSTANTE[s.id] && Math.random() < .15); if (at.length) { let tot = 0; const w = at.map(s => (tot += 1 / (1 + (s.usos || 0)))); const x = Math.random() * tot; elegido = at[w.findIndex(v => v >= x)]; } }
     if (!elegido && f.hp / f.max < .75) elegido = listos.find(s => DEFENSA[s.id] && !(s.usos > 1)) || null;
     if (!elegido) elegido = f.hp < f.max ? listos.find(s => s.id === 'abrazo') : null;
     if (!elegido) return;
-    elegido.t = SP[elegido.id].cd; elegido.usos = (elegido.usos || 0) + 1; f.wait = rnd(.9, 2); if (elegido.id === 'abrazo' || DEFENSA[elegido.id]) lanzar(f, elegido.id); else preparar(f, elegido.id);
+    const eid = elegido.id; gastar(f, elegido); elegido.usos = (elegido.usos || 0) + 1; f.wait = rnd(.9, 2); if (eid === 'abrazo' || DEFENSA[eid] || INSTANTE[eid]) lanzar(f, eid); else preparar(f, eid);
   }
   function terminar(gan) {
     if (S.fin) return; S.fin = gan === S.yo ? 'gano' : 'perdio'; S.ko = S.fin === 'gano' ? S.el : S.yo; S.koT = 0;
@@ -1720,6 +1817,12 @@ const Duelo = (() => {
     for (const f of [S.yo, S.el]) {
       for (const k in f.st) { if (f.st[k] > 0) { f.st[k] -= dt; if (k === 'burn' && !S.fin) { f.bt = (f.bt || 0) + dt; if (f.bt >= 1) { f.bt = 0; f.hp = Math.max(0, f.hp - 3); num(f, '−3', '#FF8A5B'); if (f.hp <= 0) terminar(otro(f)); } } } }
       f.bcd = Math.max(0, (f.bcd || 0) - dt);
+      /* g45 · esponja que vence, burbuja que se va, cartas copiadas que se van, flotar dentro de la burbuja */
+      if (f.esp && S.t > f.esp.hasta) { f.esp = null; if (f.vEsp) { f.vEsp.cerrar(); f.vEsp = null; } }
+      if (f.vAtr && !(f.st.bubble > 0)) reventar(f, '¡Libre!');
+      if (f.st.bubble > 0) f.dy = Math.min(f.dy, -H * .035);
+      if (f.tpDetras && !(f.tp > S.t)) f.tpDetras = 0;
+      if (f.sp.some(x => x.rob && x.vence <= S.t)) { f.sp = f.sp.filter(x => !(x.rob && x.vence <= S.t)); if (f === S.yo) { pintarMano(); call('Se fue la carta copiada', '#B1C4BC', 'yo', true); } }
       if (f.cast && !S.fin) { if (!libre(f)) cortar(f, '¡Interrumpido!'); else { f.cast.t += dt; if (f.cast.t >= f.cast.d) { const c = f.cast; f.cast = null; lanzar(f, c.id, 0, true); } } }
       f.esqCd = Math.max(0, f.esqCd - dt); if (f.esq) { f.esq.t += dt; if (f.esq.t >= f.esq.d) f.esq = null; } if (S.aviso > 0) S.aviso -= dt;
       f.boost = Math.max(0, f.boost - dt); f.fl = Math.max(0, f.fl - dt * 4); f.dx *= Math.exp(-8 * dt); f.dy *= Math.exp(-6 * dt);
@@ -1736,14 +1839,15 @@ const Duelo = (() => {
   }
   function ui() {
     const hp = (f, F, L, Sh, Tx, Sx) => { const k = f.hp / f.max * 100; $(F).style.width = k + '%'; $(F).classList.toggle('low', k < 30); $(L).style.width = k + '%'; $(Sh).style.width = Math.min(100, f.sh / f.max * 100) + '%'; $(Tx).textContent = Math.round(f.hp) + ' / ' + f.max;
-      const h = Object.keys(f.st).filter(k => f.st[k] > 0).map(k => `<span style="background:${ST[k][1]};color:#0E1A1F">${ST[k][0]}</span>`).join('') + (f.mir ? '<span>Espejo</span>' : '') + (f.cl ? '<span>Clones ' + f.cl + '</span>' : '');
+      const h = Object.keys(f.st).filter(k => f.st[k] > 0).map(k => `<span style="background:${ST[k][1]};color:#0E1A1F">${ST[k][0]}</span>`).join('') + (f.mir ? '<span>Espejo</span>' : '') + (f.cl ? '<span>Clones ' + f.cl + '</span>' : '') + (f.esp ? '<span style="background:#FFD27A;color:#0E1A1F">Esponja</span>' : '') + (f.tp > S.t ? '<span style="background:#9FF0E0;color:#0E1A1F">Luciérnagas</span>' : '');
       if ($(Sx).dataset.h !== h) { $(Sx).innerHTML = h; $(Sx).dataset.h = h; } };
     hp(S.el, 'hrF', 'hrL', 'hrS', 'hrT', 'stR'); hp(S.yo, 'hyF', 'hyL', 'hyS', 'hyT', 'stY');
     $('rvU').style.setProperty('--p', (S.el.usada ? 0 : S.el.ch * 100) + '%'); $('rvU').querySelector('span').textContent = S.el.usada ? 'Definitivos usados' : 'Definitivo · ' + (2 - S.el.usadas);
     const yoLibre = libre(S.yo);
     S.yo.sp.forEach((s, i) => { const e = $('cd' + i); if (!e) return; const cd = SP[s.id].cd, listo = s.t <= 0;
       e.style.setProperty('--p', (listo ? 0 : s.t / cd * 100) + '%'); const tt = listo ? '' : Math.ceil(s.t); const te = e.querySelector('.t'); if (te.textContent != tt) te.textContent = tt;
-      e.classList.toggle('ready', listo && yoLibre); e.classList.toggle('off', !listo); e.classList.toggle('combo', listo && yoLibre && !S.fin && !!comboDe(s.id, S.el.st)); });
+      e.classList.toggle('ready', listo && yoLibre); e.classList.toggle('off', !listo); e.classList.toggle('combo', listo && yoLibre && !S.fin && !!comboDe(s.id, S.el.st));
+      if (s.rob) { const v = e.querySelector('.vida'); if (v) v.style.width = Math.max(0, (s.vence - S.t) / 10 * 100) + '%'; } });
     const u = $('dUlt'); u.style.setProperty('--p', (S.yo.usada ? 100 : S.yo.ch * 100) + '%'); u.dataset.n = S.yo.usada ? '' : String(2 - S.yo.usadas); u.classList.toggle('ok', !S.yo.usada && S.yo.ch >= 1 && !S.fin);
     { const e = $('dEsq'), k = S.yo.esqCd / ESQ_CD; e.classList.toggle('off', k > 0); e.classList.toggle('av', S.aviso > 0 && k <= 0); e.style.setProperty('--k', k.toFixed(3)); }
     $('dPocN').textContent = S.yo.poc; $('dPoc').classList.toggle('off', S.yo.poc <= 0 || (S.yo.pocCd || 0) > S.t);
@@ -1789,6 +1893,10 @@ const Duelo = (() => {
     if (fw > 24 && !(f.st.frog > 0)) { g.globalCompositeOperation = 'lighter'; for (let i = 1; i <= 2; i++) { g.globalAlpha = .22 / i; if (PELEA && PELEA.listo2 && PELEA.listo2()) PELEA.centro(g, (back ? 'e2_' : 'f2_') + 'lanza', x - ux * fw * .35 * i, y - uy * fw * .35 * i, back ? H * .21 : H * .15, { ref: back ? 470 : 250, sx, sy }); else if (PELEA && PELEA.listo()) PELEA.centro(g, (back ? 'e_' : 'f_') + 'hechizo', x - ux * fw * .35 * i, y - uy * fw * .35 * i, back ? H * .27 : H * .155, { ref: back ? 470 : 250, sx, sy }); else drawFF(g, f.k, x - ux * fw * .35 * i, y - uy * fw * .35 * i, s, t, { back, tilt, flap: 4, amp: .5, aura: false, sx, sy, wo: -.4 * i }); } g.globalAlpha = 1; g.globalCompositeOperation = 'source-over'; }
     if (S.ko === f) { S.koT += dt; y += S.koT * 60; g.globalAlpha = Math.max(0, 1 - S.koT); tilt += S.koT * .8; }
     if (f.st.spin > 0) tilt += t * 14;
+    /* g45 · Paso de luciérnaga: se deshace en luciérnagas y se arma del otro lado; burbuja: flota y patalea */
+    let tpA = 1; if (f.tp > S.t) { const q = 1 - (f.tp - S.t) / 1.2, a = q < .2 ? q / .2 : q > .8 ? (1 - q) / .2 : 1; tpA = 1 - .82 * a; x += (f.tpDetras ? (f.side === 'yo' ? 1 : -1) * W * .18 : f.tpDir * W * .1) * Math.sin(Math.min(1, q) * Math.PI); }
+    if (f.st.bubble > 0) { tilt += Math.sin(t * 11) * .09; x += Math.sin(t * 7) * 3; sx *= 1 + Math.sin(t * 9) * .03; }
+    if (tpA < 1) g.globalAlpha *= tpA;
     if (f.st.laugh > 0) { x += Math.sin(t * 40) * 4; tilt += Math.sin(t * 20) * .12; }
     if (f.cl) { g.globalAlpha = .35; for (let i = 0; i < f.cl; i++) { if (PELEA && PELEA.listo2 && PELEA.listo2()) PELEA.centro(g, back ? 'e2_quieta0' : 'f2_quieta0', x + (i ? 70 : -70) * (back ? 1.2 : .9), y + 6, (back ? H * .21 : H * .15) * .92, { ref: back ? 470 : 250 }); else if (PELEA && PELEA.listo()) PELEA.centro(g, back ? 'e_quieta' : 'f_quieta', x + (i ? 70 : -70) * (back ? 1.2 : .9), y + 6, (back ? H * .27 : H * .155) * .92, { ref: back ? 470 : 250 }); else drawFF(g, f.k, x + (i ? 70 : -70) * (back ? 1.2 : .9), y + 6, s * .92, t + i, { back, flap: 2.2, amp: .3, aura: false, wo: i * 2 }); } g.globalAlpha = S.ko === f ? Math.max(0, 1 - S.koT) : 1; }
     if (f.st.frog > 0) sapo(x, y, back ? .9 : .6);
@@ -1806,6 +1914,7 @@ const Duelo = (() => {
       PELEA.centro(g, pre + fr, x, y, hh, { ref, sx, sy, rot: tilt * .5, flash: f.fl });
     }
     else drawFF(g, f.k, x, y, s, t, { back, tilt, flap: f.boost > 0 ? 4.2 : back ? 2.1 : 2.3, amp: f.boost > 0 ? .5 : .34, flash: f.fl, auraC: f.aura, sx, sy, cara });
+    if (tpA < 1) g.globalAlpha = S.ko === f ? Math.max(0, 1 - S.koT) : 1;   /* g45 */
     if (f.pocT > 0) { g.globalCompositeOperation = 'lighter'; for (let i = 0; i < 3; i++) { const a = t * 4 + i * 2.1, r = 60 * (1 - f.pocT / 1.2) + 20; g.globalAlpha = f.pocT / 1.2; g.drawImage(glow('#7BE3A6', 32), x + Math.cos(a) * r - 12, y - 20 + Math.sin(a) * r * .5 - 12, 24, 24); } g.globalAlpha = 1; g.globalCompositeOperation = 'source-over'; f.pocT -= dt; }
     g.globalAlpha = 1;
     g.globalCompositeOperation = 'lighter';
@@ -1923,7 +2032,7 @@ const Duelo = (() => {
   function salir() { on = false; cancelAnimationFrame(raf); $('ovSur').classList.remove('on'); mostrar('menu'); }
   function activo() { return on; }
   function atras() { if (!on) return; if (S && !S.fin && !$('ovWin').classList.contains('on')) { S.pausa = 2; $('ovSur').classList.add('on'); } else { $('ovWin').classList.remove('on'); api('listo').catch(() => {}); salir(); } }
-  return { abrir, salir, activo, atras, _S: () => S, _lanzar: (l, id, ult) => lanzar(l === 'yo' ? S.yo : S.el, id, ult), _prep: (l, id) => preparar(l === 'yo' ? S.yo : S.el, id), _aletazo: l => aletazo(l === 'yo' ? S.yo : S.el), _step: dt => step(dt), _auto: v => { AUTO = !!v; } };   /* _step y _auto: solo para las pruebas */
+  return { abrir, salir, activo, atras, _S: () => S, _lanzar: (l, id, ult) => lanzar(l === 'yo' ? S.yo : S.el, id, ult), _prep: (l, id) => preparar(l === 'yo' ? S.yo : S.el, id), _aletazo: l => aletazo(l === 'yo' ? S.yo : S.el), _def: (l, id) => defender(l === 'yo' ? S.yo : S.el, id), _tocar: i => tocar(i), _step: dt => step(dt), _auto: v => { AUTO = !!v; } };   /* _step y _auto: solo para las pruebas */
 })();
 
 /* =====================================================================
@@ -1944,7 +2053,7 @@ const ICS = {
   poc: () => '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 3h6M10 3v5L5.5 16a4 4 0 0 0 3.5 6h6a4 4 0 0 0 3.5-6L14 8V3" fill="none" stroke="#EDF4F0" stroke-width="1.6" stroke-linejoin="round"/><path d="M7 15h10l1 2a3 3 0 0 1-2.6 4.4H8.6A3 3 0 0 1 6 17z" fill="#7BE3A6"/><path d="M12 13.5s-2-1.2-2-2.4a1.1 1.1 0 0 1 2-.6 1.1 1.1 0 0 1 2 .6c0 1.2-2 2.4-2 2.4z" fill="#FF85B4"/></svg>'
 };
 /* categorías del Grimorio */
-const H_DEF = { burbuja: 1, espejo: 1, prisma: 1, musgo: 1, clones: 1, sombra: 1 }, H_CURA = { abrazo: 1, farol: 1, hada: 1 };
+const H_DEF = { burbuja: 1, espejo: 1, prisma: 1, musgo: 1, clones: 1, sombra: 1, esponja: 1, pasoluz: 1 }, H_CURA = { abrazo: 1, farol: 1, hada: 1 };
 const catH = id => ULT[id] ? 'u' : H_DEF[id] ? 'd' : H_CURA[id] ? 'c' : 'a';
 const hx = id => (YO && YO.hech || []).find(x => x.id === id) || null;
 const tiene = id => !!(YO && YO.h.includes(id));
@@ -2270,11 +2379,11 @@ $('salirApp').addEventListener('click', () => { try { parent.postMessage('nw-are
 <script src="arte/piezas.js?v=g25"></script>
 <script src="arte/clips.js?v=g25"></script>
 <script src="arte/rig.js?v=g25"></script>
-<script src="vfx/motor.js?v=g39"></script>
-<script src="vfx/recetas.js?v=g37"></script>
+<script src="vfx/motor.js?v=g45"></script>
+<script src="vfx/recetas.js?v=g45"></script>
 <script src="efectos.js?v=g29"></script>
-<script src="vfx/copa.js?v=g39"></script>
-<script src="torneo.js?v=g44"></script>
+<script src="vfx/copa.js?v=g45"></script>
+<script src="torneo.js?v=g45"></script>
 <script src="tienda.js?v=g26"></script>
 </body>
 </html>

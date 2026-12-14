@@ -1,6 +1,6 @@
 'use strict';
 /* =====================================================================
-   Arenas · motor de efectos único (VFX) · 13/12/2026 · versión g32 (g30 + todos los hechizos)
+   Arenas · motor de efectos único (VFX) · 13/12/2026 · versión g45 (g30 + todos los hechizos + habilidades especiales)
    Lo usan el Duelo y la Copa. No toca vida, marcas ni cargas: solo dibuja.
    El combate decide qué pasa y cuándo; el motor llega justo a esos tiempos.
    Piezas pintadas (ChatGPT, lote 1) en ../img/vfx/; trayectorias, estelas,
@@ -340,8 +340,64 @@ const VFX = (() => {
     else if (tipo === 'cruzan') { chispas(M.x, M.y, '#FFFFFF', 14, 380, .8); luz(M.x, M.y, 60 * k, '#FFFFFF', .2, .8); }
   }
   /* ---------- bucle ---------- */
+  /* ---------- g45 · habilidades especiales (todo por código: no hace falta arte nuevo) ---------- */
+  /* Chasquido: dos dedos que chasquean (rayitas que saltan de la mano) */
+  function chasquear(lado, c) { const m = an(lado).mano, k = u(m.y);
+    fx({ d: .32, draw(e) { const q = e.t / e.d, a = 1 - q; g.save(); g.translate(m.x, m.y); g.globalCompositeOperation = 'lighter'; g.strokeStyle = '#FFFFFF'; g.lineCap = 'round'; g.lineWidth = 3.2 * k; g.globalAlpha = a;
+      for (let i = 0; i < 5; i++) { const an0 = -1.9 + i * .55, r0 = (10 + 26 * eo(q)) * k, r1 = r0 + 14 * k * (1 - q); g.beginPath(); g.moveTo(Math.cos(an0) * r0, Math.sin(an0) * r0); g.lineTo(Math.cos(an0) * r1, Math.sin(an0) * r1); g.stroke(); } g.restore(); brillo(m.x, m.y, 40 * k * (1 + q), c, .8 * a); } });
+    chispas(m.x, m.y, c, 10, 300); }
+  /* el círculo mágico de la rival se rompe como un vidrio */
+  function romper(lado, c) { const A = an(lado), fl = H.flat(lado), x = A.x, y = A.pie.y, r = A.h * .55, k = u(y), N = 9, sem = [];
+    for (let i = 0; i < N; i++) sem.push([rnd(-.2, .2), rnd(.6, 1.2), rnd(-3, 3)]);
+    fx({ d: .9, capa: 'piso', draw(e) { const q = e.t / e.d, im = tinte('circulo', c, .15); g.save(); g.translate(x, y); g.scale(1, fl); g.globalCompositeOperation = 'lighter';
+      if (q < .16 && im) { g.globalAlpha = .9; g.rotate(T); g.drawImage(im, -r, -r, r * 2, r * 2); g.rotate(-T);
+        g.strokeStyle = '#FFFFFF'; g.lineWidth = 2.4 * k; g.globalAlpha = q / .16; for (let i = 0; i < N; i++) { const a0 = i / N * TAU + sem[i][0]; g.beginPath(); g.moveTo(0, 0); g.lineTo(Math.cos(a0) * r, Math.sin(a0) * r); g.stroke(); } }
+      else if (im) { const qq = eo((q - .16) / .84); for (let i = 0; i < N; i++) { const a0 = i / N * TAU + sem[i][0], a1 = (i + 1) / N * TAU + sem[(i + 1) % N][0], am = (a0 + a1) / 2, d = qq * r * .7 * sem[i][1];
+          g.save(); g.translate(Math.cos(am) * d, Math.sin(am) * d - qq * 30 * k); g.rotate(qq * sem[i][2]); g.globalAlpha = (1 - qq) * .95; g.beginPath(); g.moveTo(0, 0); g.arc(0, 0, r, a0, a1); g.closePath(); g.clip(); g.rotate(-qq * sem[i][2]); g.drawImage(im, -r, -r, r * 2, r * 2); g.restore();
+          g.save(); g.translate(Math.cos(am) * d, Math.sin(am) * d - qq * 30 * k); g.globalAlpha = (1 - qq) * .8; g.strokeStyle = '#FFFFFF'; g.lineWidth = 1.6 * k; g.beginPath(); g.arc(0, 0, r, a0, a1); g.stroke(); g.restore(); } }
+      g.restore(); } });
+    en(.14, () => { chispas(x, y - A.h * .12, '#FFFFFF', 22, 420); chispas(x, y - A.h * .12, c, 16, 320); onda(x, y, r * 1.3, c, fl, .5); luz(A.pecho.x, A.pecho.y, A.h * .7, c, .35, .8); texto(x, A.pecho.y - A.h * .7, '¡Crac!', '#E6DEFF', .9); }); }
+  /* Esponja de luz: una esfera que respira alrededor; al absorber se infla y la energía entra en espiral */
+  function esponja(lado, dur, c) { c = c || '#FFD27A'; const b = { abs: -9, cAbs: c };
+    const ent = fx({ d: dur || 3, draw(e) { const A = an(lado).pecho, h = an(lado).h, k = u(A.y), q = e.t, ap = Math.min(1, q / .25), fin = e.d - e.t, al = Math.min(ap, fin < .2 ? Math.max(0, fin / .2) : 1), ha = T - b.abs, inf = ha < .7 ? Math.sin(ha / .7 * Math.PI) * .22 : 0,
+        R = h * .62 * (.85 + .15 * eo(ap) + inf + Math.sin(T * 4) * .025);
+      g.save(); g.translate(A.x, A.y); g.globalCompositeOperation = 'lighter'; g.globalAlpha = al * .55; g.drawImage(glow(ha < .7 ? b.cAbs : c), -R * 1.25, -R * 1.25, R * 2.5, R * 2.5);
+        g.globalAlpha = al * .85; g.strokeStyle = c; g.lineWidth = 2.6 * k; g.setLineDash([7 * k, 6 * k]); g.lineDashOffset = -T * 40 * k; g.beginPath(); g.arc(0, 0, R, 0, TAU); g.stroke(); g.setLineDash([]);
+        g.globalAlpha = al * .6; g.fillStyle = '#FFFFFF'; for (let i = 0; i < 9; i++) { const a0 = i * 2.39 + T * .6, rr = R * (.35 + (i % 3) * .2); g.beginPath(); g.arc(Math.cos(a0) * rr, Math.sin(a0) * rr * .9, (2.2 + (i % 3)) * k, 0, TAU); g.fill(); }
+      g.restore(); } });
+    return { absorber(cc) { b.abs = T; b.cAbs = cc || c; const A = an(lado).pecho, h = an(lado).h, k = u(A.y);
+        for (let i = 0; i < 26; i++) { const a0 = rnd(0, TAU), r0 = h * rnd(.9, 1.4); pa({ x: A.x + Math.cos(a0) * r0, y: A.y + Math.sin(a0) * r0, life: rnd(.45, .7), s: rnd(4, 7) * k, c: i % 3 ? b.cAbs : '#FFFFFF', home: () => an(lado).pecho, hk: 6 + i % 5 }); }
+        onda(A.x, A.y, h * .9, b.cAbs, 1, .35); luz(A.x, A.y, h * .8, b.cAbs, .5, .9); ent.d = Math.min(ent.d, ent.t + .75); },
+      cerrar() { if (ent.d > ent.t + .2) ent.d = ent.t + .2; } }; }
+  /* Paso de luciérnaga / Parpadeo: se deshace en luciérnagas que vuelan y se vuelven a juntar */
+  function parpadeo(lado, dur, lejos) { const A0 = an(lado), k = u(A0.pecho.y), dx = (lado === 'yo' ? 1 : -1) * A0.h * (lejos ? 1.6 : .8);
+    for (let i = 0; i < 26; i++) { const ox = rnd(-.3, .3) * A0.h, oy = rnd(-.55, .35) * A0.h; pa({ x: A0.pecho.x + ox, y: A0.pecho.y + oy, vx: (dx / Math.max(.3, dur * .5)) * rnd(.4, 1) + rnd(-60, 60) * k, vy: rnd(-90, 40) * k, drag: 1.4, life: rnd(.5, .8), s: rnd(3, 6) * k, c: i % 4 ? '#FFE38A' : '#9FF0E0' }); }
+    luz(A0.pecho.x, A0.pecho.y, A0.h * .6, '#9FF0E0', .3, .7);
+    en(Math.max(.2, (dur || 1.2) - .3), () => { const A = an(lado); for (let i = 0; i < 26; i++) { const a0 = rnd(0, TAU), r0 = A.h * rnd(.5, .9); pa({ x: A.pecho.x + Math.cos(a0) * r0, y: A.pecho.y + Math.sin(a0) * r0, life: rnd(.3, .45), s: rnd(3, 6) * k, c: i % 4 ? '#FFE38A' : '#9FF0E0', home: () => an(lado).pecho, hk: 9 }); } en(.3, () => { const B = an(lado).pecho; luz(B.x, B.y, A.h * .7, '#FFE38A', .35, .8); }); }); }
+  /* Urraca de luz: una manita de luz va, agarra una carta (o una hoja seca) y vuelve */
+  function manita(x, y, s, abre, rot, c, al) { al = al == null ? 1 : al; g.save(); g.translate(x, y); g.rotate(rot); g.scale(s, s); g.globalCompositeOperation = 'lighter'; g.fillStyle = c; g.globalAlpha = .95 * al;
+    g.beginPath(); g.ellipse(0, 0, 13, 11, 0, 0, TAU); g.fill();
+    for (let i = 0; i < 4; i++) { const a0 = -.75 + i * .5, L = 18 + (i === 1 || i === 2 ? 4 : 0); g.save(); g.rotate(a0 * (.35 + .65 * abre)); g.beginPath(); g.ellipse(L * (.55 + .45 * abre), 0, L * .5, 4.2, 0, 0, TAU); g.fill(); g.restore(); }
+    g.save(); g.rotate(1.25 * (.4 + .6 * abre)); g.beginPath(); g.ellipse(12, 0, 8, 4.2, 0, 0, TAU); g.fill(); g.restore();
+    g.fillStyle = '#FFFFFF'; g.globalAlpha = .7 * al; g.beginPath(); g.ellipse(-2, -2, 6, 5, 0, 0, TAU); g.fill(); g.restore(); }
+  function urraca(de, a, t, info, pasa) { const c = '#FFE9A0', st = { fase: 0, cosa: null, col: '#FFCB3D' }, ida = Math.max(.25, t), vuelta = .55, d = ida + .14 + vuelta;
+    const A0 = an(de).mano, cur = bezier(A0, an(a).pecho, .3, de === 'yo' ? -1 : 1);
+    en(ida + .1, () => { const r = info && (info.r || (info.robo ? 'copia' : info.bloqR ? 'bloquea' : info.uy ? 'uy' : info.esq ? 'nada' : '')) || (pasa && pasa() ? 'nada' : 'copia'); st.cosa = r === 'copia' || r === 'bloquea' ? 'carta' : r === 'uy' ? 'hoja' : null; st.col = info && info.col || '#FFCB3D'; st.r = r;
+      const B = an(a).pecho; if (st.cosa) { chispas(B.x, B.y, c, 12, 260); luz(B.x, B.y, an(a).h * .4, c, .3, .7); } else humo(B.x, B.y, 3, .6, .3); });
+    fx({ d, draw(e) { const tt = e.t, k = u(an(a).pecho.y); let p, abre = 1;
+      if (tt < ida) { const q = eio(tt / ida); cur.B = an(a).pecho; p = bz(cur, q); }
+      else if (tt < ida + .14) { p = an(a).pecho; abre = 1 - (tt - ida) / .14; }
+      else { const q = eio((tt - ida - .14) / vuelta), B = an(a).pecho, M = an(de).mano; p = { x: lerp(B.x, M.x, q), y: lerp(B.y, M.y, q) - Math.sin(q * Math.PI) * an(a).h * .5 }; abre = 0; }
+      const al = tt > d - .15 ? Math.max(0, (d - tt) / .15) : Math.min(1, tt / .1), rot = tt < ida ? (de === 'yo' ? -.6 : 2.5) : (de === 'yo' ? 2.5 : -.6);
+      brillo(p.x, p.y, 46 * k, c, .7 * al);
+      if (st.cosa && tt >= ida + .1) { g.save(); g.translate(p.x, p.y - 10 * k); g.rotate(Math.sin(T * 9) * .25); g.globalAlpha = al;
+        if (st.cosa === 'carta') { const w = 22 * k, hh = 30 * k; g.fillStyle = '#15242B'; g.strokeStyle = st.col; g.lineWidth = 2.2 * k; g.beginPath(); g.roundRect ? g.roundRect(-w / 2, -hh / 2, w, hh, 4 * k) : g.rect(-w / 2, -hh / 2, w, hh); g.fill(); g.stroke(); g.fillStyle = st.col; g.beginPath(); g.arc(0, -2 * k, 6 * k, 0, TAU); g.fill(); g.globalCompositeOperation = 'lighter'; g.drawImage(glow(st.col), -w, -hh, w * 2, hh * 2); }
+        else { const im = ok('hoja0') && IM('hoja0@#B48A55'); if (im) g.drawImage(im, -14 * k, -14 * k, 28 * k, 28 * k); }
+        g.restore(); }
+      manita(p.x, p.y, 1.15 * k, abre, rot, c, al); } });
+    salida(de, c); }
   function paso(dt) { T += dt; for (let i = AG.length - 1; i >= 0; i--) if (AG[i].at <= T) { const a = AG[i]; AG.splice(i, 1); try { a.fn(); } catch (e) {} } for (const e of FX) e.t += dt; pasoP(dt); }
   function dibujar(ctx, capa) { if (!H) return; g = ctx; for (const e of FX) if (e.capa === capa) { try { e.draw(e); } catch (err) {} } dibP(capa); if (capa === 'frente') FX = FX.filter(e => e.t < e.d); }
   function activo() { return FX.length > 0 || P.length > 0 || AG.length > 0; }
-  return { an: l => H.an(l), conectar, precargar, listo, limpiar, paso, dibujar, activo, en, carga, salida, proyectil, impacto, quemadura, lluvia, rayo, haz, suelo, burbuja, cura, choque, onda, luz, chispas, humo, objeto, campana, girasol, arbol, raices, ok, texto, nube, hongo, notas, tela, luna, fenix, drenar, confeti, espejo, clones, aurora, escarcha, LOOK };
+  return { chasquear, romper, esponja, parpadeo, urraca, reventar, an: l => H.an(l), conectar, precargar, listo, limpiar, paso, dibujar, activo, en, carga, salida, proyectil, impacto, quemadura, lluvia, rayo, haz, suelo, burbuja, cura, choque, onda, luz, chispas, humo, objeto, campana, girasol, arbol, raices, ok, texto, nube, hongo, notas, tela, luna, fenix, drenar, confeti, espejo, clones, aurora, escarcha, LOOK };
 })();
