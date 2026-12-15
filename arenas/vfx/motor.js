@@ -434,13 +434,27 @@ const VFX = (() => {
       for (let i = 0; i < 5; i++) { const yy = (i - 2) * 9 * k; g.beginPath(); g.moveTo(-dir * (30 + 40 * q) * k, yy); g.lineTo(-dir * (70 + 50 * q) * k, yy); g.stroke(); } g.restore(); } });
     onda(x, y, 46 * k, c, 1, .25); }
   /* muro de piedra: bloques que suben del suelo frente a quien lo usa */
-  function dibMuro(gg, x, y, h, a, t, hit) { const w = h * .62, filas = 4, cols = 3, bh = h / filas; gg.save(); gg.globalAlpha = a; gg.translate(x + (hit > 0 ? Math.sin(t * 60) * 3 * hit : 0), y);
-    gg.beginPath(); gg.rect(-w / 2 - 2, -h - 2, w + 4, h + 4); gg.clip();
-    for (let f = 0; f < filas; f++) for (let c2 = 0; c2 < cols + (f % 2); c2++) { const bx = -w / 2 + c2 * w / cols - (f % 2 ? w / cols / 2 : 0) + ((c2 * 7 + f * 3) % 5 - 2) * .6, by = -(f + 1) * bh + ((c2 + f) % 3 - 1) * .8, bw = w / cols - 3, b2 = bh - 3;
-      const gr = gg.createLinearGradient(0, by, 0, by + b2); gr.addColorStop(0, '#B8A890'); gr.addColorStop(1, '#6E604E'); gg.fillStyle = gr; gg.strokeStyle = '#3A3026'; gg.lineWidth = 2;
-      gg.beginPath(); gg.roundRect ? gg.roundRect(bx, by, bw, b2, 6) : gg.rect(bx, by, bw, b2); gg.fill(); gg.stroke();
-      gg.fillStyle = 'rgba(255,255,255,.18)'; gg.fillRect(bx + 4, by + 3, bw * .5, 3);
-      if ((f + c2) % 2 === 0) { gg.fillStyle = '#5FA048'; gg.beginPath(); gg.ellipse(bx + bw * .7, by + 2, bw * .22, 4, 0, 0, TAU); gg.fill(); } }
+  /* g53 · Muro de piedra nuevo: tres losas de roca con vetas, runa dorada que late, borde de luz, polvo y piedritas */
+  const LOSAS = [[-.36, .78, [[-.5, 0], [-.55, .55], [-.35, .92], [.05, 1], [.42, .86], [.5, .5], [.45, 0]]], [0, 1, [[-.5, 0], [-.48, .6], [-.25, .95], [.1, 1.02], [.4, .9], [.52, .55], [.5, 0]]], [.36, .7, [[-.48, 0], [-.52, .5], [-.3, .9], [.12, 1], [.46, .82], [.5, .45], [.45, 0]]]];
+  function dibMuro(gg, x, y, h, a, t, hit) { const w = h * .62; gg.save(); gg.globalAlpha = a; gg.translate(x + (hit > 0 ? Math.sin(t * 60) * 3 * hit : 0), y);
+    /* sombra en el piso y polvo de la base */
+    gg.fillStyle = 'rgba(30,20,10,.35)'; gg.beginPath(); gg.ellipse(0, 2, w * .75, h * .07, 0, 0, TAU); gg.fill();
+    for (const [ox, sc, pts] of LOSAS) { const lw = w * .5 * (sc > .9 ? 1.1 : .95), lh = h * sc, cx = ox * w;
+      const gr = gg.createLinearGradient(cx - lw / 2, -lh, cx + lw / 2, 0); gr.addColorStop(0, '#C9BBA2'); gr.addColorStop(.45, '#8E7E66'); gr.addColorStop(1, '#4E4334');
+      gg.beginPath(); pts.forEach(([px, py], k) => { const X = cx + px * lw, Y = -py * lh; k ? gg.lineTo(X, Y) : gg.moveTo(X, Y); }); gg.closePath(); gg.fillStyle = gr; gg.fill(); gg.strokeStyle = '#2E261C'; gg.lineWidth = Math.max(2, h * .012); gg.stroke();
+      /* vetas y musgo */
+      gg.strokeStyle = 'rgba(40,30,20,.55)'; gg.lineWidth = Math.max(1, h * .006); gg.beginPath(); gg.moveTo(cx - lw * .15, -lh * .2); gg.lineTo(cx + lw * .05, -lh * .45); gg.lineTo(cx - lw * .08, -lh * .7); gg.moveTo(cx + lw * .2, -lh * .3); gg.lineTo(cx + lw * .3, -lh * .5); gg.stroke();
+      gg.fillStyle = 'rgba(255,255,255,.16)'; gg.beginPath(); gg.moveTo(cx - lw * .45, -lh * .1); gg.lineTo(cx - lw * .48, -lh * .55); gg.lineTo(cx - lw * .3, -lh * .88); gg.lineTo(cx - lw * .36, -lh * .5); gg.closePath(); gg.fill();
+      gg.fillStyle = '#5FA048'; gg.beginPath(); gg.ellipse(cx + lw * .2, -lh * .97, lw * .22, h * .02, -.2, 0, TAU); gg.fill(); gg.fillStyle = '#7CC45A'; gg.beginPath(); gg.ellipse(cx - lw * .4, -lh * .05, lw * .18, h * .018, .3, 0, TAU); gg.fill(); }
+    /* runa dorada que late en la losa del medio y borde de luz */
+    const pul = .55 + .45 * Math.sin(t * 4) + hit * .8; gg.globalCompositeOperation = 'lighter'; gg.globalAlpha = a * Math.min(1, .35 + pul * .4);
+    const gl = gg.createRadialGradient(0, -h * .55, 0, 0, -h * .55, h * .5); gl.addColorStop(0, 'rgba(255,214,110,.55)'); gl.addColorStop(1, 'rgba(255,214,110,0)'); gg.fillStyle = gl; gg.beginPath(); gg.arc(0, -h * .55, h * .5, 0, TAU); gg.fill();
+    gg.strokeStyle = '#FFE08A'; gg.lineWidth = Math.max(2, h * .014); gg.lineCap = 'round'; gg.beginPath(); gg.moveTo(0, -h * .75); gg.lineTo(0, -h * .38); gg.moveTo(-h * .07, -h * .62); gg.lineTo(h * .07, -h * .5); gg.moveTo(h * .07, -h * .62); gg.lineTo(-h * .07, -h * .5); gg.stroke();
+    gg.globalAlpha = a * .5; gg.strokeStyle = '#FFF3C0'; gg.lineWidth = Math.max(1.5, h * .008); gg.beginPath(); LOSAS[1][2].forEach(([px, py], k) => { const X = px * w * .55, Y = -py * h; k ? gg.lineTo(X, Y) : gg.moveTo(X, Y); }); gg.stroke();
+    /* polvo que flota y piedritas */
+    for (let k = 0; k < 9; k++) { const ph = (t * .35 + k * .137) % 1, px = (((k * 37) % 17) / 17 - .5) * w * 1.3, py = -ph * h * .5; gg.globalCompositeOperation = 'source-over'; gg.globalAlpha = a * (1 - ph) * .35; gg.fillStyle = '#B9A07E'; gg.beginPath(); gg.arc(px, py, h * (.02 + .02 * (1 - ph)), 0, TAU); gg.fill(); }
+    for (let k = 0; k < 4; k++) { const ph = (t * .6 + k * .27) % 1, px = (((k * 53) % 11) / 11 - .5) * w; gg.globalAlpha = a * (1 - ph) * .8; gg.fillStyle = '#6E604E'; gg.fillRect(px, -h * (1 - ph * 1.05), h * .018, h * .018); }
+    if (hit > 0) { gg.globalCompositeOperation = 'lighter'; gg.globalAlpha = hit; gg.fillStyle = 'rgba(255,240,200,.5)'; gg.beginPath(); gg.arc(-w * .1, -h * .55, h * .35 * (1.2 - hit * .4), 0, TAU); gg.fill(); }
     gg.restore(); }
   function muro(lado, dur) { const st = { hit: -9, fin: 0 };
     const ent = fx({ d: dur, capa: 'frente', draw(e) { const A = an(lado), B = an(lado === 'yo' ? 'el' : 'yo'), x = A.x + (B.x - A.x) * .3, y = A.pie.y + (B.pie.y - A.pie.y) * .3 + 6, h = A.h * .95, q = e.t, sube = eo(Math.min(1, q / .3)), fin = e.d - e.t, al = fin < .25 ? Math.max(0, fin / .25) : 1;
