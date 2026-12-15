@@ -703,12 +703,12 @@ const Torneo = (() => {
 .tzr .mk{display:flex;gap:4px}.tzr .mk canvas{border-radius:50%;background:#0E1A1F}
 .tzr button{flex:none;min-height:48px;padding:0 16px;border-radius:16px;border:0;background:var(--luz);color:#0E1A1F;font:800 16px 'Bricolage Grotesque';cursor:pointer}
 @media (min-width:900px){#phone:has(#sTzPel.on),#phone:has(#sTorneo.on){max-width:min(1040px,96vw)!important}}   /* g43: la portada de la Copa también se abre ancha en PC */#sTzPel{padding:0;background:#0E1A1F}#sTzPel.on{display:flex!important;flex-direction:column}#tzCv{position:relative;flex:1 1 auto;min-height:0;width:100%;height:auto}   /* g42: la pelea arriba y el registro abajo, sin taparse */
-.tzpl{position:absolute;left:12px;right:12px;top:calc(10px + env(safe-area-inset-top));display:flex;gap:10px;z-index:3}
-.tzpl>div{flex:1;min-width:0;display:flex;flex-direction:column;gap:5px;padding:8px 10px;border-radius:16px;background:rgba(14,26,31,.72);border:1px solid rgba(255,255,255,.08);backdrop-filter:blur(8px)}
-.tzpl>div.r{align-items:flex-end;text-align:right}.tzpl b{font:800 15px 'Bricolage Grotesque';white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}.tzpl small{font-size:11.5px;color:var(--ink2)}
-.tzpl .hp{width:100%;height:9px;border-radius:5px;background:#0E1A1F;overflow:hidden}.tzpl .hp i{display:block;height:100%;background:linear-gradient(90deg,#5AD594,#B6F09C);transition:width .25s}.tzpl .r .hp{direction:rtl}
+.tzpl{position:absolute;left:10px;right:56px;top:calc(8px + env(safe-area-inset-top));display:flex;justify-content:space-between;gap:8px;z-index:3;pointer-events:none}
+.tzpl>div{flex:0 1 300px;min-width:0;display:flex;flex-direction:column;gap:3px;padding:5px 9px 6px;border-radius:12px;background:rgba(14,26,31,.72);border:1px solid rgba(255,255,255,.08);backdrop-filter:blur(8px)}
+.tzpl>div.r{align-items:flex-end;text-align:right}.tzpl b{font:800 13.5px 'Bricolage Grotesque';white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}.tzpl small{font-size:10.5px;color:var(--ink2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}.tzpl .tzlt img{width:14px!important;height:14px!important}
+.tzpl .hp{width:100%;height:6px;border-radius:4px;background:#0E1A1F;overflow:hidden}.tzpl .hp i{display:block;height:100%;background:linear-gradient(90deg,#5AD594,#B6F09C);transition:width .25s}.tzpl .r .hp{direction:rtl}
 .tzbar{position:relative;flex:0 0 auto;margin:0 10px calc(10px + env(safe-area-inset-bottom));z-index:3;display:flex;flex-direction:column;gap:8px}
-.tzlog{display:flex;flex-direction:column;gap:4px;padding:10px 12px;border-radius:16px;background:rgba(14,26,31,.92);border:1px solid rgba(255,206,90,.18);height:128px;overflow-y:auto;overscroll-behavior:contain;font-size:13.5px;line-height:1.35;scrollbar-width:thin}
+.tzlog{display:flex;flex-direction:column;gap:4px;padding:8px 12px;border-radius:14px;background:rgba(14,26,31,.92);border:1px solid rgba(255,206,90,.18);height:112px;overflow-y:auto;overscroll-behavior:contain;font-size:13.5px;line-height:1.35;scrollbar-width:thin}
 .tzlog p{margin:0;animation:tzIn .25s ease-out}
 .tzlog .tzex{display:flex;gap:7px;align-items:flex-start;margin:4px 0 2px;padding:6px 9px;border-radius:11px;background:rgba(255,236,190,.07);border:1px solid rgba(255,206,90,.22);font-size:12.5px;line-height:1.35;color:#D9E6DF}
 .tzlog .tzex i{flex:none;width:17px;height:17px;border-radius:50%;display:grid;place-items:center;background:#FFCB3D;color:#0E1A1F;font:800 11px/1 'Bricolage Grotesque';font-style:normal;margin-top:1px}
@@ -816,12 +816,20 @@ const Torneo = (() => {
 .tzcofre:not(.abre) .pap2 .ic{animation:tzsacude 1.2s ease-in-out infinite}.tzcofre.abre .pap2 .ic{animation:tzpop .6s cubic-bezier(.2,1.4,.4,1)}
 @keyframes tzsacude{0%,70%,100%{transform:rotate(0)}75%{transform:rotate(-8deg)}85%{transform:rotate(8deg)}92%{transform:rotate(-4deg)}}
 #tzFin{justify-content:safe center;overflow-y:auto}
+.tzmok{font-size:13px;color:#BFF0A6;background:rgba(155,224,122,.12);border:1px solid rgba(155,224,122,.3);border-radius:12px;padding:6px 12px}.tzmok b{color:#E4FFD6}
+.farol{display:flex;justify-content:center;flex-wrap:wrap;gap:3px;margin-top:8px}.farol i{width:20px;height:26px;opacity:.55}.farol i.on{opacity:1;filter:drop-shadow(0 0 5px rgba(255,216,77,.7))}.farol i.x.on{filter:drop-shadow(0 0 6px #9BE07A)}.farol svg{width:100%;height:100%}
+.tzmis{display:flex;flex-direction:column;gap:8px}.tzmis .h{display:flex;justify-content:space-between;align-items:center;gap:8px}.tzmis .h b{font:800 15px 'Bricolage Grotesque';color:#5A2E10}.tzmis .h small{font-size:12px;color:#7A5A30}
+.tzmis .mi{display:flex;align-items:center;gap:10px;padding:8px 10px;border-radius:14px;background:#FFF8E8;border:2px solid #EAD6A6}.tzmis .mi.ok{border-color:#7CC45A;background:#F1FAE8}.tzmis .mi.cob{opacity:.6}.tzmis .mi.w{border-style:dashed}
+.tzmis .ic{width:34px;height:34px;flex:none;border-radius:10px;background:#F1E4C6;display:flex;align-items:center;justify-content:center;font-size:18px}.tzmis .tx{flex:1;min-width:0;display:flex;flex-direction:column;gap:3px}.tzmis .tx b{font:800 13.5px 'Bricolage Grotesque';color:#4A2E16}.tzmis .tx small{font-size:11px;color:#7A5A3A;font-weight:600}
+.tzmis .br{height:6px;border-radius:4px;background:#EADCB8;overflow:hidden}.tzmis .br i{display:block;height:100%;background:linear-gradient(90deg,#9BE07A,#4CAF3A)}
+.tzmis .pr{flex:none;font:800 12.5px 'Bricolage Grotesque';color:#7A4A26;white-space:nowrap}.tzmis .pr.cob{border:0;border-radius:999px;padding:8px 12px;min-height:38px;background:#74C64E;color:#183A0C;box-shadow:0 3px 0 #3E8F2A;cursor:pointer;animation:tzlat 1.4s ease-in-out infinite}.tzmis .pr.hecho{color:#2F8A1F;font-size:18px}
+@keyframes tzlat{0%,100%{transform:scale(1)}50%{transform:scale(1.06)}}
 @keyframes tzpop{0%{transform:scale(.2) rotate(-20deg)}70%{transform:scale(1.15)}100%{transform:scale(1)}}
 @media (prefers-reduced-motion:reduce){.tzcofre .pap2 .ic{animation:none!important}}
 .tyx{font-style:normal;font-size:11px;color:#2E7D32;margin-left:3px}
 .tybox{display:flex;align-items:center;gap:10px;width:100%;margin-top:10px;padding:10px 12px;border-radius:14px;border:2px solid var(--tc);background:color-mix(in srgb,var(--tc) 14%,#FFF6DF);text-align:left;cursor:pointer;color:#3A2410;font:inherit}
 .tybox .tyi{font-size:30px}.tybox .tyt{flex:1;display:flex;flex-direction:column;gap:3px}.tybox b{font:800 15px 'Bricolage Grotesque',sans-serif}.tybox small{display:flex;flex-wrap:wrap;gap:4px 10px;font-size:12px;opacity:.6}.tybox small .on{opacity:1;font-weight:700;color:#3A2410}.tybox .tyv{font-weight:800;font-size:13px;color:#5A3A18}
-.tzty{overflow:auto;justify-content:flex-start;padding-top:28px}.tzty p{color:#D7E4DE;font-size:14px;line-height:1.45}
+.tzty{position:fixed;overflow:auto;justify-content:safe center;padding:20px 16px}.ty2{width:100%;max-width:560px;display:flex;flex-direction:column;gap:12px;align-items:stretch;text-align:left}.ty2 .tabs{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px}.ty2 .tabs button{display:flex;flex-direction:column;align-items:center;gap:3px;padding:7px 2px 6px;border-radius:14px;border:2px solid transparent;background:rgba(255,255,255,.06);color:#CFE0D8;font:800 10.5px 'Bricolage Grotesque';cursor:pointer;position:relative}.ty2 .tabs button img{width:40px!important;height:40px!important}.ty2 .tabs button.on{border-color:var(--tc);background:color-mix(in srgb,var(--tc) 22%,#14232A);color:#fff}.ty2 .tabs button .yo{position:absolute;top:-6px;right:-4px;background:#FFCB3D;color:#2A1A05;border-radius:999px;font-size:9px;padding:1px 5px}.ty2 .det{border-radius:20px;border:2px solid var(--tc);background:linear-gradient(180deg,color-mix(in srgb,var(--tc) 24%,#14232A),#0F1A1F);padding:14px;display:flex;flex-direction:column;gap:10px;color:#EDF4F0}.ty2 .det .cab{display:flex;align-items:center;gap:12px}.ty2 .det .cab b{font:800 22px 'Bricolage Grotesque';color:var(--tc)}.ty2 .det .cab em{display:block;margin-top:2px;font-style:normal;font-weight:800;font-size:13px;color:#FFE9A0}.ty2 .det .cab small{display:block;font-size:13px;color:#B1C4BC;margin-top:2px}.ty2 .det ol{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px}.ty2 .det li{display:grid;grid-template-columns:44px 1fr;gap:8px;align-items:start;font-size:12.5px;color:#B1C4BC;line-height:1.35}.ty2 .det li i{font-style:normal;font-weight:800;font-size:11px;text-align:center;border-radius:8px;padding:3px 0;background:color-mix(in srgb,var(--tc) 30%,transparent);color:#fff}.ty2 .det li b{display:block;color:#EDF4F0;font-size:13.5px}.ty2 .det li.lk{opacity:.7}.ty2 .acc{display:flex;gap:10px}.ty2 .acc button{flex:1;min-height:50px;border-radius:14px;border:0;font:800 16px 'Bricolage Grotesque';cursor:pointer}.ty2 .acc .ok{background:var(--tc);color:#0E1A1F;box-shadow:0 4px 0 color-mix(in srgb,var(--tc) 55%,#000)}.ty2 .acc .ok:disabled{opacity:.55;cursor:default}.ty2 .acc .cl{flex:.6;background:rgba(255,255,255,.1);color:#EDF4F0}@media (max-width:420px){.ty2 .tabs{grid-template-columns:repeat(3,minmax(0,1fr))}.ty2 .tabs button img{width:36px!important;height:36px!important}}.tzty p{color:#D7E4DE;font-size:14px;line-height:1.45}
 .tyops{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;width:100%;max-width:760px}
 .tzty h2{color:#FFE9A0!important;text-shadow:0 2px 12px #000}
 .tyop{display:flex;flex-direction:column;align-items:center;gap:4px;padding:14px 10px 12px;border-radius:18px;border:2px solid var(--tc);background:linear-gradient(180deg,color-mix(in srgb,var(--tc) 26%,#14232A),#10191E);color:#EDF4F0;cursor:pointer;font:inherit;text-align:center;transition:transform .15s}
@@ -929,9 +937,9 @@ ${[['#FFCB3D', 'Tu luciérnaga pelea sola', 'Tú eliges el rival y miras. Se ace
     <div class="cz-st">${['fu', 'ag', 'ra', 'vi'].map(k => { const ex = t.ty && TIPOS[t.ty] && TIPOS[t.ty].at === k ? TIPOS[t.ty].mas : 0, eb = t.ent ? t.ent.b[k] : 0; return `<div style="--sc:${SC[k]}"><span>${STN[k][0]}</span>${SEGS2(t[k] + ex, eb)}<b>${t[k] + ex + eb}${ex ? `<i class="tyx">+${ex}</i>` : ''}${eb ? `<i class="enx">+${eb}</i>` : ''}</b></div>`; }).join('')}</div>
     ${t.ent ? `<button type="button" class="entb" id="tzEnt">${ICE}<span class="tx"><b>Entrenamiento${t.ent.nuevo ? ' <span class="chip n">¡Nuevo!</span>' : ''}</b><small>${t.ent.quedan ? 'Te quedan ' + t.ent.quedan + ' puntos por repartir' : t.ent.tot + ' de ' + t.ent.tot + ' puntos repartidos · cámbialos cuando quieras'}</small></span><span class="fl">›</span></button>` : ''}
     ${t.ty && TIPOS[t.ty] ? `<button type="button" class="tybox" id="tzTyBox" style="--tc:${TIPOS[t.ty].c}"><span class="tyi">${emblema(t.ty, 54)}</span><span class="tyt"><b>Luciérnaga ${TIPOS[t.ty].n}</b><small>${TIPOS[t.ty].tl.map(x => `<span class="${t.lv >= x[0] ? 'on' : ''}">${t.lv >= x[0] ? '★' : '🔒'} ${esc(x[1])}${t.lv >= x[0] ? '' : ' · nv ' + x[0]}</span>`).join('')}</small></span><span class="tyv">Ver ›</span></button>` : ''}
-    <button type="button" class="cz-go${quedan ? '' : ' gris'}" id="tzPelear">¡A la Arena!<small>${quedan ? 'Te quedan ' + quedan + ' combate' + (quedan === 1 ? '' : 's') + ' con experiencia hoy' : 'Por hoy no suma experiencia: se pelea por diversión'}</small></button>
+    <button type="button" class="cz-go${quedan ? '' : ' gris'}" id="tzPelear">¡A la Arena!<small>${farolTxt(t)}</small></button>${farolRow(t)}
     ${!quedan && t.tienda && t.tienda.peleas.hoy < t.tienda.peleas.de ? `<button type="button" class="cz-buy" id="tzBuy">Comprar ${t.tienda.peleas.n} peleas más <b>${window.PBI} ${t.tienda.peleas.p}</b></button>` : ''}
-    ${!est ? `<p class="cz-nota">Estudia 10 minutos y tienes ${t.hoy.extra} combates más hoy.</p>` : ''}
+    ${!est ? `<p class="cz-nota">Estudia 10 minutos y ganas ${t.hoy.extra} farolitos más hoy.</p>` : ''}
     </div>
     <div class="pap"><b style="font:800 15px 'Bricolage Grotesque';color:#5A2E10">Tus hechizos · ${ids.filter(i => tengo.has(i) && SP[i]).length}</b>
       <p class="cz-azar">Son los hechizos <b>de la Copa</b>: salen entre golpe y golpe, hasta 2 veces cada uno, y pegan fuerte. Se ganan subiendo de nivel aquí. Los del Grimorio son para el Duelo.</p>
@@ -940,6 +948,7 @@ ${[['#FFCB3D', 'Tu luciérnaga pelea sola', 'Tú eliges el rival y miras. Se ace
     </div>
   </div>
   <div style="display:flex;flex-direction:column;gap:14px">
+    ${misCard(t)}
     <div class="wood"><h3>Armas y compañeros en combate</h3><div class="gmt"><b>Compañeros</b><small>${t.pet.length} de ${Object.keys(MASC).length}</small></div><div class="cz-sl gmv gmp" id="tzSlM"></div><div class="gmt"><b>Armas</b><small>${t.arm.length} de ${Object.keys(ARMAS).length}</small></div><div class="cz-sl gmv" id="tzSl"></div><div class="cz-det" id="tzSlD" style="background:rgba(255,248,226,.9)">Las armas y los compañeros se ganan al subir de nivel. Los compañeros son lo más difícil de conseguir.</div></div>
     <div class="wood"><h3>Copa del día</h3><div class="cz-copa"><p>${copaTxt(t.copa)}</p><div class="rd">${[0, 1, 2].map(i => `<i class="${i < t.copa.r ? 'ok' : t.copa.out && i === t.copa.r ? 'x' : ''}"></i>`).join('')}</div>${t.copa.on || t.copa.gano || t.copa.out ? '<button type="button" class="cz-btn2" id="tzCdr" style="background:#FFF8E8;color:#4A2E16;box-shadow:0 3px 0 #C9A970">Ver el cuadro</button>' : ''}${t.copa.out && t.tienda && t.tienda.revancha.puede && !t.tienda.revancha.hoy ? `<button type="button" class="cz-buy" id="tzRev">Segunda oportunidad <b>${window.PBI} ${t.tienda.revancha.p}</b></button>` : ''}${t.copa.gano || t.copa.out ? '' : `<button type="button" class="cz-btn2" id="tzCopa">${t.copa.on ? 'Pelear la ronda ' + (t.copa.r + 1) : 'Entrar a la copa'}</button>`}</div></div>
     <div class="pap"><b style="font:800 15px 'Bricolage Grotesque';color:#5A2E10">Últimos combates</b><div class="cz-h" style="margin-top:10px">${t.hist.length ? t.hist.slice(0, 6).map(h => `<div class="${h.g ? 'g' : 'p'}"><i>${h.g ? '✓' : '✕'}</i><span>${h.g ? 'Le ganaste a' : 'Perdiste contra'} <b>${esc(h.ln)}</b>${h.c ? ' · copa' : ''}</span></div>`).join('') : '<p style="margin:0;font-size:13px;color:#7A5A30">Todavía no peleaste. ¡Tu primera victoria te espera!</p>'}</div></div>
@@ -981,6 +990,8 @@ ${[['#FFCB3D', 'Tu luciérnaga pelea sola', 'Tú eliges el rival y miras. Se ace
     if ($('tzLgV')) $('tzLgV').onclick = () => ligasUI();
     if ($('tzCdr')) $('tzCdr').onclick = () => cuadroUI();
     if (t.liga && t.liga.cofreT) cofreT(t, m);   /* g48 · cofre de la temporada pasada */
+    m.querySelectorAll('[data-mis]').forEach(b => b.onclick = async () => { b.disabled = true; const r = await TZ('cobrarMision', b.dataset.mis).catch(() => null); if (r && r.ok) { vib([20, 30, 50]); toast('¡+' + r.p + ' puntos de batalla!'); T = r.estado; } pintar(); });
+    if (t.hoy.prox) { clearTimeout(window.__tzFT); window.__tzFT = setTimeout(() => { if ($('sTorneo').classList.contains('on')) pintar(); }, Math.min(t.hoy.prox + 1500, 600000)); }
     if ($('tzTyBox')) $('tzTyBox').onclick = () => elegirTipoUI(t);
     if (!t.ty) setTimeout(() => elegirTipoUI(t), 250);   /* g42 · primero, elegir el tipo */
     else if (t.pend) setTimeout(() => premios(t.pend, t.lv), 200);
@@ -1058,6 +1069,28 @@ ${[['#FFCB3D', 'Tu luciérnaga pelea sola', 'Tú eliges el rival y miras. Se ace
       <div class="cdr"><div class="hd2"><b>Final</b><em class="${est(2) === 'te toca ahora' ? 'y' : ''}">${est(2)}</em></div><div class="gr f">${hecho(1) && !(out && r <= 1) ? M(yo, N(2), yoG(2), 1) : M('¿?', semi2 ? N(2) : '¿?', 0)}</div></div>
       ${!gano && !out ? `<button type="button" class="tzgo" id="tzCdrGo">${c.on ? 'Pelear ' + ['los cuartos', 'la semifinal', 'la final'][r] : 'Entrar a la copa'}</button>` : ''}`;
     if ($('tzCdrGo')) $('tzCdrGo').onclick = () => copa();
+  }
+  /* g49 · farolitos y misiones */
+  const mins = ms => { const m = Math.ceil(ms / 60000); return m >= 60 ? Math.floor(m / 60) + ' h ' + (m % 60 ? (m % 60) + ' min' : '') : m + ' min'; };
+  function farolTxt(t) { const h = t.hoy, q = h.quedan; if (q) return q + ' farolito' + (q === 1 ? '' : 's') + ' · cada pelea usa 1' + (h.prox ? ' · +1 en ' + mins(h.prox) : ''); return 'Sin farolitos: el próximo en ' + mins(h.prox) + ' · igual puedes pelear por diversión'; }
+  const FAROL = on => `<svg viewBox="0 0 20 26" aria-hidden="true"><path d="M7 2h6M10 2v3" stroke="#6E4020" stroke-width="2" stroke-linecap="round"/><rect x="4" y="5" width="12" height="16" rx="5" fill="${on ? '#FFD84D' : '#E2D3AE'}" stroke="#6E4020" stroke-width="1.6"/>${on ? '<circle cx="10" cy="13" r="3.4" fill="#FFF6C8"/>' : ''}<path d="M6 21h8v3H6z" fill="#6E4020"/></svg>`;
+  function farolRow(t) { const h = t.hoy, n = Math.max(h.max, h.quedan); return `<div class="farol" role="img" aria-label="${h.quedan} de ${h.max} farolitos">${Array.from({ length: n }, (_, i) => `<i class="${i < h.quedan ? 'on' : ''}${i >= h.max ? ' x' : ''}">${FAROL(i < h.quedan)}</i>`).join('')}</div>`; }
+  const MISI = { gana3: '🏆', pelea5: '⚔', combo5: '✊', mitico: '✦', remonta: '↗', pet: '🐞', copa: '🏅', crit: '💥', esq: '💨', racha: '🔥', semana: '📜' };
+  function misCard(t) {
+    if (!t.mis) return ''; const L = t.mis.l.concat([t.mis.w]), hay = L.some(x => x.v >= x.de && !x.cob);
+    return `<div class="pap tzmis"><div class="h"><b>Misiones del Tocón</b>${hay ? '<span class="chip n">¡Para cobrar!</span>' : '<small>se renuevan cada día</small>'}</div>${L.map(x => { const ok = x.v >= x.de; return `<div class="mi${x.cob ? ' cob' : ok ? ' ok' : ''}${x.id === 'semana' ? ' w' : ''}"><span class="ic">${MISI[x.id] || '★'}</span><span class="tx"><b>${esc(x.n)}</b><span class="br"><i style="width:${Math.min(100, x.v / x.de * 100)}%"></i></span><small>${Math.min(x.v, x.de)} de ${x.de}${x.id === 'semana' ? ' · semanal' : ''}</small></span>${x.cob ? '<span class="pr hecho">✓</span>' : ok ? `<button type="button" class="pr cob" data-mis="${x.id}">Cobrar ${window.PBI || '§'} ${x.p}</button>` : `<span class="pr">${window.PBI || '§'} ${x.p}</span>`}</div>`; }).join('')}</div>`;
+  }
+  /* estadísticas de la pelea que usan las misiones */
+  function statsPelea() {
+    try { const L = R.res.ev, U = R.res.U, fin = L[L.length - 1], gano = R.res.gana === 'A'; let combo = 0, mit = 0, rem = 0, esq = 0, crit = 0;
+      for (let i = 0; i < L.length; i++) { const e = L[i], la = e.a && e.a[0];
+        if (la === 'A' && e.k === 'combo') combo = Math.max(combo, e.hits.length);
+        if (la === 'A' && (e.k === 'hech' || e.k === 'ult') && ((SP[e.sp] || ULT[e.sp] || {}).q || 0) >= 6) mit = 1;
+        if (la === 'A' && e.crit) crit++; if (e.b && e.b[0] === 'A' && (e.esq || e.clon)) esq++; if (e.fal && e.b && e.b[0] === 'A') e.fal.forEach(f => { if (f) esq++; });
+        if (e.hp && U.A0 && U.B0 && e.hp.A0 / U.A0.max < e.hp.B0 / U.B0.max - .25) rem = 1; }
+      const pet = Object.keys(U).some(id => id[0] === 'A' && !U[id].main && fin.hp && fin.hp[id] > 0);
+      return { combo, mit, rem: gano && rem ? 1 : 0, pet: pet ? 1 : 0, esq, crit };
+    } catch (e) { return {}; }
   }
   function copaTxt(c) { if (c.gano) return '¡Ganaste la copa de hoy! Mañana hay otra.'; if (c.out) return 'Quedaste afuera en la ronda ' + (c.r + 1) + '. Mañana hay otra.'; if (c.on) return 'Ronda ' + (c.r + 1) + ' de 3 · gana las 3 y te llevas 30 puntos de batalla'; return '8 luciérnagas, 3 rondas. Gana las 3: copa y 30 puntos de batalla.'; }
   $('tzQ').onclick = () => mostrar('sTzComo');
@@ -1703,15 +1736,17 @@ ${[['#FFCB3D', 'Tu luciérnaga pelea sola', 'Tú eliges el rival y miras. Se ace
   /* desplazamiento de cada uno según lo que está haciendo */
   /* g41 · las ayudas del cielo, dibujadas */
   /* g42 · ¿Qué tipo de luciérnaga eres? (la primera vez; después se puede cambiar una vez por semana) */
-  function elegirTipoUI(t, soloVer) {
+  function elegirTipoUI(t, soloVer, sel) {
     let ov = $('tzTipo'); if (!ov) { ov = document.createElement('div'); ov.className = 'tzov tzty'; ov.id = 'tzTipo'; $('sTorneo').appendChild(ov); }
-    const puede = !t.ty || t.tyCambio;
-    ov.innerHTML = `<span class="tzTag" style="color:#FFCB3D">COPA DEL TOCÓN</span><h2 style="font-size:26px;margin:0">${t.ty ? 'Tu tipo de luciérnaga' : '¿Qué tipo de luciérnaga eres?'}</h2>
-      <p style="margin:0;max-width:440px">Cada tipo nace con un atributo alto y tiene 3 talentos que se liberan al subir de nivel. ${t.ty ? (puede ? 'Puedes cambiarlo ahora (una vez por semana).' : 'Podrás cambiarlo una vez por semana.') : 'Podrás cambiarlo una vez por semana.'}</p>
-      <div class="tyops">${Object.keys(TIPOS).map(k => { const T = TIPOS[k]; return `<button type="button" class="tyop${t.ty === k ? ' es' : ''}" data-ty="${k}" style="--tc:${T.c}"${!puede && t.ty !== k ? ' disabled' : ''}><span class="tyi">${emblema(k, 84)}</span><b>${T.n}</b><em>+${T.mas} ${STN[T.at][0]}</em><small>${esc(T.d)}</small><ul>${T.tl.map(x => `<li><i>nv ${x[0]}</i><b>${esc(x[1])}</b>${esc(x[2])}</li>`).join('')}</ul><span class="tyb">${t.ty === k ? 'Es tu tipo' : puede ? 'Elegir' : 'Esta semana no'}</span></button>`; }).join('')}</div>
-      ${t.ty ? '<button type="button" class="cz-buy tycer" style="max-width:240px">Cerrar</button>' : ''}`;
-    ov.querySelectorAll('.tyop').forEach(b => b.onclick = async () => { const k = b.dataset.ty; if (k === t.ty || b.disabled) return; vib(20); const r = await TZ('elegirTipo', k); if (r && r.ok) { ov.classList.remove('on'); T = r.estado; pintar(); } });
-    const c = ov.querySelector('.tycer'); if (c) c.onclick = () => ov.classList.remove('on');
+    const puede = !t.ty || t.tyCambio, K = Object.keys(TIPOS), k = sel || t.ty || K[0], T0 = TIPOS[k];
+    ov.innerHTML = `<div class="ty2"><div style="text-align:center"><span class="tzTag" style="color:#FFCB3D">COPA DEL TOCÓN</span><h2 style="font-size:24px;margin:4px 0 2px">${t.ty ? 'Tu tipo de luciérnaga' : '¿Qué tipo de luciérnaga eres?'}</h2><p style="margin:0;font-size:13px">Toca un tipo para verlo. ${puede ? (t.ty ? 'Puedes cambiarlo ahora (una vez por semana).' : 'Podrás cambiarlo una vez por semana.') : 'Podrás cambiarlo la semana que viene.'}</p></div>
+      <div class="tabs" role="tablist">${K.map(x => `<button type="button" role="tab" data-ty="${x}" class="${x === k ? 'on' : ''}" style="--tc:${TIPOS[x].c}" aria-selected="${x === k}">${emblema(x, 40)}${esc(TIPOS[x].n)}${t.ty === x ? '<span class="yo">TÚ</span>' : ''}</button>`).join('')}</div>
+      <div class="det" style="--tc:${T0.c}"><div class="cab">${emblema(k, 72)}<div><b>Luciérnaga ${esc(T0.n)}</b><em>+${T0.mas} ${STN[T0.at][0]}</em><small>${esc(T0.d)}</small></div></div>
+        <ol>${T0.tl.map(x => `<li class="${t.ty === k && t.lv < x[0] ? 'lk' : ''}"><i>nv ${x[0]}</i><span><b>${esc(x[1])}</b>${esc(x[2])}</span></li>`).join('')}</ol></div>
+      <div class="acc">${t.ty ? '<button type="button" class="cl">Cerrar</button>' : ''}<button type="button" class="ok" style="--tc:${T0.c}" ${t.ty === k || !puede ? 'disabled' : ''}>${t.ty === k ? 'Es tu tipo' : puede ? 'Elegir ' + esc(T0.n) : 'Esta semana no'}</button></div></div>`;
+    ov.querySelectorAll('.tabs button').forEach(b => b.onclick = () => { vib(6); elegirTipoUI(t, soloVer, b.dataset.ty); });
+    const ok = ov.querySelector('.acc .ok'); ok.onclick = async () => { if (ok.disabled) return; vib(20); const r = await TZ('elegirTipo', k); if (r && r.ok) { ov.classList.remove('on'); T = r.estado; pintar(); } };
+    const c = ov.querySelector('.acc .cl'); if (c) c.onclick = () => ov.classList.remove('on');
     ov.classList.add('on');
   }
   /* g43 · objetos pintados (fruta, escudo, estrella, trébol, bola, poción, cofre, paracaídas, kaboom) y emblemas de tipo */
@@ -1995,14 +2030,15 @@ ${[['#FFCB3D', 'Tu luciérnaga pelea sola', 'Tú eliges el rival y miras. Se ace
     if (R.fin) return; R.fin = true;
     const gano = R.res.gana === 'A';
     setTimeout(async () => {
-      const r = await TZ('resultado', { gano, ln: R.rival.ln, copa: R.enCopa }).catch(() => null);
+      const r = await TZ('resultado', { gano, ln: R.rival.ln, copa: R.enCopa, st: statsPelea() }).catch(() => null);
       $('tzFt').textContent = R.enCopa ? 'COPA DEL DÍA' : 'COPA DEL TOCÓN'; $('tzFt').style.color = gano ? '#FFCB3D' : '#FF85B4';
       $('tzFh').textContent = gano ? '¡Victoria!' : 'Esta vez no';
       const st = r && r.estado ? r.estado : T; T = st;
-      let p = r ? (r.vic ? (gano ? '+1 victoria para subir de nivel' : 'Hasta el nivel 4 solo cuentan las victorias') : r.xp ? '+' + r.xp + ' de experiencia' : 'Hoy ya no suma experiencia: en la tienda puedes comprar más peleas') : '';
+      let p = r ? (r.vic ? (gano ? '+1 victoria para subir de nivel' : 'Hasta el nivel 4 solo cuentan las victorias') : r.xp ? '+' + r.xp + ' de experiencia' : 'Sin farolitos: esta pelea fue por diversión. Se recargan solos (1 cada 90 min) o en la tienda') : '';
       if (r && r.copa) { if (r.copa.gano) p += ' · ¡Ganaste la copa!' + (r.diam ? ' +' + r.diam + ' puntos de batalla' : ''); else if (r.copa.out) p += ' · Quedaste afuera de la copa'; else p += ' · Pasaste a la ronda ' + (r.copa.r + 1); }
       $('tzFp').textContent = p; pintarResumen();   /* g47 */
       pintarHojas(r && r.hojas, st);   /* g48 */
+      if (r && r.mis && r.mis.length) $('tzHoj').insertAdjacentHTML('beforeend', r.mis.map(n => `<div class="tzmok">✓ Misión cumplida: <b>${esc(n)}</b> · cóbrala en la portada</div>`).join(''));   /* g49 */
       $('tzFx').style.width = '0%'; requestAnimationFrame(() => { $('tzFx').style.width = Math.min(100, st.xp / st.need * 100) + '%'; });
       $('tzFxs').textContent = 'Nivel ' + st.lv + ' · ' + st.xp + ' de ' + st.need + (st.vic ? ' victorias' : '');
       const bs = $('tzFb'); bs.innerHTML = '';

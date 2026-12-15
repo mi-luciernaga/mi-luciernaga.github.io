@@ -2154,7 +2154,7 @@ document.addEventListener('click', e => { const b = e.target.closest('[data-go]'
 async function tzChips() {
   try { const t = await api('torneo', 'estado'); if (!t || !t.liga) return; const L = t.liga;
     $('hTzEm').src = '../img/ligas/l' + L.i + '.webp?v=g48'; $('hTzEm').alt = 'Liga ' + L.n;
-    $('hTzC').innerHTML = `<i class="g">${L.i === 9 ? 'Liga Leyenda' : 'Liga ' + esc(L.n) + ' · ' + L.divN}</i><i>Nivel ${t.lv}</i><i>${t.hoy.quedan ? t.hoy.quedan + ' combates hoy' : 'Hoy: por diversión'}</i>`;
+    $('hTzC').innerHTML = `<i class="g">${L.i === 9 ? 'Liga Leyenda' : 'Liga ' + esc(L.n) + ' · ' + L.divN}</i><i>Nivel ${t.lv}</i><i>${t.hoy.quedan ? t.hoy.quedan + ' farolito' + (t.hoy.quedan === 1 ? '' : 's') : 'Farolitos recargando'}</i>${t.mis && t.mis.l.concat([t.mis.w]).some(x => x.v >= x.de && !x.cob) ? '<i class="g">¡Misión para cobrar!</i>' : ''}`;
   } catch (e) {}
 }
 function pintarHub() {
@@ -2471,7 +2471,7 @@ $('salirApp').addEventListener('click', () => { try { parent.postMessage('nw-are
 <script src="vfx/recetas.js?v=g46"></script>
 <script src="efectos.js?v=g29"></script>
 <script src="vfx/copa.js?v=g46"></script>
-<script src="torneo.js?v=g48"></script>
+<script src="torneo.js?v=g49"></script>
 <script src="tienda.js?v=g26"></script>
 </body>
 </html>
