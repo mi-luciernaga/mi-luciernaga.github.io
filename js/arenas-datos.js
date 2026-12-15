@@ -164,14 +164,18 @@
     var b = st.b[st.def];
     var d = { name: me.name, ln: miLn(), av: miAv(), lv: miLv(), b: b.s.slice(0, 4), u: b.u, tr: int(st.tr, 0, 100000), w: int(st.w, 0, 1000000), t: Date.now() };
     try { if (window.NW_TORNEO) { var tz = NW_TORNEO.codigo(); if (tz && tz.length <= 120) d.tz = tz; } } catch (e) {}
+    try { if (window.NW_TORNEO && NW_TORNEO.hojasPub && !(st.sinTH && Date.now() - st.sinTH < 864e5)) d.th = int(NW_TORNEO.hojasPub(), 0, 100000); } catch (e) {}   /* g48 · hojas del Tocón para las posiciones */
     return d;
   }
   function publicar(forzar) {
     cargar(); if (!cuenta() || !st.liga) return Promise.resolve(false);
     var d = docMio(); if (!d) return Promise.resolve(false);
-    var h = JSON.stringify([d.name, d.ln, d.av, d.lv, d.b, d.u, d.tr, d.w, d.tz || '']);
+    var h = JSON.stringify([d.name, d.ln, d.av, d.lv, d.b, d.u, d.tr, d.w, d.tz || '', d.th == null ? -1 : d.th]);
     if (!forzar && h === st.pubh) return Promise.resolve(true);
-    return A().put(d).then(function () { st.pubh = h; guardar(); return true; }, function (e) { return false; });
+    return A().put(d).then(function () { st.pubh = h; guardar(); return true; }, function (e) {
+      /* g48 · si las reglas de Firestore todavía no aceptan «th», se publica sin las hojas y se reintenta mañana */
+      if (d.th != null && e && e.code === 'permission-denied') { st.sinTH = Date.now(); delete d.th; guardar(); return A().put(d).then(function () { st.pubh = ''; guardar(); return true; }, function () { return false; }); }
+      return false; });
   }
   function luego() { clearTimeout(tPub); tPub = setTimeout(function () { publicar(false); }, 3000); }
 

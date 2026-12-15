@@ -47,7 +47,7 @@ const VFX = (() => {
   function limpiar() { FX = []; AG = []; P.length = 0; }
   function en(t, fn) { const e = { at: T + t, fn }; AG.push(e); return e; }
   function fx(o) { const e = Object.assign({ t: 0, d: 1, capa: 'frente' }, o); FX.push(e); return e; }
-  const an = l => H.an(l), u = y => H.u(y);
+  const an = l => H ? H.an(l) : { x: 0, h: 170 }, u = y => H ? H.u(y) : 1;   /* g48 · sin conexión (Copa entre hechizos) no se rompe */
   /* ---------- dibujo básico ---------- */
   function img(im, x, y, w, h, rot, alpha, add, sx) { if (!im || !(im.width || im.naturalWidth)) return; g.save(); g.translate(x, y); if (rot) g.rotate(rot); if (sx) g.scale(sx, 1); g.globalAlpha = alpha == null ? 1 : alpha; if (add) g.globalCompositeOperation = 'lighter'; g.drawImage(im, -w / 2, -h / 2, w, h); g.restore(); }
   function brillo(x, y, r, c, a) { if (a <= 0 || r <= 0) return; g.save(); g.globalCompositeOperation = 'lighter'; g.globalAlpha = Math.min(1, a); g.drawImage(glow(c), x - r, y - r, r * 2, r * 2); g.restore(); }

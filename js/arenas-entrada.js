@@ -9,7 +9,7 @@
   var D = document, H = D.documentElement, BOX = null, IF = null, CARGA = null, MOV = matchMedia('(max-width:760px)');
   function $(id) { return D.getElementById(id); }
   function nav() { try { return window.v34Nav ? v34Nav() : ''; } catch (e) { return ''; } }
-  var VER = 'g47';  /* subir este número en cada entrega: así el navegador no usa archivos viejos guardados */
+  var VER = 'g48';  /* subir este número en cada entrega: así el navegador no usa archivos viejos guardados */
   function cargar(src) {
     src += (src.indexOf('?') < 0 ? '?' : '&') + 'v=' + VER;
     return new Promise(function (ok, no) { var s = D.createElement('script'); s.src = src; s.onload = ok; s.onerror = function () { no(new Error('carga ' + src)); }; D.head.appendChild(s); });
@@ -109,7 +109,7 @@
   addEventListener('message', function (e) { if (e.data === 'nw-arenas-cerrar') { full(false); try { v34Go('juegos'); } catch (x) {} } });
 
   /* ---------- menú ---------- */
-  var ICO = '<svg class="v41-nav-icon" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M5 19 19 5M14 5h5v5M5 5l14 14M5 14v5h5"/></svg>';
+  var ICO = '<svg class="v41-nav-icon" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 20h18M4 10h16M5 10V20M19 10V20M4 10l8-6 8 6M9.5 20v-4a2.5 2.5 0 0 1 5 0v4M12 7.2v.1"/></svg>';
   function marcar(on) {
     var nv = $('v34-nav'), b = $('nwarena'); if (!nv || !b) return;
     if (on) { nv.querySelectorAll('.v34-ni').forEach(function (x) { if (x !== b) { x.classList.remove('on'); x.removeAttribute('aria-current'); } }); b.classList.add('on'); b.setAttribute('aria-current', 'page'); }
