@@ -839,6 +839,23 @@ const Torneo = (() => {
 .tzcofre:not(.abre) .pap2 .ic{animation:tzsacude 1.2s ease-in-out infinite}.tzcofre.abre .pap2 .ic{animation:tzpop .6s cubic-bezier(.2,1.4,.4,1)}
 @keyframes tzsacude{0%,70%,100%{transform:rotate(0)}75%{transform:rotate(-8deg)}85%{transform:rotate(8deg)}92%{transform:rotate(-4deg)}}
 #tzFin{justify-content:safe center;overflow-y:auto}
+.tzhoy{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.tzhoy .h{grid-column:1/-1;display:flex;justify-content:space-between;align-items:center}.tzhoy .h b{font:800 15px 'Bricolage Grotesque';color:#5A2E10}
+.hy{position:relative;display:flex;flex-direction:column;align-items:center;gap:4px;min-height:132px;padding:10px 8px;border-radius:16px;border:2px solid #EAD6A6;background:linear-gradient(180deg,#FFF9EA,#F8EBCB);color:#4A2E16;font:inherit;cursor:pointer;text-align:center}
+.hy img{width:62px;height:62px;object-fit:contain;filter:drop-shadow(0 3px 4px rgba(60,30,0,.3));animation:uif 3.8s ease-in-out infinite}.hy b{font:800 13.5px 'Bricolage Grotesque'}.hy small{font-size:11px;color:#7A5A3A;font-weight:600;line-height:1.25}
+.hy.on{border-color:#7CC45A;box-shadow:0 0 0 3px rgba(124,196,90,.25)}.hy.on::after{content:"";position:absolute;top:8px;right:8px;width:10px;height:10px;border-radius:50%;background:#FF5A7A;box-shadow:0 0 0 3px #FFF9EA}
+.hy .ll{display:flex;gap:2px}.hy .ll i{width:18px;height:18px;opacity:.3}.hy .ll i.on{opacity:1}.hy .ll img{width:18px;height:18px;animation:none}
+.hy .bar{width:90%;height:6px;border-radius:4px;background:#EADCB8;overflow:hidden}.hy .bar i{display:block;height:100%;background:linear-gradient(90deg,#FFD84D,#F2B630)}
+.hy.jf{background:linear-gradient(180deg,#3A2050,#1A1230);border-color:#B48BFF;color:#F3EAFF}.hy.jf small{color:#D4C4F0}.hy.jf img{width:82px;height:66px}.hy.jf.ok{opacity:.75}
+.tzcof{position:fixed;inset:0;z-index:45;display:none;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:20px;background:radial-gradient(circle at 50% 40%,rgba(90,62,20,.75),rgba(8,14,18,.97) 62%);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);text-align:center;color:#FFF6E2;overflow-y:auto}.tzcof>*{position:relative;z-index:1}.tzcof .cf{z-index:0}
+.tzcof.on{display:flex}.tzcof .cf{width:min(220px,56vw);height:min(220px,56vw);position:relative}.tzcof .cf img{width:100%;height:100%;object-fit:contain}.tzcof .cf.sac img{animation:cfsac .5s ease-in-out infinite}
+.tzcof .cf::before{content:"";position:absolute;inset:-40%;background:conic-gradient(from 0deg,transparent,rgba(255,230,140,.5),transparent 20%,rgba(255,230,140,.4),transparent 45%,rgba(255,230,140,.45),transparent 70%,rgba(255,230,140,.4),transparent);border-radius:50%;opacity:0;animation:cfray 6s linear infinite;transition:opacity .4s}.tzcof .cf.ab::before{opacity:1}
+@keyframes cfsac{0%,100%{transform:rotate(0)}25%{transform:rotate(-6deg) scale(1.03)}75%{transform:rotate(6deg) scale(1.03)}}@keyframes cfray{to{transform:rotate(360deg)}}
+.tzcof h2{margin:0;font:800 26px 'Bricolage Grotesque'}.tzcof .tg{white-space:nowrap;font:800 12px 'Bricolage Grotesque';letter-spacing:.1em}.tzcof .pr{display:flex;flex-direction:column;gap:6px;min-width:240px}.tzcof .pr div{padding:8px 14px;border-radius:12px;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.15);font-weight:700;animation:tzpop .45s cubic-bezier(.2,1.6,.4,1) both}
+.tzcof button{min-width:220px;min-height:50px;border:0;border-radius:16px;background:linear-gradient(180deg,#FFE38A,#F2B630);color:#3A2408;font:800 17px 'Bricolage Grotesque';box-shadow:0 4px 0 #B07A12;cursor:pointer}
+.tzcal{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;width:min(440px,100%)}.tzcal div{display:flex;flex-direction:column;align-items:center;gap:3px;padding:8px 4px;border-radius:14px;background:rgba(255,255,255,.07);border:2px solid rgba(255,255,255,.12);font-size:11.5px;font-weight:700}
+.tzcal div img{width:40px;height:40px;object-fit:contain}.tzcal div.ya{opacity:.45}.tzcal div.hoy{border-color:#FFE38A;background:rgba(255,227,138,.15);box-shadow:0 0 18px rgba(255,227,138,.3)}.tzcal div.d7{grid-column:span 2}.tzcal div.d7 img{width:56px;height:56px}
+.cam{display:flex;flex-direction:column;gap:8px}.cam .st{display:flex;align-items:center;gap:12px;padding:8px 12px;border-radius:16px;background:#FBF1D9;border:2px solid transparent;box-shadow:0 3px 0 #C9A970}.cam .st img{width:44px;height:44px;object-fit:contain}.cam .st .tx{flex:1;display:flex;flex-direction:column}.cam .st b{font:800 14.5px 'Bricolage Grotesque';color:#4A2E16}.cam .st small{font-size:11.5px;color:#7A5A3A;font-weight:600}
+.cam .st.ok{border-color:#7CC45A;background:#F1FAE8}.cam .st.ya{opacity:.55}.cam .st.no{background:#E9DCBC;box-shadow:none}.cam .st button{border:0;border-radius:999px;padding:8px 14px;min-height:40px;background:#74C64E;color:#183A0C;font:800 13px 'Bricolage Grotesque';box-shadow:0 3px 0 #3E8F2A;cursor:pointer;animation:tzlat 1.4s ease-in-out infinite}.cam .st .e{font:800 12px 'Bricolage Grotesque';color:#7A5A3A}
 .tzpop{position:fixed;left:50%;bottom:calc(14px + env(safe-area-inset-bottom));transform:translate(-50%,24px);opacity:0;pointer-events:none;width:min(520px,calc(100% - 24px));z-index:40;background:#FFF8E8;border:2px solid #D8BE85;border-radius:18px;box-shadow:0 14px 44px rgba(0,0,0,.5);padding:12px 46px 12px 12px;display:flex;gap:12px;align-items:center;color:#4A2E14;font-size:14px;line-height:1.42;transition:opacity .18s,transform .18s}
 .tzpop.on{opacity:1;transform:translate(-50%,0);pointer-events:auto}.tzpop .pi{flex:none;width:52px;height:52px;border-radius:14px;background:#1C2F37;display:flex;align-items:center;justify-content:center}.tzpop .pi:empty{display:none}.tzpop .pi svg,.tzpop .pi img{width:40px;height:40px}.tzpop b{font-family:'Bricolage Grotesque';font-weight:800}
 .tzpop .px{position:absolute;top:8px;right:8px;width:32px;height:32px;border-radius:50%;border:0;background:#EADCB8;color:#4A2E14;font:800 16px 'Bricolage Grotesque';cursor:pointer}
@@ -924,6 +941,7 @@ ${[['#FFCB3D', 'Tu luciérnaga pelea sola', 'Tú eliges el rival y miras. Se ace
   scr('sTzEnt', `<div class="hd"><button type="button" class="back glass" data-go="sTorneo" aria-label="Volver">${BACK}</button><h1 style="font-size:24px">Entrenamiento</h1></div><div class="g8" id="tzEntB"></div>`);
   scr('sTzLiga', `<div class="hd"><button type="button" class="back glass" data-go="sTorneo" aria-label="Volver">${BACK}</button><h1 style="font-size:24px">Ligas del Tocón</h1></div><div class="g8" id="tzLigaB"></div>`);
   scr('sTzPos', `<div class="hd"><button type="button" class="back glass" data-go="sTorneo" aria-label="Volver">${BACK}</button><h1 style="font-size:24px">Posiciones</h1></div><div class="tzseg2" role="tablist" id="tzPosT"><button type="button" role="tab" data-t="liga" class="on">Mi liga</button><button type="button" role="tab" data-t="ley">Salón de Leyendas</button></div><div class="g8" id="tzPosB"></div>`);
+  scr('sTzCam', `<div class="hd"><button type="button" class="back glass" data-go="sTorneo" aria-label="Volver">${BACK}</button><h1 style="font-size:24px">Camino de temporada</h1></div><div class="g8" id="tzCamB"></div>`);
   scr('sTzCdr', `<div class="hd"><button type="button" class="back glass" data-go="sTorneo" aria-label="Volver">${BACK}</button><h1 style="font-size:24px">Copa del día</h1></div><div class="g8" id="tzCdrB"></div>`);
   const pel = document.createElement('div'); pel.id = 'sTzPel'; pel.className = 'scr';
   pel.innerHTML = `<canvas id="tzCv" aria-hidden="true"></canvas><div class="tzpl"><div><b id="tzAn">—</b><small id="tzAl"></small><span class="hp"><i id="tzAh" style="width:100%"></i></span></div><div class="r"><b id="tzBn">—</b><small id="tzBl"></small><span class="hp"><i id="tzBh" style="width:100%"></i></span></div></div>
@@ -974,6 +992,7 @@ ${[['#FFCB3D', 'Tu luciérnaga pelea sola', 'Tú eliges el rival y miras. Se ace
     </div>
   </div>
   <div style="display:flex;flex-direction:column;gap:14px">
+    ${hoyCard(t)}
     ${misCard(t)}
     <div class="wood"><h3>Armas y compañeros en combate</h3><div class="gmt"><b>Compañeros</b><small>${t.pet.length} de ${Object.keys(MASC).length}</small></div><div class="cz-sl gmv gmp" id="tzSlM"></div><div class="gmt"><b>Armas</b><small>${t.arm.length} de ${Object.keys(ARMAS).length}</small></div><div class="cz-sl gmv" id="tzSl"></div><div class="cz-det" id="tzSlD" style="background:rgba(255,248,226,.9)">Las armas y los compañeros se ganan al subir de nivel. Los compañeros son lo más difícil de conseguir.</div></div>
     <div class="wood"><h3>Copa del día</h3><div class="cz-copa"><p>${copaTxt(t.copa)}</p><div class="rd">${[0, 1, 2].map(i => `<i class="${i < t.copa.r ? 'ok' : t.copa.out && i === t.copa.r ? 'x' : ''}"></i>`).join('')}</div>${t.copa.on || t.copa.gano || t.copa.out ? '<button type="button" class="cz-btn2" id="tzCdr" style="background:#FFF8E8;color:#4A2E16;box-shadow:0 3px 0 #C9A970">Ver el cuadro</button>' : ''}${t.copa.out && t.tienda && t.tienda.revancha.puede && !t.tienda.revancha.hoy ? `<button type="button" class="cz-buy" id="tzRev">Segunda oportunidad <b>${window.PBI} ${t.tienda.revancha.p}</b></button>` : ''}${t.copa.gano || t.copa.out ? '' : `<button type="button" class="cz-btn2" id="tzCopa">${t.copa.on ? 'Pelear la ronda ' + (t.copa.r + 1) : 'Entrar a la copa'}</button>`}</div></div>
@@ -1018,6 +1037,7 @@ ${[['#FFCB3D', 'Tu luciérnaga pelea sola', 'Tú eliges el rival y miras. Se ace
     if (t.liga && t.liga.cofreT) cofreT(t, m);   /* g48 · cofre de la temporada pasada */
     m.addEventListener('click', ev => { const b = ev.target.closest('[data-s], .cz-sl button, .cz-sl .gm'); if (!b) return; const i0 = b.querySelector('svg, img'); POPI = i0 ? i0.outerHTML : ''; }, true);
     ['tzSkD', 'tzSlD'].forEach(id => { const d = $(id); if (d) new MutationObserver(() => popDet(d.innerHTML)).observe(d, { childList: true, subtree: true, characterData: true }); });   /* g50 */
+    if ($('hyCal')) $('hyCal').onclick = () => calUI(); if ($('hyCof')) $('hyCof').onclick = () => cofreUI(); if ($('hyJef')) $('hyJef').onclick = () => jefeUI(); if ($('hyCam')) $('hyCam').onclick = () => caminoUI();   /* g51 */
     m.querySelectorAll('[data-mis]').forEach(b => b.onclick = async () => { b.disabled = true; const r = await TZ('cobrarMision', b.dataset.mis).catch(() => null); if (r && r.ok) { vib([20, 30, 50]); toast('¡+' + r.p + ' puntos de batalla!'); T = r.estado; } pintar(); });
     if (t.hoy.prox) { clearTimeout(window.__tzFT); window.__tzFT = setTimeout(() => { if ($('sTorneo').classList.contains('on')) pintar(); }, Math.min(t.hoy.prox + 1500, 600000)); }
     if ($('tzTyBox')) $('tzTyBox').onclick = () => elegirTipoUI(t);
@@ -1127,6 +1147,74 @@ ${[['#FFCB3D', 'Tu luciérnaga pelea sola', 'Tú eliges el rival y miras. Se ace
       document.addEventListener('pointerdown', ev => { const q = $('tzPop'); if (q && q.classList.contains('on') && !q.contains(ev.target) && !ev.target.closest('[data-s], .cz-sl button, .gm')) q.classList.remove('on'); }, true); }
     p.innerHTML = `<span class="pi">${POPI}</span><span>${html}</span><button type="button" class="px" aria-label="Cerrar">✕</button>`; p.querySelector('.px').onclick = () => p.classList.remove('on'); p.classList.add('on');
   }
+  /* ===================== g51 · Hoy en el Tocón: calendario, cofres, jefe del día, camino ===================== */
+  const UI = n => '../img/ui/' + n + '.webp?v=g51';
+  function hoyCard(t) {
+    if (!t.ll) return ''; const L = t.ll, C = t.cal, J = t.jefe, K = t.camino, pc = Math.min(100, ((K.gan - K.cam * K.paso) / K.paso) * 100), camOk = K.cam < K.lista.length && K.gan >= (K.cam + 1) * K.paso;
+    return `<div class="pap tzhoy"><div class="h"><b>Hoy en el Tocón</b><small style="font-size:12px;color:#7A5A30">vuelve cada día</small></div>
+      <button type="button" class="hy${C.listo ? ' on' : ''}" id="hyCal"><img src="${UI('calendario')}" alt=""><b>Calendario</b><small>${C.listo ? '¡Regalo del día ' + (C.n + 1) + ' listo!' : 'Mañana: día ' + (C.n + 1) + ' de 7'}</small></button>
+      <button type="button" class="hy${L.n >= L.cofre ? ' on' : ''}" id="hyCof"><img src="${UI(L.n >= L.cofre ? 'cofre_oro' : 'cofre_madera')}" alt=""><b>${L.n >= L.cofre ? '¡Abre un cofre!' : 'Cofres'}</b><span class="ll">${Array.from({ length: L.cofre }, (_, i) => `<i class="${i < L.n ? 'on' : ''}"><img src="${UI('llave')}" alt=""></i>`).join('')}</span><small>${L.n >= L.cofre ? 'Tienes ' + L.n + ' llaves' : 'Cada victoria da 1 llave · ' + L.hoy + ' de ' + L.max + ' hoy'}</small></button>
+      <button type="button" class="hy jf${J.gano ? ' ok' : J.puede ? ' on' : ''}" id="hyJef"><img src="${UI('jefe_' + J.id)}" alt=""><b>${esc(J.n)}</b><small>${J.gano ? '¡Le ganaste hoy! ✓' : J.puede ? 'Jefe del día · ¡Desafíalo!' : 'Otro intento por ' + J.precio}</small></button>
+      <button type="button" class="hy${camOk ? ' on' : ''}" id="hyCam"><img src="${UI('mision_sem')}" alt=""><b>Camino de temporada</b><span class="bar"><i style="width:${K.cam >= K.lista.length ? 100 : pc}%"></i></span><small>${K.cam >= K.lista.length ? '¡Completo!' : camOk ? '¡Premio para reclamar!' : 'Paso ' + (K.cam + 1) + ' de ' + K.lista.length + ' · ' + K.gan + ' hojas'}</small></button></div>`;
+  }
+  function premioLineas(o) {
+    const L = []; if (!o) return L;
+    if (o.pb) L.push(`+${o.pb} puntos de batalla`); if (o.ll) L.push(`+${o.ll} llave${o.ll > 1 ? 's' : ''}`); if (o.far) L.push(`+${o.far} farolitos`);
+    if (o.extraPb) L.push(`+${o.extraPb} puntos de batalla por ganarle al jefe`);
+    if (o.stat) L.push(`+1 de ${STN[o.stat][0]}`); if (o.hech && SP[o.hech]) L.push(`¡Hechizo nuevo: ${esc(SP[o.hech].n)}!`); if (o.arma && ARMAS[o.arma]) L.push(`¡Arma nueva: ${esc(ARMAS[o.arma].n)}!`);
+    return L;
+  }
+  const TIERN = { madera: ['Cofre de madera', '#C9A06A'], plata: ['Cofre de plata', '#BFD6E6'], oro: ['Cofre de oro', '#FFD84D'], leyenda: ['¡Cofre legendario!', '#FF8AD0'] };
+  function ovCof() { let o = $('tzCof'); if (!o) { o = document.createElement('div'); o.id = 'tzCof'; o.className = 'tzcof'; document.body.appendChild(o); } return o; }
+  /* abre un cofre con animación: tiembla, se abre con rayos y muestra los premios uno por uno */
+  function mostrarCofre(pr, titulo, extra) {
+    const o = ovCof(), tn = TIERN[pr.tier] || TIERN.madera, lines = premioLineas(pr).concat(extra || []);
+    o.innerHTML = `<span class="tg" style="color:${tn[1]}">${esc(titulo || 'COPA DEL TOCÓN')}</span><div class="cf sac"><img src="${UI('cofre_' + pr.tier)}" alt=""></div><h2 style="color:${tn[1]}">${tn[0]}</h2><div class="pr"></div><button type="button" style="visibility:hidden">¡Genial!</button>`;
+    o.classList.add('on'); vib([20, 30, 20, 30]);
+    setTimeout(() => { const cf = o.querySelector('.cf'); cf.classList.remove('sac'); cf.classList.add('ab'); cf.querySelector('img').src = UI('cofre_' + pr.tier + '_ab'); vib([40, 30, 80]);
+      lines.forEach((x, i) => setTimeout(() => { const d = document.createElement('div'); d.innerHTML = x; o.querySelector('.pr').appendChild(d); vib(10); }, 250 + i * 260));
+      setTimeout(() => { const b = o.querySelector('button'); b.style.visibility = 'visible'; b.onclick = () => { o.classList.remove('on'); pintar(); }; }, 300 + lines.length * 260); }, 1100);
+  }
+  async function cofreUI() {
+    if (!T) await cargar(); const L = T.ll;
+    if (L.n < L.cofre) { toast('Te faltan ' + (L.cofre - L.n) + ' llave' + (L.cofre - L.n > 1 ? 's' : '') + ': gana peleas para conseguirlas'); return; }
+    const r = await TZ('abrirCofre').catch(() => null); if (!r || !r.ok) { toast('No se pudo abrir'); return; } T = r.estado; mostrarCofre(r.premio);
+  }
+  async function calUI() {
+    if (!T) await cargar(); const C = T.cal, o = ovCof(), IC = x => x.cofre ? 'cofre_oro' : x.ll ? 'llave' : x.far ? 'farol' : 'medalla', TX = x => x.cofre ? 'Cofre de oro' : x.ll ? '+' + x.ll + ' llave' + (x.ll > 1 ? 's' : '') : x.far ? '+' + x.far + ' farolitos' : '+' + x.pb + ' puntos';
+    o.innerHTML = `<img src="${UI('calendario')}" alt="" style="width:76px;height:76px"><h2>Calendario de 7 días</h2><p style="margin:0;font-size:13px;color:#CFE3D2;max-width:340px">Un regalo por cada día que entras. Si faltas un día no pierdes lo avanzado.</p>
+      <div class="tzcal">${C.dias.map((x, i) => `<div class="${i < C.n ? 'ya' : i === C.n && C.listo ? 'hoy' : ''}${i === 6 ? ' d7' : ''}"><span>Día ${i + 1}</span><img src="${UI(IC(x))}" alt=""><span>${TX(x)}</span>${i < C.n ? '<span>✓</span>' : ''}</div>`).join('')}</div>
+      <button type="button">${C.listo ? 'Reclamar el día ' + (C.n + 1) : 'Cerrar'}</button><button type="button" class="cer" style="background:rgba(255,255,255,.12);color:#FFF6E2;box-shadow:none;${C.listo ? '' : 'display:none'}">Después</button>`;
+    o.classList.add('on');
+    o.querySelector('.cer').onclick = () => o.classList.remove('on');
+    o.querySelector('button').onclick = async () => { if (!C.listo) { o.classList.remove('on'); return; } const r = await TZ('reclamarDia').catch(() => null); if (!r || !r.ok) { o.classList.remove('on'); return; } T = r.estado;
+      if (r.premio.cofre) { mostrarCofre(r.premio.cofre, 'CALENDARIO · DÍA 7'); return; } o.classList.remove('on'); vib([20, 40]); toast('¡Día ' + r.dia + '! ' + premioLineas(r.premio).join(' · ')); pintar(); };
+  }
+  async function caminoUI() {
+    if (!T) await cargar(); const K = T.camino, IC = x => x.cofre ? 'cofre_' + x.cofre : x.ll ? 'llave' : x.far ? 'farol' : 'medalla', TX = x => x.cofre ? TIERN[x.cofre][0] : x.ll ? '+' + x.ll + ' llave' + (x.ll > 1 ? 's' : '') : x.far ? '+' + x.far + ' farolitos' : '+' + x.pb + ' puntos de batalla';
+    mostrar('sTzCam');
+    $('tzCamB').innerHTML = `<div class="tmp"><div class="r"><b>Camino de temporada</b><em>${K.gan} hojas este mes</em></div><p>Cada ${K.paso} hojas que ganas en el mes se libera un premio. El camino empieza de nuevo con cada temporada.</p></div>
+      <div class="cam">${K.lista.map((x, i) => { const ya = i < K.cam, ok = !ya && i === K.cam && K.gan >= (i + 1) * K.paso; return `<div class="st ${ya ? 'ya' : ok ? 'ok' : K.gan >= (i + 1) * K.paso ? '' : 'no'}"><img src="${UI(IC(x))}" alt=""><span class="tx"><b>${TX(x)}</b><small>Paso ${i + 1} · ${(i + 1) * K.paso} hojas</small></span>${ya ? '<span class="e">✓</span>' : ok ? '<button type="button" data-cam="1">Reclamar</button>' : (K.gan >= (i + 1) * K.paso ? '<span class="e" style="color:#2F8A1F">¡Listo!</span>' : `<span class="e">${(i + 1) * K.paso - K.gan} más</span>`)}</div>`; }).join('')}</div>`;
+    const b = $('tzCamB').querySelector('[data-cam]'); if (b) b.onclick = async () => { b.disabled = true; const r = await TZ('reclamarCamino').catch(() => null); if (r && r.ok) { T = r.estado; if (r.premio.cofre) mostrarCofre(r.premio.cofre, 'CAMINO DE TEMPORADA'); else { toast('¡' + premioLineas(r.premio).join(' · ') + '!'); vib([20, 40]); } } caminoUI(); };
+    if (K.cam < K.lista.length) setTimeout(() => { const el = $('tzCamB').querySelectorAll('.st')[K.cam]; if (el) el.scrollIntoView({ block: 'center', behavior: 'smooth' }); }, 200);
+  }
+  async function jefeUI() {
+    const j = await TZ('jefe', false).catch(() => null); if (!j) return;
+    if (j.gano) { toast('¡Ya le ganaste hoy a ' + j.n + '! Mañana hay otro jefe'); return; }
+    if (!j.puede) { const o = ovCof(); o.innerHTML = `<img src="${UI('jefe_' + j.id)}" alt="" style="width:180px;height:150px;object-fit:contain"><h2>${esc(j.n)}</h2><p style="margin:0;color:#CFE3D2">Hoy ya lo intentaste. ¿Otro intento?</p><button type="button">Otro intento · ${window.PBI || '§'} ${j.precio}</button><button type="button" class="cer" style="background:rgba(255,255,255,.12);color:#FFF6E2;box-shadow:none">Mañana</button>`;
+      o.classList.add('on'); o.querySelector('.cer').onclick = () => o.classList.remove('on');
+      o.querySelector('button').onclick = async () => { const r = await TZ('jefe', true).catch(() => null); if (r && r.ok && r.rival) { o.classList.remove('on'); jefePelea(r); } else toast(r && r.falta ? 'Te faltan § ' + r.falta : 'Por hoy ya está'); }; return; }
+    const o = ovCof(); o.innerHTML = `<span class="tg" style="color:#B48BFF">JEFE DEL DÍA</span><img src="${UI('jefe_' + j.id)}" alt="" style="width:min(260px,64vw);height:min(210px,52vw);object-fit:contain;filter:drop-shadow(0 0 24px rgba(180,139,255,.55))"><h2>${esc(j.n)}</h2><p style="margin:0;color:#CFE3D2;max-width:340px">${esc(j.d)}</p><p style="margin:0;color:#FFE38A;font-weight:800">Si le ganas: cofre de oro + 25 puntos de batalla</p><button type="button">¡A pelear!</button><button type="button" class="cer" style="background:rgba(255,255,255,.12);color:#FFF6E2;box-shadow:none">Ahora no</button>`;
+    o.classList.add('on'); o.querySelector('.cer').onclick = () => o.classList.remove('on'); o.querySelector('button').onclick = () => { o.classList.remove('on'); jefePelea(j); };
+  }
+  async function jefePelea(j) { const rv = j.rival; if (!rv) return; await pelear(rv, false); }
+  function dibujaJefe(id, t) {
+    const im = ob('../ui/jefe_' + R.jefe); if (!im) return false; const o = pose(id, t), l = lugar(id), hh = HL() * 1.35, fy = l.y + 55 * (l.s / .361) + (o.y - l.y), w = hh * im.width / im.height;
+    g.save(); g.translate(o.x, fy); if (R.ko === id) { g.rotate(.5); g.globalAlpha = .7; } else g.rotate(o.tilt * .4);
+    const br = 1 + Math.sin(t * 2.2) * .025; g.scale(br * (o.sx || 1), (2 - br) * (o.sy || 1)); g.drawImage(im, -w / 2, -hh, w, hh);
+    if (o.hit) { g.globalCompositeOperation = 'lighter'; g.globalAlpha = Math.min(.8, o.hit); g.drawImage(im, -w / 2, -hh, w, hh); }
+    g.restore(); cubre45(id, o.x, fy, HL(), t); cubre46(id, o.x, fy, HL(), t, l.dir); return true;
+  }
   function copaTxt(c) { if (c.gano) return '¡Ganaste la copa de hoy! Mañana hay otra.'; if (c.out) return 'Quedaste afuera en la ronda ' + (c.r + 1) + '. Mañana hay otra.'; if (c.on) return 'Ronda ' + (c.r + 1) + ' de 3 · gana las 3 y te llevas 30 puntos de batalla'; return '8 luciérnagas, 3 rondas. Gana las 3: copa y 30 puntos de batalla.'; }
   $('tzQ').onclick = () => mostrar('sTzComo');
   $('tzShop').onclick = () => { if (typeof Tienda !== 'undefined') Tienda.abrir('sTorneo'); };
@@ -1203,7 +1291,7 @@ ${[['#FFCB3D', 'Tu luciérnaga pelea sola', 'Tú eliges el rival y miras. Se ace
     const mk = async (id, av, ffKey) => {
       try { const L = await lookDe(av, ffKey); if (!L) return; const c = await NWRIG.buildChar(NWRIG.defLuchadora(L), RS); c.arma = ''; c.armaDraw = dibujaArma; R.rig[id] = c; } catch (err) { /* sin arte nuevo para esta luciérnaga: se dibuja como antes */ }
     };
-    await Promise.all([mk('A0', YO.yo.av, 'yo'), mk('B0', rival.av, key)]);
+    await Promise.all([mk('A0', YO.yo.av, 'yo'), rival.jefe ? 0 : mk('B0', rival.av, key)]);   /* g51 · el jefe no usa esqueleto */
     for (const id in R.res.U) { const u = R.res.U[id]; if (u.main || u.pet !== 'mantis') continue; try { R.rig[id] = await NWRIG.buildChar(NWRIG.defMantis(), RS * .84); } catch (err) {} }
     for (const id in R.rig) { const c = R.rig[id], l = lugar(id), o = rigPos(id); c.x = o.x; c.y = o.y; c.dir = l.dir; rigQuieta(id, true); }
   }
@@ -1415,13 +1503,13 @@ ${[['#FFCB3D', 'Tu luciérnaga pelea sola', 'Tú eliges el rival y miras. Se ace
     const seed = hs(rival.key + ':' + Date.now()), escK = Object.keys(ESC)[seed % 6];   /* g45 · un escenario al azar en cada pelea */
     await escListo(escK, 2500);
     const res = simular(yoD, rival, seed);
-    R = { esc: escK, escD: ESC[escK], res, i: -1, t: 0, dur: 0, vel: 1, rival, key, enCopa, hp: res.ev.length ? Object.assign({}, res.ev[0].hp) : {}, anim: {}, txt: [], fin: false, ko: '', w: { A: '', B: '' }, shake: 0, nums: [], tt: 0 };
+    R = { jefe: rival.jefe || '', esc: escK, escD: ESC[escK], res, i: -1, t: 0, dur: 0, vel: 1, rival, key, enCopa, hp: res.ev.length ? Object.assign({}, res.ev[0].hp) : {}, anim: {}, txt: [], fin: false, ko: '', w: { A: '', B: '' }, shake: 0, nums: [], tt: 0 };
     for (const id in res.U) R.hp[id] = res.U[id].max;
     const tyL = (k, lv) => 'Nivel ' + lv + (TIPOS[k] ? ` · <span class="tzlt" style="color:${TIPOS[k].c}">${emblema(k, 18)}${esc(TIPOS[k].n)}</span>` : '');   /* g45 · tipo en la pelea */
     $('tzAn').textContent = yoD.ln; $('tzAl').innerHTML = tyL(t.ty || (t.ficha && t.ficha.ty), t.lv); $('tzBn').textContent = rival.ln; $('tzBl').innerHTML = tyL(rival.f.ty, rival.f.lv);
     $('tzLog').innerHTML = ''; $('tzVel').textContent = '×1'; $('tzFin').classList.remove('on'); $('tzNiv').classList.remove('on');
     await full(true); mostrar('sTzPel'); ({ g, w: W, h: H } = setupCanvas(cv)); BG = null; P.a = []; await rigPrep(rival, key);
-    log(enCopa ? `<b style="color:#FFCB3D">Copa del día · ronda ${(COPA ? COPA.r : 0) + 1}</b>` : `¡Empieza la pelea en el Tocón!`);
+    log(rival.jefe ? `<b style="color:#B48BFF">¡Jefe del día: ${esc(rival.ln)}!</b>` : enCopa ? `<b style="color:#FFCB3D">Copa del día · ronda ${(COPA ? COPA.r : 0) + 1}</b>` : `¡Empieza la pelea en el Tocón!`);
     on = true; last = performance.now(); cancelAnimationFrame(raf); raf = requestAnimationFrame(loop);
   }
   /* g45 · QUÉ HACE CADA COSA (para quien recién empieza): la primera vez que pasa algo en la pelea, debajo va una explicación corta */
@@ -1560,6 +1648,13 @@ ${[['#FFCB3D', 'Tu luciérnaga pelea sola', 'Tú eliges el rival y miras. Se ace
     R.cI = 0; R.e = e; R.t = 0; R.dur = DUR[e.k] || .8; R.pego = false; R.w = e.w || R.w; R.pre = 0; R.preFx = null;
     momentoEv(e);   /* g47 · golpe final, K.O. y locutor */
     if (e.k === 'combo') R.dur = (.32 + e.hits.length * .2) * 1.25;
+    if (e.k === 'hech' && SP[e.sp] && !e.apagado) { const q = SP[e.sp].q; aura(e.a, 'pilar_' + (q >= 7 ? 'rosa' : q >= 6 ? 'oro' : q >= 5 ? 'luna' : q >= 4 ? 'hielo' : 'hoja'), (q >= 7 ? 1.45 : q >= 6 ? 1.15 : q >= 5 ? .75 : q >= 4 ? .5 : .3) + .45, 'atras', q >= 6 ? 1.2 : 1); }   /* g51 · pilar de luz al castear */
+    if (e.k === 'ult') { aura(e.a, 'pilar_rosa', 1.8, 'atras', 1.35); aura(e.a, 'tornado_luna', 1.6, 'atras', 1.1); }
+    if (e.k === 'aliento') aura(e.a, 'tornado_oro', 1.6, 'atras', 1.1);
+    if (e.k === 'talento' && e.t === 'carga') aura(e.a, 'llama_oro', 1.6, 'atras', 1.1);
+    if (e.k === 'escudo' && e.b) aura(e.b, e.gran ? 'escudo_oro' : 'escudo_hielo', 1.1, 'frente');
+    if (e.k === 'hech' && e.sh && e.a) aura(e.a, 'escudo_luna', 1.2, 'frente');
+    if (e.furia && e.a) aura(e.a, 'llama_rosa', .9, 'atras');
     if (e.k === 'tiros') { R.dur = .5 + Math.max(e.nA, e.nB) * .13 + .55; R.bal = []; guionTiros(e); }   /* g50 */
     /* g46 · combate aéreo: de vez en cuando una (o las dos) levanta vuelo y pelea desde el aire */
     R.air = R.air || { A0: 0, B0: 0 }; R.alt = R.alt || { A0: 0, B0: 0 };
@@ -1709,7 +1804,7 @@ ${[['#FFCB3D', 'Tu luciérnaga pelea sola', 'Tú eliges el rival y miras. Se ace
     if (e.atrapa && e.b) { const l = lugar(e.b); R.nums.push({ x: l.x, y: l.y - 150, v: '¡Atrapada!', c: '#E6D6FF', t: 0 }); }
     if (e.quema && e.b) { const l = lugar(e.b); P.burst(l.x, l.y - 30, '#FF8A5B', 18, 200, .5, 8); }
     /* g33: bloqueo, crítico de hechizo y último aliento */
-    if (e.bloq && e.b) { const l = lugar(e.b); if (R.res.U[e.b].main) R.anim[e.b] = { k: 'bloq', t: 0 }; R.nums.push({ x: l.x - l.dir * 10, y: l.y - 150, v: '¡Bloquea!', c: '#C9FF9E', t: 0 }); P.burst(l.x + l.dir * 30, l.y - 50, '#FFE9A0', 14, 200, .4, 6); }
+    if (e.bloq && e.b) { aura(e.b, 'escudo_oro', .55, 'frente', .9); const l = lugar(e.b); if (R.res.U[e.b].main) R.anim[e.b] = { k: 'bloq', t: 0 }; R.nums.push({ x: l.x - l.dir * 10, y: l.y - 150, v: '¡Bloquea!', c: '#C9FF9E', t: 0 }); P.burst(l.x + l.dir * 30, l.y - 50, '#FFE9A0', 14, 200, .4, 6); }
     if (e.crit && e.d && e.k === 'hech' && e.b) { const l = lugar(e.b); R.nums.push({ x: l.x, y: l.y - 160, v: '¡Crítico!', c: '#FFE14D', t: 0 }); R.shake = Math.max(R.shake, 12); }
     if (e.k === 'aliento') { const l = lugar(e.a); R.nums.push({ x: l.x, y: l.y - 140, v: '¡Último aliento!', c: '#FF9A3B', t: 0, big: true }); P.burst(l.x, l.y - 40, '#FF9A3B', 30, 240, .8, 9); P.burst(l.x, l.y - 40, '#FFE14D', 18, 160, .6, 6); R.shake = Math.max(R.shake, 6); }
     if (e.k === 'cura' || e.k === 'aire' || (e.k === 'hech' && e.cura)) { const id = e.k === 'cura' ? e.b : e.a, l = lugar(id); R.nums.push({ x: l.x, y: l.y - 110, v: '+' + (e.cura || e.d), c: '#5AD594', t: 0 }); P.burst(l.x, l.y - 40, '#5AD594', 18, 160, .6, 8); }
@@ -1737,6 +1832,7 @@ ${[['#FFCB3D', 'Tu luciérnaga pelea sola', 'Tú eliges el rival y miras. Se ace
     if (R.chis) R.chis = R.chis.filter(c => (c.t += dt * R.vel) < c.d);
     if (R.anillos) R.anillos = R.anillos.filter(c => (c.t += dt * R.vel) < c.d);   /* g50 */
     if (R.brillos) R.brillos = R.brillos.filter(c => (c.t += dt * R.vel) < c.d);   /* g51 */
+    if (R.auras) R.auras = R.auras.filter(c => (c.t += dt * R.vel) < c.d);
     if (R.vuela) { R.vuela.t += dt * R.vel; if (R.vuela.t >= R.vuela.d) R.vuela = null; }   /* g45 */
     if (R.cae) { R.cae.t += dt; R.cae.vy += 700 * dt; R.cae.x += R.cae.vx * dt; R.cae.y += R.cae.vy * dt; R.cae.r += dt * 9; if (R.cae.y > H * .8) R.cae = null; }
     for (const n of R.nums) n.t += dt / (n.vida || 1); R.nums = R.nums.filter(n => n.t < 1);
@@ -1827,6 +1923,18 @@ ${[['#FFCB3D', 'Tu luciérnaga pelea sola', 'Tú eliges el rival y miras. Se ace
   const BRI = el => 'aura/brillo_' + ({ fuego: 'oro', rayo: 'oro', viento: 'hoja', hielo: 'hielo', nat: 'hoja', rosa: 'rosa' }[el] || 'luna');   /* g51 · estrellitas de impacto (arte de GPT) */
   ['oro', 'luna', 'hielo', 'hoja', 'rosa'].forEach(n => ob('aura/brillo_' + n));
   function brillo(x, y, el, s, d) { (R.brillos = R.brillos || []).push({ x, y, n: BRI(el), t: 0, d: d || .32, s: s || 46, rot: Math.random() * .8 - .4 }); }
+  /* g51 · auras (hoja de buffs de GPT): pilares, escudos, llamas y tornados */
+  'pilar_oro pilar_hielo pilar_luna pilar_hoja pilar_rosa escudo_hielo escudo_luna escudo_oro escudo_rosa llama_oro llama_rosa llama_luna tornado_oro tornado_luna'.split(' ').forEach(n => ob('aura/' + n));
+  function aura(id, n, d, capa, s) { if (!R.res || !R.res.U[id]) return; (R.auras = R.auras || []).push({ id, n: 'aura/' + n, t: 0, d, capa: capa || 'atras', s: s || 1 }); }
+  function dibAuras(capa, t) {
+    for (const a of R.auras || []) { if (a.capa !== capa) continue; const im = ob(a.n); if (!im || !R.res.U[a.id]) continue; const o = pose(a.id, t), l = lugar(a.id), hh = HL() * (R.res.U[a.id].main ? 1 : .5), fy = l.y + 55 * (l.s / .361) + (o.y - l.y), q = a.t / a.d;
+      const al = Math.min(1, q * 5) * Math.min(1, (1 - q) * 4), pul = 1 + Math.sin(t * 7) * .04; g.save(); g.globalCompositeOperation = 'lighter'; g.globalAlpha = al * (capa === 'frente' ? .6 : .85);
+      if (a.n.indexOf('pilar') >= 0) { const w = hh * .95 * a.s, h = w * im.height / im.width * 1.3; g.drawImage(im, o.x - w / 2, fy - h + w * .12, w, h); }
+      else if (a.n.indexOf('escudo') >= 0) { const w = hh * 1.05 * a.s * pul, h = w * im.height / im.width; g.translate(o.x, fy - hh * .5); g.rotate(Math.sin(t * 2) * .06); g.drawImage(im, -w / 2, -h / 2, w, h); }
+      else if (a.n.indexOf('tornado') >= 0) { const h = hh * 1.05 * a.s, w = h * im.width / im.height; g.drawImage(im, o.x - w / 2, fy - h, w * pul, h); }
+      else { const w = hh * .8 * a.s, h = w * im.height / im.width; g.drawImage(im, o.x - w / 2, fy - h * .95, w, h * pul); }
+      g.restore(); }
+  }
   const OCIE = { fruta: 'o_fruta', escudo: 'o_escudoH', estrella: 'o_estrella', trebol: 'o_trebol' };
   function emblema(k, px) { return `<img src="../img/vfx/t_${k}.webp${OBJV}" alt="" aria-hidden="true" width="${px}" height="${px}" style="width:${px}px;height:${px}px;object-fit:contain;display:block" onerror="this.replaceWith(document.createTextNode('${TIPOS[k] ? TIPOS[k].ico : ''}'))">`; }
   function dibujaCielo(g, o, z) {
@@ -1903,6 +2011,7 @@ ${[['#FFCB3D', 'Tu luciérnaga pelea sola', 'Tú eliges el rival y miras. Se ace
     for (const id in R.rig || {}) rigSombra(R.rig[id]);
     for (const id in R.res.U) { if (R.rig && R.rig[id]) continue; const l = lugar(id), u = R.res.U[id]; if (!u.main && (R.hp[id] || 0) <= 0) continue; const o = pose(id, t), al = l.alt || 0, up = Math.max(0, Math.min(1, (l.y - o.y + al) / 60)), sc = (u.main ? l.s / .3 : 1) * (1 - up * .35) * (1 - Math.min(.55, al / (H * .35))); g.fillStyle = 'rgba(30,15,5,' + (.38 - up * .18) + ')'; g.beginPath(); g.ellipse(o.x, l.y + al + (u.main ? 46 * l.s / .3 : 14), (u.main ? 46 : 16) * sc, (u.main ? 10 : 5) * sc, 0, 0, 6.283); g.fill(); }
     if (FX3) FXH.fondo(g, R.e && (R.e.k === 'hech' || R.e.k === 'aire' || R.e.k === 'choque' || R.e.k === 'ult') ? R.t / R.dur : 1);
+    dibAuras('atras', t);   /* g51 */
     /* compañeros detrás */
     for (const id in R.res.U) { const u = R.res.U[id]; if (u.main) continue; if (R.rig && R.rig[id]) { if ((R.hp[id] == null ? 1 : R.hp[id]) > 0) rigDibuja(R.rig[id], t, ox, oy); continue; } const o = pose(id, t), l = lugar(id); if (o.a <= 0) continue; bicho(g, u.pet, o.x, o.y, l.s, t, l.dir, { a: o.a, hit: o.hit, ph: id.length, fr: cuadroPet(id, t), sx: o.sx, sy: o.sy }); }
     /* g43 · auras de talento: detrás de la luciérnaga que lo activa */
@@ -1919,6 +2028,7 @@ ${[['#FFCB3D', 'Tu luciérnaga pelea sola', 'Tú eliges el rival y miras. Se ace
         g.save(); g.globalAlpha = .95 * al; g.drawImage(im, o.x - aw / 2, fy - ah + hh * .12, aw, ah); g.globalCompositeOperation = 'lighter'; g.globalAlpha = .25 * al * (.6 + .4 * Math.sin(t * 9)); g.drawImage(im, o.x - aw / 2, fy - ah + hh * .12, aw, ah); g.restore(); } }
     /* luciérnagas y armas */
     for (const id of ['A0', 'B0']) {
+      if (id === 'B0' && R.jefe && dibujaJefe(id, t)) continue;   /* g51 */
       if (R.rig && R.rig[id]) { rigDibuja(R.rig[id], t, ox, oy); continue; }
       const o = pose(id, t), l = lugar(id), side = id[0], w = R.w[side], key = (id === 'A0' ? 'yo' : R.key) + '@34', k2 = FF[key] ? key : key.replace('@34', '');
       if (typeof PELEA !== 'undefined' && PELEA && PELEA.listo()) {
@@ -2014,6 +2124,7 @@ ${[['#FFCB3D', 'Tu luciérnaga pelea sola', 'Tú eliges el rival y miras. Se ace
     }
     if (!FX3 && e && e.k === 'hech' && R.t / R.dur < .5) { const a = lugar(e.a), s = SP[e.sp] || ULT[e.sp] || { c: '#fff' }; g.globalCompositeOperation = 'lighter'; g.globalAlpha = .6 * Math.sin(R.t / R.dur / .5 * Math.PI); g.strokeStyle = s.c; g.lineWidth = 3; g.beginPath(); g.ellipse(a.x, a.y + 30, 60, 14, 0, 0, 6.283); g.stroke(); g.globalAlpha = 1; g.globalCompositeOperation = 'source-over'; }
     P.draw(g);
+    dibAuras('frente', t);   /* g51 */
     g.textAlign = 'center';
     for (const n of R.nums) { const k = n.t; g.globalAlpha = 1 - Math.max(0, k - .6) / .4; g.font = '800 ' + (n.ban ? Math.min(30, W / 15) : n.big ? 30 : 22) + 'px "Bricolage Grotesque",system-ui'; g.lineWidth = n.ban ? 7 : 5; if (n.ban) { g.shadowColor = n.c; g.shadowBlur = 18; } g.strokeStyle = 'rgba(10,18,22,.85)'; const y = n.y - ease(Math.min(1, k * 1.4)) * 34, hw = g.measureText(n.v).width / 2 + 10, nx = hw * 2 < W ? Math.max(hw, Math.min(W - hw, n.x)) : W / 2; g.strokeText(n.v, nx, y); g.fillStyle = n.c; g.fillText(n.v, nx, y);   /* g47 · el texto no se sale de la pantalla */ g.shadowBlur = 0; }
     g.globalAlpha = 1; g.restore();
@@ -2113,7 +2224,7 @@ ${[['#FFCB3D', 'Tu luciérnaga pelea sola', 'Tú eliges el rival y miras. Se ace
     if (R.fin) return; R.fin = true;
     const gano = R.res.gana === 'A';
     setTimeout(async () => {
-      const r = await TZ('resultado', { gano, ln: R.rival.ln, copa: R.enCopa, st: statsPelea() }).catch(() => null);
+      const r = await TZ('resultado', { gano, ln: R.rival.ln, copa: R.enCopa, jefe: !!R.jefe, st: statsPelea() }).catch(() => null);
       $('tzFt').textContent = R.enCopa ? 'COPA DEL DÍA' : 'COPA DEL TOCÓN'; $('tzFt').style.color = gano ? '#FFCB3D' : '#FF85B4';
       $('tzFh').textContent = gano ? '¡Victoria!' : 'Esta vez no';
       const st = r && r.estado ? r.estado : T; T = st;
@@ -2121,6 +2232,8 @@ ${[['#FFCB3D', 'Tu luciérnaga pelea sola', 'Tú eliges el rival y miras. Se ace
       if (r && r.copa) { if (r.copa.gano) p += ' · ¡Ganaste la copa!' + (r.diam ? ' +' + r.diam + ' puntos de batalla' : ''); else if (r.copa.out) p += ' · Quedaste afuera de la copa'; else p += ' · Pasaste a la ronda ' + (r.copa.r + 1); }
       $('tzFp').textContent = p; pintarResumen();   /* g47 */
       pintarHojas(r && r.hojas, st);   /* g48 */
+      if (r && r.llave) $('tzHoj').insertAdjacentHTML('beforeend', `<div class="tzmok" style="display:flex;align-items:center;gap:6px"><img src="${UI('llave')}" alt="" style="width:22px;height:22px"> +1 llave · tienes ${r.llave}${r.llave >= 3 ? ' · ¡puedes abrir un cofre!' : ''}</div>`);   /* g51 */
+      if (r && r.jefe) setTimeout(() => mostrarCofre(r.jefe, '¡LE GANASTE AL JEFE DEL DÍA!'), 900);
       if (r && r.mis && r.mis.length) $('tzHoj').insertAdjacentHTML('beforeend', r.mis.map(n => `<div class="tzmok">✓ Misión cumplida: <b>${esc(n)}</b> · cóbrala en la portada</div>`).join(''));   /* g49 */
       $('tzFx').style.width = '0%'; requestAnimationFrame(() => { $('tzFx').style.width = Math.min(100, st.xp / st.need * 100) + '%'; });
       $('tzFxs').textContent = 'Nivel ' + st.lv + ' · ' + st.xp + ' de ' + st.need + (st.vic ? ' victorias' : '');

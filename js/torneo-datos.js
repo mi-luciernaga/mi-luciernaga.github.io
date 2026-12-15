@@ -26,7 +26,7 @@
     'cometa', 'luna', 'fenix', 'dragon', 'chispa', 'petalos', 'rocio', 'polen', 'semilla', 'zarza', 'viento', 'brasas', 'granizo', 'enjambre', 'campana', 'relampago', 'niebla',
     'raices', 'ola', 'musgo', 'farol', 'meteoros', 'vendaval', 'ortigas', 'telarana', 'prisma', 'trueno', 'girasol', 'sombra', 'hada', 'arcoiris', 'cristal', 'aurora', 'arbol',
     'chasquido', 'esponja', 'pasoluz', 'atrapadora', 'urraca',
-    'tormenta', 'canon', 'roca', 'muro', 'planta', 'torreta', 'supernova', 'vortice', 'reloj', 'caldero', 'prision', 'hojas', 'pluma'];   /* g46 · poderes nuevos (al final: 68 bits = 12 letras) */   /* g45 · habilidades especiales (al final: 55 bits = 10 letras) */
+    'tormenta', 'canon', 'roca', 'muro', 'planta', 'torreta', 'supernova', 'vortice', 'reloj', 'caldero', 'prision', 'hojas', 'pluma', 'flechas', 'abanico'];   /* g51 · flechas (70 bits = 12 letras) */   /* g46 · poderes nuevos (al final: 68 bits = 12 letras) */   /* g45 · habilidades especiales (al final: 55 bits = 10 letras) */
   var B64 = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_';
   function bitsDe(ids) { var on = {}; (ids || []).forEach(function (k) { on[k] = 1; }); var s = ''; for (var i = 0; i < HB.length; i += 6) { var v = 0; for (var j = 0; j < 6; j++) if (on[HB[i + j]]) v |= 1 << j; s += B64[v]; } return s.replace(/A+$/, ''); }
   function deBits(s) { var L = []; String(s || '').split('').forEach(function (ch, i) { var v = B64.indexOf(ch); if (v < 0) return; for (var j = 0; j < 6; j++) if (v & (1 << j) && HB[i * 6 + j]) L.push(HB[i * 6 + j]); }); return L; }
@@ -77,7 +77,7 @@
     chispa: 1, petalos: 2, rocio: 1, polen: 2, semilla: 2, zarza: 3, viento: 3, brasas: 3, granizo: 4, enjambre: 3, campana: 3, relampago: 4, niebla: 4, raices: 4, ola: 4, musgo: 4,
     farol: 3, meteoros: 6, vendaval: 5, ortigas: 5, telarana: 5, prisma: 6, trueno: 6, girasol: 6, sombra: 6, hada: 5, arcoiris: 7, cristal: 7,
     chasquido: 2, esponja: 4, pasoluz: 5, atrapadora: 5, urraca: 4,
-    tormenta: 6, canon: 6, roca: 5, muro: 5, planta: 5, torreta: 6, supernova: 7, vortice: 6, reloj: 6, caldero: 4, prision: 6, hojas: 4, pluma: 3 };   /* g46 */   /* g45 */
+    tormenta: 6, canon: 6, roca: 5, muro: 5, planta: 5, torreta: 6, supernova: 7, vortice: 6, reloj: 6, caldero: 4, prision: 6, hojas: 4, pluma: 3, flechas: 6, abanico: 5 };   /* g46 */   /* g45 */
   function qh(id) { try { var A = window.NW_ARENA; if (A && A.estado) { var h = (A.estado().hech || []).filter(function (x) { return x.id === id; })[0]; if (h) return int(h.q, 1, 7); } } catch (e) {} return QH[id] || 3; }
   function hechCopa() { return HB.filter(function (k) { return !NO_COPA[k]; }); }
   var st = null;
@@ -164,13 +164,13 @@
   function jefeDia() { var d = new Date(), y0 = new Date(d.getFullYear(), 0, 0), n = Math.floor((d - y0) / 864e5); return JEFES[n % JEFES.length]; }
   function jefeSt() { var j = st.jf && typeof st.jf === 'object' ? st.jf : (st.jf = { d: '', n: 0, gano: 0, extra: 0 }); if (j.d !== hoy()) { j.d = hoy(); j.n = 0; j.gano = 0; j.extra = 0; } return j; }
   function jefeRival() {
-    cargar(); var J = jefeDia(), lv = clamp(st.lv + 2, 1, 50), f = armar(hash('jefe:' + J.id + ':' + hoy()), lv); f.arm = []; f.pet = []; f.tal = []; f.ty = J.ty;
-    STATS.forEach(function (k) { f[k] = Math.max(f[k], efec(k)) + (J.b[k] || 0); }); f.vi += Math.floor(st.lv / 3); f.h = J.hs.slice();
+    cargar(); var J = jefeDia(), lv = clamp(st.lv + 1, 1, 50), K = .5 + st.lv * .02, f = { lv: lv, arm: [], pet: [], tal: [], ty: J.ty };   /* medido: la jugadora gana ~45–55 % */
+    STATS.forEach(function (k) { f[k] = Math.max(1, efec(k) + Math.round((J.b[k] || 0) * K)); }); f.vi += Math.floor(st.lv / 4); f.h = J.hs.slice();
     return { key: 'jefe:' + J.id, ln: J.n, p: '', av: '', b: [], u: '', tipo: 'jefe', jefe: J.id, hs: J.hs.slice(), f: f, real: false };
   }
   function jefe(comprar) {
     cargar(); var j = jefeSt(), J = jefeDia();
-    if (comprar) { if (j.gano || j.extra || j.n < 1) return { ok: false, no: 'nada' }; var bal = 0; try { bal = window.NW_ARENA && NW_ARENA.pb ? NW_ARENA.pb() : 0; } catch (e) {} if (bal < JEFE_PRECIO || !(window.NW_ARENA && NW_ARENA.pbSpend && NW_ARENA.pbSpend(JEFE_PRECIO))) return { ok: false, falta: Math.max(0, JEFE_PRECIO - bal) }; j.extra = 1; guardar(); }
+    if (comprar) { if (j.gano || j.extra || j.n < 1) return { ok: false, no: 'nada' }; var NA = window.NW_ARENA, bal = 0; try { bal = NA && NA.pb ? NA.pb() : 0; } catch (e) {} if (bal < JEFE_PRECIO || !(NA && NA.pbSpend && NA.pbSpend(JEFE_PRECIO))) return { ok: false, falta: Math.max(0, JEFE_PRECIO - bal) }; j.extra = 1; guardar(); }
     var puede = !j.gano && j.n < 1 + (j.extra ? 1 : 0);
     return { ok: true, id: J.id, n: J.n, d: J.d, puede: puede, gano: j.gano, intentos: j.n, extra: j.extra, precio: JEFE_PRECIO, rival: puede ? jefeRival() : null };
   }

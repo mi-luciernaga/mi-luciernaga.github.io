@@ -44,7 +44,7 @@ var SPELLS=[['confeti','Tormenta de confeti',2],['abrazo','Abrazo de luz',2],['r
  /* g45 · habilidades especiales (al final: el orden no importa acá, pero sí en HB de torneo-datos.js) */
  ['chasquido','Chasquido',2],['esponja','Esponja de luz',4],['pasoluz','Paso de luciérnaga',5],['atrapadora','Burbuja atrapadora',5],['urraca','Urraca de luz',4],
  /* g46 · poderes nuevos */
- ['tormenta','Tormenta de rayos',6],['canon','Cañón del alma',6],['roca','Roca gigante',5],['muro','Muro de piedra',5],['planta','Planta carnívora',5],['torreta','Torreta de cristal',6],['supernova','Supernova',7],['vortice','Vórtice del vacío',6],['reloj','Reloj de arena',6],['caldero','Caldero burbujeante',4],['prision','Prisión de cristal',6],['hojas','Esfera de hojas',4],['pluma','Pluma celestial',3]];
+ ['tormenta','Tormenta de rayos',6],['canon','Cañón del alma',6],['roca','Roca gigante',5],['muro','Muro de piedra',5],['planta','Planta carnívora',5],['torreta','Torreta de cristal',6],['supernova','Supernova',7],['vortice','Vórtice del vacío',6],['reloj','Reloj de arena',6],['caldero','Caldero burbujeante',4],['prision','Prisión de cristal',6],['hojas','Esfera de hojas',4],['pluma','Pluma celestial',3],['flechas','Lluvia de flechas de luz',6],['abanico','Abanico de luz',5]];
 /* Los regalos de bienvenida (o:apr, f:apr) no tienen rareza: q = 0.
    Rarezas asignadas a mano (Etapa B). Vacío = se usa la rareza de hoy. Ej.: {'o:grad':3} */
 var RQ={};

@@ -17,7 +17,7 @@ const VFX = (() => {
   const eo = t => 1 - Math.pow(1 - t, 3), eio = t => t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
   const RM = matchMedia('(prefers-reduced-motion: reduce)').matches;
   /* ---------- imágenes (se bajan al abrir la primera pelea) ---------- */
-  const N = ['bola', 'bola_anim', 'explosion', 'circulo', 'burbuja', 'llama', 'destello', 'rafaga', 'humo0', 'humo1', 'humo2', 'humo3', 'hoja0', 'hoja1', 'hoja2', 'hoja3', 'hoja4', 'hoja5', 'hoja6', 'hoja7', 'hoja8',
+  const N = ['tiro/flecha_oro', 'tiro/flecha_hoja', 'bola', 'bola_anim', 'explosion', 'circulo', 'burbuja', 'llama', 'destello', 'rafaga', 'humo0', 'humo1', 'humo2', 'humo3', 'hoja0', 'hoja1', 'hoja2', 'hoja3', 'hoja4', 'hoja5', 'hoja6', 'hoja7', 'hoja8',
     'sello_nat', 'sello_est', 'grieta', 'crater', 'tira_oro', 'tira_humo', 'tira_rayo', 'tira_fuego', 'impacto_luz', 'impacto_rayo',
     /* g34 · lote 2 de ChatGPT (objetos pintados) */
     'o_hongo', 'o_meteorito', 'o_raiz', 'o_lanza', 'o_hielo', 'o_nube', 'o_gota', 'o_campana', 'o_telarana', 'o_tornado', 'o_girasol', 'o_avispa', 'o_semilla', 'o_nota', 'o_luna', 'o_pluma', 'o_escudo', 'o_hoja_oro', 'o_fenix', 'o_dragon', 'o_dragon_cuerpo', 'o_arbol', 'o_roca', 'o_aguaL',
@@ -86,6 +86,8 @@ const VFX = (() => {
     g.restore(); }
   /* aspecto de cada proyectil */
   const LOOK = {
+    flechaOro: { img: 'tiro/flecha_oro', s: 58, largo: 1.5, c: '#FFE38A', halo: 26, add: true, emit: (p, k) => { if (Math.random() < .5) pa({ x: p.x, y: p.y, s: rnd(1.5, 3) * k, c: '#FFF3B0', life: .25 }); } },   /* g51 */
+    flechaHoja: { img: 'tiro/flecha_hoja', s: 52, largo: 1.5, c: '#9BE07A', halo: 22, add: true, emit: (p, k) => { if (Math.random() < .3) pa({ im: 'hoja' + ((Math.random() * 4) | 0), x: p.x, y: p.y, vx: rnd(-40, 40) * k, vy: rnd(-40, 30) * k, s: rnd(5, 7) * k, life: .5, rot: rnd(0, TAU), vr: rnd(-6, 6) }); } },
     fuego: { anim: 'bola_anim', s: 78, c: '#FF8A3C', tira: 'tira_fuego', ancho: 52, halo: 80, emit: (p, k) => pa({ x: p.x + rnd(-8, 8) * k, y: p.y + rnd(-8, 8) * k, vx: rnd(-30, 30) * k, vy: rnd(-80, -30) * k, s: rnd(3, 6) * k, c: Math.random() < .5 ? '#FFB13D' : '#FF6A2A', life: rnd(.3, .6), drag: 1 }) },
     fuegoChico: { anim: 'bola_anim', s: 46, c: '#FF8A3C', tira: 'tira_fuego', ancho: 30, halo: 50 },
     viento: { img: 'rafaga', s: 92, c: '#7BE36A', halo: 60, emit: (p, k) => { if (Math.random() < .35) pa({ im: 'hoja' + ((Math.random() * 4) | 0), x: p.x, y: p.y, vx: rnd(-60, 60) * k, vy: rnd(-60, 40) * k, s: rnd(6, 9) * k, life: .7, rot: rnd(0, TAU), vr: rnd(-8, 8), add: false, drag: 1 }); } },

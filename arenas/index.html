@@ -1356,11 +1356,18 @@ Object.assign(SIC, {
   torreta: c => SVGI('<path d="M7 22h10l-2-5H9z" fill="#7A6A5A"/><path d="M12 2l4 6-1 8H9L8 8z" fill="C"/><path d="M12 2v14" stroke="#fff" stroke-width=".8" opacity=".6"/>', c)
 });
 for (const [k, v] of Object.entries(PODERES46)) { SP[k] = v; if (v.fx.m) MARCA[k] = [v.fx.m]; }
+/* g51 · poderes de flechas (arte de GPT) */
+const PODERES51 = {
+  flechas: { n: 'Lluvia de flechas de luz', q: 6, cd: 20, c: '#FFE38A', d: 'Seis flechas doradas caen sobre la rival: 6 × 5. Cada una se puede esquivar.', fx: { k: 'multi', n: 6, d: 5, gap: 95, t0: 420 } },
+  abanico: { n: 'Abanico de luz', q: 5, cd: 15, c: '#9BE07A', d: 'Cinco flechas de hoja salen en abanico: 5 × 5.', fx: { k: 'multi', n: 5, d: 5, gap: 45, t0: 320 } }
+};
+for (const [k, v] of Object.entries(PODERES51)) SP[k] = v;
 ST.poison = ['Envenenada', '#9BE05A']; ST.slow = ['Lenta', '#FFD27A']; ST.vul = ['Defensa rota', '#E0C49A'];
 CB.push(['tormenta', 'wet', '¡Tormenta eléctrica!', 'Tormenta sobre mojada: daño ×1,6'], ['caldero', 'burn', '¡Caldo hirviendo!', 'Caldero sobre quemada: daño ×1,6'], ['roca', 'frozen', '¡Rompehielos!', 'Roca sobre congelada: daño ×1,6'], ['canon', 'blind', '¡A ciegas!', 'Cañón sobre ciega: daño ×1,6']);
 /* g46 · íconos pintados (ChatGPT) para cada hechizo: van dentro de un <svg> para que todo lo de antes (tamaños, brillo, siluetas) siga igual */
 const ICIMG = {}; 'confeti abrazo rayo burbuja hongo hielo fuego avispitas iman estrellas tornado risa siesta clones espejo sapo chispa petalos rocio polen semilla zarza viento brasas granizo enjambre campana relampago niebla raices ola musgo farol meteoros vendaval ortigas telarana prisma trueno girasol sombra hada arcoiris cristal chasquido esponja pasoluz atrapadora urraca cometa luna fenix dragon aurora arbol'.split(' ').forEach(k => ICIMG[k] = k);
 Object.assign(ICIMG, { supernova: 'xdestello', vortice: 'xvortice', reloj: 'xreloj', caldero: 'xcaldero', prision: 'xcristal', hojas: 'xhojas', pluma: 'xpluma' });   /* g46 */
+ICIMG.flechas = 'flechas'; ICIMG.abanico = 'abanico';   /* g51 */
 const ico = (id, c) => ICIMG[id] ? `<svg viewBox="0 0 24 24" aria-hidden="true"><image href="../img/hechizos/ic/${ICIMG[id]}.webp?v=g46" x="-2.5" y="-2.5" width="29" height="29"/></svg>` : (SIC[id] || SIC.estrellas)(c || (SP[id] || ULT[id] || {}).c || '#fff');
 
 
@@ -1741,7 +1748,7 @@ const Duelo = (() => {
   /* ---------- preparar un hechizo: se ve venir (barra arriba de la luciérnaga) ---------- */
   const DEFENSA = { burbuja: 1, espejo: 1, prisma: 1, musgo: 1, clones: 1, sombra: 1, esponja: 1, pasoluz: 1, muro: 1 }, INSTANTE = { chasquido: 1, hojas: 1 };   /* g45 · g46: muro y esfera de hojas */
   /* g34 · qué pose usa cada momento (con las poses nuevas) */
-  const GESTO2 = { proy: 'lanza', rafaga: 'lanza', hojas: 'lanza', enjambre: 'lanza', haz: 'lanza', hielo: 'lanza', cristal: 'lanza', polen: 'lanza', eco: 'lanza', tela: 'lanza', ola: 'lanza', tornado: 'lanza', semilla: 'lanza', avispas: 'lanza', risa: 'lanza', iman: 'lanza', arcoiris: 'lanza', dragon: 'lanza',
+  const GESTO2 = { flechas: 'lanza', abanico: 'lanza', proy: 'lanza', rafaga: 'lanza', hojas: 'lanza', enjambre: 'lanza', haz: 'lanza', hielo: 'lanza', cristal: 'lanza', polen: 'lanza', eco: 'lanza', tela: 'lanza', ola: 'lanza', tornado: 'lanza', semilla: 'lanza', avispas: 'lanza', risa: 'lanza', iman: 'lanza', arcoiris: 'lanza', dragon: 'lanza',
     suelo: 'suelo', arbol: 'suelo', cura: 'cura', fenix: 'cura', burbuja: 'escudo', manto: 'escudo', prisma: 'escudo', espejo: 'escudo', clones: 'escudo', sombra: 'escudo',
     chasquido: 'golpe', esponja: 'escudo', pasoluz: 'esquiva', atrapadora: 'lanza', urraca: 'lanza',
     tormenta: 'invoca', canon: 'lanza', roca: 'lanza', muro: 'suelo', planta: 'suelo', torreta: 'suelo', supernova: 'invoca', vortice: 'lanza', reloj: 'invoca', caldero: 'invoca', prision: 'lanza', hojasE: 'cura', pluma: 'lanza' };   /* g46 */
@@ -2469,11 +2476,11 @@ $('salirApp').addEventListener('click', () => { try { parent.postMessage('nw-are
 <script src="arte/piezas.js?v=g25"></script>
 <script src="arte/clips.js?v=g25"></script>
 <script src="arte/rig.js?v=g25"></script>
-<script src="vfx/motor.js?v=g48"></script>
-<script src="vfx/recetas.js?v=g46"></script>
+<script src="vfx/motor.js?v=g51"></script>
+<script src="vfx/recetas.js?v=g51"></script>
 <script src="efectos.js?v=g29"></script>
 <script src="vfx/copa.js?v=g46"></script>
-<script src="torneo.js?v=g51a"></script>
+<script src="torneo.js?v=g51"></script>
 <script src="tienda.js?v=g50"></script>
 </body>
 </html>
