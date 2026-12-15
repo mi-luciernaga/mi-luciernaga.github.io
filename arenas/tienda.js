@@ -92,7 +92,7 @@ const Tienda = (() => {
   (function () {
     const dos = document.querySelector('#menu .dos'); if (!dos || $('goTienda')) return;
     const b = document.createElement('button'); b.type = 'button'; b.className = 'cofre tiendab'; b.id = 'goTienda';
-    b.innerHTML = `<span class="ic" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 8h14l-1 12H6zM9 8V6a3 3 0 0 1 6 0v2" fill="none" stroke="#3E2410" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M12 12.5l.7 1.5 1.6.2-1.2 1.1.3 1.6-1.4-.8-1.4.8.3-1.6-1.2-1.1 1.6-.2z" fill="#3E2410"/></svg></span><span style="flex:1;min-width:0"><b>Tienda de la Arena</b><small>Peleas extra, segunda oportunidad y pociones</small></span><span style="font-size:22px;color:#FFD45A" aria-hidden="true">›</span>`;
+    b.innerHTML = `<span class="ic" aria-hidden="true" style="background:none;box-shadow:none;width:58px;height:58px"><img class="uiimg" src="../img/ui/tienda.webp?v=g50" alt="" style="width:58px;height:58px"></span><span style="flex:1;min-width:0"><b>Tienda de la Arena</b><small>Peleas extra, segunda oportunidad y pociones</small></span><span style="font-size:22px;color:#FFD45A" aria-hidden="true">›</span>`;
     b.onclick = () => abrir('menu');
     dos.insertAdjacentElement('afterend', b);
   })();

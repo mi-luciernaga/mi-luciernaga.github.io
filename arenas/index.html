@@ -48,7 +48,9 @@ canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
 .md-ca{background:radial-gradient(circle at 80% 15%,rgba(150,130,255,.42),transparent 48%),radial-gradient(circle at 0% 100%,rgba(90,200,255,.2),transparent 50%),linear-gradient(155deg,#2D2575,#141236);box-shadow:0 0 0 1.5px #B48BFF66,0 10px 26px rgba(80,60,200,.28),inset 0 1px 0 rgba(255,255,255,.18)}
 .md-ca::before{content:"♪  ♫";position:absolute;right:12px;top:10px;font-size:22px;color:rgba(220,210,255,.35);letter-spacing:6px;animation:mdf 3s ease-in-out infinite}
 @keyframes mdr{to{transform:rotate(360deg)}}
-.md-ic{display:flex;align-items:center;justify-content:center;width:54px;height:54px;border-radius:16px;margin-bottom:4px;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.18)}.md-ic svg{width:40px;height:40px}.md-ca .md-ic svg{width:44px;height:34px}
+.md-ic{display:flex;align-items:center;justify-content:center;width:62px;height:62px;margin:-4px 0 2px -4px}.md-ic img{width:62px;height:62px}
+.uiimg{display:block;object-fit:contain;filter:drop-shadow(0 4px 6px rgba(0,0,0,.45)) drop-shadow(0 0 10px rgba(255,220,140,.18));animation:uif 3.8s ease-in-out infinite}@keyframes uif{0%,100%{transform:translateY(0)}50%{transform:translateY(-3px)}}
+.cofre img.uiimg{flex:none;width:58px;height:58px}.cofre.listo img.uiimg{animation:sacude 1.6s ease-in-out infinite;filter:drop-shadow(0 0 14px rgba(255,203,61,.7))}.cj-art img.uiimg{width:100%;height:100%}
 .md-du b,.md-ca b{font:800 21px 'Bricolage Grotesque'}.md-du small,.md-ca small{font-size:12.5px;font-weight:600;color:rgba(255,240,245,.78);line-height:1.3}
 .md-go2{margin-top:auto;padding:5px 12px;border-radius:999px;font:800 12.5px 'Bricolage Grotesque';background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.22)}
 @media (min-width:720px){.md-tz{min-height:250px}.md-tz b{font-size:36px}.md-em{width:120px;height:120px}}
@@ -361,8 +363,8 @@ html.emb #salirApp{display:none}
     <div class="modos">
       <button type="button" class="md md-tz" id="goTorneo"><span class="md-luz" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span><span class="md-tag">★ Modo estrella</span><img class="md-em" id="hTzEm" src="../img/ligas/l0.webp?v=g48" alt=""><span class="md-tx"><b>Copa del Tocón</b><small id="hTzN">Tu luciérnaga pelea sola, con armas y compañeros</small><span class="md-ch" id="hTzC"></span></span><span class="md-go">Jugar <span aria-hidden="true">›</span></span></button>
       <div class="md-dos">
-        <button type="button" class="md md-du" id="goDuelo"><span class="md-ic"><svg viewBox="0 0 48 48" aria-hidden="true"><defs><linearGradient id="mdw" x1="0" y1="1" x2="1" y2="0"><stop offset="0" stop-color="#7A3A1A"/><stop offset="1" stop-color="#E9B27A"/></linearGradient></defs><path d="M9 41 29 15" stroke="url(#mdw)" stroke-width="4.2" stroke-linecap="round"/><path d="M39 41 19 15" stroke="url(#mdw)" stroke-width="4.2" stroke-linecap="round"/><path d="M31 12.5l1.2-3.2 1.2 3.2 3.2 1.2-3.2 1.2-1.2 3.2-1.2-3.2-3.2-1.2z" fill="#FFE38A"/><path d="M17 12.5l1.2-3.2 1.2 3.2 3.2 1.2-3.2 1.2-1.2 3.2-1.2-3.2-3.2-1.2z" fill="#FF9AC0"/><path d="M24 3l1.6 4.2L30 9l-4.4 1.8L24 15l-1.6-4.2L18 9l4.4-1.8z" fill="#FFFFFF"/></svg></span><b>Duelo</b><small>Tú tiras tus hechizos · la otra pelea sola</small><span class="md-go2">Desafiar ›</span></button>
-        <button type="button" class="md md-ca" id="goCanto"><span class="md-ic"><svg viewBox="0 0 46 34" aria-hidden="true"><ellipse cx="22" cy="20" rx="12" ry="9" fill="#FFCB3D"/><path d="M14 16h16M13 21h18M15 26h14" stroke="#2A2050" stroke-width="2.6"/><ellipse cx="17" cy="8" rx="7" ry="5" fill="#E8F6FF" opacity=".8"/><ellipse cx="28" cy="8" rx="7" ry="5" fill="#E8F6FF" opacity=".8"/><circle cx="34" cy="18" r="5" fill="#2A2050"/><circle cx="35.5" cy="17" r="1.4" fill="#fff"/></svg></span><b>El Canto</b><small id="hCantoN">18 niveles, 4 jefes y modo sin fin</small><span class="md-go2">Cantar ›</span></button>
+        <button type="button" class="md md-du" id="goDuelo"><span class="md-ic"><img class="uiimg" src="../img/ui/duelo.webp?v=g50" alt=""></span><b>Duelo</b><small>Tú tiras tus hechizos · la otra pelea sola</small><span class="md-go2">Desafiar ›</span></button>
+        <button type="button" class="md md-ca" id="goCanto"><span class="md-ic"><img class="uiimg" src="../img/ui/canto.webp?v=g50" alt=""></span><b>El Canto</b><small id="hCantoN">18 niveles, 4 jefes y modo sin fin</small><span class="md-go2">Cantar ›</span></button>
       </div>
     </div>
     <div id="hCta"></div>
@@ -2171,7 +2173,7 @@ function pintarHub() {
   pintarCaja(); tzChips();
   const c = YO.cof, cf = $('hCofre');
   cf.classList.toggle('listo', !!c.listo);
-  cf.innerHTML = COFRE + '<span style="flex:1;min-width:0"><b>' + (c.listo ? '¡Abre tu cofre de la Arena!' : 'Cofre de la Arena') + '</b><small>' + (c.listo ? 'Toca para abrirlo' : c.hoyNo ? 'Ya abriste los cofres de hoy · mañana hay más' : 'Gana ' + Math.max(0, c.de - c.n) + ' duelo' + (c.de - c.n === 1 ? '' : 's') + ' más para abrirlo') + '</small><div class="bar"><i style="width:' + Math.min(100, c.n / c.de * 100) + '%"></i></div></span>';
+  cf.innerHTML = '<img class="uiimg" src="../img/ui/' + (c.listo ? 'cofre_oro' : 'cofre_madera') + '.webp?v=g50" alt="">' + '<span style="flex:1;min-width:0"><b>' + (c.listo ? '¡Abre tu cofre de la Arena!' : 'Cofre de la Arena') + '</b><small>' + (c.listo ? 'Toca para abrirlo' : c.hoyNo ? 'Ya abriste los cofres de hoy · mañana hay más' : 'Gana ' + Math.max(0, c.de - c.n) + ' duelo' + (c.de - c.n === 1 ? '' : 's') + ' más para abrirlo') + '</small><div class="bar"><i style="width:' + Math.min(100, c.n / c.de * 100) + '%"></i></div></span>';
   /* misiones */
   $('hMis').innerHTML = (YO.mis || []).map(m => `<div class="mi glass${m.hecha ? ' hecha' : ''}"><span class="ok">${m.cobrada ? '✓' : m.hecha ? '!' : m.v + '/' + m.de}</span><span>${esc(m.n)}<small>${esc(m.d)} · ${m.p.cofre ? 'premio: un cofre' : 'premio: ' + PBI + ' ' + m.p.dia}</small><span class="pb"><i style="width:${m.v / m.de * 100}%"></i></span></span>${m.hecha && !m.cobrada ? `<button type="button" data-mis="${m.k}">Cobrar</button>` : m.cobrada ? '<em>Cobrada</em>' : m.k === 'est' ? '<button type="button" data-est="1" style="background:transparent;border:1px solid var(--line);color:var(--ink)">Estudiar</button>' : ''}</div>`).join('');
   /* cuenta / liga */
@@ -2196,7 +2198,7 @@ function pintarCaja() {
   const hoy = k.hoy, seg = k.todos ? '' : k.primera
     ? '<div class="cj-seg glass"><div class="cj-sg"><b>Tu primera caja</b><span>trae un hechizo seguro</span></div></div>'
     : `<div class="cj-seg glass"><div class="cj-sg"><b>Hechizo seguro</b><span>${k.quedan <= 1 ? 'en la próxima caja' : 'en ' + k.quedan + ' cajas más'}</span></div><div class="cj-bar" role="img" aria-label="${k.de - k.quedan} de ${k.de - 1} cajas sin hechizo">${Array.from({ length: k.de - 1 }, (_, i) => `<i class="${i < k.de - k.quedan ? 'on' : ''}"></i>`).join('')}</div><small>Si pasan 8 cajas sin hechizo, la novena trae uno sí o sí.</small></div>`;
-  el.innerHTML = `<div class="cj-w${hoy ? ' hecha' : ''}"><span class="cj-art">${CAJA_SVG}</span><span class="cj-tx"><b>Caja del día</b>${hoy
+  el.innerHTML = `<div class="cj-w${hoy ? ' hecha' : ''}"><span class="cj-art"><img class="uiimg" src="../img/ui/${hoy ? 'caja_abierta' : 'caja'}.webp?v=g50" alt=""></span><span class="cj-tx"><b>Caja del día</b>${hoy
       ? `<small>Hoy te tocó: <em>${esc(premioTxt(k.r))}</em></small><span class="cj-man">Mañana hay otra</span>`
       : '<small>Gratis, una por día. Puede traer cualquier cosa.</small><button type="button" class="cj-ab" id="hCajaAb">Abrir</button>'}</span></div>${seg}
   <details class="cj-tab"><summary>¿Qué puede traer?</summary>${CAJA_TAB.map(x => `<div><span><b>${x[0]}</b><small>${x[1]}${x[3] && k.todos ? ' · ya los tienes todos: trae puntos de batalla' : ''}</small></span><em class="${x[3] ? 'h' : ''}">${x[2]} %</em></div>`).join('')}</details>`;
@@ -2471,7 +2473,7 @@ $('salirApp').addEventListener('click', () => { try { parent.postMessage('nw-are
 <script src="vfx/recetas.js?v=g46"></script>
 <script src="efectos.js?v=g29"></script>
 <script src="vfx/copa.js?v=g46"></script>
-<script src="torneo.js?v=g49"></script>
-<script src="tienda.js?v=g26"></script>
+<script src="torneo.js?v=g50"></script>
+<script src="tienda.js?v=g50"></script>
 </body>
 </html>
