@@ -66,7 +66,14 @@ const VFX = (() => {
     meteoF: { c: 2, r: 1, n: 2, w: 207, h: 233, ax: 0.5, ay: 0.983, lazy: 1 },
     meteoS: { c: 5, r: 1, n: 5, w: 306, h: 165, ax: 0.5, ay: 0.976, lazy: 1 },
     brasaF: { c: 5, r: 1, n: 5, w: 320, h: 256, ax: 0.5, ay: 0.988, lazy: 1 },
-    arco_extra: { c: 2, r: 1, n: 2, w: 340, h: 212, ax: 0.5, ay: 0.5, lazy: 1 } }, SQV = '?v=g56c';
+    arco_extra: { c: 2, r: 1, n: 2, w: 340, h: 212, ax: 0.5, ay: 0.5, lazy: 1 },
+    rayo_cielo: { c: 5, r: 3, n: 12, w: 372, h: 351, ax: 0.492, ay: 0.988, lazy: 1 },
+    rayo_cielo2: { c: 6, r: 2, n: 12, w: 341, h: 352, ax: 0.496, ay: 0.979, lazy: 1 },
+    rayo_resto: { c: 5, r: 1, n: 5, w: 356, h: 297, ax: 0.5, ay: 0.5, lazy: 1 },
+    burbuja_forma: { c: 4, r: 1, n: 4, w: 300, h: 282, ax: 0.5, ay: 0.5, lazy: 1 },
+    burbuja_vuela: { c: 2, r: 1, n: 2, w: 360, h: 229, ax: 0.962, ay: 0.461, lazy: 1 },
+    burbuja_boom: { c: 5, r: 2, n: 6, w: 374, h: 355, ax: 0.495, ay: 0.988, lazy: 1 }   /* g57 · rayo del cielo y burbuja */
+  }, SQV = '?v=g56c';
   function precargar() { if (pedidas) return; pedidas = true; for (const n in SQ) { if (SQ[n].lazy) continue; const i = new Image(); i.decoding = 'async'; i.src = RUTA + 'seq/' + n + '.webp' + SQV; I['seq/' + n] = i; } for (const n of N) { const i = new Image(); i.decoding = 'async'; i.src = RUTA + n + '.webp' + V; I[n] = i; } }
   const ok0 = n => { const i = I[n]; return i && i.complete && i.naturalWidth > 0; };
   const ok = n => ok0(n.indexOf('@') > 0 ? n.slice(0, n.indexOf('@')) : n);
@@ -170,6 +177,7 @@ const VFX = (() => {
     semillaV: { sq: 'semilla_vuela', s: 120, c: '#B8F05A', halo: 70, nucleo: 0, fps: 14, emit: (p, k) => { if (Math.random() < .5) pa({ im: 'hoja' + ((Math.random() * 4) | 0), x: p.x, y: p.y, vx: rnd(-80, 30) * k, vy: rnd(-50, 50) * k, s: rnd(5, 8) * k, life: .6, rot: rnd(0, TAU), vr: rnd(-8, 8), add: false, drag: 1.2 }); } },
     cristalV: { sq: 'cristal_vuela', s: 230, c: '#8FB8FF', halo: 90, nucleo: 0, fps: 1, emit: (p, k) => { for (let i = 0; i < 2; i++) pa({ im: 'destello@#BFD8FF', x: p.x + rnd(-10, 10) * k, y: p.y + rnd(-8, 8) * k, vx: rnd(-160, -40) * k, vy: rnd(-50, 50) * k, s: rnd(3, 6) * k, life: .35, rot: rnd(0, TAU), drag: 2 }); } },
     rocaV: { sq: 'roca_vuela', s: 160, c: '#FFB13D', halo: 100, nucleo: 0, fps: 12, emit: (p, k) => { pa({ roca: 1, x: p.x + rnd(-14, 14) * k, y: p.y + rnd(-14, 14) * k, vx: rnd(-120, -20) * k, vy: rnd(-60, 60) * k, g: 300 * k, life: .5, s: rnd(2, 4) * k, add: false }); if (Math.random() < .6) pa({ im: 'llama', x: p.x, y: p.y, vx: rnd(-90, -30) * k, vy: rnd(-40, 20) * k, s: rnd(6, 10) * k, life: .3, grow: -.5 }); } },
+    burbujaV: { sq: 'burbuja_vuela', s: 150, c: '#8FD4FF', halo: 90, nucleo: 0, fps: 10, emit: (p, k) => { for (let i = 0; i < 2; i++) pa({ x: p.x + rnd(-24, 6) * k, y: p.y + rnd(-18, 18) * k, vx: rnd(-140, -40) * k, vy: rnd(-60, 60) * k, s: rnd(2.5, 5) * k, life: .5, c: Math.random() < .5 ? '#BFE8FF' : '#E6C8FF', drag: 1.2 }); } },   /* g57 · la bola de agua en vuelo */
     tornadoV: { sq: 'tornado_vuela', s: 170, c: '#B8F05A', halo: 80, nucleo: 0, fps: 12, emit: (p, k) => { for (let i = 0; i < 2; i++) pa({ im: 'hoja' + ((Math.random() * 4) | 0), x: p.x + rnd(-20, 10) * k, y: p.y + rnd(-20, 20) * k, vx: rnd(-160, -40) * k, vy: rnd(-90, 90) * k, s: rnd(5, 8) * k, life: .5, rot: rnd(0, TAU), vr: rnd(-14, 14), add: false, drag: 1.4 }); if (Math.random() < .4) onda(p.x, p.y, 40 * k, '#D8FFB0', 1, .25); } },
     superV: { sq: 'super_vuela', s: 210, c: '#FFB45A', halo: 140, nucleo: 0, fps: 14, emit: (p, k) => { for (let i = 0; i < 3; i++) pa({ im: 'destello@' + ['#FFE28A', '#FF8AD8', '#9BC8FF', '#B48BFF'][(Math.random() * 4) | 0], x: p.x + rnd(-18, 18) * k, y: p.y + rnd(-18, 18) * k, vx: rnd(-200, -40) * k, vy: rnd(-80, 80) * k, s: rnd(4, 8) * k, life: rnd(.3, .55), rot: rnd(0, TAU), vr: rnd(-8, 8), drag: 1.5 }); } },
     meteoroS2: { sq: 'meteoro2', s: 150, c: '#FF8A3C', tira: 'tira_fuego', ancho: 70, halo: 120, nucleo: 0, spin: -2.6, emit: (p, k) => { for (let i = 0; i < 2; i++) pa({ im: 'llama', x: p.x + rnd(-16, 16) * k, y: p.y + rnd(-16, 16) * k, vx: rnd(-40, 40) * k, vy: rnd(-90, -30) * k, s: rnd(9, 15) * k, life: rnd(.3, .5), grow: -.5 }); } },
@@ -629,7 +637,7 @@ const VFX = (() => {
     gg.save(); gg.translate(x, y); if (o.rot) gg.rotate(o.rot); if (o.esp) gg.scale(-1, 1); gg.globalAlpha = o.a == null ? 1 : cl(o.a, 0, 1); if (o.add) gg.globalCompositeOperation = 'lighter';
     gg.drawImage(I['seq/' + n], (i % S.c) * S.w, ((i / S.c) | 0) * S.h, S.w, S.h, -w * (S.ax == null ? .5 : S.ax), -hh * (S.ay == null ? .5 : S.ay), w, hh); gg.restore(); return true; }
   /* golpe «premium» que acompaña a cualquier impacto: luz, onda en el piso, chispas, pedacitos del material, temblor y parada */
-  const RESTOS = { roca: { roca: 1, add: false }, hoja: { hoja: 1 }, petalo: { pet: '#FF8AC8' }, cristal: { im: 'destello@#BFD8FF' }, confeti: { conf: 1 }, veneno: { c: '#9BF05A' }, fuego: { im: 'llama' }, luz: {} };
+  const RESTOS = { roca: { roca: 1, add: false }, hoja: { hoja: 1 }, petalo: { pet: '#FF8AC8' }, cristal: { im: 'destello@#BFD8FF' }, confeti: { conf: 1 }, veneno: { c: '#9BF05A' }, fuego: { im: 'llama' }, luz: {}, agua: { c: '#9FDCFF' } };
   function golpe(objetivo, p, c, f, resto) { const B = an(objetivo), k = u(p.y) * (f || 1), R = RESTOS[resto] || {};
     luz(p.x, p.y, 100 * k, c, .16); onda(B.x, B.pie.y, B.h * (.7 + .3 * (f || 1)), c, H.flat(objetivo), .5); onda(p.x, p.y, 70 * k, c, 1, .3); chispas(p.x, p.y, c, 12, 460, 1.1); chispas(p.x, p.y, '#FFFFFF', 3, 520, .7);   /* g56: poco blanco, que se vea el dibujo */
     for (let i = 0; i < 12; i++) { const a = rnd(0, TAU), v = rnd(160, 420) * k, base = { x: p.x, y: p.y, vx: Math.cos(a) * v, vy: Math.sin(a) * v - 120 * k, g: 700 * k, drag: 1, life: rnd(.5, .9), s: rnd(3, 6) * k, rot: rnd(0, TAU), vr: rnd(-9, 9) };
@@ -651,6 +659,10 @@ const VFX = (() => {
       if (o.cada) o.cada(i, e.t, B, x, y, w); };
     en(t0, () => { fx({ d, capa: 'piso', draw: e => dibuja(e, 'piso') }); fx({ d, capa: 'frente', draw: e => dibuja(e, 'frente') }); });
     return t0 + d; }
+  /* g57 · lo que queda después de un rayo (chispas doradas y cristalitos que se dispersan), sobre el pecho de quien recibió */
+  function restoSQ(n, lado, o) { const S = SQ[n]; if (!S || !okSQ(n)) return; o = o || {}; const d = o.d || S.n * .15;
+    fx({ d, capa: 'frente', draw(e) { const B = an(lado), i = Math.min(S.n - 1, Math.floor(e.t / d * S.n)), a = Math.min(1, e.t / .06) * (e.t > d - .25 ? Math.max(0, (d - e.t) / .25) : 1);
+      piezaSQ(n, i, B.x + (o.dx || 0) * B.h, B.pecho.y, B.h * (o.w || 1.7), { a: a * (o.a || .8) }); } }); }
   /* lo que va adelante en luz se dibuja en la capa del frente del mismo cuadro */
   const fxFrente = [];
   function frenteSQ() { while (fxFrente.length) { const q = fxFrente.shift(); piezaSQ(q[0], q[1], q[2], q[3], q[4], { a: q[5], add: true, sy: q[6], esp: q[7] }); } }
@@ -732,5 +744,5 @@ const VFX = (() => {
   function paso(dt) { T += dt; for (let i = AG.length - 1; i >= 0; i--) if (AG[i].at <= T) { const a = AG[i]; AG.splice(i, 1); try { a.fn(); } catch (e) {} } for (const e of FX) e.t += dt; pasoP(dt); }
   function dibujar(ctx, capa) { if (!H) return; g = ctx; for (const e of FX) if (e.capa === capa) { try { e.draw(e); } catch (err) {} } if (capa === 'frente') try { frenteSQ(); } catch (err) {} dibP(capa); if (capa === 'frente') FX = FX.filter(e => e.t < e.d); }
   function activo() { return FX.length > 0 || P.length > 0 || AG.length > 0; }
-  return { chispazoArco, formaSQ, cargaSuper, superLanza, plantaSQ, confetiCae, pedirSQ, piezaSQ, golpe, encimaSQ, boom2, lluviaSQ, cargaArco, arcoiris, prisionSQ, okSQ, lanzaSQ, boomSQ, granizoSQ, tormentaSQ, meteoroSQ, explotaSQ, chispazo, explosion, cuchilla, punio, muro, dibMuro, dibPlanta, dibTorreta, invocacion, sobre, nova, vortice, chasquear, romper, esponja, parpadeo, urraca, reventar, an: l => H.an(l), conectar, precargar, listo, limpiar, paso, dibujar, activo, en, carga, salida, proyectil, impacto, quemadura, lluvia, rayo, haz, suelo, burbuja, cura, choque, onda, luz, chispas, humo, objeto, campana, girasol, arbol, raices, ok, texto, nube, hongo, notas, tela, luna, fenix, drenar, confeti, espejo, clones, aurora, escarcha, LOOK };
+  return { restoSQ, chispazoArco, formaSQ, cargaSuper, superLanza, plantaSQ, confetiCae, pedirSQ, piezaSQ, golpe, encimaSQ, boom2, lluviaSQ, cargaArco, arcoiris, prisionSQ, okSQ, lanzaSQ, boomSQ, granizoSQ, tormentaSQ, meteoroSQ, explotaSQ, chispazo, explosion, cuchilla, punio, muro, dibMuro, dibPlanta, dibTorreta, invocacion, sobre, nova, vortice, chasquear, romper, esponja, parpadeo, urraca, reventar, an: l => H.an(l), conectar, precargar, listo, limpiar, paso, dibujar, activo, en, carga, salida, proyectil, impacto, quemadura, lluvia, rayo, haz, suelo, burbuja, cura, choque, onda, luz, chispas, humo, objeto, campana, girasol, arbol, raices, ok, texto, nube, hongo, notas, tela, luna, fenix, drenar, confeti, espejo, clones, aurora, escarcha, LOOK };
 })();
