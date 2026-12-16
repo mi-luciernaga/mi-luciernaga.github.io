@@ -27,7 +27,9 @@ const VFX = (() => {
   /* g54 · secuencias pintadas (GIF de GPT pasados a hoja de cuadros con borde suave, img/vfx/seq/).
      c × r cuadros de w × h; piso = dónde está el suelo dentro del cuadro (0–1); los cuadros van de izquierda a derecha y de arriba abajo */
   const SQ = { granizo: { c: 4, r: 3, n: 12, w: 369, h: 330, piso: .97 }, tormenta: { c: 3, r: 3, n: 9, w: 477, h: 339, piso: .97 },
-    meteoro1: { c: 3, r: 3, n: 9, w: 497, h: 341 }, meteoro2: { c: 3, r: 3, n: 9, w: 483, h: 325 } }, SQV = '?v=g54';
+    meteoro1: { c: 3, r: 3, n: 9, w: 497, h: 341 }, meteoro2: { c: 3, r: 3, n: 9, w: 483, h: 325 },
+    /* g55 · molde «se forma · vuela · explota» (lanzaSQ): _vuela.ax = dónde está la cabeza dentro del cuadro (la estela queda atrás) */
+    risa_forma: { c: 3, r: 1, n: 3, w: 288, h: 256, piso: .944 }, risa_vuela: { c: 4, r: 1, n: 4, w: 288, h: 216, ax: .656 }, risa_boom: { c: 3, r: 2, n: 5, w: 576, h: 293, piso: .956 } }, SQV = '?v=g55';
   function precargar() { if (pedidas) return; pedidas = true; for (const n in SQ) { const i = new Image(); i.decoding = 'async'; i.src = RUTA + 'seq/' + n + '.webp' + SQV; I['seq/' + n] = i; } for (const n of N) { const i = new Image(); i.decoding = 'async'; i.src = RUTA + n + '.webp' + V; I[n] = i; } }
   const ok0 = n => { const i = I[n]; return i && i.complete && i.naturalWidth > 0; };
   const ok = n => ok0(n.indexOf('@') > 0 ? n.slice(0, n.indexOf('@')) : n);
@@ -124,6 +126,7 @@ const VFX = (() => {
     dragonO: { img: 'o_dragon', s: 125, c: '#FF6B6B', tira: 'tira_fuego', ancho: 70, halo: 120, add: false, derecho: 1, voltea: 1, nucleo: 0, cuerpo: 'o_dragon_cuerpo', emit: (p, k) => { for (let i = 0; i < 2; i++) pa({ rect: 1, x: p.x + rnd(-20, 20) * k, y: p.y + rnd(-20, 20) * k, vx: rnd(-80, 80) * k, vy: rnd(-90, 30) * k, g: 260 * k, s: rnd(3, 5) * k, c: ['#FF6B6B', '#FFCB3D', '#FFF1D6'][(Math.random() * 3) | 0], life: rnd(.5, .9), rot: rnd(0, TAU), drag: 1.2, add: false }); } },
     /* g54 · meteorito pintado (cuadro 0 de la secuencia) */
     meteoroS1: { sq: 'meteoro1', s: 150, c: '#FF8A3C', tira: 'tira_fuego', ancho: 70, halo: 120, nucleo: 0, spin: 2.2, emit: (p, k) => { for (let i = 0; i < 2; i++) pa({ im: 'llama', x: p.x + rnd(-16, 16) * k, y: p.y + rnd(-16, 16) * k, vx: rnd(-40, 40) * k, vy: rnd(-90, -30) * k, s: rnd(9, 15) * k, life: rnd(.3, .5), grow: -.5 }); if (Math.random() < .5) pa({ roca: 1, x: p.x + rnd(-20, 20) * k, y: p.y + rnd(-20, 20) * k, vx: rnd(-80, 80) * k, vy: rnd(-60, 60) * k, g: 400 * k, life: .5, s: rnd(2, 4) * k, add: false }); } },
+    risaV: { sq: 'risa_vuela', s: 140, c: '#E46BFF', halo: 80, nucleo: 0, fps: 14, emit: (p, k) => { if (Math.random() < .7) pa({ rect: 1, x: p.x + rnd(-14, 14) * k, y: p.y + rnd(-14, 14) * k, vx: rnd(-60, 60) * k, vy: rnd(-40, 60) * k, g: 120 * k, s: rnd(2.5, 4) * k, c: Math.random() < .6 ? '#FF6FB5' : '#B45BFF', life: rnd(.4, .7), rot: rnd(0, TAU), vr: rnd(-8, 8), drag: 1.2, add: false }); } },   /* g55 */
     meteoroS2: { sq: 'meteoro2', s: 150, c: '#FF8A3C', tira: 'tira_fuego', ancho: 70, halo: 120, nucleo: 0, spin: -2.6, emit: (p, k) => { for (let i = 0; i < 2; i++) pa({ im: 'llama', x: p.x + rnd(-16, 16) * k, y: p.y + rnd(-16, 16) * k, vx: rnd(-40, 40) * k, vy: rnd(-90, -30) * k, s: rnd(9, 15) * k, life: rnd(.3, .5), grow: -.5 }); } },
     fenixO: { img: 'o_fenix', s: 145, c: '#FF9A3C', tira: 'tira_fuego', ancho: 96, halo: 150, add: false, derecho: 1, voltea: 1, spin: 6, nucleo: 0, emit: (p, k) => { if (Math.random() < .6) pa({ im: 'o_pluma', x: p.x + rnd(-30, 30) * k, y: p.y + rnd(-20, 20) * k, vx: rnd(-90, 90) * k, vy: rnd(-60, 80) * k, g: 120 * k, s: rnd(7, 11) * k, life: rnd(.6, 1), rot: rnd(0, TAU), vr: rnd(-4, 4), drag: 1, add: false }); pa({ im: 'llama', x: p.x + rnd(-24, 24) * k, y: p.y + rnd(-16, 16) * k, vy: -80 * k, s: rnd(8, 12) * k, life: .35, grow: -.4 }); } },
     dragon: { anim: 'bola_anim@#FF5A5A', s: 120, c: '#FF6B6B', tira: 'tira_fuego', ancho: 110, halo: 130, emit: (p, k) => { for (let i = 0; i < 2; i++) pa({ rect: 1, x: p.x + rnd(-14, 14) * k, y: p.y + rnd(-14, 14) * k, vx: rnd(-80, 80) * k, vy: rnd(-90, 30) * k, g: 260 * k, s: rnd(3, 5) * k, c: ['#FF6B6B', '#FFCB3D', '#FFF1D6'][(Math.random() * 3) | 0], life: rnd(.5, .9), rot: rnd(0, TAU), drag: 1.2, add: false }); } }
@@ -147,7 +150,10 @@ const VFX = (() => {
       if (L.tira) cinta(h.pts, L.tira, (L.ancho || 46) * s, .9);
       brillo(p.x, p.y, (L.halo || 70) * s * .7, c, .75);
       const vel = Math.min(1.35, 1 + Math.hypot(p2.x - p.x, p2.y - p.y) / (30 * s) * .15);
-      if (L.sq && ok('seq/' + L.sq)) { const S = SQ[L.sq], ss = (L.s || 120) * s; g.save(); g.translate(p.x, p.y); g.rotate(T * (L.spin || 0)); g.drawImage(I['seq/' + L.sq], 0, 0, S.w, S.h, -ss / 2, -ss * S.h / S.w / 2, ss, ss * S.h / S.w); g.restore(); }   /* g54 */
+      if (L.sq && ok('seq/' + L.sq)) { const S = SQ[L.sq], ss = (L.s || 120) * s; g.save(); g.translate(p.x, p.y);
+        if (S.ax) { let a2 = ang; if (Math.cos(a2) < 0) { g.scale(-1, 1); a2 = Math.PI - a2; } g.rotate(a2); const i = Math.floor(T * (L.fps || 14)) % S.n, hh2 = ss * S.h / S.w; g.drawImage(I['seq/' + L.sq], (i % S.c) * S.w, ((i / S.c) | 0) * S.h, S.w, S.h, -ss * S.ax, -hh2 / 2, ss, hh2); }   /* g55 · vuelo animado: mira hacia la rival y nunca queda de cabeza */
+        else { g.rotate(T * (L.spin || 0)); g.drawImage(I['seq/' + L.sq], 0, 0, S.w, S.h, -ss / 2, -ss * S.h / S.w / 2, ss, ss * S.h / S.w); }
+        g.restore(); }   /* g54 */
       else if (L.anim && ok(L.anim) && IM(L.anim)) { const im = IM(L.anim); g.save(); g.translate(p.x, p.y); g.rotate(ang); g.scale(vel, 1 / vel); const fr = Math.floor(T * 14) % 8, cw = W_(im) / 4, ch = H_(im) / 2, ss = (L.s || 70) * s; g.drawImage(im, (fr % 4) * cw, ((fr / 4) | 0) * ch, cw, ch, -ss / 2, -ss / 2, ss, ss); g.restore(); }
       else if (h.img && ok(h.img) && IM(h.img)) { const im = IM(h.img), ss = (L.s || 60) * s;
         /* g34: cuerpo del dragón (segmentos que siguen la estela) */
@@ -552,8 +558,25 @@ const VFX = (() => {
           H.temblor(esc > 1.5 ? 16 : 8); H.pausa(esc > 1.5 ? .1 : .05); H.destello(esc > 1.5 ? .3 : .12, '#FFD9A0'); } });
     });
   }
+  /* g55 · molde «se forma · vuela · explota» (hoja de GPT en 3 partes: <base>_forma, <base>_vuela, <base>_boom).
+     Se forma en un círculo mágico frente a la mano, viaja a la rival (look o.look) y estalla: el estallido adelante, el humo detrás.
+     o = { look, c, pasa() → la rival esquivó, alPegar(p) } · devuelve el proyectil (para choques) */
+  function lanzaSQ(base, de, a, t, o) {
+    o = o || {}; const nF = base + '_forma', nB = base + '_boom', c = o.c || '#E46BFF', tf = okSQ(nF) ? Math.min(.26, t * .45) : 0;
+    const dirDe = () => (an(a).x >= an(de).x ? 1 : -1), punto = () => { const A = an(de); return { x: A.mano.x + dirDe() * A.h * .1, y: A.mano.y }; };
+    if (tf) { const SF = SQ[nF]; fx({ d: tf + .1, draw(e) { const A = an(de), P = punto(), w = A.h * .7, hh = w * SF.h / SF.w, i = Math.min(SF.n - 1, Math.floor(e.t / tf * SF.n)), al = e.t > tf ? Math.max(0, 1 - (e.t - tf) / .1) : Math.min(1, e.t / .05); brillo(P.x, P.y, w * .5, c, al * .35); celdaSQ(nF, i, P.x, P.y - hh * .55, w, hh, al); } }); }
+    const h = { proy: null };
+    en(tf, () => { const P = punto(); chispas(P.x, P.y, '#FFB6E6', 10, 300); h.proy = proyectil({ de: P, a: () => { const B = an(a); return o.pasa && o.pasa() ? { x: B.x + dirDe() * B.h * .75, y: B.pecho.y + B.h * .2 } : B.pecho; }, dur: Math.max(.12, t - tf), look: o.look || 'luz', curva: .08, lado: 1,
+      alLlegar: p => { const B = an(a), fal = !!(o.pasa && o.pasa()), k = u(p.y); boomSQ(nB, fal ? p.x : B.x, B.pie.y, B.h * (fal ? 1.3 : 1.9)); luz(p.x, p.y, 90 * k, c, .25); chispas(p.x, p.y, '#FFC2EC', 10, 420, 1); onda(fal ? p.x : B.x, B.pie.y, B.h * .9, c, H.flat(a), .45);
+        H.temblor(fal ? 4 : 9); if (!fal) { H.pausa(.05); if (o.alPegar) o.alPegar(p); } } }); });
+    return h;
+  }
+  /* estallido pintado: cuadro 0 adelante (0,13 s, con un pequeño «pop»), el resto detrás de la luciérnaga y se desvanece */
+  function boomSQ(n, x, piso, w, fps) { const S = SQ[n]; if (!S || !okSQ(n)) return; fps = fps || 11; const hh = w * S.h / S.w, top = piso + hh * (1 - (S.piso || .95)) - hh, f0 = .13, d = f0 + (S.n - 1) / fps;
+    fx({ d: f0, draw(e) { const q = e.t / f0, sc = .85 + .25 * Math.min(1, q * 2); celdaSQ(n, 0, x, top + hh * (1 - sc), w * sc, hh * sc, 1); } });
+    fx({ d, capa: 'piso', draw(e) { const r = e.t - f0; if (r < 0) return; const i = 1 + Math.floor(r * fps), fin = (S.n - 2) / fps; celdaSQ(n, Math.min(S.n - 1, i), x, top, w, hh, r > fin ? Math.max(0, 1 - (r - fin) / (1 / fps + .1)) : .96); } }); }
   function paso(dt) { T += dt; for (let i = AG.length - 1; i >= 0; i--) if (AG[i].at <= T) { const a = AG[i]; AG.splice(i, 1); try { a.fn(); } catch (e) {} } for (const e of FX) e.t += dt; pasoP(dt); }
   function dibujar(ctx, capa) { if (!H) return; g = ctx; for (const e of FX) if (e.capa === capa) { try { e.draw(e); } catch (err) {} } dibP(capa); if (capa === 'frente') FX = FX.filter(e => e.t < e.d); }
   function activo() { return FX.length > 0 || P.length > 0 || AG.length > 0; }
-  return { okSQ, granizoSQ, tormentaSQ, meteoroSQ, explotaSQ, chispazo, explosion, cuchilla, punio, muro, dibMuro, dibPlanta, dibTorreta, invocacion, sobre, nova, vortice, chasquear, romper, esponja, parpadeo, urraca, reventar, an: l => H.an(l), conectar, precargar, listo, limpiar, paso, dibujar, activo, en, carga, salida, proyectil, impacto, quemadura, lluvia, rayo, haz, suelo, burbuja, cura, choque, onda, luz, chispas, humo, objeto, campana, girasol, arbol, raices, ok, texto, nube, hongo, notas, tela, luna, fenix, drenar, confeti, espejo, clones, aurora, escarcha, LOOK };
+  return { okSQ, lanzaSQ, boomSQ, granizoSQ, tormentaSQ, meteoroSQ, explotaSQ, chispazo, explosion, cuchilla, punio, muro, dibMuro, dibPlanta, dibTorreta, invocacion, sobre, nova, vortice, chasquear, romper, esponja, parpadeo, urraca, reventar, an: l => H.an(l), conectar, precargar, listo, limpiar, paso, dibujar, activo, en, carga, salida, proyectil, impacto, quemadura, lluvia, rayo, haz, suelo, burbuja, cura, choque, onda, luz, chispas, humo, objeto, campana, girasol, arbol, raices, ok, texto, nube, hongo, notas, tela, luna, fenix, drenar, confeti, espejo, clones, aurora, escarcha, LOOK };
 })();
