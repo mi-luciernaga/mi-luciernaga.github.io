@@ -1517,6 +1517,7 @@ ${[['#FFCB3D', 'Tu luciérnaga pelea sola', 'Tú eliges el rival y miras. Se ace
     const seed = hs(rival.key + ':' + Date.now()), escK = Object.keys(ESC)[seed % 6];   /* g45 · un escenario al azar en cada pelea */
     await escListo(escK, 2500);
     const res = simular(yoD, rival, seed);
+    try { if (typeof VFXR !== 'undefined' && VFXR.pedir) VFXR.pedir(res.ev.map(e => e.sp).concat(res.ev.map(e => e.sp2), res.ev.map(e => e.invPone))); } catch (x) {}   /* g56 · se bajan solo las hojas de los poderes de esta pelea */
     R = { jefe: rival.jefe || '', esc: escK, escD: ESC[escK], res, i: -1, t: 0, dur: 0, vel: 1, rival, key, enCopa, hp: res.ev.length ? Object.assign({}, res.ev[0].hp) : {}, anim: {}, txt: [], fin: false, ko: '', w: { A: '', B: '' }, shake: 0, nums: [], tt: 0 };
     for (const id in res.U) R.hp[id] = res.U[id].max;
     const tyL = (k, lv) => 'Nivel ' + lv + (TIPOS[k] ? ` · <span class="tzlt" style="color:${TIPOS[k].c}">${emblema(k, 18)}${esc(TIPOS[k].n)}</span>` : '');   /* g45 · tipo en la pelea */
@@ -1755,10 +1756,10 @@ ${[['#FFCB3D', 'Tu luciérnaga pelea sola', 'Tú eliges el rival y miras. Se ace
     if (e.muro2 && e.b && R.muroV[e.b]) { R.muroV[e.b].n--; R.muroV[e.b].hit = performance.now(); const l = lugar(e.b); R.nums.push({ x: l.x + l.dir * 40, y: l.y - 150, v: '¡El muro!', c: '#E0C49A', t: 0 }); chis(l.x + l.dir * 70, l.y - 20, '#E0C49A', 1.1); if (R.muroV[e.b].n <= 0) { P.burst(l.x + l.dir * 70, l.y, '#A08A6E', 30, 300, .7, 9); delete R.muroV[e.b]; } }
     if (e.k === 'combo') for (const x of e.hits) if (x === -1 && R.muroV[e.b]) { R.muroV[e.b].n--; if (R.muroV[e.b].n <= 0) delete R.muroV[e.b]; }
     if (e.k === 'hech' && e.fal) for (const x of e.fal) if (x === 'muro' && R.muroV[e.b]) { R.muroV[e.b].n--; if (R.muroV[e.b].n <= 0) delete R.muroV[e.b]; }
-    if (e.invPone) { R.invV[e.a] = { t: e.invPone, ataca: -9 }; const l = lugar(e.a); R.nums.push({ x: l.x, y: l.y - 170, v: e.invPone === 'torreta' ? '¡Torreta de cristal!' : '¡Planta carnívora!', c: e.invPone === 'torreta' ? '#9FE8FF' : '#8FE07A', t: 0, big: true }); P.burst(l.x + l.dir * 70, l.y + 40, '#7BE36A', 26, 240, .6, 8); }
+    if (e.invPone) { R.invV[e.a] = { t: e.invPone, ataca: -9, t0: performance.now() }; const l = lugar(e.a); R.nums.push({ x: l.x, y: l.y - 170, v: e.invPone === 'torreta' ? '¡Torreta de cristal!' : '¡Planta carnívora!', c: e.invPone === 'torreta' ? '#9FE8FF' : '#8FE07A', t: 0, big: true }); P.burst(l.x + l.dir * 70, l.y + 40, '#7BE36A', 26, 240, .6, 8); }
     if (e.k === 'invoca') { const iv = R.invV[e.a], lb = lugar(e.b), c = e.t === 'torreta' ? '#9FE8FF' : '#7BE36A'; if (iv) iv.ataca = performance.now();
       if (e.d) { R.anim[e.b] = { k: 'hit', t: 0 }; R.nums.push({ x: lb.x, y: lb.y - 115, v: '−' + e.d, c: '#fff', t: 0 }); chis(lb.x, lb.y - 52, c, 1.2); R.nums.push({ x: lb.x, y: lb.y - 160, v: e.t === 'torreta' ? '¡Zap!' : '¡Ñam!', c, t: 0 }); }
-      if (e.fin) delete R.invV[e.a]; }
+      if (e.fin) { if (iv && iv.t === 'planta') iv.fin = performance.now(); else delete R.invV[e.a]; } }   /* g56 · la planta se marchita antes de irse */
     if (e.vul && e.b) { const l = lugar(e.b); R.nums.push({ x: l.x, y: l.y - 175, v: '¡Defensa rota!', c: '#E0C49A', t: 0 }); }
     if (e.lento && e.b) { const l = lugar(e.b); R.nums.push({ x: l.x, y: l.y - 175, v: '¡Lenta!', c: '#FFD27A', t: 0 }); }
     if (e.roba && e.b) { const l = lugar(e.b); R.nums.push({ x: l.x, y: l.y - 180, v: '−carga', c: '#B48BFF', t: 0 }); }
@@ -1984,7 +1985,7 @@ ${[['#FFCB3D', 'Tu luciérnaga pelea sola', 'Tú eliges el rival y miras. Se ace
   function cubre46(id, x, fy, hh, t, dir) {
     if (typeof VFX === 'undefined' || !VFX.dibMuro) return;
     const mv = R.muroV && R.muroV[id]; if (mv) { const sube = Math.min(1, (performance.now() - mv.t0) / 350), hit = Math.max(0, 1 - (performance.now() - mv.hit) / 300); g.save(); const mx = x + dir * hh * .62; g.beginPath(); g.rect(mx - hh, fy - hh * 1.3, hh * 2, hh * 1.3 + 2); g.clip(); VFX.dibMuro(g, mx, fy + 4 + hh * .9 * (1 - Math.max(0, sube)), hh * .9, 1, t, hit); g.restore(); }
-    const iv = R.invV && R.invV[id]; if (iv) { const ix = x + dir * hh * .55, iy = fy + hh * .1, ataca = (performance.now() - iv.ataca) / 500; g.save(); g.translate(ix, iy); g.scale(dir, 1); g.translate(-ix, -iy); if (iv.t === 'torreta') VFX.dibTorreta(g, ix, iy, hh * .7, t, ataca < 1 ? ataca : 0); else VFX.dibPlanta(g, ix, iy, hh * .75, t, ataca < 1 ? ataca : 0); g.restore(); }
+    const iv = R.invV && R.invV[id]; if (iv) { const ix = x + dir * hh * .55, iy = fy + hh * .1, ataca = (performance.now() - iv.ataca) / 500; g.save(); g.translate(ix, iy); g.scale(dir, 1); g.translate(-ix, -iy); if (iv.t === 'torreta') VFX.dibTorreta(g, ix, iy, hh * .7, t, ataca < 1 ? ataca : 0); else { const now = performance.now(), mu = iv.fin ? (now - iv.fin) / 650 : 0; if (mu >= 1) delete R.invV[id]; else VFX.dibPlanta(g, ix, iy, hh * .75, t, ataca < 1 ? ataca : 0, iv.t0 ? (now - iv.t0) / 1000 : 9, mu); } g.restore(); }
   }
   function cubre45(id, x, fy, hh, t) {
     if (R.espo && R.espo[id]) { const r0 = hh * .62 * (1 + Math.sin(t * 4) * .03); g.save(); g.globalCompositeOperation = 'lighter'; g.globalAlpha = .35; g.drawImage(glow('#FFD27A', 64), x - r0 * 1.2, fy - hh * .55 - r0 * 1.2, r0 * 2.4, r0 * 2.4); g.globalAlpha = .7; g.strokeStyle = '#FFD27A'; g.lineWidth = 2; g.setLineDash([7, 6]); g.lineDashOffset = -t * 40; g.beginPath(); g.arc(x, fy - hh * .55, r0, 0, 6.283); g.stroke(); g.restore(); }

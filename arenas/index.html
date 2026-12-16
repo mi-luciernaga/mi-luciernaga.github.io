@@ -1488,6 +1488,7 @@ const Duelo = (() => {
     S = { t: 0, yo: luch('yo', YO.yo, b, 'yo'), el: luch('el', r, { s: r.b, u: r.u }, r.key), ev: [], fx: [], shake: 0, fin: 0, slow: 1, slowT: 0, stop: 0, motes: [], uiT: 0, chain: 0, lastHit: -9, mejor: 0, cam: { z: 1, x: 0, y: 0 }, pausa: 1 };
     for (let i = 0; i < 40; i++) S.motes.push({ x: rnd(0, W), y: rnd(0, H * .62), v: rnd(6, 18), ph: rnd(0, 6) });
     VUELOS.length = 0; if (NV()) { VFX.limpiar(); VFX.conectar(hostDuelo()); }
+    try { if (typeof VFXR !== 'undefined' && VFXR.pedir) VFXR.pedir([].concat(b.s || [], [b.u], r.b || [], [r.u])); } catch (x) {}   /* g56 */
     $('rvN').textContent = r.ln; $('rvL').textContent = r.p ? '· de ' + r.p : r.tipo === 'practica' ? '· práctica' : '';
     $('yoN').textContent = YO.yo.ln;
     pintarMano();   /* g45: la mano puede tener una quinta carta (copiada por la Urraca) */
@@ -2476,11 +2477,11 @@ $('salirApp').addEventListener('click', () => { try { parent.postMessage('nw-are
 <script src="arte/piezas.js?v=g25"></script>
 <script src="arte/clips.js?v=g25"></script>
 <script src="arte/rig.js?v=g25"></script>
-<script src="vfx/motor.js?v=g55"></script>
-<script src="vfx/recetas.js?v=g55"></script>
+<script src="vfx/motor.js?v=g56"></script>
+<script src="vfx/recetas.js?v=g56"></script>
 <script src="efectos.js?v=g29"></script>
 <script src="vfx/copa.js?v=g54"></script>
-<script src="torneo.js?v=g55"></script>
+<script src="torneo.js?v=g56"></script>
 <script src="tienda.js?v=g50"></script>
 </body>
 </html>
