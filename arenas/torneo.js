@@ -1654,7 +1654,8 @@ ${[['#FFCB3D', 'Tu luciérnaga pelea sola', 'Tú eliges el rival y miras. Se ace
     const la = lugar(e.a), lb = lugar(e.b || e.a), hh = HL(), fa = la.y + 55 * (la.s / .361), fb = lb.y + 55 * (lb.s / .361), sp = e.k === 'aire' ? 'aire' : e.sp;
     const gs = typeof gesto === 'function' && e.k === 'hech' ? gesto(sp) : 'cura';
     return { sp, c: e.k === 'aire' ? '#7BE3A6' : (SP[sp] || ULT[sp] || {}).c || '#FFCB3D', A: { x: la.x + la.dir * hh * (gs === 'invoca' ? .12 : .34), y: fa - hh * (gs === 'invoca' ? .95 : gs === 'suelo' ? .25 : .6) }, F: { x: la.x, y: fa },
-      B: { x: lb.x, y: fb - hh * .5 }, BF: { x: lb.x, y: fb }, dir: la.dir, u: hh / 170, W, H, hh, frame: 'c_quieta0', esq: !!(e.esq || e.clon), bMain: !!(e.b && R.res && R.res.U[e.b] && R.res.U[e.b].main) };
+      B: { x: lb.x, y: fb - hh * .5 }, BF: { x: lb.x, y: fb }, dir: la.dir, u: hh / 170, W, H, hh, frame: 'c_quieta0', esq: !!(e.esq || e.clon), bMain: !!(e.b && R.res && R.res.U[e.b] && R.res.U[e.b].main),
+      vivo: () => { try { return [lugar(e.a).y - la.y, lugar(e.b || e.a).y - lb.y]; } catch (x) { return null; } } };   /* g54 · los efectos siguen a las dos aunque suban o bajen del aire */
   }
   function siguiente() {
     R.i++; const e = R.res.ev[R.i]; if (!e) { terminar(); return; }

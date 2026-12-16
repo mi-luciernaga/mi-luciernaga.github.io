@@ -19,7 +19,9 @@
     const hh = inf.hh, d = inf.dir || 1, base = hh / 300 * 1.9 * 1.25;
     const A = { x: inf.F.x, h: hh, mano: inf.A, pecho: { x: inf.F.x + d * hh * .05, y: inf.F.y - hh * .5 }, pie: inf.F, alaI: { x: inf.F.x - d * hh * .22, y: inf.F.y - hh * .72 }, alaD: { x: inf.F.x - d * hh * .1, y: inf.F.y - hh * .82 } };
     const B = { x: inf.BF.x, h: hh, mano: { x: inf.B.x - d * hh * .28, y: inf.B.y - hh * .05 }, pecho: inf.B, pie: inf.BF, alaI: inf.B, alaD: inf.B };
-    return { an: l => l === 'el' ? B : A, u: () => base, flat: () => .2, temblor() {}, pausa() {}, destello() {} };
+    /* g54 · si la Copa pasa vivo(), las anclas se corren con el vuelo de cada una */
+    const corre = (o, d) => { if (!d) return o; const r = { x: o.x, h: o.h }; for (const k of ['mano', 'pecho', 'pie', 'alaI', 'alaD']) r[k] = { x: o[k].x, y: o[k].y + d }; return r; };
+    return { an: l => { const d = inf.vivo ? inf.vivo() : null; return l === 'el' ? corre(B, d && d[1]) : corre(A, d && d[0]); }, u: () => base, flat: () => .2, temblor() {}, pausa() {}, destello() {} };
   }
   /* la rival contesta con una bola de luz que se rompe contra el hechizo; el hechizo sigue y pega */
   function choque(inf, sp, r, t) {
