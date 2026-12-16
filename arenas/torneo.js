@@ -727,7 +727,7 @@ const Torneo = (() => {
 .tzlt{display:inline-flex;align-items:center;gap:3px;font-weight:800}.tzlt img{display:inline-block!important;vertical-align:-4px}
 .tzr .mk{display:flex;gap:4px}.tzr .mk canvas{border-radius:50%;background:#0E1A1F}
 .tzr button{flex:none;min-height:48px;padding:0 16px;border-radius:16px;border:0;background:var(--luz);color:#0E1A1F;font:800 16px 'Bricolage Grotesque';cursor:pointer}
-@media (min-width:900px){#phone:has(#sTzPel.on),#phone:has(#sTorneo.on){max-width:min(1040px,96vw)!important}}   /* g43: la portada de la Copa también se abre ancha en PC */#sTzPel{padding:0;background:#0E1A1F}#sTzPel.on{display:flex!important;flex-direction:column}#tzCv{position:relative;flex:1 1 auto;min-height:0;width:100%;height:auto}   /* g42: la pelea arriba y el registro abajo, sin taparse */
+@media (min-width:900px){#phone:has(#sTzPel.on),#phone:has(#sTorneo.on){max-width:min(1040px,96vw)!important}}   /* g43: la portada de la Copa también se abre ancha en PC */#sTzPel{padding:0;background:#0E1A1F}#sTzPel.on{display:flex!important;flex-direction:column}#tzCv{position:relative;flex:1 1 auto;min-height:0;width:100%;height:auto}@media (max-width:640px){#tzCv{flex:0 0 auto;height:min(112vw,60vh)}#sTzPel .tzbar{flex:1 1 auto;min-height:0}#sTzPel .tzlog{flex:1 1 auto;height:auto;min-height:112px}}   /* g42: la pelea arriba y el registro abajo, sin taparse */
 .tzpl{position:absolute;left:10px;right:56px;top:calc(8px + env(safe-area-inset-top));display:flex;justify-content:space-between;gap:8px;z-index:3;pointer-events:none}
 .tzpl>div{flex:0 1 300px;min-width:0;display:flex;flex-direction:column;gap:3px;padding:5px 9px 6px;border-radius:12px;background:rgba(14,26,31,.72);border:1px solid rgba(255,255,255,.08);backdrop-filter:blur(8px)}
 .tzpl>div.r{align-items:flex-end;text-align:right}.tzpl b{font:800 13.5px 'Bricolage Grotesque';white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}.tzpl small{font-size:10.5px;color:var(--ink2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}.tzpl .tzlt img{width:14px!important;height:14px!important}
@@ -1219,7 +1219,7 @@ ${[['#FFCB3D', 'Tu luciérnaga pelea sola', 'Tú eliges el rival y miras. Se ace
   }
   function dibujaJefe(id, t) {
     const ps = poseJefe(id), base = ob('../ui/jefe/' + R.jefe + '_quieto'), im2 = ob('../ui/jefe/' + R.jefe + '_' + ps) || base;
-    if (base && im2) { const o = pose(id, t), l = lugar(id), sc = HL() * (W < 600 ? 1.12 : 1.3) / base.height, w = im2.width * sc, hh = im2.height * sc, fy = l.y + 55 * (l.s / .361) + (o.y - l.y), dx = (ps === 'ataque' ? -w * .08 : 0) + (W < 600 ? W * .06 : W * .03);
+    if (base && im2) { const o = pose(id, t), l = lugar(id), sc = HL() * (W < 600 ? 1.12 : 1.3) / base.height, w = im2.width * sc, hh = im2.height * sc, fy = l.y + 55 * (l.s / .361) + (o.y - l.y), dx = (ps === 'ataque' ? -w * .08 : 0) + (W < 600 ? W * .03 : W * .03);
       g.save(); g.translate(o.x + dx, fy); if (ps !== 'caido') { g.rotate(o.tilt * .3); const br = 1 + Math.sin(t * 2.2) * .025; g.scale(br * (o.sx || 1), (2 - br) * (o.sy || 1)); }
       g.drawImage(im2, -w / 2, -hh, w, hh); if (o.hit && ps !== 'caido') { g.globalCompositeOperation = 'lighter'; g.globalAlpha = Math.min(.6, o.hit); g.drawImage(im2, -w / 2, -hh, w, hh); } g.restore();
       cubre45(id, o.x, fy, HL(), t); cubre46(id, o.x, fy, HL(), t, l.dir); return true; }
@@ -1499,14 +1499,14 @@ ${[['#FFCB3D', 'Tu luciérnaga pelea sola', 'Tú eliges el rival y miras. Se ace
   }
 
   /* g45 · la luciérnaga es la protagonista: más grande (antes H × ,205) y los compañeros siempre más chicos que ella */
-  const HL = () => Math.min(H * .27, W * .36);
+  const HL = () => Math.min(H * .27, W * (W < 600 ? .26 : .36));   /* g55 · en el celu, más chicas (antes casi se tocaban) */
   function lugar(id) {
     const u = R.res.U[id], sd = (R.lado && R.lado[id]) || u.side0 || u.side, A = sd === 'A', dir = A ? 1 : -1;   /* g42 · el compañero domado se cambia de lado recién cuando pasa */
     const piso = H * ((R && R.escD && R.escD.piso) || .78), sM = Math.min(.4, W / 1080);   /* g45 · al centro del tocón, no en el borde */
-    if (u.main) return { x: W * (A ? .31 : .69), y: piso - 55 * (sM / .361) - ((R && R.alt && R.alt[id]) || 0), dir, s: sM, alt: (R && R.alt && R.alt[id]) || 0 };   /* g46 · combate aéreo */
+    if (u.main) return { x: W * (W < 600 ? (A ? .25 : .75) : (A ? .31 : .69)),   /* g55 · en el celu, más separadas */ y: piso - 55 * (sM / .361) - ((R && R.alt && R.alt[id]) || 0), dir, s: sM, alt: (R && R.alt && R.alt[id]) || 0 };   /* g46 · combate aéreo */
     const ladoDe = k => (R.lado && R.lado[k]) || R.res.U[k].side0 || R.res.U[k].side, i = Object.keys(R.res.U).filter(k => ladoDe(k) === sd && !R.res.U[k].main).indexOf(id);
     const sP = HL() * .46 / 50, hP = 50 * sP;   /* el «quieta» del compañero mide 46 % de la luciérnaga */
-    return { x: W * (A ? .15 : .85) - dir * (i % 2) * W * .045 + dir * Math.floor(i / 2) * W * .02, y: piso + H * .045 + (i % 3) * H * .025 - hP * .5, dir, s: sP };
+    return { x: W < 600 ? W * (A ? .09 : .91) + dir * (i % 2) * W * .04 + dir * Math.floor(i / 2) * W * .015 : W * (A ? .15 : .85) - dir * (i % 2) * W * .045 + dir * Math.floor(i / 2) * W * .02,   /* g55 · en el celu, en los bordes */ y: piso + H * .045 + (i % 3) * H * .025 - hP * .5, dir, s: sP };
   }
   async function pelear(rival, enCopa) {
     if (!FF.yo) await registrar('yo', YO.yo.av);
