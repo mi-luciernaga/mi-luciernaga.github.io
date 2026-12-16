@@ -19,6 +19,9 @@
     const hh = inf.hh, d = inf.dir || 1, base = hh / 300 * 1.9 * 1.25;
     const A = { x: inf.F.x, h: hh, mano: inf.A, pecho: { x: inf.F.x + d * hh * .05, y: inf.F.y - hh * .5 }, pie: inf.F, alaI: { x: inf.F.x - d * hh * .22, y: inf.F.y - hh * .72 }, alaD: { x: inf.F.x - d * hh * .1, y: inf.F.y - hh * .82 } };
     const B = { x: inf.BF.x, h: hh, mano: { x: inf.B.x - d * hh * .28, y: inf.B.y - hh * .05 }, pecho: inf.B, pie: inf.BF, alaI: inf.B, alaD: inf.B };
+    /* g56b · si la rival es un compañero en el borde de la pantalla, el efecto se corre para que no quede cortado */
+    if (inf.W && inf.H) { const ox = Math.max(inf.W * .14, Math.min(inf.W * .86, B.x)) - B.x, oy = Math.min(0, inf.H * .9 - B.pie.y);
+      if (ox || oy) { B.x += ox; for (const k of ['mano', 'pecho', 'pie', 'alaI', 'alaD']) B[k] = { x: B[k].x + ox, y: B[k].y + oy }; } }
     /* g54 · si la Copa pasa vivo(), las anclas se corren con el vuelo de cada una */
     const corre = (o, d) => { if (!d) return o; const r = { x: o.x, h: o.h }; for (const k of ['mano', 'pecho', 'pie', 'alaI', 'alaD']) r[k] = { x: o[k].x, y: o[k].y + d }; return r; };
     return { an: l => { const d = inf.vivo ? inf.vivo() : null; return l === 'el' ? corre(B, d && d[1]) : corre(A, d && d[0]); }, u: () => base, flat: () => .2, temblor() {}, pausa() {}, destello() {} };
@@ -39,8 +42,8 @@
     const sp = inf.sp, lado = (inf.dir || 1) > 0 ? -1 : 1;
     if (VFXR.PROPIO[sp]) { VFX.en(sp === 'aire' ? .25 : .45, () => VFXR.lanzar(sp, { de: 'yo', a: 'el', hits: [.5], lado, info: e, copa: 1, dur: sp === 'esponja' ? 1.3 : 1.2 })); if (sp !== 'aire') VFXR.carga(sp, 'yo', .45); return; }
     VFXR.carga(sp, 'yo', .45);
-    const hits = VFXR.tiemposCopa(sp);
-    VFX.en(.49, () => VFXR.lanzar(sp, { de: 'yo', a: 'el', hits, lado, esquiva: () => !!inf.esq, info: Object.assign({}, e, e.fal ? { fal: e.fal.map(x => !!x) } : {}), copa: 1 }));   /* g45: info = el evento (robo, apaga, burbuja…) */
+    const ad = VFXR.adelanto ? VFXR.adelanto(sp) : 0, hits = VFXR.tiemposCopa(sp).map(x => x + ad);   /* g56b */
+    VFX.en(.49 - ad, () => VFXR.lanzar(sp, { de: 'yo', a: 'el', hits, lado, esquiva: () => !!inf.esq, info: Object.assign({}, e, e.fal ? { fal: e.fal.map(x => !!x) } : {}), copa: 1 }));   /* g45: info = el evento (robo, apaga, burbuja…) */
   };
   /* g37 · CHOQUE de verdad: las dos lanzan, los hechizos se encuentran en el medio y pasa lo que decidió simular()
      e = { a, b, sp, sp2, t: kaboom|cruzan|anulan|parcial|rebote, gana, esqA, esqB, clonA, clonB } */

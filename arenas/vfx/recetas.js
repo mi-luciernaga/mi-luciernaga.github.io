@@ -52,20 +52,29 @@ const VFXR = (() => {
   function pedir(ids) { if (typeof VFX === 'undefined' || !VFX.pedirSQ) return; const L = []; for (const id of ids || []) if (PIEZAS[id]) L.push.apply(L, PIEZAS[id]); VFX.pedirSQ(L); }
   const listo = id => !!(VFX.okSQ && PIEZAS[id] && PIEZAS[id].every(n => VFX.okSQ(n)));
   const pega = (a, hits, c, f, resto, pasa) => hits.forEach((ti, i) => VFX.en(ti, () => { if (pasa && pasa()) return; const B = VFX.an(a); VFX.golpe(a, B.pecho, c, (f || 1) * (i ? .55 : 1), resto); }));
+  /* g56b · cuánto antes arranca cada poder pintado en la Copa (durante la carga), para que se vea toda su transición y el golpe caiga en el mismo momento */
+  const ADEL = { petalos: .45, confeti: .45, polen: .45, trueno: .4, caldero: .45, hongo: .45, semilla: .3, cristal: .3, roca: .3, risa: .3, meteoros: .2, brasas: .2 };
+  const adelanto = id => ADEL[id] && listo(id) ? ADEL[id] : 0;
+  const rep = (n, v) => { const a = []; for (let i = 0; i < n; i++) a.push(v); return a; };
+  const gotas = (B, x, y, w, col, n, sube) => { for (let j = 0; j < n; j++) VFX.chispas(x + (Math.random() - .5) * w * .5, sube ? y - B.h * .2 : y - B.h * (1.1 + Math.random() * .4), col, 1, sube ? 120 : 60, 1.4); };
   const PINTADO = {
-    petalos: (de, a, h, t, c, pasa) => { VFX.salida(de, c); VFX.encimaSQ('petalos', a, { imp: 5, tImp: h[0], fps: 15, w: 2.2, frente: [5, 11] }); pega(a, h, '#FF8AC8', .8, 'petalo', pasa); },
-    confeti: (de, a, h, t, c, pasa) => { VFX.salida(de, c); VFX.encimaSQ('confeti', a, { imp: 4, tImp: t, fps: 15, w: 2.1, frente: [3, 6] }); pega(a, [t], '#FFCB3D', 1, 'confeti', pasa); },
-    polen: (de, a, h, t, c, pasa) => { VFX.salida(de, c); VFX.encimaSQ('polen', a, { imp: 5, tImp: t, fps: 13, w: 2.6, frente: [8, 8] }); pega(a, [t], '#FFE14D', .8, 'hoja', pasa); VFX.en(t + .15, () => { if (!(pasa && pasa())) VFX.nube(a, '#FFE9A0', 1.3); }); },
-    trueno: (de, a, h, t, c, pasa) => { VFX.salida(de, '#FFE14D'); const fal = !!(pasa && pasa()); VFX.encimaSQ('trueno2', a, { imp: 3, tImp: t, fps: 12, w: 1.75, frente: [3, 5], dx: fal ? .7 : 0 });
+    petalos: (de, a, h, t, c, pasa) => { VFX.salida(de, c); VFX.encimaSQ('petalos', a, { imp: 5, tImp: h[0], w: 2.2, durs: [].concat(rep(4, .1), [.12], rep(5, .13), rep(3, .15), [.2, .25]), adelante: [5, 9], aFrente: .9, frente: [10, 12] }); pega(a, h, '#FF8AC8', .8, 'petalo', pasa); },
+    confeti: (de, a, h, t, c, pasa) => { VFX.salida(de, c); VFX.encimaSQ('confeti', a, { imp: 4, tImp: t, w: 2.1, durs: [.08, .08, .09, .1].concat(rep(6, .12), [.14, .14, .16, .18, .2]), adelante: [4, 10], aFrente: .95,
+        cada: (i, tt, B, x, y, w) => { if (i >= 4 && i <= 9 && Math.random() < .5) VFX.confetiCae && VFX.confetiCae(x, y - B.h * 1.6, w * .7, B); } }); pega(a, [t], '#FFCB3D', 1, 'confeti', pasa); },
+    polen: (de, a, h, t, c, pasa) => { VFX.salida(de, c); VFX.encimaSQ('polen', a, { imp: 5, tImp: t, w: 2.6, durs: [.1, .1, .1, .12, .14, .16, .16, .16, .1, .2, .22, .25], adelante: [5, 8], aFrente: .85,
+        cada: (i, tt, B, x, y, w) => { if (i >= 3 && Math.random() < .35) gotas(B, x, y, w, '#FFE98A', 1, true); } }); pega(a, [t], '#FFE14D', .8, 'hoja', pasa); },
+    trueno: (de, a, h, t, c, pasa) => { VFX.salida(de, '#FFE14D'); const fal = !!(pasa && pasa()); VFX.encimaSQ('trueno2', a, { imp: 3, tImp: t, w: 1.75, durs: [.16, .14, .1, .1, .1, .14, .14, .18, .22], adelante: [3, 5], aFrente: .95, dx: fal ? .7 : 0 });
       VFX.en(t, () => { const B = VFX.an(a); if (fal) return VFX.onda(B.x + B.h * .7, B.pie.y, B.h * .8, '#FFE14D', .3, .4); VFX.golpe(a, B.pecho, '#FFE14D', 1.4, 'luz'); }); },
-    caldero: (de, a, h, t, c, pasa) => { VFX.salida(de, c); VFX.encimaSQ('caldero', a, { imp: 3, tImp: t, fps: 9, w: 2.3, sy: 1.2, frente: [3, 4] }); pega(a, [t], '#9BF05A', 1, 'veneno', pasa); },
-    hongo: (de, a, h, t, c, pasa) => { VFX.salida(de, c); VFX.encimaSQ('hongo', a, { imp: 5, tImp: t, fps: 13, w: 2.2, sy: 1.15, frente: [5, 7] }); pega(a, [t], '#9BF05A', 1.2, 'veneno', pasa); },
-    meteoros: (de, a, h, t, c, pasa) => { VFX.salida(de, '#C26BFF'); VFX.lluviaSQ(a, de, h, { look: 'meteoV', boom: 'meteoB', c: '#D58BFF', resto: 'roca', caida: .34, wBoom: 1.8 }); VFX.en(h[h.length - 1] + .05, () => VFX.quemadura(a)); },
-    brasas: (de, a, h, t, c, pasa) => { VFX.salida(de, c); VFX.lluviaSQ(a, de, h, { look: 'brasaV', boom: 'brasaB', c: '#FF7A3C', resto: 'fuego', caida: .3, wBoom: 1.4, escs: [.9, .7, .75] }); VFX.en(h[h.length - 1], () => VFX.quemadura(a)); },
+    caldero: (de, a, h, t, c, pasa) => { VFX.salida(de, c); VFX.encimaSQ('caldero', a, { imp: 3, tImp: t, w: 2.3, sy: 1.2, durs: [.3, .25, .3, .25, .4, .4, .4], adelante: [2, 5], aFrente: .9,
+        cada: (i, tt, B, x, y, w) => { if (i === 2 || i === 3) { if (Math.random() < .8) gotas(B, x, y, w * .4, '#B6FF5A', 2, false); } else if (i >= 4 && Math.random() < .5) gotas(B, x, y, w, '#9BF05A', 1, true); } }); pega(a, [t], '#9BF05A', 1, 'veneno', pasa); },
+    hongo: (de, a, h, t, c, pasa) => { VFX.salida(de, c); VFX.encimaSQ('hongo', a, { imp: 5, tImp: t, w: 2.2, sy: 1.15, durs: [.12, .12, .12, .1, .1, .12, .12, .14, .14, .14, .16, .18, .2], adelante: [3, 8], aFrente: .9,
+        cada: (i, tt, B, x, y, w) => { if (i >= 6 && Math.random() < .45) gotas(B, x, y, w, '#9BF05A', 1, true); } }); pega(a, [t], '#9BF05A', 1.2, 'veneno', pasa); },
+    meteoros: (de, a, h, t, c, pasa) => { VFX.salida(de, '#C26BFF'); VFX.lluviaSQ(a, de, h, { look: 'meteoV', boom: 'meteoB', c: '#D58BFF', resto: 'roca', caida: .45, wBoom: 1.8 }); VFX.en(h[h.length - 1] + .05, () => VFX.quemadura(a)); },
+    brasas: (de, a, h, t, c, pasa) => { VFX.salida(de, c); VFX.lluviaSQ(a, de, h, { look: 'brasaV', boom: 'brasaB', c: '#FF7A3C', resto: 'fuego', caida: .42, wBoom: 1.4, escs: [.9, .7, .75] }); VFX.en(h[h.length - 1], () => VFX.quemadura(a)); },
     semilla: (de, a, h, t, c, pasa) => VFX.lanzaSQ('semilla', de, a, t, { look: 'semillaV', c: '#B8F05A', pasa, resto: 'hoja', wBoom: 1.9, curva: .3, alPegar: () => VFX.raices(a, 1) }),
     cristal: (de, a, h, t, c, pasa) => VFX.lanzaSQ('cristal', de, a, t, { look: 'cristalV', c: '#8FB8FF', pasa, resto: 'cristal', wBoom: 2.3, fuerza: 1.6, curva: .03, wForma: .95, alPegar: () => { const B = VFX.an(a); VFX.onda(B.pecho.x, B.pecho.y, B.h * 1.2, '#BFD8FF', 1, .5); } }),
     roca: (de, a, h, t, c, pasa) => VFX.lanzaSQ('roca', de, a, t, { look: 'rocaV', c: '#FFB13D', pasa, resto: 'roca', wBoom: 2.5, fuerza: 1.5, curva: .28, wForma: .85, alPegar: () => VFX.quemadura(a) }),
-    clones: (de, a, h, t, c) => { const A = VFX.an(de), B = VFX.an(a); VFX.encimaSQ('clones', de, { imp: 0, tImp: 0, fps: 13, w: 2.1, esp: A.x > B.x, frente: [3, 8] }); VFX.clones(de, c, 2); },
+    clones: (de, a, h, t, c) => { const A = VFX.an(de), B = VFX.an(a); VFX.encimaSQ('clones', de, { imp: 0, tImp: 0, w: 2.1, esp: A.x > B.x, durs: [].concat(rep(3, .1), rep(6, .12), rep(4, .16)), adelante: [2, 8], aFrente: .9 }); VFX.clones(de, c, 2); },
     prision: (de, a, h, t, c, pasa) => { VFX.salida(de, c); VFX.proyectil({ de: VFX.an(de).mano, a: () => VFX.an(a).pecho, dur: t, look: 'cristal', curva: .1, lado: 1, alLlegar: p => { if (pasa && pasa()) return; VFX.golpe(a, p, '#BFD8FF', 1, 'cristal'); VFX.prisionSQ(a, 2.4); } }); },
     arcoiris: (de, a, h, t, c, pasa) => VFX.arcoiris(de, a, t, pasa)
   };
@@ -195,5 +204,5 @@ const VFXR = (() => {
     return true;
   }
   const aletazoTiene = el => !!ALE[el];
-  return { pedir, PIEZAS, tiene, viaja, color, carga, lanzar, aletazo, aletazoTiene, tiemposCopa, ESCUDO, PROPIO, TIPO };
+  return { pedir, adelanto, PIEZAS, tiene, viaja, color, carga, lanzar, aletazo, aletazoTiene, tiemposCopa, ESCUDO, PROPIO, TIPO };
 })();

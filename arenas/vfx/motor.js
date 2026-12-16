@@ -597,7 +597,7 @@ const VFX = (() => {
      Se forma en un círculo mágico frente a la mano, viaja a la rival (look o.look) y estalla: el estallido adelante, el humo detrás.
      o = { look, c, pasa() → la rival esquivó, alPegar(p) } · devuelve el proyectil (para choques) */
   function lanzaSQ(base, de, a, t, o) {
-    o = o || {}; const nF = base + '_forma', nB = base + '_boom', c = o.c || '#E46BFF', tf = okSQ(nF) ? Math.min(.26, t * .45) : 0;
+    o = o || {}; const nF = base + '_forma', nB = base + '_boom', c = o.c || '#E46BFF', tf = okSQ(nF) ? Math.min(.42, t * .5) : 0;
     const dirDe = () => (an(a).x >= an(de).x ? 1 : -1), punto = () => { const A = an(de); return { x: A.mano.x + dirDe() * A.h * .1, y: A.mano.y }; }, look = o.look && LOOK[o.look] ? o.look : 'luz';
     if (tf) { const SF = SQ[nF]; fx({ d: tf + .1, capa: SF.ay > .9 ? 'piso' : 'frente', draw(e) { const A = an(de), P = punto(), w = A.h * (o.wForma || .7), hh = w * SF.h / SF.w, i = Math.min(SF.n - 1, Math.floor(e.t / tf * SF.n)), al = e.t > tf ? Math.max(0, 1 - (e.t - tf) / .1) : Math.min(1, e.t / .05); brillo(P.x, P.y, w * .5, c, al * .35);
       if (SF.ax == null) celdaSQ(nF, i, P.x, P.y - hh * .55, w, hh, al); else if (SF.ay > .9) piezaSQ(nF, i, A.x + dirDe() * A.h * .32, A.pie.y + A.h * .03, w, { a: al }); else piezaSQ(nF, i, P.x, P.y, w, { a: al }); } }); }   /* g56: con punto de apoyo (en el piso delante, o en la mano) */
@@ -625,17 +625,25 @@ const VFX = (() => {
       else if (R.conf) pa(Object.assign(base, { rect: 1, c: ['#FF85B4', '#FFCB3D', '#6FE3C1', '#4FB3FF', '#B48BFF'][i % 5], add: false })); else if (R.im) pa(Object.assign(base, { im: R.im })); else pa(Object.assign(base, { c: R.c || c })); }
     H.temblor(6 + 6 * (f || 1)); H.pausa(.04 + .03 * (f || 1)); }
   /* secuencia que CAE ENCIMA de la rival (o sale de su suelo): o = { imp (cuadro del golpe), tImp, fps, w (× alto), capa, frente: [desde, hasta] (esos cuadros también adelante, en luz), mas: alto extra, esp } */
-  function encimaSQ(n, objetivo, o) { const S = SQ[n]; if (!S) return; o = o || {}; let fps = o.fps || 14; const imp = o.imp || 0, tI = o.tImp == null ? .5 : o.tImp; let t0 = tI - imp / fps; if (t0 < 0) { fps = Math.max(fps, imp / Math.max(.05, tI)); t0 = 0; }
-    const d = S.n / fps + .18;
-    en(t0, () => fx({ d, capa: o.capa || 'piso', draw(e) { const B = o.lado ? an(o.lado) : an(objetivo), w = B.h * (o.w || 1.6), i = Math.min(S.n - 1, Math.floor(e.t * fps)), a = e.t > d - .2 ? Math.max(0, (d - e.t) / .2) : Math.min(1, e.t / .06);
-      piezaSQ(n, i, B.x + (o.dx || 0) * B.h, B.pie.y + B.h * .03, w, { a: a * (o.a || 1), sy: o.sy, esp: o.esp });
-      if (o.frente && i >= o.frente[0] && i <= o.frente[1]) fxFrente.push([n, i, B.x + (o.dx || 0) * B.h, B.pie.y + B.h * .03, w, a * .22, o.sy, o.esp]); } }));
+  function encimaSQ(n, objetivo, o) { const S = SQ[n]; if (!S) return; o = o || {};
+    /* g56b · cada cuadro con su propio tiempo (o.durs): se ve toda la transición que dibujó GPT. Lo de antes del golpe se apura si no hay tiempo; lo de después dura completo */
+    const imp = o.imp || 0, tI = o.tImp == null ? .5 : o.tImp; let du = (o.durs || []).slice(); while (du.length < S.n) du.push(1 / (o.fps || 12));
+    const pre = du.slice(0, imp).reduce((a, b) => a + b, 0), k = pre > tI ? Math.max(.35, tI / pre) : 1; for (let i = 0; i < imp; i++) du[i] *= k;
+    const t0 = Math.max(0, tI - pre * k), acum = []; let ac = 0; for (const x of du) { acum.push(ac); ac += x; } const d = ac;
+    const cuadro = t => { let i = 0; while (i < S.n - 1 && t >= acum[i + 1]) i++; return i; };
+    const adel = o.adelante || [-1, -1], dibuja = (e, capa) => { const B = o.lado ? an(o.lado) : an(objetivo), w = B.h * (o.w || 1.6), i = cuadro(e.t), enA = i >= adel[0] && i <= adel[1];
+      if ((capa === 'frente') !== enA) return;
+      const a = (e.t > d - du[S.n - 1] ? Math.max(0, (d - e.t) / du[S.n - 1]) : 1) * Math.min(1, e.t / .08) * (enA && o.aFrente ? o.aFrente : 1), x = B.x + (o.dx || 0) * B.h, y = B.pie.y + B.h * .03;
+      piezaSQ(n, i, x, y, w, { a: a * (o.a || 1), sy: o.sy, esp: o.esp });
+      if (o.frente && i >= o.frente[0] && i <= o.frente[1] && !enA) fxFrente.push([n, i, x, y, w, a * .22, o.sy, o.esp]);
+      if (o.cada) o.cada(i, e.t, B, x, y, w); };
+    en(t0, () => { fx({ d, capa: 'piso', draw: e => dibuja(e, 'piso') }); fx({ d, capa: 'frente', draw: e => dibuja(e, 'frente') }); });
     return t0 + d; }
   /* lo que va adelante en luz se dibuja en la capa del frente del mismo cuadro */
   const fxFrente = [];
   function frenteSQ() { while (fxFrente.length) { const q = fxFrente.shift(); piezaSQ(q[0], q[1], q[2], q[3], q[4], { a: q[5], add: true, sy: q[6], esp: q[7] }); } }
   /* estallido con punto de apoyo: el primer cuadro adelante (pop), el resto detrás; o = { fps, sinFrente } */
-  function boom2(n, x, y, w, o) { const S = SQ[n]; if (!S || !okSQ(n)) return; o = o || {}; const fps = o.fps || 13, f0 = .1, d = f0 + (S.n - 1) / fps + .12;
+  function boom2(n, x, y, w, o) { const S = SQ[n]; if (!S || !okSQ(n)) return; o = o || {}; const fps = o.fps || 9, f0 = .14, d = f0 + (S.n - 1) / fps + .12;
     if (!o.sinFrente) fx({ d: f0 + .05, draw(e) { const q = e.t / f0, sc = .8 + .3 * Math.min(1, q * 1.6); piezaSQ(n, 0, x, y, w * sc, { a: e.t > f0 ? 1 - (e.t - f0) / .05 : 1 }); piezaSQ(n, 0, x, y, w * sc, { a: .2, add: true }); } });
     fx({ d, capa: 'piso', draw(e) { const r = e.t - (o.sinFrente ? 0 : f0); if (r < 0) return; const i = (o.sinFrente ? 0 : 1) + Math.floor(r * fps), fin = d - .2; piezaSQ(n, Math.min(S.n - 1, i), x, y, w, { a: e.t > fin ? Math.max(0, 1 - (e.t - fin) / .2) : 1 }); } });
     fx({ d: Math.min(d, .4), draw(e) { const r = e.t - f0; if (r < 0 || o.sinFrente) return; const i = 1 + Math.floor(r * fps); if (i < 3) piezaSQ(n, i, x, y, w, { a: .18 * (1 - r / .25), add: true }); } }); }
@@ -644,7 +652,7 @@ const VFX = (() => {
     hits.forEach((tf, i) => { const cai = Math.min(tf, o.caida || .34);
       en(Math.max(0, tf - cai), () => { const B0 = an(objetivo), A0 = an(de), sg = A0.x < B0.x ? -1 : 1, off = (o.offs || [0, -.38, .38, -.2, .2])[i % 5] * B0.h, esc = (o.escs || [1.1, .8, .85, .7, .75])[i % 5];
         proyectil({ de: { x: B0.x + off + sg * B0.h * .7, y: B0.pie.y - B0.h * 2.3 }, a: () => { const B = an(objetivo); return { x: B.x + off, y: B.pecho.y + B.h * .15 }; }, dur: cai, look: o.look, curva: .03, lado: 1, estilo: { s: (LOOK[o.look].s || 140) * esc },
-          alLlegar: p => { const B = an(objetivo); boom2(nB, p.x, B.pie.y + B.h * .03, B.h * (o.wBoom || 1.3) * esc, { fps: 13 }); golpe(objetivo, p, o.c, esc * .9, o.resto); if (o.alPegar) o.alPegar(p, i); } }); }); }); }
+          alLlegar: p => { const B = an(objetivo); boom2(nB, p.x, B.pie.y + B.h * .03, B.h * (o.wBoom || 1.3) * esc, { fps: 9 }); golpe(objetivo, p, o.c, esc * .9, o.resto); if (o.alPegar) o.alPegar(p, i); } }); }); }); }
   /* ARCOÍRIS · carga: círculo multicolor que crece, energía que se junta y destello de preparación al final */
   const ARCO = ['#FF5A6B', '#FFB13D', '#FFE14D', '#6FE38A', '#4FB3FF', '#9B7BFF', '#FF85E0'];
   function cargaArco(lado, dur) { if (!okSQ('arco_carga')) return false; const S = SQ.arco_carga;
@@ -666,7 +674,7 @@ const VFX = (() => {
         g.restore(); if (crece >= 1 && fin > .3) { brillo(B.x, B.y, 90 * k, '#FFFFFF', .5 * fin); brillo(A.x, A.y, 60 * k, ARCO[Math.floor(T * 12) % 7], .6 * fin); }
         for (let j = 0; j < 3; j++) if (Math.random() < .7 * fin) { const q = Math.random() * crece, px = A.x + dx * q, py = A.y + dy * q + rnd(-1, 1) * ancho * .45; pa(Math.random() < .35 ? { rect: 1, x: px, y: py, vx: rnd(-60, 60) * k, vy: rnd(-90, -20) * k, s: rnd(3, 5) * k, c: ARCO[(Math.random() * 7) | 0], life: rnd(.5, .9), rot: rnd(0, TAU), vr: rnd(-12, 12), add: false } : { im: 'destello@' + ARCO[(Math.random() * 7) | 0], x: px, y: py, vx: rnd(-40, 40) * k, vy: rnd(-60, 10) * k, s: rnd(4, 8) * k, life: rnd(.3, .6), rot: rnd(0, TAU), vr: rnd(-6, 6) }); }
         if (crece < 1 || e.t > .2 + dura) return; } });
-      en(.2, () => { if (pasa && pasa()) return; const B = an(a), p = B.pecho, k = u(p.y); boom2('arco_boom', B.x, B.pie.y + B.h * .03, B.h * 2, { fps: 10 }); golpe(a, p, '#FFFFFF', 1.6, 'confeti');
+      en(.2, () => { if (pasa && pasa()) return; const B = an(a), p = B.pecho, k = u(p.y); boom2('arco_boom', B.x, B.pie.y + B.h * .03, B.h * 2, { fps: 7 }); golpe(a, p, '#FFFFFF', 1.6, 'confeti');
         ARCO.forEach((cc, i) => en(i * .05, () => onda(B.x, B.pie.y, B.h * (.7 + i * .22), cc, H.flat(a), .6))); for (let i = 0; i < 3; i++) en(i * .08, () => onda(p.x, p.y, B.h * (.6 + i * .3), ARCO[i * 2], 1, .45));
         H.temblor(18); H.pausa(.12); H.destello(.3, '#FFFFFF');
         for (let i = 0; i < 26; i++) en(rnd(.1, .9), () => { const Bb = an(a); pa({ im: 'destello@' + ARCO[i % 7], x: Bb.x + rnd(-.7, .7) * Bb.h, y: Bb.pecho.y + rnd(-.6, .4) * Bb.h, vy: rnd(-40, -10) * k, s: rnd(4, 8) * k, life: rnd(.4, .8), rot: rnd(0, TAU), vr: rnd(-4, 4) }); }); }); }); }
@@ -676,11 +684,12 @@ const VFX = (() => {
       piezaSQ('prision', i, B.x, B.pie.y + B.h * .04, w, { a: a * .9, sy: 1 + .9 * Math.min(1, q / .28) }); if (q < .5) piezaSQ('prision', i, B.x, B.pie.y + B.h * .04, w, { a: (1 - q / .5) * .6, add: true, sy: 1 + .9 * Math.min(1, q / .28) }); } });
     en(dur - .22, () => { const B = an(objetivo), k = u(B.pecho.y); for (let i = 0; i < 16; i++) { const a = rnd(-Math.PI, 0), v = rnd(200, 420) * k; pa({ im: 'destello@#BFD8FF', x: B.x + rnd(-.4, .4) * B.h, y: B.pie.y - rnd(0, .8) * B.h, vx: Math.cos(a) * v, vy: Math.sin(a) * v, g: 900 * k, life: .7, s: rnd(4, 8) * k, rot: rnd(0, TAU), vr: rnd(-8, 8) }); } onda(B.x, B.pie.y, B.h, '#BFD8FF', H.flat(objetivo), .4); }); return true; }
   /* PLANTA CARNÍVORA pintada (la hoja mira a la izquierda: se espeja para que mire hacia adelante). edad = s desde que salió; muere 0–1 */
+  function confetiCae(x, y, w, B) { const k = u(B.pecho.y); pa({ rect: 1, x: x + rnd(-.5, .5) * w, y, vx: rnd(-40, 40) * k, vy: rnd(60, 160) * k, g: 220 * k, drag: .8, life: rnd(.9, 1.4), s: rnd(3, 5) * k, c: ['#FF85B4', '#FFCB3D', '#6FE3C1', '#4FB3FF', '#B48BFF', '#FF8A5B'][(Math.random() * 6) | 0], rot: rnd(0, TAU), vr: rnd(-9, 9), add: false }); }
   function plantaSQ(gg, x, y, h, t, ataca, edad, muere) { if (!okSQ('planta')) return false; const S = SQ.planta, w = h * S.w / S.h * 1.12; let i;
     if (muere > 0) i = 16 + Math.min(3, Math.floor(muere * 4)); else if (edad != null && edad < .75) i = Math.min(4, Math.floor(edad / .75 * 5)); else if (ataca > 0) i = 9 + Math.min(4, Math.floor(ataca * 5)); else i = 5 + Math.floor(t * 5) % 4;
     piezaSQ('planta', i, x, y + h * .02, w, { ctx: gg, esp: 1, a: muere > .75 ? (1 - muere) * 4 : 1 }); return true; }
   function paso(dt) { T += dt; for (let i = AG.length - 1; i >= 0; i--) if (AG[i].at <= T) { const a = AG[i]; AG.splice(i, 1); try { a.fn(); } catch (e) {} } for (const e of FX) e.t += dt; pasoP(dt); }
   function dibujar(ctx, capa) { if (!H) return; g = ctx; for (const e of FX) if (e.capa === capa) { try { e.draw(e); } catch (err) {} } if (capa === 'frente') try { frenteSQ(); } catch (err) {} dibP(capa); if (capa === 'frente') FX = FX.filter(e => e.t < e.d); }
   function activo() { return FX.length > 0 || P.length > 0 || AG.length > 0; }
-  return { pedirSQ, piezaSQ, golpe, encimaSQ, boom2, lluviaSQ, cargaArco, arcoiris, prisionSQ, okSQ, lanzaSQ, boomSQ, granizoSQ, tormentaSQ, meteoroSQ, explotaSQ, chispazo, explosion, cuchilla, punio, muro, dibMuro, dibPlanta, dibTorreta, invocacion, sobre, nova, vortice, chasquear, romper, esponja, parpadeo, urraca, reventar, an: l => H.an(l), conectar, precargar, listo, limpiar, paso, dibujar, activo, en, carga, salida, proyectil, impacto, quemadura, lluvia, rayo, haz, suelo, burbuja, cura, choque, onda, luz, chispas, humo, objeto, campana, girasol, arbol, raices, ok, texto, nube, hongo, notas, tela, luna, fenix, drenar, confeti, espejo, clones, aurora, escarcha, LOOK };
+  return { confetiCae, pedirSQ, piezaSQ, golpe, encimaSQ, boom2, lluviaSQ, cargaArco, arcoiris, prisionSQ, okSQ, lanzaSQ, boomSQ, granizoSQ, tormentaSQ, meteoroSQ, explotaSQ, chispazo, explosion, cuchilla, punio, muro, dibMuro, dibPlanta, dibTorreta, invocacion, sobre, nova, vortice, chasquear, romper, esponja, parpadeo, urraca, reventar, an: l => H.an(l), conectar, precargar, listo, limpiar, paso, dibujar, activo, en, carga, salida, proyectil, impacto, quemadura, lluvia, rayo, haz, suelo, burbuja, cura, choque, onda, luz, chispas, humo, objeto, campana, girasol, arbol, raices, ok, texto, nube, hongo, notas, tela, luna, fenix, drenar, confeti, espejo, clones, aurora, escarcha, LOOK };
 })();
