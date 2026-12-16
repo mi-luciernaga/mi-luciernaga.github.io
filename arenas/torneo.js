@@ -2046,7 +2046,7 @@ ${[['#FFCB3D', 'Tu luciérnaga pelea sola', 'Tú eliges el rival y miras. Se ace
   const camKick = () => { const c = R.camK; if (!c) return [0, 0]; const q = (performance.now() - c.t0) / 1000 / (c.d || .32); if (q >= 1) { R.camK = null; return [0, 0]; } const f = Math.sin(Math.min(1, q * 3) * Math.PI * .5) * (1 - q) * (1 - q); return [c.dx * f, c.dy * f]; };
   const golpeCam = (dx, dy, d) => { R.camK = { t0: performance.now(), dx, dy, d: d || .32 }; };
   function pieDe(id, t) { const o = pose(id, t), l = lugar(id), rg = R.rig && R.rig[id]; if (rg && rg.M) return { x: rg.x, y: rg.y, dir: l.dir }; return { x: o.x, y: l.y + 55 * (l.s / .361) + (o.y - l.y), dir: l.dir }; }
-  function manoDe(id, t) { const P2 = pieDe(id, t), hh = HL(); return { x: P2.x + P2.dir * hh * .34, y: P2.y - hh * .55, dir: P2.dir }; }
+  function manoSB(id, t) { const P2 = pieDe(id, t), hh = HL(); return { x: P2.x + P2.dir * hh * .34, y: P2.y - hh * .55, dir: P2.dir }; }   /* g57e · (no confundir con manoDe del tiroteo) */
   function vientoTras(P2, hh, al, largo) {   /* cono de viento detrás, líneas de velocidad y arcos de aire adelante */
     const d = P2.dir, cy = P2.y - hh * .45; g.save(); g.globalCompositeOperation = 'lighter';
     const gr = g.createLinearGradient(P2.x, 0, P2.x - d * hh * largo, 0); gr.addColorStop(0, 'rgba(255,250,225,' + (.55 * al) + ')'); gr.addColorStop(.35, 'rgba(190,235,255,' + (.28 * al) + ')'); gr.addColorStop(1, 'rgba(190,235,255,0)');
@@ -2083,7 +2083,7 @@ ${[['#FFCB3D', 'Tu luciérnaga pelea sola', 'Tú eliges el rival y miras. Se ace
     const hh = HL(), esq = !!T.e.esq;
     if (!T.hit) { if (R.e !== T.e) return;
       if (T.tipo === 1) { const k = R.t / R.dur; if (k < .6 && capa === 'atras') vientoTras(pieDe(T.a, t), hh, Math.min(1, k / .12) * (k < .42 ? .5 + k : 1), 2.4); return; }
-      const L = tajoLanza(), M2 = manoDe(T.a, t);
+      const L = tajoLanza(), M2 = manoSB(T.a, t);
       if (R.t < L) { if (capa === 'frente') cargaOnda(M2, hh, Math.min(1, R.t / L), Math.min(1, R.t / .1)); else if (capa === 'atras') { g.save(); g.globalCompositeOperation = 'lighter'; g.globalAlpha = .5 * Math.min(1, R.t / L); g.strokeStyle = '#FFD27A'; g.lineWidth = 3; const P2 = pieDe(T.a, t); g.beginPath(); g.ellipse(P2.x, P2.y, hh * (.5 + .1 * Math.sin(R.t * 20)), hh * .1, 0, 0, 6.283); g.stroke(); g.restore(); } return; }
       if (!T.lanzo) { T.lanzo = 1; R.shake = Math.max(R.shake, 9); golpeCam(-T.dir * 10, 0, .22); P.burst(M2.x, M2.y, '#FFE38A', 18, 420, .5, 6); }
       if (capa !== 'frente') return;
@@ -2104,7 +2104,7 @@ ${[['#FFCB3D', 'Tu luciérnaga pelea sola', 'Tú eliges el rival y miras. Se ace
     if (!T.hit) { if (R.e !== e) return; const k = R.t / R.dur, L = R.dur * .5 - .3;
       [[e.a, ta[0], A], [e.b, ta[1], B]].forEach(([id, tp, P2]) => {
         if (tp === 1) { if (capa === 'atras' && k < .5) vientoTras(P2, hh, Math.min(1, k / .1), 2.4); return; }
-        const M2 = manoDe(id, t);
+        const M2 = manoSB(id, t);
         if (tp === 2) { if (R.t < L) { if (capa === 'frente') cargaOnda(M2, hh, Math.min(1, R.t / L), 1); return; } if (capa !== 'frente') return; const q = Math.min(1, (R.t - L) / .3), cab = { x: M2.x + (mx - M2.x) * q, y: M2.y + (my - M2.y) * q }; onda(cab, M2, hh, 1, 1 + (Math.floor(R.t * 14) % 3), P2.dir); return; }
         /* tp 0: el hechizo de la rival viaja al medio como una esfera de su color */
         if (capa !== 'frente') return; const c = (SP[e.sp] || {}).c || '#B48BFF';
@@ -2142,7 +2142,7 @@ ${[['#FFCB3D', 'Tu luciérnaga pelea sola', 'Tú eliges el rival y miras. Se ace
   function armaFuera(id) { const Z = R.lanz; if (!Z || Z.a !== id || R.e !== Z.e) return false; const L = lanzaT(); return R.t >= L && (Z.arma === 'pluma' ? R.t < L + VU * 3 : R.t < L + VU + .35); }
   function dibLanz(t) {
     const Z = R.lanz; if (!Z || R.e !== Z.e || !R.res.U[Z.b]) return; const L = lanzaT(), tt = R.t - L; if (tt < 0) return;
-    const hh = HL(), M2 = manoDe(Z.a, t), Bp = pieDe(Z.b, t), T2 = { x: Bp.x - Z.dir * hh * .05, y: Bp.y - hh * .5 }, d = Z.dir, im = imgArma(Z.arma), e = Z.e;
+    const hh = HL(), M2 = manoSB(Z.a, t), Bp = pieDe(Z.b, t), T2 = { x: Bp.x - Z.dir * hh * .05, y: Bp.y - hh * .5 }, d = Z.dir, im = imgArma(Z.arma), e = Z.e;
     let x, y, a = 1, giro = tt * 24, tam = hh * .42;
     if (Z.arma === 'pluma') {
       if (tt < VU) { const q = tt / VU; x = M2.x + (T2.x - M2.x) * q; y = M2.y + (T2.y - M2.y) * q - Math.sin(q * Math.PI) * hh * .22; }
