@@ -72,7 +72,10 @@ const VFX = (() => {
     rayo_resto: { c: 5, r: 1, n: 5, w: 356, h: 297, ax: 0.5, ay: 0.5, lazy: 1 },
     burbuja_forma: { c: 4, r: 1, n: 4, w: 300, h: 282, ax: 0.5, ay: 0.5, lazy: 1 },
     burbuja_vuela: { c: 2, r: 1, n: 2, w: 360, h: 229, ax: 0.962, ay: 0.461, lazy: 1 },
-    burbuja_boom: { c: 5, r: 2, n: 6, w: 374, h: 355, ax: 0.495, ay: 0.988, lazy: 1 }   /* g57 · rayo del cielo y burbuja */
+    burbuja_boom: { c: 5, r: 2, n: 6, w: 374, h: 355, ax: 0.495, ay: 0.988, lazy: 1 },
+    tajo_estela: { c: 4, r: 1, n: 4, w: 374, h: 193, ax: 0.941, ay: 0.514, lazy: 1 },
+    tajo_corte: { c: 4, r: 1, n: 4, w: 358, h: 302, ax: 0.503, ay: 0.583, lazy: 1 },
+    tajo_polvo: { c: 4, r: 1, n: 4, w: 336, h: 298, ax: 0.497, ay: 0.987, lazy: 1 }   /* g57 · rayo del cielo y burbuja · g57c: tajo de luz */
   }, SQV = '?v=g56c';
   function precargar() { if (pedidas) return; pedidas = true; for (const n in SQ) { if (SQ[n].lazy) continue; const i = new Image(); i.decoding = 'async'; i.src = RUTA + 'seq/' + n + '.webp' + SQV; I['seq/' + n] = i; } for (const n of N) { const i = new Image(); i.decoding = 'async'; i.src = RUTA + n + '.webp' + V; I[n] = i; } }
   const ok0 = n => { const i = I[n]; return i && i.complete && i.naturalWidth > 0; };

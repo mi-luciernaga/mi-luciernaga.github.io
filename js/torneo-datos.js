@@ -295,14 +295,14 @@
   /* ---------- resultado de una pelea ---------- */
   function resultado(o) {
     cargar(); o = o || {};
-    var gano = !!o.gano, d = dia(st.dia), cuenta = o.jefe ? false : o.copa ? true : gastaFarol(), res = { xp: 0, sube: false, lv: st.lv, copa: null, diam: 0 };
+    var emp = !!o.empate && !o.copa && !o.jefe, gano = !emp && !!o.gano, d = dia(st.dia),   /* g57c · empate: ni victoria ni derrota */ cuenta = o.jefe ? false : o.copa ? true : gastaFarol(), res = { xp: 0, sube: false, lv: st.lv, copa: null, diam: 0 };
     if (cuenta) { d.n++; res.xp = porVictorias(st.lv) ? (gano ? 1 : 0) : (gano ? 2 : 1); st.xp += res.xp; res.vic = porVictorias(st.lv); }
-    if (gano) st.w++; else st.l++;
-    if (cuenta) res.hojas = hojas(gano);   /* g48 */
+    if (gano) st.w++; else if (emp) st.e = (st.e | 0) + 1; else st.l++;
+    if (cuenta) res.hojas = hojas(gano, emp);   /* g48 */
     res.mis = avanzar(gano, o);   /* g49 */
     if (gano && !o.jefe) { var L = llaves(); if (L.hoy < LL_DIA) { L.hoy++; L.n++; res.llave = L.n; } }   /* g51 */
     if (o.jefe) { var jj = jefeSt(), dk = JDIF[o.jefe] ? o.jefe : 'normal', DD = JDIF[dk]; jj.n++; if (gano && !jj.g[dk]) { jj.g[dk] = 1; jj.gano = 1; res.jefe = premio(DD.ley && Math.random() < DD.ley ? 'leyenda' : DD.pr); res.jefe.extraPb = DD.pb; res.jefe.dif = DD.n; paga(DD.pb, 'Le ganaste al jefe del día (' + DD.n + ')'); } }
-    st.hist.unshift({ ln: String(o.ln || '').slice(0, 20), g: gano ? 1 : 0, t: Date.now(), c: o.copa ? 1 : 0 }); st.hist = st.hist.slice(0, 8);
+    st.hist.unshift({ ln: String(o.ln || '').slice(0, 20), g: gano ? 1 : emp ? 2 : 0, t: Date.now(), c: o.copa ? 1 : 0 }); st.hist = st.hist.slice(0, 8);
     if (st.xp >= necesita(st.lv) && st.lv < 50) { st.xp -= necesita(st.lv); st.lv++; res.sube = true; st.pend = opciones(); st.pendR = 0; }
     res.lv = st.lv;
     if (o.copa) {
@@ -318,9 +318,10 @@
     return Object.assign(res, { estado: estado() });
   }
 
-  function hojas(gano) {
+  function hojas(gano, emp) {
     var lg = temporada(), a = ligaDe(lg.h), r = { antes: lg.h, base: 0, racha: 0 };
     if (gano) { r.base = H_GANA; r.racha = Math.min(H_RACHA_MAX, H_RACHA * (lg.racha || 0)); lg.racha = (lg.racha || 0) + 1; lg.h += r.base + r.racha; }
+    else if (emp) { /* g57c · empate: no suma ni resta, la racha sigue */ }
     else { lg.racha = 0; if (a.i >= SIN_PERDER) { r.base = -H_PIERDE; lg.h = Math.max(piso(lg), lg.h - H_PIERDE); } }
     var b = ligaDe(lg.h); lg.best = Math.max(lg.best, b.i);
     r.d = lg.h - r.antes; r.despues = lg.h; if (r.d > 0) lg.gan = (lg.gan | 0) + r.d;   /* g51 · camino */ r.liga = b; r.rachaN = lg.racha;
