@@ -1550,6 +1550,7 @@ ${[['#FFCB3D', 'Tu luciérnaga pelea sola', 'Tú eliges el rival y miras. Se ace
     const seed = hs(rival.key + ':' + Date.now()), escK = Object.keys(ESC)[seed % 6];   /* g45 · un escenario al azar en cada pelea */
     await escListo(escK, 2500);
     const res = simular(yoD, rival, seed);
+    try { if (typeof VFX !== 'undefined' && VFX.pedirSQ) VFX.pedirSQ(['cvuelo']); } catch (x) {}   /* g57g · poses de vuelo pintadas */
     try { if (typeof VFX !== 'undefined' && VFX.pedirSQ && res.ev.some(e => e.tajo || (e.k === 'choca' && (e.t === 'tajos' || e.t === 'tajoHech')))) VFX.pedirSQ(['tajo_estela', 'tajo_corte', 'tajo_polvo']); } catch (x) {}   /* g57c */
     try { if (typeof VFXR !== 'undefined' && VFXR.pedir) VFXR.pedir(res.ev.map(e => e.sp).concat(res.ev.map(e => e.sp2), res.ev.map(e => e.invPone))); } catch (x) {}   /* g56 · se bajan solo las hojas de los poderes de esta pelea */
     R = { jefe: rival.jefe || '', esc: escK, escD: ESC[escK], res, i: -1, t: 0, dur: 0, vel: 1, rival, key, enCopa, hp: res.ev.length ? Object.assign({}, res.ev[0].hp) : {}, anim: {}, txt: [], fin: false, ko: '', w: { A: '', B: '' }, shake: 0, nums: [], tt: 0 };
@@ -1768,7 +1769,7 @@ ${[['#FFCB3D', 'Tu luciérnaga pelea sola', 'Tú eliges el rival y miras. Se ace
       const de = x.s === 'a' ? e.a : e.b, a = x.s === 'a' ? e.b : e.a, c = x.s === 'a' ? cA : cB, el = x.s === 'a' ? e.el : e.el2, ld = () => lugar(de).dir;
       R.tl.push({ at: t, fn: () => disparo(de, el, c) });
       if (x.r === 'esq') { R.bal.push({ de, a: () => { const q = cuerpoDe(a); return { x: q.x + ld() * W * .35, y: q.y - 20 }; }, t0: t, d: dv * 1.6, c });
-        R.tl.push({ at: t + dv * .55, fn: () => { R.anim[a] = { k: 'esq', t: 0 }; if (!R.tEsq) { R.tEsq = 1; const q = cuerpoDe(a); R.nums.push({ x: q.x, y: q.y - 95, v: '¡Esquiva!', c: '#6CCBFF', t: 0 }); } } }); continue; }
+        R.tl.push({ at: t + dv * .55, fn: () => { R.anim[a] = { k: 'esq', t: 0, v: (R.i + (a === 'A0' ? 0 : 3)) % 5 }; if (!R.tEsq) { R.tEsq = 1; const q = cuerpoDe(a); R.nums.push({ x: q.x, y: q.y - 95, v: '¡Esquiva!', c: '#6CCBFF', t: 0 }); } } }); continue; }
       R.bal.push({ de, a: () => cuerpoDe(a), t0: t, d: dv, c });
       if (x.r === 'muro') { R.tl.push({ at: t + dv, fn: () => { const q = cuerpoDe(a); brillo(q.x - ld() * 40, q.y, 'rayo', 40, .25); P.burst(q.x - ld() * 40, q.y, '#C9A57A', 10, 220, .4, 5); } }); continue; }
       if (x.r === 'nada') continue;
@@ -1860,7 +1861,7 @@ ${[['#FFCB3D', 'Tu luciérnaga pelea sola', 'Tú eliges el rival y miras. Se ace
     if (e.k === 'choque') {
       for (const [id, d, esq, clon] of [[e.a, e.dA, e.esqA, e.clonA], [e.b, e.dB, e.esqB, e.clonB]]) { const l = lugar(id);
         if (d) { R.anim[id] = { k: 'hit', t: 0 }; R.nums.push({ x: l.x, y: l.y - 110, v: '−' + d, c: '#fff', t: 0, big: d > 25 }); P.burst(l.x, l.y - 50, (SP[id === e.a ? e.sp2 : e.sp] || {}).c || '#fff', 16, 240, .5, 9); }
-        else if (esq) { R.anim[id] = { k: 'esq', t: 0 }; R.nums.push({ x: l.x, y: l.y - 120, v: '¡Esquiva!', c: '#6CCBFF', t: 0 }); }
+        else if (esq) { R.anim[id] = { k: 'esq', t: 0, v: (R.i + (id === 'A0' ? 0 : 3)) % 5 }; R.nums.push({ x: l.x, y: l.y - 120, v: '¡Esquiva!', c: '#6CCBFF', t: 0 }); }
         else if (clon) R.nums.push({ x: l.x, y: l.y - 120, v: '¡Era un clon!', c: '#6CCBFF', t: 0 }); }
       if (!FX3) { const la = lugar(e.a), lb = lugar(e.b), T = { kaboom: '¡Kaboom!', cruzan: '¡Se cruzaron!', anulan: '¡Se anularon!', parcial: '¡Choque!', rebote: '¡Rebotó!' }[e.t]; R.nums.push({ x: (la.x + lb.x) / 2, y: (la.y + lb.y) / 2 - 120, v: T, c: '#FFCB3D', t: 0, big: true }); P.burst((la.x + lb.x) / 2, (la.y + lb.y) / 2 - 60, '#FFE9A0', 30, 300, .6, 9); }
       R.shake = Math.max(R.shake, e.t === 'kaboom' ? 14 : 8); vib(e.t === 'kaboom' ? [20, 30, 40] : 16);
@@ -1934,13 +1935,14 @@ ${[['#FFCB3D', 'Tu luciérnaga pelea sola', 'Tú eliges el rival y miras. Se ace
     rayo: 'invoca', trueno: 'invoca', relampago: 'invoca', estrellas: 'invoca', meteoros: 'invoca', granizo: 'invoca', brasas: 'invoca', petalos: 'invoca', enjambre: 'invoca', arcoiris: 'invoca', cometa: 'invoca', luna: 'invoca', aurora: 'invoca',
     hongo: 'suelo', raices: 'suelo', zarza: 'suelo', semilla: 'suelo', ortigas: 'suelo', arbol: 'suelo' };
   const gesto = id => GESTO[id] || 'lanza';
+  const VF = (n, alt) => (typeof VFX !== 'undefined' && VFX.okSQ && VFX.okSQ('cvuelo')) ? 'v:' + n : alt, KHV = 1.389;   /* g57g · poses de vuelo (hoja de GPT): 0 flota · 1-2 embestida · 3 sube · 4 giro · 5 corte · 6 lanza · 7 carga · 8 aterriza · 9 salta · 10 duele · 11 contenta */
   function cuadroMain(id, t) {
     const u = R.res.U[id], e = R.e, an = R.anim[id], alt = Math.floor(t / .5 + (id[0] === 'A' ? 0 : 1)) % 2, paso = 'c_paso' + (Math.floor(t / .13) % 2);
     let k = 'c_quieta' + alt; const sinArma = !(R.w && R.w[id[0]]);   /* g35: sin arma se pueden usar las poses nuevas */
     if (R.ko === id || R.ko2 === id) k = 'c_cae';
-    else if (R.fin && R.ko) k = sinArma && PELEA.S.c_fest2 ? 'c_fest2' : 'c_festeja';
-    else if (an && an.k === 'hit') k = sinArma && PELEA.S.c_duele2 ? 'c_duele2' : 'c_duele';
-    else if (an && an.k === 'esq') k = sinArma && PELEA.S.c_esquiva2 ? 'c_esquiva2' : 'c_esquiva';
+    else if (R.fin && R.ko) k = id[0] === 'A' ? VF(11, sinArma && PELEA.S.c_fest2 ? 'c_fest2' : 'c_festeja') : sinArma && PELEA.S.c_fest2 ? 'c_fest2' : 'c_festeja';
+    else if (an && an.k === 'hit') k = R.i % 3 === 0 ? VF(10, 'c_duele') : sinArma && PELEA.S.c_duele2 ? 'c_duele2' : 'c_duele';
+    else if (an && an.k === 'esq') k = an.v === 1 ? VF(4, PELEA.S.c_esquiva2 ? 'c_esquiva2' : 'c_esquiva') : an.v === 2 ? VF(1, 'c_esquiva') : an.v === 4 ? VF(0, 'c_esquiva') : an.v === 3 ? VF(an.t < .38 ? 9 : 8, PELEA.S.c_fest2 ? 'c_fest2' : 'c_esquiva2') : sinArma && PELEA.S.c_esquiva2 ? 'c_esquiva2' : 'c_esquiva';
     else if (an && an.k === 'bloq') k = PELEA.S.c_hdefensa ? 'c_hdefensa' : 'c_duele';   /* g33: bloquea con los brazos */
     else if (e && (e.a === id || ((e.k === 'choque' || e.k === 'choca' || (e.k === 'tiros' && e.nB)) && e.b === id)) && R.t >= 0) {
       const q = Math.min(1, R.t / R.dur);
@@ -1951,8 +1953,10 @@ ${[['#FFCB3D', 'Tu luciérnaga pelea sola', 'Tú eliges el rival y miras. Se ace
       if (e.k === 'combo') { const i = Math.max(0, Math.floor((R.t - .1) / .25)), tp = e.tipos[Math.min(i, e.tipos.length - 1)]; k = e.arma ? (Math.floor(R.t / .1) % 2 ? 'c_golpe' : 'c_prepara') : R.t < .1 ? 'c_prepara' : tp === 'ala' && PELEA.S.c_ale ? 'c_ale' : tp === 'puno' ? (PELEA.S.c_golpe ? 'c_golpe' : 'c_hlanza') : 'c_hlanza'; } else
       if (e.k === 'rafaga') k = q < .25 ? paso : q < .82 ? (Math.floor(R.t / .09) % 2 ? 'c_golpe' : 'c_prepara') : paso; else
       if (e.k === 'talento' && PELEA.S.c_hcarga) k = e.t === 'carga' ? 'c_hcarga' : e.t === 'terremoto' ? (q < .4 ? 'c_hcarga' : PELEA.S.c_hsuelo ? 'c_hsuelo' : 'c_golpe') : e.t === 'viento' ? (PELEA.S.c_esquiva2 ? 'c_esquiva2' : 'c_esquiva') : e.t === 'doma' ? 'c_hinvoca' : e.t === 'muralla' ? 'c_hdefensa' : e.t === 'luna' ? 'c_hinvoca' : 'c_hcura'; else
+      if (e.a === id && e.k === 'golpe' && e.tajo === 1) k = q < .14 ? VF(3, 'c_esquiva') : q < .42 ? VF(Math.floor(R.t / .07) % 2 ? 2 : 1, 'c_esquiva') : q < .6 ? VF(5, 'c_golpe') : q < .9 ? VF(4, PELEA.S.c_esquiva2 ? 'c_esquiva2' : 'c_esquiva') : VF(8, 'c_quieta0'); else   /* g57g · vuela de costado, corta y vuelve con una voltereta */
       if (e.a === id && tiraW(e)) k = R.t < lanzaT() - .14 ? (q < .1 ? 'c_quieta0' : 'c_prepara') : R.t < lanzaT() + .12 ? 'c_golpe' : 'c_quieta0'; else
-      if (e.k === 'golpe' && e.tajo === 2 && e.a === id && PELEA.S.c_hcarga) k = R.t < tajoLanza() ? 'c_hcarga' : q < .75 ? (PELEA.S.c_hlanza ? 'c_hlanza' : 'c_golpe') : 'c_quieta0'; else
+      if (e.k === 'golpe' && e.tajo === 2 && e.a === id && PELEA.S.c_hcarga) k = R.t < tajoLanza() ? VF(7, 'c_hcarga') : q < .75 ? VF(6, PELEA.S.c_hlanza ? 'c_hlanza' : 'c_golpe') : 'c_quieta0'; else
+      if (e.k === 'choca' && (e.t === 'tajos' || e.t === 'tajoHech') && (e.a === id || e.b === id)) { const tp = (e.ta || [])[id === e.a ? 0 : 1]; k = tp === 1 ? (q < .46 ? VF(Math.floor(R.t / .07) % 2 ? 2 : 1, 'c_esquiva') : q < .62 ? VF(5, 'c_golpe') : q < .9 ? VF(4, 'c_quieta0') : 'c_quieta0') : tp === 2 ? (q < .3 ? VF(7, 'c_hcarga') : q < .7 ? VF(6, 'c_hlanza') : 'c_quieta0') : (q < .3 ? 'c_hcarga' : q < .7 ? (PELEA.S.c_hlanza ? 'c_hlanza' : 'c_golpe') : 'c_quieta0'); } else   /* g57g */
       if (e.k === 'choca' && (e.t === 'punos' || e.t === 'tajos' || e.t === 'tajoHech')) k = q < .38 ? paso : q < .45 ? 'c_prepara' : q < .62 ? 'c_golpe' : paso; else
       if ((e.k === 'bola' || (e.k === 'choca' && e.t === 'bolas')) && PELEA.S.c_hcarga) k = q < .3 ? 'c_hcarga' : q < .75 ? 'c_hlanza' : 'c_quieta0'; else
       if (e.k === 'cielo' && PELEA.S.c_hcura) k = q < .45 ? 'c_quieta' + alt : q < .85 ? (e.o === 'fruta' ? 'c_hcura' : 'c_hdefensa') : 'c_quieta0'; else
@@ -2221,7 +2225,13 @@ ${[['#FFCB3D', 'Tu luciérnaga pelea sola', 'Tú eliges el rival y miras. Se ace
         else if (k < .58) { a = 1; const q = (k - .38) / .2; o.tilt = l.dir * (.42 - .5 * Math.sin(q * Math.PI)); o.sx = 1.08; o.sy = .95; }
         else { const q = (k - .58) / .42; a = 1 - ease(q); hop = Math.sin(q * Math.PI) * 38; o.tilt = -l.dir * .18 * Math.sin(q * Math.PI); }
         o.x += fx * a; o.y += fy * a - hop; o.flap = 4.6; o.amp = .56;
-        if (e.tajo === 1) { o.y -= Math.sin(Math.min(1, a) * Math.PI * .5) * 34 * (k < .58 ? 1 : a); if (k < .58) { o.tilt = l.dir * .5 * a; o.sx = 1.12; o.sy = .9; } o.flap = 6; o.amp = .7; }   /* g57e · vuela de frente */
+        if (e.tajo === 1) { const hhh = HL(), x0 = l.x, y0 = l.y, ex = l.x + fx, ey = l.y + fy - hhh * .06;   /* g57g · vuela empinada: sube en arco y se tira en picada */
+          o.sx = 1; o.sy = 1; o.tilt = 0; o.flap = 6; o.amp = .7;
+          if (k < .42) { const q = Math.pow(k / .42, 1.5), ax = x0 + (ex - x0) * .3, ay = Math.min(y0, ey) - hhh * .95, u1 = 1 - q;
+            o.x = u1 * u1 * x0 + 2 * u1 * q * ax + q * q * ex; o.y = u1 * u1 * y0 + 2 * u1 * q * ay + q * q * ey;
+            const dx = 2 * u1 * (ax - x0) + 2 * q * (ex - ax), dy = 2 * u1 * (ay - y0) + 2 * q * (ey - ay); o.rot = Math.atan2(dy, Math.abs(dx)) * l.dir * .85; o.vuela = 1; }
+          else if (k < .6) { o.x = ex; o.y = ey; o.rot = 0; }
+          else { const q = (k - .6) / .4; o.x = ex + (x0 - ex) * ease(q); o.y = ey + (y0 - ey) * ease(q) - Math.sin(q * Math.PI) * hhh * .7; o.rot = -l.dir * ease(q) * 6.283; o.vuela = 2; } }
       } else if (e.a === id && (e.k === 'golpe' || e.k === 'pica' || e.k === 'contra') && !(R.res.U[id].pet && MASC[R.res.U[id].pet] && MASC[R.res.U[id].pet].lejos) && !e.roca && !e.rayo) { const tg = lugar(e.b), dist = (tg.x - l.x) * .55, a = k < .45 ? ease(k / .45) : 1 - ease((k - .45) / .55); o.x += dist * a; o.y += (tg.y - l.y) * .5 * a - Math.sin(a * Math.PI) * 24; o.tilt = l.dir * .25 * a; o.flap = 4.2; o.amp = .52; o.tilt = l.dir * (.06 + .28 * a); o.sx = 1 + .06 * a; o.sy = 1 - .05 * a; }
       if (e.ataja === id && e.b) { const tg = lugar(e.b), a = Math.sin(Math.min(1, k / .5) * Math.PI); o.x += (tg.x - l.x + tg.dir * W * .06) * a; o.y += (tg.y - l.y) * .7 * a - a * 18; }   /* g36 */
       if (e.k === 'combo' && e.a === id && e.b && !e.arma) { const a2 = Math.sin(Math.min(1, k * 1.2) * Math.PI); o.x += l.dir * 18 * a2; o.flap = 5.4; o.amp = .62; }
@@ -2243,7 +2253,12 @@ ${[['#FFCB3D', 'Tu luciérnaga pelea sola', 'Tú eliges el rival y miras. Se ace
     const an = R.anim[id];
     if (an && an.k === 'tiro') { const a = Math.max(0, 1 - an.t / .14); o.x -= l.dir * 8 * a; o.sx *= 1 + .05 * a; o.tilt -= l.dir * .08 * a; }   /* g52 · retroceso */
     if (an && an.k === 'hit') { const a = 1 - an.t / .5; o.x -= l.dir * 22 * a; o.tilt -= l.dir * .3 * a; o.hit = .6 * a; o.cara = 'hit'; o.sx *= 1 - .08 * a; }
-    if (an && an.k === 'esq') { const a = Math.sin(an.t / .5 * Math.PI); o.x -= l.dir * 46 * a; o.y -= 26 * a; o.tilt -= l.dir * .4 * a; }
+    if (an && an.k === 'esq') { const q = Math.min(1, an.t / .5), a = Math.sin(q * Math.PI), hhh = HL(), v = an.v || 0;   /* g57g · cinco esquives distintos */
+      if (v === 1) { o.x -= l.dir * hhh * .55 * a; o.y -= hhh * .55 * a; o.rot = -l.dir * q * 6.283; }                       /* voltereta hacia atrás */
+      else if (v === 2) { o.x -= l.dir * hhh * .6 * Math.sin(Math.min(1, q * 2) * Math.PI * .5) * (1 - Math.max(0, q - .5) * 2); o.rot = -l.dir * .25 * a; o.sombra = 1; }   /* esquive de costado, rapidísimo */
+      else if (v === 3) { o.y -= hhh * .8 * a; o.rot = l.dir * .15 * a; o.sx = 1 - .06 * a; o.sy = 1 + .08 * a; }               /* salto alto: el golpe pasa por abajo */
+      else if (v === 4) { o.x -= l.dir * hhh * .7 * a; o.y -= hhh * .35 * a; o.rot = -l.dir * .45 * a; o.flap = 7; o.amp = .8; }   /* vuela hacia atrás */
+      else { o.x -= l.dir * 46 * a; o.y -= 26 * a; o.tilt -= l.dir * .4 * a; } }
     if (an && an.k === 'tp') { const a = Math.sin(an.t / .5 * Math.PI); o.a = 1 - .8 * a; o.x -= l.dir * 36 * a; }   /* g45 · se deshace en luciérnagas */
     if (R.burb && R.burb[id]) { o.y -= 26 + Math.sin(t * 3) * 6; o.tilt += Math.sin(t * 11) * .07; o.x += Math.sin(t * 7) * 2; }   /* g45 · flota en la burbuja */
     const u = R.res.U[id], hp = R.hp[id] == null ? u.max : R.hp[id];
@@ -2284,10 +2299,13 @@ ${[['#FFCB3D', 'Tu luciérnaga pelea sola', 'Tú eliges el rival y miras. Se ace
       if (typeof PELEA !== 'undefined' && PELEA && PELEA.listo()) {
         /* arte nuevo de costado: un cuadro pintado según lo que hace + el arma en la mano */
         const c = cuadroMain(id, t), hh = HL(), fy = l.y + 55 * (l.s / .361) + (o.y - l.y);
-        if (R.tajo && R.tajo.tipo === 1 && R.tajo.a === id && !R.tajo.hit) { const HT = R.tajo.hist; HT.push([o.x, o.y]); if (HT.length > 14) HT.shift();   /* g57e · copias de luz que deja la embestida */
+        const anG = R.anim[id], fantas = (R.tajo && R.tajo.tipo === 1 && R.tajo.a === id && !R.tajo.hit) || (anG && anG.k === 'esq' && (anG.v === 2 || anG.v === 4)); R.gh = R.gh || {}; if (!fantas) R.gh[id] = [];
+        if (fantas) { const HT = R.gh[id] = R.gh[id] || []; HT.push([o.x, o.y]); if (HT.length > 14) HT.shift();   /* g57e · copias de luz que deja la embestida · g57g: y los esquives rápidos */
           for (let q = 0; q < 4; q++) { const p2 = HT[HT.length - 4 - q * 3]; if (!p2 || Math.abs(p2[0] - o.x) < 8) continue; g.save(); try { g.filter = 'sepia(1) saturate(4) brightness(1.6)'; } catch (er) {} g.globalCompositeOperation = 'lighter';
-            PELEA.pies(g, c.k, p2[0], l.y + 55 * (l.s / .361) + (p2[1] - l.y), hh, { flip: l.dir < 0, a: .3 - q * .065, sx: o.sx, sy: o.sy }); g.restore(); } }
+            const hc = hh * .45, rr = o.rot || 0, fy2 = l.y + 55 * (l.s / .361) + (p2[1] - l.y); if (c.k[0] === 'v' && c.k[1] === ':') { VFX.piezaSQ('cvuelo', +c.k.slice(2), p2[0], fy2 - hc, hh * KHV, { ctx: g, esp: l.dir < 0, rot: rr, a: .3 - q * .065 }); g.restore(); continue; } PELEA.pies(g, c.k, p2[0] - Math.sin(rr) * hc, fy2 - hc + Math.cos(rr) * hc, hh, { flip: l.dir < 0, a: .3 - q * .065, sx: o.sx, sy: o.sy, rot: rr }); g.restore(); } }
         if (c.k === 'c_cae') PELEA.pies(g, c.k, o.x + l.dir * 20, l.y + 55 * (l.s / .361) + 6, hh, { flip: l.dir < 0, a: o.a });
+        else if (c.k[0] === 'v' && c.k[1] === ':') { VFX.piezaSQ('cvuelo', +c.k.slice(2), o.x, fy - hh * .45, hh * KHV, { ctx: g, esp: l.dir < 0, rot: o.rot || 0, a: o.a == null ? 1 : o.a }); }   /* g57g · pose de vuelo pintada, girada sobre el centro del cuerpo */
+        else if (o.rot) { const hc = hh * .45; PELEA.pies(g, c.k, o.x - Math.sin(o.rot) * hc, fy - hc + Math.cos(o.rot) * hc, hh, { flip: l.dir < 0, flash: o.hit, a: o.a, sx: o.sx, sy: o.sy, rot: o.rot }); }   /* g57g · girada (vuelo en picada, voltereta) */
         else { PELEA.pies(g, c.k, o.x, fy, hh, { flip: l.dir < 0, flash: o.hit, a: o.a, sx: o.sx, sy: o.sy });
           if (w && c.w && !armaFuera(id)) PELEA.arma(g, w, o.x, fy, hh, c.k, c.w, { flip: l.dir < 0 }); }
         cubre45(id, o.x, fy, hh, t);   /* g45 */
