@@ -72,6 +72,8 @@
       });
     });
   };
+  /* g56c · carga previa (la Copa la llama al empezar el casteo): la Supernova dibuja su carga larga */
+  FXH.precarga = function (e, inf, dur) { if (!inf || !VFXR.precarga) return false; mio = true; VFX.conectar(host(inf)); return VFXR.precarga(e.sp, 'yo', dur); };
   /* aletazo con las alas (lo llama torneo.js si existe): sale a los 0,2 s y pega a los 0,425 s como siempre */
   FXH.aletazo = function (e, inf) {
     if (!inf || !VFXR.aletazoTiene || !VFXR.aletazoTiene(e.el)) return false;

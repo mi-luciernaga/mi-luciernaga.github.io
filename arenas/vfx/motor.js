@@ -12,7 +12,7 @@
      Piezas: carga, salida, proyectil, impacto, lluvia, rayo, haz, suelo, burbuja, cura, choque, texto…
    ===================================================================== */
 const VFX = (() => {
-  const RUTA = '../img/vfx/', V = '?v=g46';
+  const RUTA = '../img/vfx/', V = '?v=g56c';
   const TAU = Math.PI * 2, rnd = (a, b) => a + Math.random() * (b - a), lerp = (a, b, t) => a + (b - a) * t, cl = (v, a, b) => Math.max(a, Math.min(b, v));
   const eo = t => 1 - Math.pow(1 - t, 3), eio = t => t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
   const RM = matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -56,7 +56,17 @@ const VFX = (() => {
     arco_luz: { c: 2, r: 1, n: 2, w: 300, h: 178, ax: 0.5, ay: 0.5, lazy: 1 },
     arco_haz: { c: 1, r: 1, n: 1, w: 1100, h: 257, ax: 0.5, ay: 0.5, ang: 3.1416, lazy: 1 },
     arco_boom: { c: 4, r: 1, n: 4, w: 460, h: 247, ax: 0.5, ay: 0.984, lazy: 1 },
-    planta: { c: 6, r: 4, n: 20, w: 300, h: 230, ax: 0.732, ay: 0.983, lazy: 1 } }, SQV = '?v=g56';
+    planta: { c: 6, r: 5, n: 25, w: 300, h: 230, ax: 0.732, ay: 0.983, lazy: 1 },
+    tornado_forma: { c: 3, r: 1, n: 3, w: 289, h: 282, ax: 0.5, ay: 0.5, lazy: 1 },
+    tornado_vuela: { c: 4, r: 1, n: 4, w: 360, h: 227, ax: 0.959, ay: 0.462, lazy: 1 },
+    tornado_boom: { c: 5, r: 1, n: 5, w: 372, h: 294, ax: 0.5, ay: 0.986, lazy: 1 },
+    super_forma: { c: 4, r: 1, n: 4, w: 315, h: 300, ax: 0.5, ay: 0.5, lazy: 1 },
+    super_vuela: { c: 4, r: 1, n: 4, w: 376, h: 244, ax: 0.931, ay: 0.491, lazy: 1 },
+    super_boom: { c: 4, r: 1, n: 4, w: 362, h: 309, ax: 0.5, ay: 0.5, lazy: 1 },
+    meteoF: { c: 2, r: 1, n: 2, w: 207, h: 233, ax: 0.5, ay: 0.983, lazy: 1 },
+    meteoS: { c: 5, r: 1, n: 5, w: 306, h: 165, ax: 0.5, ay: 0.976, lazy: 1 },
+    brasaF: { c: 5, r: 1, n: 5, w: 320, h: 256, ax: 0.5, ay: 0.988, lazy: 1 },
+    arco_extra: { c: 2, r: 1, n: 2, w: 340, h: 212, ax: 0.5, ay: 0.5, lazy: 1 } }, SQV = '?v=g56c';
   function precargar() { if (pedidas) return; pedidas = true; for (const n in SQ) { if (SQ[n].lazy) continue; const i = new Image(); i.decoding = 'async'; i.src = RUTA + 'seq/' + n + '.webp' + SQV; I['seq/' + n] = i; } for (const n of N) { const i = new Image(); i.decoding = 'async'; i.src = RUTA + n + '.webp' + V; I[n] = i; } }
   const ok0 = n => { const i = I[n]; return i && i.complete && i.naturalWidth > 0; };
   const ok = n => ok0(n.indexOf('@') > 0 ? n.slice(0, n.indexOf('@')) : n);
@@ -160,6 +170,8 @@ const VFX = (() => {
     semillaV: { sq: 'semilla_vuela', s: 120, c: '#B8F05A', halo: 70, nucleo: 0, fps: 14, emit: (p, k) => { if (Math.random() < .5) pa({ im: 'hoja' + ((Math.random() * 4) | 0), x: p.x, y: p.y, vx: rnd(-80, 30) * k, vy: rnd(-50, 50) * k, s: rnd(5, 8) * k, life: .6, rot: rnd(0, TAU), vr: rnd(-8, 8), add: false, drag: 1.2 }); } },
     cristalV: { sq: 'cristal_vuela', s: 230, c: '#8FB8FF', halo: 90, nucleo: 0, fps: 1, emit: (p, k) => { for (let i = 0; i < 2; i++) pa({ im: 'destello@#BFD8FF', x: p.x + rnd(-10, 10) * k, y: p.y + rnd(-8, 8) * k, vx: rnd(-160, -40) * k, vy: rnd(-50, 50) * k, s: rnd(3, 6) * k, life: .35, rot: rnd(0, TAU), drag: 2 }); } },
     rocaV: { sq: 'roca_vuela', s: 160, c: '#FFB13D', halo: 100, nucleo: 0, fps: 12, emit: (p, k) => { pa({ roca: 1, x: p.x + rnd(-14, 14) * k, y: p.y + rnd(-14, 14) * k, vx: rnd(-120, -20) * k, vy: rnd(-60, 60) * k, g: 300 * k, life: .5, s: rnd(2, 4) * k, add: false }); if (Math.random() < .6) pa({ im: 'llama', x: p.x, y: p.y, vx: rnd(-90, -30) * k, vy: rnd(-40, 20) * k, s: rnd(6, 10) * k, life: .3, grow: -.5 }); } },
+    tornadoV: { sq: 'tornado_vuela', s: 170, c: '#B8F05A', halo: 80, nucleo: 0, fps: 12, emit: (p, k) => { for (let i = 0; i < 2; i++) pa({ im: 'hoja' + ((Math.random() * 4) | 0), x: p.x + rnd(-20, 10) * k, y: p.y + rnd(-20, 20) * k, vx: rnd(-160, -40) * k, vy: rnd(-90, 90) * k, s: rnd(5, 8) * k, life: .5, rot: rnd(0, TAU), vr: rnd(-14, 14), add: false, drag: 1.4 }); if (Math.random() < .4) onda(p.x, p.y, 40 * k, '#D8FFB0', 1, .25); } },
+    superV: { sq: 'super_vuela', s: 210, c: '#FFB45A', halo: 140, nucleo: 0, fps: 14, emit: (p, k) => { for (let i = 0; i < 3; i++) pa({ im: 'destello@' + ['#FFE28A', '#FF8AD8', '#9BC8FF', '#B48BFF'][(Math.random() * 4) | 0], x: p.x + rnd(-18, 18) * k, y: p.y + rnd(-18, 18) * k, vx: rnd(-200, -40) * k, vy: rnd(-80, 80) * k, s: rnd(4, 8) * k, life: rnd(.3, .55), rot: rnd(0, TAU), vr: rnd(-8, 8), drag: 1.5 }); } },
     meteoroS2: { sq: 'meteoro2', s: 150, c: '#FF8A3C', tira: 'tira_fuego', ancho: 70, halo: 120, nucleo: 0, spin: -2.6, emit: (p, k) => { for (let i = 0; i < 2; i++) pa({ im: 'llama', x: p.x + rnd(-16, 16) * k, y: p.y + rnd(-16, 16) * k, vx: rnd(-40, 40) * k, vy: rnd(-90, -30) * k, s: rnd(9, 15) * k, life: rnd(.3, .5), grow: -.5 }); } },
     fenixO: { img: 'o_fenix', s: 145, c: '#FF9A3C', tira: 'tira_fuego', ancho: 96, halo: 150, add: false, derecho: 1, voltea: 1, spin: 6, nucleo: 0, emit: (p, k) => { if (Math.random() < .6) pa({ im: 'o_pluma', x: p.x + rnd(-30, 30) * k, y: p.y + rnd(-20, 20) * k, vx: rnd(-90, 90) * k, vy: rnd(-60, 80) * k, g: 120 * k, s: rnd(7, 11) * k, life: rnd(.6, 1), rot: rnd(0, TAU), vr: rnd(-4, 4), drag: 1, add: false }); pa({ im: 'llama', x: p.x + rnd(-24, 24) * k, y: p.y + rnd(-16, 16) * k, vy: -80 * k, s: rnd(8, 12) * k, life: .35, grow: -.4 }); } },
     dragon: { anim: 'bola_anim@#FF5A5A', s: 120, c: '#FF6B6B', tira: 'tira_fuego', ancho: 110, halo: 130, emit: (p, k) => { for (let i = 0; i < 2; i++) pa({ rect: 1, x: p.x + rnd(-14, 14) * k, y: p.y + rnd(-14, 14) * k, vx: rnd(-80, 80) * k, vy: rnd(-90, 30) * k, g: 260 * k, s: rnd(3, 5) * k, c: ['#FF6B6B', '#FFCB3D', '#FFF1D6'][(Math.random() * 3) | 0], life: rnd(.5, .9), rot: rnd(0, TAU), drag: 1.2, add: false }); } }
@@ -652,7 +664,7 @@ const VFX = (() => {
     hits.forEach((tf, i) => { const cai = Math.min(tf, o.caida || .34);
       en(Math.max(0, tf - cai), () => { const B0 = an(objetivo), A0 = an(de), sg = A0.x < B0.x ? -1 : 1, off = (o.offs || [0, -.38, .38, -.2, .2])[i % 5] * B0.h, esc = (o.escs || [1.1, .8, .85, .7, .75])[i % 5];
         proyectil({ de: { x: B0.x + off + sg * B0.h * .7, y: B0.pie.y - B0.h * 2.3 }, a: () => { const B = an(objetivo); return { x: B.x + off, y: B.pecho.y + B.h * .15 }; }, dur: cai, look: o.look, curva: .03, lado: 1, estilo: { s: (LOOK[o.look].s || 140) * esc },
-          alLlegar: p => { const B = an(objetivo); boom2(nB, p.x, B.pie.y + B.h * .03, B.h * (o.wBoom || 1.3) * esc, { fps: 9 }); golpe(objetivo, p, o.c, esc * .9, o.resto); if (o.alPegar) o.alPegar(p, i); } }); }); }); }
+          alLlegar: p => { const B = an(objetivo); if (o.suelo) boom2(o.suelo, p.x, B.pie.y + B.h * .04, B.h * 1.6 * esc, { fps: 7, sinFrente: 1 }); boom2(nB, p.x, B.pie.y + B.h * .03, B.h * (o.wBoom || 1.3) * esc, { fps: 9 }); golpe(objetivo, p, o.c, esc * .9, o.resto); if (o.alPegar) o.alPegar(p, i); } }); }); }); }
   /* ARCOÍRIS · carga: círculo multicolor que crece, energía que se junta y destello de preparación al final */
   const ARCO = ['#FF5A6B', '#FFB13D', '#FFE14D', '#6FE38A', '#4FB3FF', '#9B7BFF', '#FF85E0'];
   function cargaArco(lado, dur) { if (!okSQ('arco_carga')) return false; const S = SQ.arco_carga;
@@ -677,6 +689,7 @@ const VFX = (() => {
       en(.2, () => { if (pasa && pasa()) return; const B = an(a), p = B.pecho, k = u(p.y); boom2('arco_boom', B.x, B.pie.y + B.h * .03, B.h * 2, { fps: 7 }); golpe(a, p, '#FFFFFF', 1.6, 'confeti');
         ARCO.forEach((cc, i) => en(i * .05, () => onda(B.x, B.pie.y, B.h * (.7 + i * .22), cc, H.flat(a), .6))); for (let i = 0; i < 3; i++) en(i * .08, () => onda(p.x, p.y, B.h * (.6 + i * .3), ARCO[i * 2], 1, .45));
         H.temblor(18); H.pausa(.12); H.destello(.3, '#FFFFFF');
+        if (okSQ('arco_extra')) fx({ d: .8, draw(e) { const Bb = an(a), q = e.t / e.d; piezaSQ('arco_extra', 1, Bb.pecho.x + (Bb.x > an(de).x ? 1 : -1) * Bb.h * .4 * q, Bb.pecho.y, Bb.h * (1.4 + q), { a: (1 - q) * .9, add: true, esp: Bb.x < an(de).x }); piezaSQ('arco_extra', 0, Bb.pecho.x, Bb.pecho.y - Bb.h * .2, Bb.h * (1 + .8 * q), { a: (1 - q) * .8, add: true, rot: q * 2.4 }); } });
         for (let i = 0; i < 26; i++) en(rnd(.1, .9), () => { const Bb = an(a); pa({ im: 'destello@' + ARCO[i % 7], x: Bb.x + rnd(-.7, .7) * Bb.h, y: Bb.pecho.y + rnd(-.6, .4) * Bb.h, vy: rnd(-40, -10) * k, s: rnd(4, 8) * k, life: rnd(.4, .8), rot: rnd(0, TAU), vr: rnd(-4, 4) }); }); }); }); }
   /* PRISIÓN DE CRISTAL: los cristales crecen del suelo, la encierran (adelante, translúcidos) y se rompen */
   function prisionSQ(objetivo, dur) { if (!okSQ('prision')) return false; const S = SQ.prision;
@@ -685,11 +698,39 @@ const VFX = (() => {
     en(dur - .22, () => { const B = an(objetivo), k = u(B.pecho.y); for (let i = 0; i < 16; i++) { const a = rnd(-Math.PI, 0), v = rnd(200, 420) * k; pa({ im: 'destello@#BFD8FF', x: B.x + rnd(-.4, .4) * B.h, y: B.pie.y - rnd(0, .8) * B.h, vx: Math.cos(a) * v, vy: Math.sin(a) * v, g: 900 * k, life: .7, s: rnd(4, 8) * k, rot: rnd(0, TAU), vr: rnd(-8, 8) }); } onda(B.x, B.pie.y, B.h, '#BFD8FF', H.flat(objetivo), .4); }); return true; }
   /* PLANTA CARNÍVORA pintada (la hoja mira a la izquierda: se espeja para que mire hacia adelante). edad = s desde que salió; muere 0–1 */
   function confetiCae(x, y, w, B) { const k = u(B.pecho.y); pa({ rect: 1, x: x + rnd(-.5, .5) * w, y, vx: rnd(-40, 40) * k, vy: rnd(60, 160) * k, g: 220 * k, drag: .8, life: rnd(.9, 1.4), s: rnd(3, 5) * k, c: ['#FF85B4', '#FFCB3D', '#6FE3C1', '#4FB3FF', '#B48BFF', '#FF8A5B'][(Math.random() * 6) | 0], rot: rnd(0, TAU), vr: rnd(-9, 9), add: false }); }
+  /* g56c · rayito quebrado entre dos puntos (para cargas y buffs) */
+  function chispazoArco(x1, y1, x2, y2, c, d, grosor) { const sem = Math.random() * 1e4; fx({ d: d || .18, draw(e) { const q = e.t / e.d, k = u(y1); let r = sem; const rr = () => { r = (r * 9301 + 49297) % 233280; return r / 233280; }; const n = 7, pts = [];
+      for (let i = 0; i <= n; i++) { const f = i / n, j = i && i < n ? (rr() - .5) * 26 * k : 0; pts.push([x1 + (x2 - x1) * f + j, y1 + (y2 - y1) * f + (rr() - .5) * 26 * k * (i && i < n ? 1 : 0)]); }
+      g.save(); g.globalCompositeOperation = 'lighter'; g.globalAlpha = 1 - q; g.lineJoin = 'round';
+      for (const [wd, col] of [[(grosor || 5) * k, c], [(grosor || 5) * .4 * k, '#FFFFFF']]) { g.strokeStyle = col; g.lineWidth = wd; g.beginPath(); pts.forEach((p, i) => i ? g.lineTo(p[0], p[1]) : g.moveTo(p[0], p[1])); g.stroke(); } g.restore(); } }); }
+  /* g56c · cuadros de «se forma» en quien lo tira (círculo de invocación de meteoros, llamas de brasas…) */
+  function formaSQ(n, lado, dur, w, enMano) { const S = SQ[n]; if (!S || !okSQ(n)) return; fx({ d: dur + .15, capa: enMano ? 'frente' : 'piso', draw(e) { const A = an(lado), i = Math.min(S.n - 1, Math.floor(e.t / dur * S.n)), a = e.t > dur ? 1 - (e.t - dur) / .15 : Math.min(1, e.t / .06), ww = A.h * (w || 1.1);
+      if (enMano) piezaSQ(n, i, A.mano.x, A.mano.y, ww, { a }); else piezaSQ(n, i, A.x, A.pie.y + A.h * .03, ww, { a }); } }); }
+  /* g56c · SUPERNOVA · la esfera se carga sobre la mano: crece, chisporrotea con rayos, junta energía de colores, pulsa y tiembla al final */
+  const SUPC = ['#FFE28A', '#FF8AD8', '#9BC8FF', '#B48BFF', '#FFB45A'];
+  function cargaSuper(lado, dur, lleno) { if (!okSQ('super_forma')) return false; const S = SQ.super_forma, punto = () => { const A = an(lado), B = an(lado === 'yo' ? 'el' : 'yo'), d = B.x >= A.x ? 1 : -1; return { x: A.mano.x + d * A.h * .32, y: A.mano.y - A.h * .25 }; };
+    fx({ d: dur + .1, draw(e) { const P = punto(), A = an(lado), q = lleno ? 1 : Math.min(1, e.t / dur), k = u(P.y), w = A.h * (.35 + .75 * q) * (1 + .06 * Math.sin(T * (8 + 14 * q))), i = q < 1 ? Math.min(S.n - 1, Math.floor(q * S.n)) : 2 + (Math.floor(T * 10) % 2);
+      brillo(P.x, P.y, w * .9, SUPC[Math.floor(T * 6) % 5], .35 + .4 * q); piezaSQ('super_forma', i, P.x, P.y, w, { a: Math.min(1, e.t / .1), rot: T * .6 }); piezaSQ('super_forma', i, P.x, P.y, w * 1.08, { a: .18 + .2 * q, add: true, rot: -T * .9 });
+      if (Math.random() < .5 + .5 * q) { const a2 = rnd(0, TAU), r = A.h * rnd(.7, 1.4); pa({ im: 'destello@' + SUPC[(Math.random() * 5) | 0], x: P.x + Math.cos(a2) * r, y: P.y + Math.sin(a2) * r, s: rnd(3, 6) * k, life: rnd(.35, .6), home: punto, hk: 5 + 4 * q, rot: rnd(0, TAU) }); }
+      if (Math.random() < .08 + .25 * q) { const a2 = rnd(0, TAU), r = w * rnd(.5, .9); chispazoArco(P.x, P.y, P.x + Math.cos(a2) * r, P.y + Math.sin(a2) * r, SUPC[(Math.random() * 5) | 0], .14, 4 + 3 * q); }
+      if (q > .75 && Math.random() < .2) H.temblor(2 + 4 * q); } });
+    fx({ d: dur + .1, capa: 'piso', draw(e) { const A = an(lado), q = lleno ? 1 : Math.min(1, e.t / dur), r = A.h * (.5 + .45 * q), im = tinte('circulo', '#FFB45A', .5); if (!im) return; g.save(); g.translate(A.x, A.pie.y); g.scale(1, H.flat(lado)); g.rotate(T * (1 + 3 * q)); g.globalCompositeOperation = 'lighter'; g.globalAlpha = .55 + .35 * q; g.drawImage(im, -r, -r, r * 2, r * 2); g.restore(); } });
+    const pulsos = Math.floor(dur / .5); for (let i = 1; i <= pulsos; i++) en(i * .5, () => { const P = punto(); onda(P.x, P.y, an(lado).h * (.6 + i * .08), SUPC[i % 5], 1, .45); const A = an(lado); onda(A.x, A.pie.y, A.h * (.7 + i * .06), '#FFB45A', H.flat(lado), .5); });
+    if (!lleno) en(Math.max(0, dur - .12), () => { const P = punto(); luz(P.x, P.y, an(lado).h * 1.2, '#FFFFFF', .45); chispas(P.x, P.y, '#FFE28A', 24, 520, 1.2); H.temblor(8); });
+    return true; }
+  function superLanza(de, a, t, pasa) { const A0 = an(de), B0 = an(a), d0 = B0.x >= A0.x ? 1 : -1, P = { x: A0.mano.x + d0 * A0.h * .32, y: A0.mano.y - A0.h * .25 };
+    salida(de, '#FFE28A', P); for (let i = 0; i < 6; i++) chispazoArco(P.x, P.y, P.x + rnd(-1, 1) * A0.h * .8, P.y + rnd(-1, 1) * A0.h * .6, SUPC[i % 5], .2, 5);
+    return proyectil({ de: P, a: () => { const B = an(a); return pasa && pasa() ? { x: B.x + (B.x > P.x ? 1 : -1) * B.h * .8, y: B.pecho.y - B.h * .3 } : B.pecho; }, dur: t, look: 'superV', curva: .05, lado: 1,
+      alLlegar: p => { const B = an(a); if (pasa && pasa()) return onda(p.x, p.y, B.h, '#FFE28A', 1, .4); const S = SQ.super_boom, w = B.h * 2.6, f = 8, d = S.n / f + .15;
+        fx({ d, draw(e) { const i = Math.min(S.n - 1, Math.floor(e.t * f)), a2 = e.t > d - .25 ? Math.max(0, (d - e.t) / .25) : 1, sc = 1 + .15 * Math.min(1, e.t * 4); piezaSQ('super_boom', i, p.x, p.y, w * sc, { a: a2 }); if (i < 2) piezaSQ('super_boom', i, p.x, p.y, w * sc * 1.1, { a: .25 * a2, add: true }); } });
+        golpe(a, p, '#FFB45A', 2.2, 'cristal'); SUPC.forEach((c, i) => en(i * .06, () => onda(p.x, p.y, B.h * (.8 + i * .35), c, 1, .55))); for (let i = 0; i < 8; i++) chispazoArco(p.x, p.y, p.x + rnd(-1.4, 1.4) * B.h, p.y + rnd(-1, .6) * B.h, SUPC[i % 5], .25, 5);
+        luz(p.x, p.y, B.h * 2, '#FFE9C0', .5); H.temblor(20); H.pausa(.14); H.destello(.3, '#FFF6D0'); quemadura(a); } }); }
   function plantaSQ(gg, x, y, h, t, ataca, edad, muere) { if (!okSQ('planta')) return false; const S = SQ.planta, w = h * S.w / S.h * 1.12; let i;
-    if (muere > 0) i = 16 + Math.min(3, Math.floor(muere * 4)); else if (edad != null && edad < .75) i = Math.min(4, Math.floor(edad / .75 * 5)); else if (ataca > 0) i = 9 + Math.min(4, Math.floor(ataca * 5)); else i = 5 + Math.floor(t * 5) % 4;
+    const V = [[9, 10, 11, 12, 13], [24, 24, 14, 15, 14], [20, 21, 20, 22, 23]], vr = V[(plantaSQ.var | 0) % 3];
+    if (muere > 0) i = 16 + Math.min(3, Math.floor(muere * 4)); else if (edad != null && edad < .75) i = Math.min(4, Math.floor(edad / .75 * 5)); else if (ataca > 0) i = vr[Math.min(4, Math.floor(ataca * 5))]; else i = 5 + Math.floor(t * 5) % 4;
     piezaSQ('planta', i, x, y + h * .02, w, { ctx: gg, esp: 1, a: muere > .75 ? (1 - muere) * 4 : 1 }); return true; }
   function paso(dt) { T += dt; for (let i = AG.length - 1; i >= 0; i--) if (AG[i].at <= T) { const a = AG[i]; AG.splice(i, 1); try { a.fn(); } catch (e) {} } for (const e of FX) e.t += dt; pasoP(dt); }
   function dibujar(ctx, capa) { if (!H) return; g = ctx; for (const e of FX) if (e.capa === capa) { try { e.draw(e); } catch (err) {} } if (capa === 'frente') try { frenteSQ(); } catch (err) {} dibP(capa); if (capa === 'frente') FX = FX.filter(e => e.t < e.d); }
   function activo() { return FX.length > 0 || P.length > 0 || AG.length > 0; }
-  return { confetiCae, pedirSQ, piezaSQ, golpe, encimaSQ, boom2, lluviaSQ, cargaArco, arcoiris, prisionSQ, okSQ, lanzaSQ, boomSQ, granizoSQ, tormentaSQ, meteoroSQ, explotaSQ, chispazo, explosion, cuchilla, punio, muro, dibMuro, dibPlanta, dibTorreta, invocacion, sobre, nova, vortice, chasquear, romper, esponja, parpadeo, urraca, reventar, an: l => H.an(l), conectar, precargar, listo, limpiar, paso, dibujar, activo, en, carga, salida, proyectil, impacto, quemadura, lluvia, rayo, haz, suelo, burbuja, cura, choque, onda, luz, chispas, humo, objeto, campana, girasol, arbol, raices, ok, texto, nube, hongo, notas, tela, luna, fenix, drenar, confeti, espejo, clones, aurora, escarcha, LOOK };
+  return { chispazoArco, formaSQ, cargaSuper, superLanza, plantaSQ, confetiCae, pedirSQ, piezaSQ, golpe, encimaSQ, boom2, lluviaSQ, cargaArco, arcoiris, prisionSQ, okSQ, lanzaSQ, boomSQ, granizoSQ, tormentaSQ, meteoroSQ, explotaSQ, chispazo, explosion, cuchilla, punio, muro, dibMuro, dibPlanta, dibTorreta, invocacion, sobre, nova, vortice, chasquear, romper, esponja, parpadeo, urraca, reventar, an: l => H.an(l), conectar, precargar, listo, limpiar, paso, dibujar, activo, en, carga, salida, proyectil, impacto, quemadura, lluvia, rayo, haz, suelo, burbuja, cura, choque, onda, luz, chispas, humo, objeto, campana, girasol, arbol, raices, ok, texto, nube, hongo, notas, tela, luna, fenix, drenar, confeti, espejo, clones, aurora, escarcha, LOOK };
 })();

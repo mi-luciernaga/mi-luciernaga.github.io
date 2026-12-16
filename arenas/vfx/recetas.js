@@ -44,16 +44,20 @@ const VFXR = (() => {
   const viaja = id => !!VUELA[TIPO[id]];
   const color = id => CURA[id] || COL[TIPO[id]] || '#FFCB3D';
   /* barra de preparación = carga (círculo mágico y luz en la mano) */
-  function carga(id, de, dur) { if (!tiene(id)) return false; if (id === 'arcoiris' && VFX.cargaArco && VFX.cargaArco(de, dur)) return true; VFX.carga(de, color(id), dur); return true; }   /* g56: el arcoíris carga con su círculo multicolor */
+  /* g56c · la Supernova carga larga: en la Copa la carga previa (4 s) la dibuja precarga(); después la esfera queda llena */
+  let superLlena = -1e9;
+  function precarga(id, de, dur) { if (id === 'supernova' && listo('supernova') && VFX.cargaSuper && VFX.cargaSuper(de, dur)) { superLlena = performance.now() + dur * 1000; return true; } return false; }
+  function carga(id, de, dur) { if (!tiene(id)) return false; if (id === 'arcoiris' && VFX.cargaArco && VFX.cargaArco(de, dur)) return true;
+    if (id === 'supernova' && listo('supernova') && VFX.cargaSuper && VFX.cargaSuper(de, dur, Math.abs(performance.now() - superLlena) < 2500)) return true; VFX.carga(de, color(id), dur); return true; }   /* g56: el arcoíris carga con su círculo multicolor */
   /* ---------- g56 · hojas de GPT por poder (se usan si ya bajaron; si no, sigue el efecto de antes) ---------- */
-  const PIEZAS = { granizo: ['granizo'], tormenta: ['tormenta'], relampago: ['tormenta'], trueno: ['trueno2'], meteoros: ['meteoV', 'meteoB'], cometa: ['meteoro1'], risa: ['risa_forma', 'risa_vuela', 'risa_boom'],
-    petalos: ['petalos'], confeti: ['confeti'], polen: ['polen'], caldero: ['caldero'], hongo: ['hongo'], brasas: ['brasaV', 'brasaB'], semilla: ['semilla_forma', 'semilla_vuela', 'semilla_boom'],
-    cristal: ['cristal_forma', 'cristal_vuela', 'cristal_boom'], roca: ['roca_forma', 'roca_vuela', 'roca_boom'], clones: ['clones'], prision: ['prision'], arcoiris: ['arco_carga', 'arco_luz', 'arco_haz', 'arco_boom'], planta: ['planta'] };
+  const PIEZAS = { granizo: ['granizo'], tormenta: ['tormenta'], relampago: ['tormenta'], trueno: ['trueno2'], meteoros: ['meteoV', 'meteoB', 'meteoF', 'meteoS'], cometa: ['meteoro1'], tornado: ['tornado_forma', 'tornado_vuela', 'tornado_boom'], supernova: ['super_forma', 'super_vuela', 'super_boom'], risa: ['risa_forma', 'risa_vuela', 'risa_boom'],
+    petalos: ['petalos'], confeti: ['confeti'], polen: ['polen'], caldero: ['caldero'], hongo: ['hongo'], brasas: ['brasaV', 'brasaB', 'brasaF'], semilla: ['semilla_forma', 'semilla_vuela', 'semilla_boom'],
+    cristal: ['cristal_forma', 'cristal_vuela', 'cristal_boom'], roca: ['roca_forma', 'roca_vuela', 'roca_boom'], clones: ['clones'], prision: ['prision'], arcoiris: ['arco_carga', 'arco_luz', 'arco_haz', 'arco_boom', 'arco_extra'], planta: ['planta'] };
   function pedir(ids) { if (typeof VFX === 'undefined' || !VFX.pedirSQ) return; const L = []; for (const id of ids || []) if (PIEZAS[id]) L.push.apply(L, PIEZAS[id]); VFX.pedirSQ(L); }
   const listo = id => !!(VFX.okSQ && PIEZAS[id] && PIEZAS[id].every(n => VFX.okSQ(n)));
   const pega = (a, hits, c, f, resto, pasa) => hits.forEach((ti, i) => VFX.en(ti, () => { if (pasa && pasa()) return; const B = VFX.an(a); VFX.golpe(a, B.pecho, c, (f || 1) * (i ? .55 : 1), resto); }));
   /* g56b · cuánto antes arranca cada poder pintado en la Copa (durante la carga), para que se vea toda su transición y el golpe caiga en el mismo momento */
-  const ADEL = { petalos: .45, confeti: .45, polen: .45, trueno: .4, caldero: .45, hongo: .45, semilla: .3, cristal: .3, roca: .3, risa: .3, meteoros: .2, brasas: .2 };
+  const ADEL = { petalos: .45, confeti: .45, polen: .45, trueno: .4, caldero: .45, hongo: .45, semilla: .3, cristal: .3, roca: .3, risa: .3, meteoros: .2, brasas: .2, tornado: .3 };
   const adelanto = id => ADEL[id] && listo(id) ? ADEL[id] : 0;
   const rep = (n, v) => { const a = []; for (let i = 0; i < n; i++) a.push(v); return a; };
   const gotas = (B, x, y, w, col, n, sube) => { for (let j = 0; j < n; j++) VFX.chispas(x + (Math.random() - .5) * w * .5, sube ? y - B.h * .2 : y - B.h * (1.1 + Math.random() * .4), col, 1, sube ? 120 : 60, 1.4); };
@@ -69,14 +73,17 @@ const VFXR = (() => {
         cada: (i, tt, B, x, y, w) => { if (i === 2 || i === 3) { if (Math.random() < .8) gotas(B, x, y, w * .4, '#B6FF5A', 2, false); } else if (i >= 4 && Math.random() < .5) gotas(B, x, y, w, '#9BF05A', 1, true); } }); pega(a, [t], '#9BF05A', 1, 'veneno', pasa); },
     hongo: (de, a, h, t, c, pasa) => { VFX.salida(de, c); VFX.encimaSQ('hongo', a, { imp: 5, tImp: t, w: 2.2, sy: 1.15, durs: [.12, .12, .12, .1, .1, .12, .12, .14, .14, .14, .16, .18, .2], adelante: [3, 8], aFrente: .9,
         cada: (i, tt, B, x, y, w) => { if (i >= 6 && Math.random() < .45) gotas(B, x, y, w, '#9BF05A', 1, true); } }); pega(a, [t], '#9BF05A', 1.2, 'veneno', pasa); },
-    meteoros: (de, a, h, t, c, pasa) => { VFX.salida(de, '#C26BFF'); VFX.lluviaSQ(a, de, h, { look: 'meteoV', boom: 'meteoB', c: '#D58BFF', resto: 'roca', caida: .45, wBoom: 1.8 }); VFX.en(h[h.length - 1] + .05, () => VFX.quemadura(a)); },
-    brasas: (de, a, h, t, c, pasa) => { VFX.salida(de, c); VFX.lluviaSQ(a, de, h, { look: 'brasaV', boom: 'brasaB', c: '#FF7A3C', resto: 'fuego', caida: .42, wBoom: 1.4, escs: [.9, .7, .75] }); VFX.en(h[h.length - 1], () => VFX.quemadura(a)); },
+    meteoros: (de, a, h, t, c, pasa) => { VFX.salida(de, '#C26BFF'); VFX.formaSQ('meteoF', de, Math.max(.3, h[0] - .45), 1.1); VFX.lluviaSQ(a, de, h, { look: 'meteoV', boom: 'meteoB', suelo: 'meteoS', c: '#D58BFF', resto: 'roca', caida: .45, wBoom: 1.8 }); VFX.en(h[h.length - 1] + .05, () => VFX.quemadura(a)); },
+    brasas: (de, a, h, t, c, pasa) => { VFX.salida(de, c); VFX.formaSQ('brasaF', de, Math.max(.3, h[0] - .42), 1.0); VFX.lluviaSQ(a, de, h, { look: 'brasaV', boom: 'brasaB', c: '#FF7A3C', resto: 'fuego', caida: .42, wBoom: 1.4, escs: [.9, .7, .75] }); VFX.en(h[h.length - 1], () => VFX.quemadura(a)); },
     semilla: (de, a, h, t, c, pasa) => VFX.lanzaSQ('semilla', de, a, t, { look: 'semillaV', c: '#B8F05A', pasa, resto: 'hoja', wBoom: 1.9, curva: .3, alPegar: () => VFX.raices(a, 1) }),
     cristal: (de, a, h, t, c, pasa) => VFX.lanzaSQ('cristal', de, a, t, { look: 'cristalV', c: '#8FB8FF', pasa, resto: 'cristal', wBoom: 2.3, fuerza: 1.6, curva: .03, wForma: .95, alPegar: () => { const B = VFX.an(a); VFX.onda(B.pecho.x, B.pecho.y, B.h * 1.2, '#BFD8FF', 1, .5); } }),
     roca: (de, a, h, t, c, pasa) => VFX.lanzaSQ('roca', de, a, t, { look: 'rocaV', c: '#FFB13D', pasa, resto: 'roca', wBoom: 2.5, fuerza: 1.5, curva: .28, wForma: .85, alPegar: () => VFX.quemadura(a) }),
     clones: (de, a, h, t, c) => { const A = VFX.an(de), B = VFX.an(a); VFX.encimaSQ('clones', de, { imp: 0, tImp: 0, w: 2.1, esp: A.x > B.x, durs: [].concat(rep(3, .1), rep(6, .12), rep(4, .16)), adelante: [2, 8], aFrente: .9 }); VFX.clones(de, c, 2); },
     prision: (de, a, h, t, c, pasa) => { VFX.salida(de, c); VFX.proyectil({ de: VFX.an(de).mano, a: () => VFX.an(a).pecho, dur: t, look: 'cristal', curva: .1, lado: 1, alLlegar: p => { if (pasa && pasa()) return; VFX.golpe(a, p, '#BFD8FF', 1, 'cristal'); VFX.prisionSQ(a, 2.4); } }); },
-    arcoiris: (de, a, h, t, c, pasa) => VFX.arcoiris(de, a, t, pasa)
+    arcoiris: (de, a, h, t, c, pasa) => VFX.arcoiris(de, a, t, pasa),
+    /* g56c · Tornado de alas (hoja de GPT) y Supernova mítica (carga larga + disparo + explosión) */
+    tornado: (de, a, h, t, c, pasa) => VFX.lanzaSQ('tornado', de, a, t, { look: 'tornadoV', c: '#B8F05A', pasa, resto: 'hoja', wBoom: 2.1, fuerza: 1.2, curva: .12, wForma: .9, alPegar: p => { const B = VFX.an(a); VFX.impacto('viento', B.pecho.x, B.pecho.y, 1.3); } }),
+    supernova: (de, a, h, t, c, pasa) => ({ proy: VFX.superLanza(de, a, t, pasa) })
   };
   /* ctx = { de, a, hits: [s…], esquiva(a) → bool, lado: ±1 (hacia dónde se curva) }
      devuelve los proyectiles (para desviarlos si hay choque) */
@@ -204,5 +211,5 @@ const VFXR = (() => {
     return true;
   }
   const aletazoTiene = el => !!ALE[el];
-  return { pedir, adelanto, PIEZAS, tiene, viaja, color, carga, lanzar, aletazo, aletazoTiene, tiemposCopa, ESCUDO, PROPIO, TIPO };
+  return { precarga, pedir, adelanto, PIEZAS, tiene, viaja, color, carga, lanzar, aletazo, aletazoTiene, tiemposCopa, ESCUDO, PROPIO, TIPO };
 })();
