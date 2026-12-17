@@ -2192,7 +2192,7 @@ function pintarHub() {
   pintarCaja(); tzChips();
   const c = YO.cof, cf = $('hCofre');
   cf.classList.toggle('listo', !!c.listo);
-  cf.innerHTML = '<img class="uiimg" src="../img/ui/' + (c.listo ? 'cofre_oro' : 'cofre_madera') + '.webp?v=g50" alt="">' + '<span style="flex:1;min-width:0"><b>' + (c.listo ? '¡Abre tu cofre de la Arena!' : 'Cofre de la Arena') + '</b><small>' + (c.listo ? 'Toca para abrirlo' : c.hoyNo ? 'Ya abriste los cofres de hoy · mañana hay más' : 'Gana ' + Math.max(0, c.de - c.n) + ' duelo' + (c.de - c.n === 1 ? '' : 's') + ' más para abrirlo') + '</small><div class="bar"><i style="width:' + Math.min(100, c.n / c.de * 100) + '%"></i></div></span>';
+  cf.innerHTML = '<img class="uiimg" src="../img/ui/' + (c.listo ? 'cofre_oro' : 'cofre_madera') + '.webp?v=g60" alt="">' + '<span style="flex:1;min-width:0"><b>' + (c.listo ? '¡Abre tu cofre de la Arena!' : 'Cofre de la Arena') + '</b><small>' + (c.listo ? 'Toca para abrirlo' : c.hoyNo ? 'Ya abriste los cofres de hoy · mañana hay más' : 'Gana ' + Math.max(0, c.de - c.n) + ' duelo' + (c.de - c.n === 1 ? '' : 's') + ' más para abrirlo') + '</small><div class="bar"><i style="width:' + Math.min(100, c.n / c.de * 100) + '%"></i></div></span>';
   /* misiones */
   $('hMis').innerHTML = (YO.mis || []).map(m => `<div class="mi glass${m.hecha ? ' hecha' : ''}"><span class="ok">${m.cobrada ? '✓' : m.hecha ? '!' : m.v + '/' + m.de}</span><span>${esc(m.n)}<small>${esc(m.d)} · ${m.p.cofre ? 'premio: un cofre' : 'premio: ' + PBI + ' ' + m.p.dia}</small><span class="pb"><i style="width:${m.v / m.de * 100}%"></i></span></span>${m.hecha && !m.cobrada ? `<button type="button" data-mis="${m.k}">Cobrar</button>` : m.cobrada ? '<em>Cobrada</em>' : m.k === 'est' ? '<button type="button" data-est="1" style="background:transparent;border:1px solid var(--line);color:var(--ink)">Estudiar</button>' : ''}</div>`).join('');
   /* cuenta / liga */
@@ -2494,7 +2494,7 @@ $('salirApp').addEventListener('click', () => { try { parent.postMessage('nw-are
 <script src="vfx/copa.js?v=g56c"></script>
 <script src="mochila.js?v=g57"></script>
 <script src="vfx/ultis.js?v=g59"></script>
-<script src="torneo.js?v=g60"></script>
+<script src="torneo.js?v=g60b"></script>
 <script src="tienda.js?v=g50"></script>
 </body>
 </html>

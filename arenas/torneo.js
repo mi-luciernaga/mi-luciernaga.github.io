@@ -1204,7 +1204,7 @@ ${[['#FFCB3D', 'Tu luciérnaga pelea sola', 'Tú eliges el rival y miras. Se ace
     p.innerHTML = `<span class="pi">${POPI}</span><span>${html}</span><button type="button" class="px" aria-label="Cerrar">✕</button>`; p.querySelector('.px').onclick = () => p.classList.remove('on'); p.classList.add('on');
   }
   /* ===================== g51 · Hoy en el Tocón: calendario, cofres, jefe del día, camino ===================== */
-  const UI = n => '../img/ui/' + n + '.webp?v=g51';
+  const UI = n => '../img/ui/' + n + '.webp?v=g60';   /* g60 · cofres nuevos */
   function hoyCard(t) {
     if (!t.ll) return ''; const L = t.ll, C = t.cal, J = t.jefe, K = t.camino, pc = Math.min(100, ((K.gan - K.cam * K.paso) / K.paso) * 100), camOk = K.cam < K.lista.length && K.gan >= (K.cam + 1) * K.paso;
     return `<div class="pap tzhoy"><div class="h"><b>Hoy en el Tocón</b><small style="font-size:12px;color:#7A5A30">vuelve cada día</small></div>
