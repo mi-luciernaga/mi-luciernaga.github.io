@@ -878,6 +878,13 @@ const Torneo = (() => {
 #sTorneo .back svg,#sTzRiv .back svg,#sTzLib .back svg,#sTzComo .back svg{stroke:#FFF2D0}
 #sTorneo h1,#sTzRiv h1,#sTzLib h1,#sTzComo h1{color:#5A2E10;font:800 26px 'Bricolage Grotesque';letter-spacing:.01em;text-shadow:0 2px 0 #FFF4D4}
 .cz{display:grid;grid-template-columns:1fr;gap:14px}
+.tznav{position:sticky;top:0;z-index:20;display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;padding:8px 6px;margin:-4px -6px 10px;background:linear-gradient(180deg,rgba(20,34,28,.96),rgba(20,34,28,.82));backdrop-filter:blur(6px);border-radius:0 0 18px 18px;box-shadow:0 6px 16px rgba(0,0,0,.25)}
+.tznav::-webkit-scrollbar{display:none}
+.tznav button{flex:none;display:flex;align-items:center;gap:6px;padding:9px 14px;border-radius:999px;border:2px solid rgba(255,233,160,.35);background:rgba(255,248,232,.08);color:#FFF3DC;font:700 14px 'Bricolage Grotesque';cursor:pointer;transition:transform .12s,background .15s}
+.tznav button:hover{background:rgba(255,248,232,.18);transform:translateY(-1px)}.tznav button:active{transform:scale(.96)}
+.tznav button b{font-weight:800}.tznav button.pt{position:relative}.tznav button.pt::after{content:'';position:absolute;top:2px;right:4px;width:10px;height:10px;border-radius:50%;background:#FF4D5E;box-shadow:0 0 0 2px #14221C;animation:tzpt 1.4s ease-in-out infinite}@keyframes tzpt{50%{transform:scale(1.25)}}.tznav .pel{background:linear-gradient(180deg,#8FE06A,#4FA83A);border-color:#C9FF9E;color:#10300A;box-shadow:0 4px 0 #2E6A22}
+.cz-cta{margin-top:12px;display:flex;flex-direction:column;gap:6px}
+.scroll-mt,.tzhoy,.tzmis,.cz-st,#tzMoch{scroll-margin-top:64px}
 @media(min-width:860px){.cz{grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);align-items:start}}
 .pap{position:relative;padding:16px;border-radius:14px;background:linear-gradient(175deg,#FFF8E2,#F7E8C0);border:2px solid #C9A66B;box-shadow:0 2px 0 #B38B4E,0 8px 18px rgba(90,50,10,.18)}
 .pap::before{content:"";position:absolute;inset:5px;border:1px dashed rgba(150,100,40,.35);border-radius:10px;pointer-events:none}
@@ -1086,7 +1093,14 @@ ${[['#FFCB3D', 'Tu luciérnaga pelea sola', 'Tú eliges el rival y miras. Se ace
     const ids = Object.keys(SP).sort((a, b) => SP[a].q - SP[b].q);   /* g39: los Definitivos no salen en la Copa */
     const SC = { fu: '#E8573F', ag: '#4FA3E0', ra: '#F2B630', vi: '#5FAE2E' };
     const MOCHOK = !!window.MOCH;   /* g57 · la mochila de madera (arenas/mochila.js); si no cargó, queda la vista de antes */
-    m.innerHTML = `<div class="cz">
+    m.innerHTML = `<nav class="tznav" id="tzNav" aria-label="Ir a">
+    <button type="button" class="pel" data-ir="pelear">⚔️ <b>¡Pelear!</b></button>
+    <button type="button" data-ir=".tzhoy">📅 <b>Hoy</b></button>
+    <button type="button" data-ir=".tzmis">📜 <b>Misiones</b></button>
+    <button type="button" data-ir="#tzMoch,#tzSk">🎒 <b>Hechizos</b></button>
+    <button type="button" data-ir=".cz-st">💪 <b>Atributos</b></button>
+  </nav>
+  <div class="cz">
   <div style="display:flex;flex-direction:column;gap:14px">
     <div class="pap"><div class="cz-yo"><span class="por" id="tzPor"></span><div class="tx">
       <span class="cz-n">${esc(nombreYo())}</span>
@@ -1095,13 +1109,13 @@ ${[['#FFCB3D', 'Tu luciérnaga pelea sola', 'Tú eliges el rival y miras. Se ace
       <div class="cz-xp" role="img" aria-label="${t.xp} de ${t.need} ${t.vic ? 'victorias' : 'de experiencia'}"><i style="width:${Math.min(100, t.xp / t.need * 100)}%"></i></div>
       <span class="cz-xps">${t.vic ? `Gana ${t.need - t.xp} pelea${t.need - t.xp === 1 ? '' : 's'} más para el nivel ${t.lv + 1}` : `${t.xp} de ${t.need} de experiencia para el nivel ${t.lv + 1}`}</span>
     </div></div>
+    <div class="cz-cta"><button type="button" class="cz-go${quedan ? '' : ' gris'}" id="tzPelear">¡A la Arena!<small>${farolTxt(t)}</small></button>${farolRow(t)}
+    ${!quedan && t.tienda && t.tienda.peleas.hoy < t.tienda.peleas.de ? `<button type="button" class="cz-buy" id="tzBuy">Comprar ${t.tienda.peleas.n} peleas más <b>${window.PBI} ${t.tienda.peleas.p}</b></button>` : ''}
+    ${!est ? `<p class="cz-nota">Estudia 10 minutos y ganas ${t.hoy.extra} farolitos más hoy.</p>` : ''}</div>
     ${ligaCard(t)}
     <div class="cz-st">${['fu', 'ag', 'ra', 'vi'].map(k => { const ex = t.ty && TIPOS[t.ty] && TIPOS[t.ty].at === k ? TIPOS[t.ty].mas : 0, eb = t.ent ? t.ent.b[k] : 0; return `<div style="--sc:${SC[k]}"><span>${STN[k][0]}</span>${SEGS2(t[k] + ex, eb)}<b>${t[k] + ex + eb}${ex ? `<i class="tyx">+${ex}</i>` : ''}${eb ? `<i class="enx">+${eb}</i>` : ''}</b></div>`; }).join('')}</div>
     ${t.ent ? `<button type="button" class="entb" id="tzEnt">${ICE}<span class="tx"><b>Entrenamiento${t.ent.nuevo ? ' <span class="chip n">¡Nuevo!</span>' : ''}</b><small>${t.ent.quedan ? 'Te quedan ' + t.ent.quedan + ' puntos por repartir' : t.ent.tot + ' de ' + t.ent.tot + ' puntos repartidos · cámbialos cuando quieras'}</small></span><span class="fl">›</span></button>` : ''}
     ${t.ty && TIPOS[t.ty] ? `<button type="button" class="tybox" id="tzTyBox" style="--tc:${TIPOS[t.ty].c}"><span class="tyi">${emblema(t.ty, 54)}</span><span class="tyt"><b>Luciérnaga ${TIPOS[t.ty].n}</b><small>${TIPOS[t.ty].tl.map(x => `<span class="${t.lv >= x[0] ? 'on' : ''}">${t.lv >= x[0] ? '★' : '🔒'} ${esc(x[1])}${t.lv >= x[0] ? '' : ' · nv ' + x[0]}</span>`).join('')}</small></span><span class="tyv">Ver ›</span></button>` : ''}
-    <button type="button" class="cz-go${quedan ? '' : ' gris'}" id="tzPelear">¡A la Arena!<small>${farolTxt(t)}</small></button>${farolRow(t)}
-    ${!quedan && t.tienda && t.tienda.peleas.hoy < t.tienda.peleas.de ? `<button type="button" class="cz-buy" id="tzBuy">Comprar ${t.tienda.peleas.n} peleas más <b>${window.PBI} ${t.tienda.peleas.p}</b></button>` : ''}
-    ${!est ? `<p class="cz-nota">Estudia 10 minutos y ganas ${t.hoy.extra} farolitos más hoy.</p>` : ''}
     </div>
     ${MOCHOK ? '<div id="tzMoch"></div>' : `    <div class="pap"><b style="font:800 15px 'Bricolage Grotesque';color:#5A2E10">Tus hechizos · ${ids.filter(i => tengo.has(i) && SP[i]).length}</b>
       <p class="cz-azar">Son los hechizos <b>de la Copa</b>: salen entre golpe y golpe, hasta 2 veces cada uno, y pegan fuerte. Se ganan subiendo de nivel aquí. Los del Grimorio son para el Duelo.</p>
@@ -1139,6 +1153,7 @@ ${[['#FFCB3D', 'Tu luciérnaga pelea sola', 'Tú eliges el rival y miras. Se ace
     else pon(MASC, $('tzSlM'), false), pon(ARMAS, $('tzSl'), true);
     if ($('tzSk')) $('tzSk').onclick = e => { const b = e.target.closest('[data-s]'); if (!b) return; const id = b.dataset.s, s2 = SP[id] || ULT[id]; $('tzSkD').innerHTML = tengo.has(id) ? `<b>${esc(s2.n)}</b> <span style="color:${RCOL[s2.q]};font-weight:800">${RNOM[s2.q]}${ULT[id] ? ' · Definitivo' : ''}</span> — ${esc(s2.d)} <b style="color:#3E7A1E">Lo tienes.</b>` : `<b>${esc(s2.n)}</b> <span style="color:${RCOL[s2.q]};font-weight:800">${RNOM[s2.q]}${ULT[id] ? ' · Definitivo' : ''}</span> — Todavía no lo tienes. Se gana subiendo de nivel en la Copa.${ULT[id] ? ' Los Definitivos no salen en la Copa: son para el Duelo.' : ''}`; };
     $('tzPelear').onclick = () => elegirRival();
+    { const nav = $('tzNav'); if (nav) nav.onclick = ev => { const b = ev.target.closest('button[data-ir]'); if (!b) return; const q = b.dataset.ir; if (q === 'pelear') { $('tzPelear').click(); return; } const el = q.split(',').map(x => m.querySelector(x)).find(Boolean); if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' }); }; const pt = (q, on) => { const b = nav.querySelector(`[data-ir="${q}"]`); if (b && on) b.classList.add('pt'); }; pt('.tzhoy', m.querySelector('.tzhoy .hy.on')); pt('.tzmis', m.querySelector('.tzmis .chip.n')); }   /* g80 · punto rojo si hay algo para cobrar */
     const compra = (b, que, ok) => { if (!b) return; b.onclick = async () => {
       if (!b.dataset.ok) { b.dataset.ok = 1; b.classList.add('seg'); b.dataset.t = b.innerHTML; b.innerHTML = '¿Seguro? Toca otra vez'; setTimeout(() => { if (b.isConnected && b.dataset.ok) { delete b.dataset.ok; b.classList.remove('seg'); b.innerHTML = b.dataset.t; } }, 3000); return; }
       b.disabled = true; const r = await TZ('comprar', que).catch(() => null);
