@@ -1226,7 +1226,7 @@ const SP = {
   hongo: { n: 'Hongo gigante', q: 3, cd: 10, c: '#FF6B6B', d: 'Le cae un hongo enorme que rebota: 15.' },
   hielo: { n: 'Ráfaga de hielo', q: 4, cd: 20, c: '#9FDFFF', d: '18 y lo congela 1,5 s: no puede lanzar.' },
   fuego: { n: 'Ráfaga de fuego', q: 4, cd: 10, c: '#FF8A5B', d: '12 y lo quema: 3 por segundo durante 4 s.' },
-  avispitas: { n: 'Enjambre real', q: 7, cd: 40, c: '#FFC21A', d: 'Invoca un enjambre: durante 10 s le dispara 12 abejas, cada vez más rápido. Cada picadura le baja la defensa y la siguiente pega más. Le deja la defensa rota 2 turnos.', fx: { k: 'multi', n: 12, d: 2, enj: 1 } },   /* g64 · reemplaza a Avispas mensajeras (mismo ícono) */
+  avispitas: { n: 'Enjambre real', q: 7, cd: 40, c: '#FFC21A', d: 'Invoca un enjambre: le dispara 12 abejas, cada vez más rápido, que explotan al pegar. Cada picadura le baja la defensa y la siguiente pega más. Le deja la defensa rota 2 turnos.', fx: { k: 'multi', n: 12, d: 2, enj: 1 } },   /* g64 · reemplaza a Avispas mensajeras (mismo ícono) */
   celestial: { n: 'Lanza celestial', q: 7, cd: 40, c: '#FFD27A', d: 'Se eleva, abre un sello dorado y lanza una lanza divina: 32. No se puede esquivar.', fx: { k: 'odin', d: 32, imp: 1 } },   /* g58 · reemplaza a Imán de brillo */
   estrellas: { n: 'Lluvia de estrellas', q: 4, cd: 20, c: '#FFE9A0', d: 'Cinco estrellas fugaces: 5 × 5.' },
   tornado: { n: 'Tornado de alas', q: 5, cd: 20, c: '#6FE3C1', d: '14 y lo hace girar 1,5 s.' },
@@ -2490,11 +2490,11 @@ $('salirApp').addEventListener('click', () => { try { parent.postMessage('nw-are
 <script src="arte/clips.js?v=g25"></script>
 <script src="arte/rig.js?v=g25"></script>
 <script src="vfx/motor.js?v=g67"></script>
-<script src="vfx/recetas.js?v=g65"></script>
+<script src="vfx/recetas.js?v=g68"></script>
 <script src="efectos.js?v=g29"></script>
 <script src="vfx/copa.js?v=g56c"></script>
 <script src="mochila.js?v=g57"></script>
-<script src="vfx/ultis.js?v=g67b"></script>
+<script src="vfx/ultis.js?v=g68"></script>
 <script src="torneo.js?v=g67b"></script>
 <script src="tienda.js?v=g50"></script>
 </body>
