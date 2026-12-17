@@ -690,7 +690,7 @@
     if (Math.random() < .2) add({ x: x + rnd(-.4, .4) * s, y: cy + rnd(-.3, .3) * s, vx: rnd(-10, 10), vy: -rnd(20, 50), vida: rnd(.5, .9), s: rnd(1, 2), c: Math.random() < .5 ? '#BFE8FF' : '#FFF0A8', add: 1 });
   }
   function dibTorreGPT(g, x, y, s, t, st) {
-    const fin = st.fin, nace = Math.min(1, st.nace / .8), sube = ease(nace), at = st.ataca, fl = at < 1 ? 1 - at : 0, H = s * 2.05, W = H * 177 / 279, cy = y - H * .74;
+    const fin = st.fin, nace = Math.min(1, st.nace / .8), sube = ease(nace), at = st.ataca, fl = at < 1 ? 1 - at : 0, H = s * 1.9, W = H * 217 / 260, cy = y - H * .8;
     if (fin >= 0) {   /* desintegración cristalina: la torreta se apaga y se rompe en cristales que suben */
       const q = Math.min(1, fin / 1.2); g.save(); spr(g, 'torreta_gpt', 0, x, y, W, { a: Math.max(0, 1 - q * 1.6) }); g.globalCompositeOperation = 'lighter'; spr(g, 'torreta_gpt', 0, x, y, W, { a: Math.max(0, .8 - q), add: 1 });
       for (let i = 0; i < 26; i++) { const a = i * 2.4, v = s * (.3 + (i % 5) * .22) * ease(q), px = x + Math.cos(a) * v, py = y - H * (.2 + (i % 7) * .11) + Math.sin(a) * v * .6 - q * s * .8 * (i % 3);
