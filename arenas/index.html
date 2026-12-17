@@ -1285,7 +1285,7 @@ const NUEVOS = {
   agujero: { n: 'Agujero negro', q: 4, cd: 16, c: '#B57CFF', ic: 'agujero', d: 'Abre un agujero negro frente a la rival: la arrastra por el suelo, la levanta, la escupe hacia arriba y cae de golpe. Daño al atraparla y al estrellarse (puede ser crítico); queda quieta un momento.', fx: { k: 'proy', n: 1, d: 20, agujero: 1 } },   /* g70 · reemplaza a Farol de cura */
   meteoros: { n: 'Lluvia de meteoros · Cataclismo ígneo', q: 6, cd: 30, c: '#FF7A2A', ic: 'cometa', d: 'Caen 6 meteoros del cielo, cada uno más grande; el sexto es gigante. Después el suelo arde 10 s: la que queda encima se quema y puede recibir críticos.', fx: { k: 'multi', n: 6, d: 5, met: 1, m: 'burn', ms: 10 } },   /* g65 */
   vendaval: { n: 'Vendaval', q: 5, cd: 20, c: '#6FE3C1', ic: 'tornado', d: '16 y lo hace girar 2 s.', fx: { k: 'chorro', d: 16, m: 'spin', ms: 2 } },
-  ortigas: { n: 'Ortigas', q: 5, cd: 20, c: '#A8E05A', ic: 'hoja', d: '10 y lo quema 5 s.', fx: { k: 'proy', d: 10, m: 'burn', ms: 5 } },
+  ortigas: { n: 'Ortigas explosivas', q: 5, cd: 20, c: '#A8E05A', ic: 'hoja', d: 'Dispara 5 ortigas rapidísimas a ras del suelo: unas se pegan a la rival y otras al piso. Brillan 5 segundos y, cuando ella mueve la mano, explotan todas: hojas afiladas y una onda verde que daña a la rival y a sus mascotas cercanas.', fx: { k: 'ortigas', n: 5, d: 4, ortigas: 1 } },   /* g77 · Ortigas explosivas */
   telarana: { n: 'Tela de araña', q: 5, cd: 40, c: '#E6E6F0', ic: 'telarana', d: '6 y lo deja pegado 3 s.', fx: { k: 'proy', n: 10, d: 6, m: 'frozen', ms: 3 } },
   prisma: { n: 'Prisma', q: 5, cd: 20, c: '#DCC8FF', ic: 'cristal', d: 'Devuelve el próximo hechizo y te cubre 12.', fx: { k: 'yo', mir: 1, sh: 12 } },
   trueno: { n: 'Trueno', q: 6, cd: 20, c: '#FFE14D', ic: 'rayo', d: '24 y queda cargado 5 s.', fx: { k: 'rayo', d: 24, m: 'charged', ms: 5 } },
@@ -1735,6 +1735,7 @@ const Duelo = (() => {
     switch (fx.k) {
       case 'rayo': for (let i = 0; i < (fx.n || 1); i++) en(200 + i * 230, () => { fxp({ k: 'bolt', x: B.x + rnd(-24, 24), y: B.y, t: 0, life: .35 }); P.burst(B.x, B.y, c, 16, 260, .4, 9); dano(f, o, D(fx.d), 1, m); if (i === 0) marca(); }); break;
       case 'chorro': fxp({ k: 'stream', a: src, b: B, c, c2: '#FFFFFF', t: 0, life: ult ? .9 : .45, n: ult ? 7 : 4 }); en(ult ? 820 : 420, () => { dano(f, o, D(fx.d), 1, m); marca(); P.burst(B.x, B.y, c, ult ? 50 : 22, ult ? 380 : 260, .6, 10); if (ult) S.shake = 16; }); break;
+      case 'ortigas': for (let i = 0; i < 5; i++) { const p = { x: B.x + rnd(-50, 50), y: B.y + rnd(0, 40) }; en(150 + i * 90, () => fxp({ k: 'dot', a: src, b: p, c: '#A8E05A', t: 0, life: .2 })); en(2600 + i * 60, () => { P.burst(p.x, p.y, '#A8E05A', 18, 260, .5, 8); P.burst(p.x, p.y, '#FFE58A', 8, 180, .4, 6); if (Math.hypot(p.x - B.x, p.y - B.y) < 55) dano(f, o, D(fx.d + 2), 1, m); }); } break;   /* g77 · en el Duelo: 5 ortigas que explotan */
       case 'bombas': for (let i = 0; i < 10; i++) { const p = { x: B.x + rnd(-70, 70), y: B.y + rnd(-20, 30) }; en(250 + i * 120, () => fxp({ k: 'dot', a: src, b: p, c: '#6CC8FF', t: 0, life: .4 })); en(1500 + i * 110, () => { P.burst(p.x, p.y, '#BFE6FF', 14, 220, .45, 7); P.burst(p.x, p.y, '#FFD45A', 6, 160, .4, 6); if (Math.hypot(p.x - B.x, p.y - B.y) < 60) dano(f, o, D(fx.d + 1), 1, m); }); } break;   /* g76 · en el Duelo: 10 bombas que caen cerca y explotan */
       case 'ola': { const dir = B.x > A.x ? 1 : -1; try { if (typeof VFX !== 'undefined' && VFX.pedirSQ) VFX.pedirSQ(['ola_gpt']); } catch (er) {} fxp({ k: 'ola', a: src, b: B, dir, t: 0, life: 1.5 }); en(800, () => { dano(f, o, D(fx.d), 1, m); marca(); P.burst(B.x, B.y, '#8FD4FF', 40, 320, .6, 10); P.burst(B.x, B.y, '#FFFFFF', 16, 260, .5, 7); S.shake = 12; }); break; }   /* g75 · Ola devastadora en el Duelo */
       case 'proy': for (let i = 0; i < (fx.n || 6); i++) fxp({ k: 'dot', a: src, b: { x: B.x + rnd(-26, 26), y: B.y + rnd(-18, 18) }, c, t: -i * .035, life: .45 }); en(480, () => { dano(f, o, D(fx.d), 1, m); marca(); P.burst(B.x, B.y, c, 20, 240, .5, 10); }); break;
@@ -2510,14 +2511,14 @@ $('salirApp').addEventListener('click', () => { try { parent.postMessage('nw-are
 <script src="arte/piezas.js?v=g25"></script>
 <script src="arte/clips.js?v=g25"></script>
 <script src="arte/rig.js?v=g25"></script>
-<script src="vfx/motor.js?v=g76"></script>
+<script src="vfx/motor.js?v=g77"></script>
 <script src="vfx/recetas.js?v=g75"></script>
 <script src="efectos.js?v=g29"></script>
 <script src="vfx/copa.js?v=g56c"></script>
 <script src="mochila.js?v=g57"></script>
-<script src="vfx/ultis.js?v=g76"></script>
+<script src="vfx/ultis.js?v=g77"></script>
 <script src="vfx/sensacion.js?v=g70"></script>
-<script src="torneo.js?v=g76"></script>
+<script src="torneo.js?v=g77"></script>
 <script src="tienda.js?v=g50"></script>
 </body>
 </html>

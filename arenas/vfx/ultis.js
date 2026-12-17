@@ -49,6 +49,8 @@
     meteoros: { c: '#FF7A2A', c2: '#FFE2A0', ray: '#FFB060', ojo: '#FFB060', pz: 'cpose', kh: 1.328, pre: [.2, .9, .3], P: 3.6, gk: .55 / 3.6, off: [0, .42, .8, 1.15, 1.48, 2.35], V: 0, LD: 0, sube: 0, oscuro: '#120400', espiral: 0, motas: .3, F: {}, arma: { tipo: 'meteoros' }, boom: { w: 1 }, sello: 0, piezas: ['cpose', 'meteoro1', 'meteoro_roca', 'fuego_suelo', 'meteoB2'] },
     /* g69 · Lluvia de estrellas · Danza celestial (Trascendental): se eleva, abre el círculo celeste y el cielo se vuelve cósmico */
     estrellas: { c: '#7FE8FF', c2: '#FFF1B8', ray: '#C9A8FF', ojo: '#FFF6C0', pz: 'cpose', kh: 1.328, pre: [.35, 1.8, .6], P: 1.5, gk: .3, V: 0, LD: 0, sube: 0, oscuro: '#030414', osc: .5, rayos: 0, aura: .35, espiral: 0, motas: .5, F: {}, arma: { tipo: 'estrellas' }, boom: { w: 1 }, sello: 0, piezas: ['cpose', 'est_circulo', 'est_fugaz', 'est_nova', 'est_cae', 'est_piso', 'est_piso2', 'est_fondo'] },
+    /* g77 · Ortigas explosivas: 5 ortigas a ras del suelo, se pegan (a la rival o al piso), brillan 5 s y ella las detona con la mano */
+    ortigas: { c: '#A8E05A', c2: '#FFE58A', ray: '#C8FF9A', ojo: '#E8FFB0', pz: 'cpose', kh: 1.328, pre: [.1, .4, .15], P: 6.25, gk: .97, V: 0, LD: 0, sube: 0, oscuro: '#020803', osc: .12, rayos: 0, aura: .25, sinBoom: 1, sinLanza: 1, espiral: 0, motas: .2, F: {}, arma: { tipo: 'ortigas' }, boom: { w: 1 }, sello: 0, piezas: ['cpose', 'ort_carga', 'ort_proy', 'ort_bomba', 'ort_boom'] },
     /* g76 · Bombas saltarinas de luz: carga dorada en las dos manos, 10 bombas azules que rebotan, titilan 3 s y explotan */
     bombas: { c: '#6CC8FF', c2: '#FFE9A0', ray: '#BFE6FF', ojo: '#FFE9A0', pz: 'cpose', kh: 1.328, pre: [.1, .5, .2], P: 5.7, gk: .97, V: 0, LD: 0, sube: 0, oscuro: '#020610', osc: .15, rayos: 0, aura: .25, sinBoom: 1, sinLanza: 1, espiral: 0, motas: .2, F: {}, arma: { tipo: 'bombas' }, boom: { w: 1 }, sello: 0, piezas: ['cpose', 'bom_carga', 'bom_orbe', 'bom_boom', 'bom_suelo'] },
     /* g75 · Ola devastadora: invoca agua delante suyo y una ola gigante (de GPT) cruza TODA la arena; golpea a la rival y a sus mascotas cuando las alcanza */
@@ -1232,6 +1234,48 @@
         if (!p.vuela) { g.globalAlpha = .5; g.strokeStyle = '#BFE6FF'; g.lineWidth = 1.4; g.beginPath(); g.ellipse(p.x, piso, r * (1.6 + .4 * Math.sin(t * 8 + b.i)), r * .35, 0, 0, PI2); g.stroke(); g.globalAlpha = 1; } }   /* aro de energía en el piso */
       g.restore(); }
   };
+  /* ---------- g77 · ORTIGAS EXPLOSIVAS ---------- */
+  function ortPlan(e) {
+    if (e._plan) return e._plan; const c = CONF.ortigas, pre = c.pre[0] + c.pre[1] + c.pre[2], hh = tam(), A = cuerpo(e.a), d = A.dir, ids = Object.create(null);
+    for (const h of e.ortH || []) (ids[h[0]] = ids[h[0]] || []).push(h[1]);
+    const tD = pre + .5 + .16 + 5, plan = [];
+    for (let i = 0; i < 5; i++) { const L = ids[i] || [], t0 = pre + i * .1, main = L.find(id => API.esMain && API.esMain(id)); let pega = null, x, y;
+      if (main && Math.random() < .6) { pega = main; x = rnd(-.25, .25); y = rnd(-.35, .15); }   /* se pega al cuerpo (desplazamiento relativo) */
+      else if (L.length) { const T = cuerpo(main || L[0]); x = T.x + rnd(-.4, .4) * hh; y = 0; }
+      else { const T = cuerpo(e.b); x = cl(T.x + d * rnd(1.2, 1.8) * hh, hh * .4, VW - hh * .4); if (Math.abs(x - T.x) < hh * 1.1) x = T.x - d * hh * 1.25; y = 0; }   /* detrás de la rival, lejos de quien lanza */
+      plan.push({ i, t0, tl: t0 + .16, pega, x, y, tB: tD + i * .06, ids: L, h0: rnd(.1, .45) }); }
+    return (e._plan = plan); }
+  function ortPos(b, piso, hh) { if (b.pega) { const T = cuerpo(b.pega); return { x: T.x + b.x * T.hh, y: T.y + b.y * T.hh }; } return { x: b.x, y: piso - hh * .04 }; }
+  function ortigasTiempos(api, e) { API = api; if (!API) return null; const P = ortPlan(e); return (e.ortH || []).map(h => ({ at: P[h[0]].tB + .03, id: h[1], d: h[2], cr: h[3], r: '' })); }
+  HK.ortigas = {
+    cuadro(t, ps) { if (ps === 'prep') return 'y:6'; if (ps === 'carga' || ps === 'cast') return 'y:8'; const u = t - S.pre, P = ortPlan(S.e), tD = P[0].tB; if (u < .55) return Math.floor(u / .1) % 2 ? 'y:10' : 'y:9'; if (t > tD - .35 && t < tD + .45) return 'y:9'; return u < .8 ? 'y:11' : null; },   /* al final extiende la mano: ella da la señal */
+    mueve(o, t, ps, l, hh) { o.tilt *= .3; const P = ortPlan(S.e), tD = P[0].tB; if (t > tD - .35 && t < tD + .45) o.x += l.dir * hh * .07 * Math.sin(qDe(t, tD - .35, tD + .45) * Math.PI); },
+    paso(dt, t, ps, hh) { const B = cuerpo(S.a), d = B.dir, piso = B.pie, P = ortPlan(S.e), M = mano(S.a);
+      if (ps === 'carga' || ps === 'cast') { if (Math.random() < dt * 30) { const a = rnd(0, PI2), r = hh * rnd(.4, .8); add({ x: M.x + Math.cos(a) * r, y: M.y + Math.sin(a) * r, vx: -Math.cos(a) * r * 2.4, vy: -Math.sin(a) * r * 2.4, vida: .35, s: rnd(2.5, 4.5), c: Math.random() < .5 ? '#7BE36A' : '#C8FF9A', hoja: 1, add: 0, r: a, rot: 9 }); } return; }
+      S.ort = S.ort || {}; S.ortM = S.ortM || {};
+      for (const b of P) { const st = S.ort[b.i] = S.ort[b.i] || {};
+        if (!st.sal && t >= b.t0) { st.sal = 1; S.ortM[b.i] = { x: M.x, y: M.y }; RESTOS.push({ k: 'estFlash', x: M.x, y: M.y, r: hh * .1, c: '#C8FF9A', t: 0, d: .14, a: .8 }); }
+        if (!st.clava && t >= b.tl) { st.clava = 1; const p = ortPos(b, piso, hh); for (let i = 0; i < 8; i++) add({ x: p.x, y: p.y, vx: rnd(-140, 140), vy: -rnd(40, 200), g: 700, vida: rnd(.3, .5), s: rnd(2, 3.5), c: '#8BD45A', hoja: 1, r: rnd(0, 6), rot: rnd(-10, 10) }); API.shake(3); }   /* se clava */
+        if (st.clava && !st.boom && Math.random() < dt * (3 + 10 * qDe(t, b.tl, b.tB))) { const p = ortPos(b, piso, hh); add({ x: p.x + rnd(-8, 8), y: p.y - rnd(0, 12), vx: rnd(-15, 15), vy: -rnd(30, 90), vida: rnd(.4, .7), s: rnd(1.2, 2.2), c: Math.random() < .5 ? '#C8FF9A' : '#FFE58A', add: 1 }); }   /* polen que sube, cada vez más */
+        if (!st.boom && t >= b.tB) { st.boom = 1; const p = ortPos(b, piso, hh); API.shake(b.ids.length ? 12 : 6); if (b.ids.length) API.vib([18]);
+          RESTOS.push({ k: 'pieza', pz: 'ort_boom', n: 1, x: p.x, y: (b.pega ? p.y + hh * .25 : piso), w: hh * 3.2, t: 0, d: .6, add: 0, a: .95 });
+          RESTOS.push({ k: 'onda', x: p.x, y: piso, r: hh * 1.6, c: '#A8E05A', t: 0, d: .5 }); RESTOS.push({ k: 'estFlash', x: p.x, y: p.y, r: hh * .2, c: '#FFE58A', t: 0, d: .2, a: .8 });
+          for (let i = 0; i < 14; i++) { const a = rnd(-Math.PI, 0), v = rnd(220, 560); add({ x: p.x, y: p.y, vx: Math.cos(a) * v, vy: Math.sin(a) * v, g: 500, vida: rnd(.6, 1.1), s: rnd(3.5, 6), c: i % 3 ? '#7BE36A' : '#D8F08A', hoja: 1, r: a, rot: rnd(-14, 14), dr: .97 }); }   /* hojas afiladas */
+          if (typeof SENSA !== 'undefined') SENSA.golpe(p.x, p.y, 'nat', .6, d, { piso }); } }
+      const tD = P[0].tB; if (!S.ortSen && t >= tD - .3) { S.ortSen = 1; RESTOS.push({ k: 'estFlash', x: M.x, y: M.y, r: hh * .22, c: '#C8FF9A', t: 0, d: .3, a: .9 }); RESTOS.push({ k: 'onda2', x: M.x, y: M.y, r: hh * .8, c: '#C8FF9A', t: 0, d: .35 }); }   /* la señal sale de su mano */
+    },
+    impacto() {},
+    dib(g, t, ps, hh) { const B = cuerpo(S.a), piso = B.pie, M = mano(S.a);
+      if (ps === 'carga' || ps === 'cast') { const q = qDe(t, S.c.pre[0], S.pre); spr(g, 'ort_carga', 0, M.x, M.y, hh * (.45 + .45 * q), { esp: B.dir < 0, a: Math.min(1, q * 1.6) }); return; }
+      const P = ortPlan(S.e); if (!S.ortM) return; g.save();
+      for (const b of P) { if (t < b.t0 || (S.ort[b.i] && S.ort[b.i].boom)) continue; const M0 = S.ortM[b.i]; if (!M0) continue; const dst = ortPos(b, piso, hh);
+        if (t < b.tl) { const q = (t - b.t0) / (b.tl - b.t0), x = M0.x + (dst.x - M0.x) * q, y = M0.y + (dst.y - M0.y) * q - Math.sin(q * Math.PI) * hh * .08, ang = Math.atan2(dst.y - M0.y, dst.x - M0.x), izq = Math.cos(ang) < 0;   /* vuela casi horizontal, rapidísimo */
+          spr(g, 'ort_proy', 0, x, y, hh * .9, { esp: izq, rot: izq ? ang - Math.PI : ang }); continue; }
+        const q = qDe(t, b.tl, b.tB), f = 2 + 10 * q, on = Math.sin(t * f * Math.PI + b.i) > 0;   /* titila verde y amarillo, cada vez más */
+        g.globalCompositeOperation = 'lighter'; glow(g, dst.x, dst.y - hh * .12, hh * (.3 + .25 * q), on ? '#FFE58A' : '#7BE36A', .3 + .35 * q); g.globalCompositeOperation = 'source-over';
+        spr(g, 'ort_bomba', Math.min(4, Math.floor(q * 5)), dst.x, dst.y + (b.pega ? hh * .12 : hh * .03), hh * (b.pega ? .55 : .75) * (1 + .06 * Math.sin(t * 12 + b.i))); }
+      g.restore(); }
+  };
   /* ---------- g75 · OLA DEVASTADORA ---------- */
   const OLA_T = 1.7;
   function olaGeo(aId, hh) { const A = cuerpo(aId), d = A.dir, ww = hh * 5.2, xs = A.x + d * hh * .45, xe = d > 0 ? VW + ww : -ww; return { A, d, ww, wh: ww * 603 / 1100, xs, xe, pie: A.pie }; }
@@ -1737,6 +1781,6 @@
     }
     g.restore();
   }
-  window.ULTIS = { _restos: () => RESTOS.map(r => r.k + (r.k === 'raizG' ? '@' + Math.round(r.x) + ',' + Math.round(r.y) + ' t' + r.t.toFixed(2) : '')).join(' '), falta, tick, cielo, olaTiempos, bombasTiempos, dibMuro, muroNace, muroGolpe, explotaMarca, dibTorre, pulso, limpia, tiene, empieza, fin, cuadro, mueve, paso, fondo, frente, precarga, conf: CONF, activo: () => !!S, quien: () => S && S.quien, golpeK: () => S ? (S.c.gk == null ? .6 : S.c.gk) : .6, sinBoom: () => !!(S && S.c.sinBoom),
+  window.ULTIS = { _restos: () => RESTOS.map(r => r.k + (r.k === 'raizG' ? '@' + Math.round(r.x) + ',' + Math.round(r.y) + ' t' + r.t.toFixed(2) : '')).join(' '), falta, tick, cielo, olaTiempos, bombasTiempos, ortigasTiempos, dibMuro, muroNace, muroGolpe, explotaMarca, dibTorre, pulso, limpia, tiene, empieza, fin, cuadro, mueve, paso, fondo, frente, precarga, conf: CONF, activo: () => !!S, quien: () => S && S.quien, golpeK: () => S ? (S.c.gk == null ? .6 : S.c.gk) : .6, sinBoom: () => !!(S && S.c.sinBoom),
     color: c => { if (S) S.col = c; } };
 })();
