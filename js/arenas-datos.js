@@ -14,7 +14,7 @@
   /* H1 (13/12/2026): se empieza con 3 hechizos + Cometa; los demás salen en la caja del día, en cofres y subiendo de nivel en la Copa.
      Quien ya tenía hechizos los conserva todos (también los comprados). */
   var INICIO = ['rayo', 'burbuja', 'abrazo', 'cometa'];
-  var RESPALDO = [['confeti', 'Tormenta de confeti', 2], ['abrazo', 'Abrazo de luz', 2], ['rayo', 'Rayo del cielo', 3], ['burbuja', 'Burbuja', 3], ['hongo', 'Hongo gigante', 3], ['hielo', 'Ráfaga de hielo', 4], ['fuego', 'Ráfaga de fuego', 4], ['avispitas', 'Enjambre real', 7], ['celestial', 'Lanza celestial', 7], ['estrellas', 'Lluvia de estrellas', 4], ['tornado', 'Tornado de alas', 5], ['risa', 'Polvo de risa', 5], ['siesta', 'Canción de cuna', 5], ['clones', 'Clones de luz', 5], ['espejo', 'Espejo de luna', 6], ['sapo', '¡Sapo!', 6], ['cometa', 'Cometa', 6, 'u'], ['luna', 'Luna llena', 6, 'u'], ['fenix', 'Renacer de Fénix', 7, 'u'], ['dragon', 'Dragón de papel', 7, 'u']];
+  var RESPALDO = [['confeti', 'Tormenta de confeti', 2], ['abrazo', 'Abrazo de luz', 2], ['rayo', 'Rayo del cielo', 3], ['burbuja', 'Burbuja', 3], ['hongo', 'Hongo gigante', 3], ['hielo', 'Ráfaga de hielo', 4], ['fuego', 'Ráfaga de fuego', 4], ['avispitas', 'Enjambre real', 7], ['celestial', 'Lanza celestial', 7], ['estrellas', 'Lluvia de estrellas · Danza celestial', 8], ['tornado', 'Tornado de alas', 5], ['risa', 'Polvo de risa', 5], ['siesta', 'Canción de cuna', 5], ['clones', 'Clones de luz', 5], ['espejo', 'Espejo de luna', 6], ['sapo', '¡Sapo!', 6], ['cometa', 'Cometa', 6, 'u'], ['luna', 'Luna llena', 6, 'u'], ['fenix', 'Renacer de Fénix', 7, 'u'], ['dragon', 'Dragón de papel', 7, 'u']];
   /* luciérnagas de práctica (no son personas): siempre están, sin trofeos */
   var BOTS = [
     { k: 'p1', ln: 'Titila', av: 'cap||vela||buzo', lv: 2, b: ['confeti', 'abrazo', 'rayo', 'hongo'], u: 'cometa' },
@@ -75,7 +75,7 @@
   function dia(o) { var d = hoy(); if (o.d !== d) { o.d = d; if ('n' in o) o.n = 0; if ('m' in o) o.m = {}; } return o; }
   /* que ninguna build use hechizos que no tiene */
   function sanear() {
-    var REN = { campana: 'martillo', chispa: 'fantasma', iman: 'celestial', girasol: 'latigo', pasoluz: 'espada' };   /* g65 · Paso de luciérnaga → Espada sagrada */   /* g58 · poderes reemplazados: quien los tenía se queda con el nuevo */
+    var REN = { campana: 'martillo', chispa: 'fantasma', iman: 'celestial', girasol: 'latigo', pasoluz: 'espada', hojas: 'solar' };   /* g65 · Paso de luciérnaga → Espada sagrada */   /* g58 · poderes reemplazados: quien los tenía se queda con el nuevo */
     Object.keys(REN).forEach(function (k) { if (st.h && st.h[k]) { st.h[REN[k]] = st.h[k]; delete st.h[k]; } (Array.isArray(st.b) ? st.b : []).forEach(function (b) { if (b && Array.isArray(b.s)) b.s = b.s.map(function (x) { return REN[x] || x; }); }); });
     var tiene = st.h, hs = Object.keys(tiene).filter(function (k) { var x = hx(k); return x && !x.def; }), us = Object.keys(tiene).filter(function (k) { var x = hx(k); return x && x.def; });
     if (!us.length) { st.h.cometa = 1; us = ['cometa']; }

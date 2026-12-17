@@ -15,7 +15,7 @@
   'use strict';
   var D = document, K = 'a1:nw:arena';
   var PRE = { 1: 30, 2: 40, 3: 70, 4: 120, 5: 200, 6: 320, 7: 480 };
-  var RN = { 1: 'Común', 2: 'Poco común', 3: 'Especial', 4: 'Rara', 5: 'Épica', 6: 'Legendaria', 7: 'Mítica' };
+  var RN = { 1: 'Común', 2: 'Poco común', 3: 'Especial', 4: 'Rara', 5: 'Épica', 6: 'Legendaria', 7: 'Mítica', 8: 'Trascendental' };
   var RC = { 1: '#B1C4BC', 2: '#C48E63', 3: '#5AD594', 4: '#6CCBFF', 5: '#B48BFF', 6: '#FFCB3D', 7: '#FF85B4' };
   function lista() { try { return (window.NW_CAT && NW_CAT.byType('h')) || []; } catch (e) { return []; } }
   function hx(id) { var L = lista(); for (var i = 0; i < L.length; i++) if (L[i].id === id) return L[i]; return null; }

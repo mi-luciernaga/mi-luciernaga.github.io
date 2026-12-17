@@ -88,6 +88,9 @@ const VFX = (() => {
     torreta_gpt: { c: 1, r: 1, n: 1, w: 217, h: 260, ax: .5, ay: 1, lazy: 1 }, muro_gpt: { c: 1, r: 1, n: 1, w: 369, h: 266, ax: .5, ay: 1, lazy: 1 },
     meteoro1: { c: 1, r: 1, n: 1, w: 150, h: 165, ax: .4, ay: .66, lazy: 1 }, meteoro_roca: { c: 1, r: 1, n: 1, w: 211, h: 228, ax: .5, ay: .5, lazy: 1 }, fuego_suelo: { c: 1, r: 1, n: 1, w: 772, h: 365, ax: .5, ay: .9, lazy: 1 },
     esp_carga: { c: 1, r: 1, n: 1, w: 410, h: 260, ax: .5, ay: .5, lazy: 1 }, esp_corte: { c: 1, r: 1, n: 1, w: 492, h: 470, ax: .5, ay: .5, lazy: 1 }, esp_boom: { c: 1, r: 1, n: 1, w: 522, h: 400, ax: .5, ay: .85, lazy: 1 },
+    /* g69 · Lluvia de estrellas · Danza celestial y Semilla solar (efectos de GPT sobre negro, se dibujan sumando luz) */
+    est_fugaz: { c: 1, r: 1, n: 1, w: 620, h: 199, ax: .86, ay: .31, lazy: 1 }, est_nova: { c: 1, r: 1, n: 1, w: 800, h: 267, ax: .545, ay: .39, lazy: 1 }, est_galaxia: { c: 1, r: 1, n: 1, w: 465, h: 190, ax: .5, ay: .5, lazy: 1 }, est_circulo: { c: 1, r: 1, n: 1, w: 395, h: 160, ax: .418, ay: .42, lazy: 1 },
+    sol_semilla: { c: 1, r: 1, n: 1, w: 190, h: 150, ax: .62, ay: .48, lazy: 1 }, sol_flor: { c: 1, r: 1, n: 1, w: 363, h: 295, ax: .5, ay: .85, lazy: 1 },
     /* g58 · poderes con hoja propia (la luciérnaga de la Copa ya viene dibujada): Árbol sagrado, Martillo alado, Espejo, Lanza fantasma, Lanza de Odín */
     arbol_sag: { c: 4, r: 3, n: 12, w: 300, h: 300, ax: 0.401, ay: 0.614, lazy: 1 },
     mart_carga: { c: 4, r: 2, n: 6, w: 451, h: 460, ax: 0.485, ay: 0.675, lazy: 1 },
@@ -105,7 +108,7 @@ const VFX = (() => {
     ccel: { c: 4, r: 2, n: 7, w: 422, h: 357, ax: 0.512, ay: 0.546, lazy: 1 },
     cel_boom: { c: 2, r: 1, n: 2, w: 480, h: 375, ax: 0.5, ay: 0.99, lazy: 1 },
     cel_lanza: { c: 1, r: 1, n: 1, w: 537, h: 219, ax: 0.88, ay: 0.5, lazy: 1 }   /* g57 · rayo del cielo y burbuja · g57c: tajo de luz · g57g/h/j: la luciérnaga de la Copa en movimiento */
-  }, SQV = '?v=g67';
+  }, SQV = '?v=g69';
   function precargar() { if (pedidas) return; pedidas = true; for (const n in SQ) { if (SQ[n].lazy) continue; const i = new Image(); i.decoding = 'async'; i.src = RUTA + 'seq/' + n + '.webp' + SQV; I['seq/' + n] = i; } for (const n of N) { const i = new Image(); i.decoding = 'async'; i.src = RUTA + n + '.webp' + V; I[n] = i; } }
   const ok0 = n => { const i = I[n]; return i && i.complete && i.naturalWidth > 0; };
   const ok = n => ok0(n.indexOf('@') > 0 ? n.slice(0, n.indexOf('@')) : n);

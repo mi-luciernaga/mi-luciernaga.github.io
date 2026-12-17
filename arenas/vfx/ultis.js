@@ -47,13 +47,17 @@
     chasquido: { c: '#FFD45A', c2: '#FFF6D0', ray: '#FFE88A', ojo: '#FFF6B0', pz: 'cpose', kh: 1.328, pre: [.2, .45, .25], P: 3.4, gk: .2 / 3.4, off: [0, .85, 2.0], V: 0, LD: 0, sube: 0, oscuro: '#080610', espiral: 0, motas: .3, F: {}, arma: { tipo: 'chasquido' }, boom: { w: 1 }, sello: 0, piezas: ['cpose'] },
     /* g65 · Lluvia de meteoros · Cataclismo ígneo · Espada sagrada (arte de GPT + efectos en código) */
     meteoros: { c: '#FF7A2A', c2: '#FFE2A0', ray: '#FFB060', ojo: '#FFB060', pz: 'cpose', kh: 1.328, pre: [.2, .9, .3], P: 3.6, gk: .55 / 3.6, off: [0, .42, .8, 1.15, 1.48, 2.35], V: 0, LD: 0, sube: 0, oscuro: '#120400', espiral: 0, motas: .3, F: {}, arma: { tipo: 'meteoros' }, boom: { w: 1 }, sello: 0, piezas: ['cpose', 'meteoro1', 'meteoro_roca', 'fuego_suelo', 'meteoB2'] },
+    /* g69 · Lluvia de estrellas · Danza celestial (Trascendental): se eleva, abre el círculo celeste y el cielo se vuelve cósmico */
+    estrellas: { c: '#7FE8FF', c2: '#FFF1B8', ray: '#C9A8FF', ojo: '#FFF6C0', pz: 'cpose', kh: 1.328, pre: [.35, 1.8, .6], P: 1.5, gk: .3, V: 0, LD: 0, sube: 0, oscuro: '#030414', osc: .5, rayos: 0, aura: .35, espiral: 0, motas: .5, F: {}, arma: { tipo: 'estrellas' }, boom: { w: 1 }, sello: 0, piezas: ['cpose', 'est_circulo', 'est_galaxia', 'est_fugaz', 'est_nova'] },
+    /* g69 · Semilla solar: junta la luz en la mano y la dispara; la semilla vuela en curva y florece al pegar */
+    solar: { c: '#FFE58A', c2: '#9FD8FF', ray: '#BFF4FF', ojo: '#FFF6C0', pz: 'cpose', kh: 1.328, pre: [.12, .55, .2], P: 1.45, gk: .4, V: .42, LD: .1, sube: 0, oscuro: '#05070F', osc: .12, rayos: 0, aura: .18, sinBoom: 1, espiral: 0, motas: .2, F: {}, arma: { tipo: 'solar' }, boom: { w: 1 }, sello: 0, piezas: ['cpose', 'sol_semilla', 'sol_flor'] },
     espada: { c: '#FFE9A0', c2: '#FFFBE8', ray: '#BFE6FF', ojo: '#FFF6C0', pz: 'cpose', kh: 1.328, pre: [.25, 1.05, .35], P: 2.3, gk: .2, V: .12, LD: .14, sube: 0, oscuro: '#04050C', espiral: 1, motas: .6, F: {}, arma: { tipo: 'espada' }, boom: { w: 1 }, sello: 0, piezas: ['cpose', 'esp_carga', 'esp_corte', 'esp_boom'] },
     /* g66 · Raíces · Abrazo de la naturaleza (raíces de GPT + efectos en código) */
     raices: { c: '#9BF05A', c2: '#E8FFB0', ray: '#C8FF8A', ojo: '#C8FF8A', pz: 'cpose', kh: 1.328, pre: [.2, .6, .25], P: 3.4, gk: .22, V: .38, LD: .1, sube: 0, oscuro: '#040A02', espiral: 0, motas: .4, F: {}, arma: { tipo: 'raices' }, boom: { w: 1 }, sello: 0, piezas: ['cpose', 'raices_gpt'] },
     espejo: { c: '#DDE6F0', c2: '#FFFFFF', ray: '#BFE6FF', pz: 'cespejo', kh: 1.575, pre: [0, .45, 0], P: 2.0, V: .4, LD: .1, sube: 0, F: {}, arma: { tipo: 'espejo' }, boom: { w: 1.8 }, sello: 0,
       piezas: ['cespejo'] }
   };
-  let S = null, API = null, PART = [], RESTOS = [];   /* S = el poder que se está viendo · PART = partículas · RESTOS = lo que queda en el escenario después */
+  let S = null, API = null, PART = [], RESTOS = [], VW = 800, VH = 500;   /* S = el poder que se está viendo · PART = partículas · RESTOS = lo que queda en el escenario después */
   const listo = L => typeof VFX !== 'undefined' && VFX.okSQ && L.every(n => VFX.okSQ(n));
   function confDe(e) { if (!e || e.k !== 'hech' || e.apagado) return null; if (e.espejo) return CONF.espejo; return CONF[e.sp] || null; }
   function tiene(e) { const c = confDe(e); return !!(c && listo(c.piezas)); }
@@ -162,7 +166,7 @@
     const quieto = S && S.c.silencio && parte(t) === 'prep';   /* Nova: el tiempo se congela, las partículas quedan en el aire */
     if (!quieto) for (const p of PART) { p.t += dt; p.vx *= p.dr || 1; p.vy = p.vy * (p.dr || 1) + (p.g || 0) * dt; p.x += p.vx * dt; p.y += p.vy * dt; if (p.giro) { p.an = (p.an || 0) + p.giro * dt; } if (p.rot) p.r += p.rot * dt; }
     PART = PART.filter(p => p.t < p.vida);
-    for (const r of RESTOS) r.t += dt; RESTOS = RESTOS.filter(r => r.t < r.d);
+    for (const r of RESTOS) r.t += dt; pasoCielo(dt); RESTOS = RESTOS.filter(r => r.t < r.d);
     if (!S) return; S.t = t; const c = S.c, ps = parte(t), hh = tam();
     if (S.ref) { pasoEspejo(dt, t); return; }
     const B = cuerpo(S.a), M = mano(S.a);
@@ -173,9 +177,9 @@
       if (Math.random() < dt * (6 + q * 18)) { const a = rnd(0, PI2), r = hh * (.7 + q * .5); add({ x: B.x + Math.cos(a) * r, y: B.y + Math.sin(a) * r * .5, vx: 0, vy: 0, vida: rnd(.8, 1.4), s: rnd(5, 9), c: c.hojas || c.pz === 'arbol_sag' ? '#9BD45A' : '#C9A85A', hoja: 1, orb: { cx: B.x, cy: B.y, r, a, w: rnd(4, 7) * (Math.random() < .5 ? 1 : -1), up: -rnd(10, 40) }, r: rnd(0, 6), rot: rnd(-8, 8) }); }
       if (c.off && !c.disp && !HK[c.arma.tipo] && !S.raices) { S.raices = 1; for (let i = 0; i < 8; i++) RESTOS.push({ k: 'raiz', x: B.x + rnd(-1, 1) * hh * .7, y: B.pie + rnd(-4, 6), h: hh * rnd(.25, .55), lado: Math.random() < .5 ? -1 : 1, t: -i * .08, d: 1.7, s: rnd(0, 6) }); }
       if (c.arma.tipo === 'sol' && !S.grieta0) { S.grieta0 = 1; RESTOS.push({ k: 'grietas', x: B.x, y: B.pie, n: 10, L: hh * 1.3, c: c.ray, t: 0, d: 3.2, s: Math.random() * 6 }); }
-      if (!c.off && Math.random() < dt * (3 + q * 22)) S.rayos.push({ x: M.x, y: M.y, a: (M.dir > 0 ? 0 : Math.PI) + rnd(-1.6, 1.6), L: hh * rnd(.4, .95) * (.6 + q * .7), t: 0, d: rnd(.07, .14), w: rnd(1.4, 3) });
+      if (!c.off && c.rayos !== 0 && Math.random() < dt * (3 + q * 22)) S.rayos.push({ x: M.x, y: M.y, a: (M.dir > 0 ? 0 : Math.PI) + rnd(-1.6, 1.6), L: hh * rnd(.4, .95) * (.6 + q * .7), t: 0, d: rnd(.07, .14), w: rnd(1.4, 3) });
       if (c.off && !c.disp && !HK[c.arma.tipo] && Math.random() < dt * 30) add({ x: B.x + rnd(-.5, .5) * hh, y: B.y + rnd(-.4, .4) * hh, vx: rnd(-10, 10), vy: -rnd(20, 60), vida: rnd(.4, .8), s: rnd(2, 4), c: Math.random() < .5 ? '#FF8A2A' : '#FFD08A', llama: 1, add: 1 });   /* las hojas de la armadura se encienden */
-      if (!c.off && Math.random() < dt * (2 + q * 14)) S.rayos.push({ cuerpo: 1, x: B.x + rnd(-.3, .3) * hh, y: B.y + rnd(-.45, .35) * hh, a: rnd(0, PI2), L: hh * rnd(.12, .3), t: 0, d: rnd(.05, .1), w: rnd(1, 1.8) });
+      if (!c.off && c.rayos !== 0 && Math.random() < dt * (2 + q * 14)) S.rayos.push({ cuerpo: 1, x: B.x + rnd(-.3, .3) * hh, y: B.y + rnd(-.45, .35) * hh, a: rnd(0, PI2), L: hh * rnd(.12, .3), t: 0, d: rnd(.05, .1), w: rnd(1, 1.8) });
       if (q > .3 && Math.random() < dt * q * 6) API.shake(2 + q * 5);
     }
     /* viaje del arma: chispas y fragmentos que quedan atrás */
@@ -311,14 +315,15 @@
   function glow(g, x, y, r, col, a) { if (r <= 0) return; const gr = g.createRadialGradient(x, y, 0, x, y, r); gr.addColorStop(0, col); gr.addColorStop(1, 'rgba(0,0,0,0)'); g.globalAlpha = a; g.fillStyle = gr; g.fillRect(x - r, y - r, r * 2, r * 2); g.globalAlpha = 1; }
   /* lo de atrás: el cielo se oscurece y el aura crece detrás del cuerpo */
   function fondo(g, W, H, t) {
-    if (!S) return; const c = S.c, ps = parte(t); let a = 0;
+    VW = W; VH = H; for (const r of RESTOS) if (r.bg && r.t >= 0) { g.save(); dibFondoR(g, W, H, r); g.restore(); }   /* g69 · lo que va detrás de las luciérnagas (el cielo cósmico) */
+    if (!S) return; const c = S.c, ps = parte(t), A0 = c.osc == null ? .45 : c.osc; let a = 0;
     if (S.ref) a = t < S.I + .3 ? .22 : 0;
-    else if (ps === 'prep') a = .45 * qDe(t, 0, c.pre[0]); else if (ps !== 'final') a = .45; else a = .45 * (1 - qDe(t, S.I + .2, S.pre + S.P));
+    else if (ps === 'prep') a = A0 * qDe(t, 0, c.pre[0]); else if (ps !== 'final') a = A0; else a = A0 * (1 - qDe(t, S.I + .2, S.pre + S.P));
     if (c.arma.tipo === 'sol' && t >= S.I - c.espera * .5 && t < S.I) a = Math.max(a, .45 + .4 * qDe(t, S.I - c.espera * .5, S.I));   /* silencio antes de la nova */
     if (c.disp && S.W && t >= S.W[2] && t < S.T[2] + .1) a = Math.max(a, .45 + .3 * Math.sin(qDe(t, S.W[2], S.T[2] + .1) * Math.PI));   /* el escenario se oscurece antes de la tercera */
     if (a > 0) { g.save(); g.globalAlpha = a; g.fillStyle = c.oscuro || '#05070F'; g.fillRect(0, 0, W, H); g.restore(); }
     if (!S.ref && (ps === 'carga' || ps === 'cast' || ps === 'apunta' || ps === 'lanza')) { const B = cuerpo(S.a), q = ps === 'carga' ? qDe(t, c.pre[0], c.pre[0] + c.pre[1]) : 1, hh = B.hh;
-      g.save(); g.globalCompositeOperation = 'lighter'; glow(g, B.x, B.y, hh * (.9 + q * 1.1 + Math.sin(t * 13) * .06), c.c, .55 * (.4 + q * .6)); g.restore(); }
+      g.save(); g.globalCompositeOperation = 'lighter'; glow(g, B.x, B.y, hh * (.9 + q * 1.1 + Math.sin(t * 13) * .06), c.c, (c.aura == null ? .55 : c.aura) * (.4 + q * .6)); g.restore(); }
   }
   function frente(g, W, H, t) {
     const hh = API ? tam() : 60;
@@ -333,7 +338,7 @@
       else { g.beginPath(); g.arc(p.x, p.y, p.s * (p.add && !p.fijo ? 1 + (1 - q) * .6 : 1), 0, PI2); g.fill(); } }
     g.globalCompositeOperation = 'source-over'; g.globalAlpha = 1;
     if (S) dibujaPoder(g, W, H, t, hh);
-    for (const r of RESTOS) dibResto(g, W, H, r, hh);
+    VW = W; VH = H; for (const r of RESTOS) if (!r.bg) dibResto(g, W, H, r, hh);
     g.restore();
   }
   function dibujaPoder(g, W, H, t, hh) {
@@ -855,8 +860,12 @@
   function dibLava(g, r, hh) {   /* suelo en llamas (fuego de GPT que respira) + grietas de lava y brasas */
     const a = Math.min(1, r.t / .4) * (r.t > r.d - 1.2 ? Math.max(0, (r.d - r.t) / 1.2) : 1), fl = 1 + .06 * Math.sin(r.t * 9) + .04 * Math.sin(r.t * 23 + 1);
     g.globalCompositeOperation = 'lighter'; g.globalAlpha = a * .5; const gr = g.createRadialGradient(r.x, r.y, 0, r.x, r.y, r.w * .5); gr.addColorStop(0, '#FF7A1A'); gr.addColorStop(1, 'rgba(255,60,0,0)'); g.fillStyle = gr; g.save(); g.translate(r.x, r.y); g.scale(1, .16); g.beginPath(); g.arc(0, 0, r.w * .5, 0, PI2); g.fill(); g.restore();
-    g.globalCompositeOperation = 'source-over'; spr(g, 'fuego_suelo', 0, r.x, r.y + hh * .1, r.w, { a: a * .88, sy: fl * .32 });
-    g.globalCompositeOperation = 'lighter'; spr(g, 'fuego_suelo', 0, r.x, r.y + hh * .1, r.w, { a: a * (.18 + .12 * Math.sin(r.t * 7)), sy: fl * .32, add: 1 });
+    /* g69 · ya no es un rectángulo: lava en código (charco que respira y grietas) + 3 fuegos de GPT más chicos, superpuestos, espejados y con su propio parpadeo */
+    g.globalCompositeOperation = 'lighter'; g.save(); g.translate(r.x, r.y); g.scale(1, .13); for (const [rr, c, al] of [[.55, '#FF5A12', .5], [.38, '#FF9A2A', .45], [.2, '#FFE2A0', .35]]) { const gr2 = g.createRadialGradient(0, 0, 0, 0, 0, r.w * rr); gr2.addColorStop(0, c); gr2.addColorStop(1, 'rgba(255,60,0,0)'); g.fillStyle = gr2; g.globalAlpha = a * al * fl; g.beginPath(); g.arc(0, 0, r.w * rr, 0, PI2); g.fill(); } g.restore();
+    g.strokeStyle = '#FFB060'; g.lineWidth = 1.6; g.globalAlpha = a * (.5 + .3 * Math.sin(r.t * 4)); for (let i = 0; i < 7; i++) { const an = r.s + i * .9, L = r.w * (.15 + (i % 3) * .1); g.beginPath(); g.moveTo(r.x, r.y); g.lineTo(r.x + Math.cos(an) * L * .5, r.y + Math.sin(an) * L * .06); g.lineTo(r.x + Math.cos(an + .2) * L, r.y + Math.sin(an + .2) * L * .1); g.stroke(); }   /* grietas incandescentes */
+    g.globalCompositeOperation = 'source-over';
+    for (let i = 0; i < 3; i++) { const ox = (i - 1) * r.w * .26, f2 = 1 + .08 * Math.sin(r.t * (8 + i * 3) + i * 2), w2 = r.w * (i === 1 ? .62 : .48); spr(g, 'fuego_suelo', 0, r.x + ox, r.y + hh * .06, w2, { a: a * (i === 1 ? .9 : .75), sy: f2 * (i === 1 ? .55 : .42), esp: i === 2 }); }
+    g.globalCompositeOperation = 'lighter'; spr(g, 'fuego_suelo', 0, r.x, r.y + hh * .06, r.w * .62, { a: a * (.15 + .12 * Math.sin(r.t * 7)), sy: fl * .55, add: 1 });
     if (Math.random() < .7 * a) add({ x: r.x + rnd(-.45, .45) * r.w, y: r.y - rnd(0, .3) * hh, vx: rnd(-20, 20), vy: -rnd(60, 180), vida: rnd(.6, 1.2), s: rnd(1.5, 3), c: Math.random() < .5 ? '#FFB060' : '#FFE2A0', add: 1 });
     if (Math.random() < .25 * a) add({ x: r.x + rnd(-.4, .4) * r.w, y: r.y - hh * .6, vx: rnd(-10, 10), vy: -rnd(20, 50), vida: rnd(1.2, 2), s: hh * rnd(.15, .3), c: '#2A1A14', a: .3, humo: 1 });
   }
@@ -904,6 +913,233 @@
       else if (ps === 'final') { const q = qDe(t, S.I, S.pre + S.P); if (q < .5) espadaDib(g, M.x, M.y, (B.dir > 0 ? 0 : Math.PI) + B.dir * (q < .22 ? .6 * (1 - q / .22) - .3 : -.3), L * 1.1, 1 - Math.max(0, (q - .35) / .15), t);
         if (q < .2) { const a = 1 - q / .2; g.globalCompositeOperation = 'lighter'; g.strokeStyle = '#FFF6D0'; g.lineCap = 'round'; for (const [lw, al] of [[hh * .35, .2], [hh * .14, .5], [hh * .05, 1]]) { g.globalAlpha = a * al; g.lineWidth = lw; g.beginPath(); g.arc(M.x, M.y, hh * 1.1, B.dir > 0 ? -1.2 : Math.PI - .6, B.dir > 0 ? .6 : Math.PI + 1.2); g.stroke(); } g.globalAlpha = 1; } }   /* media luna del corte */
     }
+  };
+  /* ================= g69 · LLUVIA DE ESTRELLAS · DANZA CELESTIAL (Trascendental) =================
+     El lanzamiento (evento 'hech') la eleva y abre el círculo celeste. Desde ahí, el cielo cósmico queda como fondo
+     (RESTO 'cieloEst', detrás de las luciérnagas) mientras la pelea sigue. Cada turno suyo llega un evento 'estrellas'
+     de la Copa: estrellas que caen desde arriba con trayectoria visible y explotan al tocar (cielo() devuelve los
+     momentos de cada golpe para que torneo.js ponga el número justo cuando pega). El último es 'novaC': las estrellas
+     convergen en un núcleo y estalla la Nova celestial; el cielo se apaga y no queda nada. */
+  const EST_C = ['#FFE58A', '#7FE8FF', '#C9A8FF', '#FFFFFF', '#FFB8F0'];
+  function estrellaC(g, x, y, r, col, rot, a) {   /* estrella de 5 puntas que brilla (cualquier color) */
+    if (r <= .5 || a <= 0) return; g.save(); g.globalCompositeOperation = 'lighter';
+    glow(g, x, y, r * 3.4, col, .42 * a); glow(g, x, y, r * 1.5, '#FFFFFF', .5 * a);
+    g.translate(x, y); g.rotate(rot); g.globalAlpha = cl(a, 0, 1); g.fillStyle = '#FFFFFF'; g.beginPath();
+    for (let i = 0; i < 10; i++) { const rr = i % 2 ? r * .44 : r, an = -Math.PI / 2 + i * Math.PI / 5; g.lineTo(Math.cos(an) * rr, Math.sin(an) * rr); }
+    g.closePath(); g.fill(); g.strokeStyle = col; g.lineWidth = Math.max(1, r * .2); g.lineJoin = 'round'; g.stroke(); g.restore(); }
+  function destello(g, x, y, r, col, a) {   /* brillo en cruz */
+    if (a <= 0) return; g.save(); g.globalCompositeOperation = 'lighter'; glow(g, x, y, r * 1.6, col, .55 * a); g.globalAlpha = cl(a, 0, 1); g.strokeStyle = '#FFFFFF'; g.lineCap = 'round';
+    for (const [w, L] of [[r * .22, r * 2.1], [r * .09, r * 3.4]]) { g.lineWidth = Math.max(1, w); g.beginPath(); g.moveTo(x - L, y); g.lineTo(x + L, y); g.moveTo(x, y - L * .75); g.lineTo(x, y + L * .75); g.stroke(); }
+    g.restore(); }
+  function cieloAbre(id) {   /* el cielo cósmico: uno por luciérnaga, se reusa si ya está */
+    for (const r of RESTOS) if (r.k === 'cieloEst' && r.a === id && r.fin < 0) return r;
+    const st = [], cons = [];
+    for (let i = 0; i < 90; i++) st.push({ x: Math.random(), y: Math.random() * .66, r: rnd(.5, 1.9), w: rnd(.8, 3.5), ph: rnd(0, 6) });
+    for (const [cx, cy, t0] of [[.17, .14, .6], [.8, .1, 1.4], [.5, .3, 2.2], [.3, .42, 3.4], [.72, .38, 4.6]]) { const p = []; let x = cx, y = cy; for (let i = 0; i < 5; i++) { p.push([x, y]); x += rnd(-.06, .07); y += rnd(-.05, .05); } cons.push({ p, t0 }); }
+    const r = { k: 'cieloEst', bg: 1, a: id, t: 0, d: 1e9, fin: -1, st, cons }; RESTOS.push(r); return r; }
+  function dibFondoR(g, W, H, r) { if (r.k === 'cieloEst') dibCielo(g, W, H, r); }
+  function dibCielo(g, W, H, r) {
+    if (API && API.vivo && !API.vivo(r.a) && r.fin < 0) r.fin = r.t;   /* si ella cae, el cielo se va */
+    let A = Math.min(1, r.t / 1.8); if (r.fin >= 0) { const f = (r.t - r.fin) / 2.2; if (f >= 1) { r.d = 0; return; } A *= 1 - f; }
+    if (A <= 0) return; const t = r.t, hh = tam(), B = cuerpo(r.a), piso = B.pie;
+    const gr = g.createLinearGradient(0, 0, 0, H); gr.addColorStop(0, 'rgba(4,2,22,.93)'); gr.addColorStop(.5, 'rgba(16,9,52,.84)'); gr.addColorStop(.78, 'rgba(24,13,66,.6)'); gr.addColorStop(1, 'rgba(10,6,30,.48)');
+    g.globalAlpha = A; g.fillStyle = gr; g.fillRect(-60, -60, W + 120, H + 120);
+    g.globalCompositeOperation = 'lighter';
+    for (const [x, y, rr, c, sp] of [[.2, .24, .42, '#5A2AD0', .13], [.8, .16, .38, '#1A8AD0', .1], [.55, .42, .5, '#9A3AC0', .08]]) glow(g, W * (x + Math.sin(t * sp + x * 9) * .04), H * y, W * rr, c, .2 * A);
+    spr(g, 'est_galaxia', 0, W * .5, H * .2, W * .95, { add: 1, a: .5 * A * (.85 + .15 * Math.sin(t * .7)) });
+    spr(g, 'est_circulo', 0, W * .5, H * .06, W * .52, { add: 1, a: .26 * A * (.8 + .2 * Math.sin(t * 2)) });   /* el portal de donde caen */
+    g.fillStyle = '#FFFFFF';
+    for (const s of r.st) { g.globalAlpha = A * (.3 + .7 * Math.abs(Math.sin(t * s.w + s.ph))); g.beginPath(); g.arc(s.x * W, s.y * H, s.r, 0, PI2); g.fill(); }
+    g.lineWidth = 1.2; g.strokeStyle = '#BFE6FF';
+    for (const C of r.cons) { const k = cl((t - C.t0) / 2.4, 0, 1); if (k <= 0) continue; const n = C.p.length, m = k * (n - 1);
+      g.globalAlpha = .42 * A; g.beginPath(); g.moveTo(C.p[0][0] * W, C.p[0][1] * H);
+      for (let i = 1; i < n; i++) { if (i - 1 >= m) break; const f = Math.min(1, m - (i - 1)), a0 = C.p[i - 1], a1 = C.p[i]; g.lineTo((a0[0] + (a1[0] - a0[0]) * f) * W, (a0[1] + (a1[1] - a0[1]) * f) * H); }
+      g.stroke(); for (let i = 0; i < n; i++) if (i <= m + .01) glow(g, C.p[i][0] * W, C.p[i][1] * H, 6 + 2 * Math.sin(t * 3 + i), '#CFF6FF', A * .95); }
+    /* el suelo cósmico: anillos que giran y rayos de constelación sobre el piso */
+    const cx = W * .5, fy = piso + hh * .04;
+    for (let i = 0; i < 4; i++) { const R0 = W * (.16 + i * .11); g.globalAlpha = A * (.34 - i * .055); g.strokeStyle = i % 2 ? '#FFE58A' : '#7FE8FF'; g.lineWidth = 2; g.setLineDash([R0 * .22, R0 * .08]); g.lineDashOffset = t * (i % 2 ? -30 : 40); g.beginPath(); g.ellipse(cx, fy, R0, R0 * .12, 0, 0, PI2); g.stroke(); }
+    g.setLineDash([]); g.strokeStyle = '#C9A8FF'; g.lineWidth = 1;
+    for (let i = 0; i < 14; i++) { const an = i / 14 * PI2 + t * .06; g.globalAlpha = A * .15; g.beginPath(); g.moveTo(cx, fy); g.lineTo(cx + Math.cos(an) * W * .55, fy + Math.sin(an) * W * .066); g.stroke(); }
+    glow(g, cx, fy, W * .42, '#6A3AFF', .16 * A); g.globalAlpha = 1;
+  }
+  function estPos(r, t) {   /* dónde va la estrella que cae (acelera al bajar) */
+    const q = cl(t / r.fall, 0, 1), u = q * (.45 + .55 * q); return { x: r.x0 + (r.x1 - r.x0) * u, y: r.y0 + (r.y1 - r.y0) * u, q, ang: Math.atan2(r.y1 - r.y0, r.x1 - r.x0) }; }
+  function dibEstCae(g, r, hh) {
+    if (r.t < 0 || r.boom) return; const p = estPos(r, r.t), L = r.sz * (r.gig ? 5 : 8) * (.5 + p.q * .7), ca = Math.cos(p.ang), sa = Math.sin(p.ang);
+    g.globalCompositeOperation = 'lighter';
+    const gr = g.createLinearGradient(p.x - ca * L, p.y - sa * L, p.x, p.y); gr.addColorStop(0, 'rgba(0,0,0,0)'); gr.addColorStop(.7, r.col); gr.addColorStop(1, '#FFFFFF');
+    g.strokeStyle = gr; g.lineCap = 'round'; for (const [w, a] of [[r.sz * 1.3, .22], [r.sz * .55, .55], [r.sz * .18, 1]]) { g.globalAlpha = a; g.lineWidth = w; g.beginPath(); g.moveTo(p.x - ca * L, p.y - sa * L); g.lineTo(p.x, p.y); g.stroke(); }
+    g.globalAlpha = 1;
+    if (r.gig && SQok('est_fugaz')) { const izq = ca < 0; spr(g, 'est_fugaz', 0, p.x, p.y, r.sz * 9, { add: 1, esp: izq, rot: izq ? p.ang + Math.PI - .3 : p.ang + .3, a: .95 }); glow(g, p.x, p.y, r.sz * 2.4, '#FFF1B8', .6); }
+    else estrellaC(g, p.x, p.y, r.sz, r.col, r.rot + r.t * 7, 1);
+  }
+  function dibEstTri(g, r, q) {   /* tres estrellas que caen juntas: se unen en un triángulo de luz */
+    const P = r.L.filter(x => !x.boom && x.t >= 0).map(x => estPos(x, x.t)); if (P.length < 3) return;
+    g.globalCompositeOperation = 'lighter'; g.strokeStyle = '#FFF1B8'; g.lineJoin = 'round';
+    for (const [w, a] of [[9, .18], [3.5, .5], [1.4, 1]]) { g.globalAlpha = a * Math.min(1, q * 2.5); g.lineWidth = w; g.beginPath(); g.moveTo(P[0].x, P[0].y); g.lineTo(P[1].x, P[1].y); g.lineTo(P[2].x, P[2].y); g.closePath(); g.stroke(); }
+    g.globalAlpha = 1; }
+  function estBoom(r) {   /* la estrella pega: explosión, onda en el piso, chispas y esquirlas */
+    const hh = tam(), k = r.gig ? 2.1 : r.cr ? 1.35 : 1, x = r.x1, y = r.y1, T = cuerpo(r.tid), piso = T.pie;
+    API.shake(r.gig ? 24 : r.cr ? 13 : 7); if (r.gig) { API.vib([45, 30, 80]); RESTOS.push({ k: 'blanco', t: 0, d: .2, a: .12, c: '#FFF6D8' }); }
+    RESTOS.push({ k: 'esfera', x, y, r: hh * .5 * k, c: r.col, t: 0, d: .4 });
+    RESTOS.push({ k: 'estFlash', x, y, r: hh * .2 * k, c: r.col, t: 0, d: .4, a: .8 });
+    RESTOS.push({ k: 'onda', x, y: piso, r: hh * 1.7 * k, c: r.col, t: 0, d: .6 });
+    if (r.gig || r.cr) RESTOS.push({ k: 'onda', x, y: piso, r: hh * 2.3 * k, c: '#BFF4FF', t: -.08, d: .65 });
+    if (r.gig) { RESTOS.push({ k: 'grietas', x, y: piso, n: 9, L: hh * 1.7, c: '#7FE8FF', t: 0, d: 1.8, s: Math.random() * 6 }); RESTOS.push({ k: 'pilar', x, y: piso, w: hh * .55, h: hh * 5, c: '#FFF1B8', t: 0, d: .7 }); }
+    for (let i = 0; i < (r.gig ? 44 : 20); i++) { const a = rnd(0, PI2), v = rnd(140, 600) * (r.gig ? 1.4 : 1); add({ x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v - 120, g: 650, vida: rnd(.4, .9), s: rnd(1.4, 3.2), c: i % 3 ? r.col : '#FFFFFF', add: 1, dr: .95 }); }
+    for (let i = 0; i < (r.gig ? 14 : 5); i++) { const a = rnd(-Math.PI, 0), v = rnd(200, 520); add({ x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v, g: 900, vida: rnd(.6, 1.1), s: rnd(3, 6), c: i % 2 ? '#BFF4FF' : '#FFE58A', frag: 1, add: 1, r: rnd(0, 6), rot: rnd(-10, 10) }); }   /* esquirlas de estrella */
+  }
+  function triBoom(r) {   /* la explosión combinada del triángulo, en el centro */
+    const hh = tam(), x = (r.L[0].x1 + r.L[1].x1 + r.L[2].x1) / 3, y = (r.L[0].y1 + r.L[1].y1 + r.L[2].y1) / 3, T = cuerpo(r.L[0].tid);
+    API.shake(20); API.vib([40, 30, 60]); if (API.num) API.num(r.L[0].tid, '¡Tríada estelar!', '#FFF1B8', true);
+    RESTOS.push({ k: 'esfera', x, y, r: hh * 1.05, c: '#FFF1B8', t: 0, d: .5 }); RESTOS.push({ k: 'estFlash', x, y, r: hh * .32, c: '#7FE8FF', t: 0, d: .55, a: .85 });
+    for (let i = 0; i < 3; i++) RESTOS.push({ k: 'onda', x, y: T.pie, r: hh * (1.9 + i * .7), c: ['#BFF4FF', '#FFE58A', '#C9A8FF'][i], t: -i * .07, d: .75 });
+    for (let i = 0; i < 6; i++) { const a = i / 6 * PI2; add({ x, y, vx: Math.cos(a) * 260, vy: Math.sin(a) * 260 - 60, g: 200, vida: .7, s: hh * .07, c: '#FFF1B8', frag: 1, add: 1, r: a, rot: 6 }); }
+  }
+  function pasoCielo(dt) {
+    for (const r of RESTOS) {
+      if (r.k === 'estCae' && r.t >= 0 && !r.boom) { if (r.t >= r.fall) { r.boom = 1; r.d = r.t + .01; if (API) { if (r.deco) RESTOS.push({ k: 'estFlash', x: r.x1, y: r.y1, r: tam() * .16, c: r.col, t: 0, d: .25 }); else estBoom(r); } }
+        else if (Math.random() < dt * (r.gig ? 70 : 34)) { const p = estPos(r, r.t); add({ x: p.x + rnd(-3, 3), y: p.y + rnd(-3, 3), vx: rnd(-30, 30), vy: rnd(-30, 30), vida: rnd(.25, .5), s: rnd(1, 2.4), c: Math.random() < .5 ? r.col : '#FFFFFF', add: 1, dr: .9 }); } }   /* polvo de la estela */
+      if (r.k === 'estTri' && !r.boom && r.t >= r.d - .03) { r.boom = 1; if (API) triBoom(r); }
+      if (r.k === 'novaCel') pasoNova(r, dt);
+    }
+  }
+  /* ---------- el final: las estrellas convergen y estalla la NOVA CELESTIAL ---------- */
+  function pasoNova(r, dt) {
+    if (!API) return; const hh = tam();
+    if (r.t < r.tC) { const q = r.t / r.tC;
+      if (Math.random() < dt * (30 + q * 110)) { const lado = (Math.random() * 4) | 0, ex = lado === 0 ? -20 : lado === 1 ? VW + 20 : rnd(0, VW), ey = lado < 2 ? rnd(0, VH * .8) : -20, T = rnd(.35, .6);
+        add({ x: ex, y: ey, vx: (r.x - ex) / T, vy: (r.y - ey) / T, vida: T, s: rnd(1.6, 3.4) * (1 + q), c: EST_C[(Math.random() * 5) | 0], add: 1 }); }   /* polvo de estrellas que entra al núcleo */
+      if (r.t - (r.uS || 0) > .2) { r.uS = r.t; const an = rnd(0, PI2), d0 = VW * rnd(.45, .7), x0 = r.x + Math.cos(an) * d0, y0 = Math.min(r.y + Math.sin(an) * d0 * .6, VH * .8);
+        RESTOS.push({ k: 'estCae', x0, y0, x1: r.x, y1: r.y, t: 0, d: .5, fall: .45, sz: hh * rnd(.1, .2), col: EST_C[(Math.random() * 5) | 0], gig: false, cr: false, tid: r.a, rot: rnd(0, 6), deco: 1 }); }   /* estrellas que vuelan al núcleo */
+      if (q > .5) API.shake(3 + q * 6);
+      return; }
+    if (r.boom) return; r.boom = 1;
+    const piso = cuerpo(r.b).pie;
+    API.shake(46); API.vib([90, 40, 140, 40, 220]); if (API.stop) API.stop(.28);
+    RESTOS.push({ k: 'blanco', t: 0, d: .6, a: .55, c: '#FFFFFF' });
+    RESTOS.push({ k: 'novaSpr', x: r.x, y: r.y, t: 0, d: 2.3 });
+    RESTOS.push({ k: 'pilar', x: r.x, y: piso + hh * .1, w: VW * .08, h: VH * 2.2, c: '#FFF6D8', t: 0, d: 1.7 });
+    RESTOS.push({ k: 'pilar', x: r.x, y: piso + hh * .1, w: VW * .06, h: VH * 2.2, c: '#7FE8FF', t: .05, d: 1.5 });
+    RESTOS.push({ k: 'pilar', x: r.x, y: piso + hh * .1, w: VW * .14, h: VH * 2.2, c: '#C9A8FF', t: .02, d: 1.4 });
+    for (let i = 0; i < 5; i++) RESTOS.push({ k: 'onda', x: r.x, y: piso, r: VW * (.55 + i * .17), c: ['#FFFFFF', '#FFE58A', '#7FE8FF', '#C9A8FF', '#FFFFFF'][i], t: -i * .08, d: 1.25 });
+    RESTOS.push({ k: 'onda2', x: r.x, y: r.y, r: VW * .9, c: '#FFFFFF', t: 0, d: .9 });
+    RESTOS.push({ k: 'grietas', x: r.x, y: piso, n: 18, L: VW * .46, c: '#BFF4FF', t: 0, d: 3.2, s: Math.random() * 6 });
+    RESTOS.push({ k: 'grietas', x: r.tx, y: piso, n: 10, L: hh * 2.2, c: '#FFE58A', t: 0, d: 2.6, s: Math.random() * 6 });
+    RESTOS.push({ k: 'esfera', x: r.tx, y: r.ty, r: hh * 2.2, c: '#FFF1B8', t: 0, d: .8 }); RESTOS.push({ k: 'rayitos', x: r.tx, y: r.ty, r: hh * 2.4, c: '#BFF4FF', t: 0, d: 1 });
+    for (let i = 0; i < 150; i++) { const a = rnd(0, PI2), v = rnd(300, 1400); add({ x: r.x, y: r.y, vx: Math.cos(a) * v, vy: Math.sin(a) * v * .75, g: 260, vida: rnd(.6, 1.5), s: rnd(2, 6), c: EST_C[i % 5], frag: i % 3 === 0 ? 1 : 0, add: 1, r: rnd(0, 6), rot: rnd(-12, 12), dr: .97 }); }   /* esquirlas por todo el mapa */
+    for (let i = 0; i < 40; i++) add({ x: rnd(0, VW), y: piso + rnd(-4, 8), vx: rnd(-30, 30), vy: -rnd(120, 420), vida: rnd(.6, 1.3), s: rnd(1.5, 3), c: i % 2 ? '#BFF4FF' : '#FFE58A', add: 1 });   /* el piso suelta chispas */
+    for (const c of RESTOS) if (c.k === 'cieloEst' && c.a === r.a && c.fin < 0) c.fin = c.t + .6;   /* después de la Nova, el cielo vuelve a la normalidad */
+  }
+  function dibNova(g, W, H, r, hh) {
+    g.globalCompositeOperation = 'lighter';
+    if (r.t < r.tC) { const q = r.t / r.tC, q2 = q * q;
+      g.globalAlpha = .24 * q2; g.fillStyle = '#EAF6FF'; g.fillRect(-60, -60, W + 120, H + 120); g.globalAlpha = 1;   /* la pantalla se ilumina */
+      spr(g, 'est_circulo', 0, r.x, r.y, hh * (2 + q * 4), { add: 1, a: .55 + .45 * q });
+      for (let i = 0; i < 10; i++) { const an = i / 10 * PI2 + r.t * (1 + q * 3); g.globalAlpha = .25 + .5 * q; g.strokeStyle = i % 2 ? '#7FE8FF' : '#FFF1B8'; g.lineWidth = 1 + q * 3; g.beginPath(); g.moveTo(r.x, r.y); g.lineTo(r.x + Math.cos(an) * W * (.15 + q * .6), r.y + Math.sin(an) * W * (.15 + q * .6) * .5); g.stroke(); }
+      for (const [rr, c, a] of [[.9, '#6A3AFF', .5], [.55, '#7FE8FF', .65], [.3, '#FFF1B8', .9], [.14, '#FFFFFF', 1]]) glow(g, r.x, r.y, hh * rr * (1 + q * 2.4) * (1 + .05 * Math.sin(r.t * 30)), c, a * .85);
+      estrellaC(g, r.x, r.y, hh * (.15 + q * .35), '#FFF1B8', r.t * 4, 1); g.globalAlpha = 1; return; }
+    const q = (r.t - r.tC) / (r.d - r.tC); glow(g, r.x, r.y, W * .6 * (1 + q), '#FFF1B8', .5 * (1 - q)); glow(g, r.x, r.y, W * .2, '#FFFFFF', .5 * Math.max(0, 1 - q * 2.5)); g.globalAlpha = 1;
+  }
+  /* lo llama torneo.js al empezar cada evento del cielo: arma las estrellas y devuelve cuándo pega cada una */
+  function cielo(api, e) {
+    API = api; if (!API) return null; const hh = tam(), out = []; cieloAbre(e.a);
+    if (e.k === 'estrellas') { const k = (e.ola || 1) / (e.n || 12), hits = e.hits || [], com = e.combo && hits.length >= 3 ? hits.slice(-3) : [], tri = [];
+      hits.forEach((h, i) => { const id = h[0], d = h[1], cr = h[2], gig = h[3], T = cuerpo(id), enC = com.indexOf(h) >= 0;
+        const at = enC ? .8 : .42 + i * .15, fall = gig ? .72 : rnd(.48, .56), lado = Math.random() < .5 ? -1 : 1;
+        const x1 = d ? T.x + rnd(-.15, .15) * T.hh : T.x + lado * T.hh * rnd(.8, 1.1), y1 = d ? T.y + T.hh * .05 : T.pie - 4;   /* si esquiva, cae al lado */
+        const x0 = x1 - lado * VW * rnd(.22, .4) * (gig ? 1.15 : 1), y0 = -hh * rnd(.3, 1.2);   /* nace arriba, fuera de la pantalla */
+        const sz = hh * (gig ? .5 : .12 + k * .09 + Math.random() * .05), col = gig ? '#FFE58A' : EST_C[(Math.random() * 5) | 0];
+        const r = { k: 'estCae', x0, y0, x1, y1, t: -(at - fall), d: 99, fall, sz, col, gig: !!gig, cr: !!cr, tid: id, rot: rnd(0, 6) };
+        RESTOS.push(r); if (enC) tri.push(r); out.push({ at, id, d, cr, gig }); });
+      if (tri.length === 3) RESTOS.push({ k: 'estTri', L: tri, t: -(.8 - .52), d: .52 }); }
+    if (e.k === 'novaC') { const T = cuerpo(e.b); RESTOS.push({ k: 'novaCel', x: VW * .5, y: VH * .36, tx: T.x, ty: T.y, a: e.a, b: e.b, t: 0, d: 4.4, tC: 1.75 }); for (const h of e.hits || []) out.push({ at: 1.8, id: h[0], d: h[1], cr: 0, gig: 1, nova: 1 }); }
+    return out;
+  }
+  const circY = (B, hh) => Math.max(B.y - hh * 1.55, hh * .75);   /* el círculo, arriba de ella pero dentro de la pantalla */
+  HK.estrellas = {   /* el lanzamiento: se eleva despacio, abre las alas, levanta los brazos y abre el cielo */
+    cuadro(t, ps) { const c = S.c; if (ps === 'prep') return 'y:24'; if (ps === 'carga') return qDe(t, c.pre[0], c.pre[0] + c.pre[1]) < .3 ? 'y:25' : 'y:15'; if (ps === 'cast' || ps === 'apunta') return 'y:15'; const q = qDe(t, S.I, S.pre + S.P); return q < .55 ? 'y:24' : q < .85 ? 'y:31' : null; },
+    mueve(o, t, ps, l, hh) { const c = S.c, alto = hh * .62; let up = 0; o.tilt *= .3;
+      if (ps === 'prep') up = alto * .1 * qDe(t, 0, c.pre[0]); else if (ps === 'carga') up = alto * (.1 + .9 * eio(qDe(t, c.pre[0], c.pre[0] + c.pre[1])));
+      else if (ps === 'final') { const q = qDe(t, S.I, S.pre + S.P); up = alto * (1 - eio(cl((q - .25) / .6, 0, 1))); } else up = alto + Math.sin(t * 2.2) * hh * .03;
+      o.y -= up; if (up > hh * .05) o.vuela = 1; },
+    paso(dt, t, ps, hh) { const B = cuerpo(S.a);
+      if (ps === 'carga' && !S.cielo0) { S.cielo0 = 1; cieloAbre(S.a); }
+      if (ps === 'carga' || ps === 'cast' || ps === 'apunta') { const cx = B.x, cy = circY(B, hh);
+        if (Math.random() < dt * 42) { const a = rnd(0, PI2), r = hh * rnd(1, 2.4); add({ x: cx + Math.cos(a) * r, y: cy + Math.sin(a) * r * .4, vx: -Math.cos(a) * r * 1.6, vy: -Math.sin(a) * r * .65, vida: .6, s: rnd(1.2, 2.6), c: EST_C[(Math.random() * 5) | 0], add: 1, dr: .97 }); }   /* polvo de estrellas que entra al círculo */
+        if (Math.random() < dt * 18) add({ x: B.x + rnd(-.5, .5) * hh, y: B.y + rnd(-.3, .6) * hh, vx: rnd(-10, 10), vy: -rnd(60, 160), vida: rnd(.6, 1.1), s: rnd(1.2, 2.4), c: Math.random() < .5 ? '#7FE8FF' : '#FFF1B8', add: 1 }); }
+    },
+    impacto() { const B = cuerpo(S.a), hh = tam(), cy = circY(B, hh); API.shake(14); API.vib([30, 40, 60]);
+      RESTOS.push({ k: 'blanco', t: 0, d: .35, a: .2, c: '#BFF4FF' }); RESTOS.push({ k: 'pilar', x: B.x, y: cy, w: hh * .5, h: hh * 9, c: '#BFF4FF', t: 0, d: 1 });
+      for (let i = 0; i < 3; i++) RESTOS.push({ k: 'onda2', x: B.x, y: cy, r: hh * (2.2 + i * .8), c: i % 2 ? '#FFE58A' : '#7FE8FF', t: -i * .1, d: .8 });
+      if (API.num) API.num(S.a, '✦ Danza celestial ✦', '#7FE8FF', true); },
+    dib(g, t, ps, hh) { const B = cuerpo(S.a), c = S.c; if (ps === 'prep') return;
+      const q = ps === 'carga' ? qDe(t, c.pre[0], c.pre[0] + c.pre[1]) : ps === 'final' ? 1 - qDe(t, S.I, S.pre + S.P) : 1, cx = B.x, cy = circY(B, hh);
+      g.save(); g.globalCompositeOperation = 'lighter';
+      spr(g, 'est_circulo', 0, cx, cy, hh * (2.2 + 2.4 * ease(q)), { add: 1, a: Math.min(1, q * 1.4) * (.75 + .25 * Math.sin(t * 6)) });   /* el círculo celeste de GPT */
+      for (let k = 0; k < 3; k++) { const R0 = hh * (1.2 + k * .55) * ease(q), ph = t * (k % 2 ? -1.3 : 1.7) + k; g.globalAlpha = .55 * q; g.strokeStyle = k === 1 ? '#FFE58A' : '#7FE8FF'; g.lineWidth = 2; g.beginPath(); g.ellipse(cx, cy, R0, R0 * .3, 0, ph, ph + Math.PI * 1.4); g.stroke();
+        for (let j = 0; j < 4; j++) { const an = ph + j * Math.PI / 2; estrellaC(g, cx + Math.cos(an) * R0, cy + Math.sin(an) * R0 * .3, hh * .055, '#FFF1B8', t * 2, q); } }
+      const My = B.y - hh * .78, gr = g.createLinearGradient(cx, My, cx, cy); gr.addColorStop(0, 'rgba(127,232,255,0)'); gr.addColorStop(1, 'rgba(255,241,184,.9)');
+      g.globalAlpha = .55 * q; g.strokeStyle = gr; g.lineWidth = hh * .1; g.lineCap = 'round'; g.beginPath(); g.moveTo(cx, My); g.lineTo(cx, cy); g.stroke();   /* la luz sube de las manos al círculo */
+      glow(g, cx, My, hh * .42, '#BFF4FF', .7 * q); g.restore(); }
+  };
+  /* ================= g69 · SEMILLA SOLAR: concentra la luz en la mano, la semilla vuela en curva (polen y pétalos) y florece al pegar ================= */
+  function solBlanco() { const T = cuerpo(S.b), hh = tam();
+    if (S.e.muro2 && API.muro) { const mw = API.muro(S.b); if (mw) return { x: mw.x, y: mw.y }; }
+    if (S.falla && S.m0) { const sd = Math.sign(T.x - S.m0.x) || 1; return { x: T.x + sd * hh * .9, y: T.y - hh * .35 }; }   /* esquiva: pasa de largo */
+    return { x: T.x, y: T.y }; }
+  function semPos(t) {
+    if (!S || !S.m0) return null; const c = S.c, t0 = S.L + c.LD * .55, q = qDe(t, t0, S.I), u = q * (.4 + .6 * q), hh = tam(), T = solBlanco();
+    const x0 = S.m0.x, y0 = S.m0.y, cx = (x0 + T.x) / 2, cy = Math.min(y0, T.y) - hh * (.3 + (S.seed % 1) * .25), a = 1 - u;
+    const x = a * a * x0 + 2 * a * u * cx + u * u * T.x, y = a * a * y0 + 2 * a * u * cy + u * u * T.y + Math.sin(u * Math.PI * 3 + S.seed) * hh * .05 * (1 - u);
+    const dx = 2 * a * (cx - x0) + 2 * u * (T.x - cx), dy = 2 * a * (cy - y0) + 2 * u * (T.y - cy);
+    return { x, y, q, ang: Math.atan2(dy, dx), vx: dx * 2.4, vy: dy * 2.4 }; }
+  function orbeSol(g, x, y, r, t, a) {   /* la esfera blanca, dorada y celeste */
+    glow(g, x, y, r * 4.5, '#FFE58A', .26 * a); glow(g, x, y, r * 2.4, '#BFF4FF', .36 * a); glow(g, x, y, r * 1.2, '#FFFFFF', .85 * a);
+    g.save(); g.globalCompositeOperation = 'lighter'; g.globalAlpha = .8 * a; g.strokeStyle = '#FFFFFF'; g.lineWidth = Math.max(1, r * .18); g.lineCap = 'round';
+    for (let i = 0; i < 2; i++) { const an = t * 3 + i * Math.PI / 2, L = r * (2.2 + .4 * Math.sin(t * 9 + i)); g.beginPath(); g.moveTo(x - Math.cos(an) * L, y - Math.sin(an) * L); g.lineTo(x + Math.cos(an) * L, y + Math.sin(an) * L); g.stroke(); }
+    g.restore(); }
+  function dibFlorSol(g, r, q) {   /* la flor de luz se abre (flor de GPT + pétalos en código) */
+    const gq = ease(Math.min(1, q / .32)), fa = q < .4 ? 1 : 1 - (q - .4) / .6;
+    g.globalCompositeOperation = 'screen'; spr(g, 'sol_flor', 0, r.x, (r.pie || r.y) + r.w * .04, r.w * (.5 + .5 * gq), { a: fa * .55 });   /* la flor de GPT nace del suelo (screen: ilumina sin quemar a la rival) */
+    g.globalCompositeOperation = 'lighter';
+    for (let i = 0; i < r.n; i++) { const an = r.s + i / r.n * PI2 + q * .5, L = r.w * .46 * gq; g.save(); g.translate(r.x, r.y); g.rotate(an); g.globalAlpha = fa * .38;
+      const gr = g.createLinearGradient(0, 0, L, 0); gr.addColorStop(0, '#FFFFFF'); gr.addColorStop(.5, 'rgba(255,241,184,.8)'); gr.addColorStop(1, 'rgba(255,229,138,0)'); g.fillStyle = gr; g.beginPath(); g.ellipse(L * .5, 0, L * .5, L * .15, 0, 0, PI2); g.fill(); g.restore(); }
+    g.globalAlpha = 1; }
+  HK.solar = {
+    cuadro(t, ps) { if (ps === 'prep') return 'y:6'; if (ps === 'carga' || ps === 'cast' || ps === 'apunta') return 'y:9'; if (ps === 'lanza') return 'y:10'; if (ps === 'viaje') return 'y:11'; const q = qDe(t, S.I, S.pre + S.P); return q < .3 ? 'y:11' : null; },
+    mueve(o, t, ps, l, hh) { o.tilt *= .3; if (ps === 'prep') return; if (ps === 'carga' || ps === 'cast' || ps === 'apunta') o.x -= l.dir * hh * .04 * eio(qDe(t, S.c.pre[0], S.pre)); else if (ps === 'lanza') o.x += l.dir * hh * .05; else if (ps === 'viaje') o.x += l.dir * hh * .03; else o.x += l.dir * hh * .03 * (1 - eio(qDe(t, S.I, S.I + .4))); },
+    paso(dt, t, ps, hh) { const c = S.c, M = mano(S.a);
+      if (ps === 'carga' || ps === 'cast' || ps === 'apunta') { const q = qDe(t, c.pre[0], S.pre);
+        if (Math.random() < dt * (30 + q * 40)) { const a = rnd(0, PI2), r = hh * rnd(.35, .8); add({ x: M.x + Math.cos(a) * r, y: M.y + Math.sin(a) * r, vx: -Math.cos(a) * r * 2.6, vy: -Math.sin(a) * r * 2.6, vida: .36, s: rnd(1, 2.2), c: ['#FFFFFF', '#FFE58A', '#BFF4FF'][(Math.random() * 3) | 0], add: 1 }); }   /* la luz entra a la mano */
+        if (Math.random() < dt * 7) { const a = rnd(0, PI2), r = hh * .6; add({ x: M.x + Math.cos(a) * r, y: M.y + Math.sin(a) * r, vx: -Math.cos(a) * r * 1.8 - Math.sin(a) * r * 2, vy: -Math.sin(a) * r * 1.8 + Math.cos(a) * r * 2, vida: .45, s: rnd(3, 5), c: '#FFE9A0', hoja: 1, add: 1, r: a, rot: 8 }); } }   /* pétalos que giran hacia la mano */
+      if ((ps === 'lanza' || ps === 'viaje') && !S.m0) { S.m0 = { x: M.x, y: M.y };   /* sale disparada: aro y chispas en la mano */
+        RESTOS.push({ k: 'onda2', x: M.x, y: M.y, r: hh * .5, c: '#FFE58A', t: 0, d: .3 }); RESTOS.push({ k: 'estFlash', x: M.x, y: M.y, r: hh * .14, c: '#FFE58A', t: 0, d: .22 });
+        for (let i = 0; i < 14; i++) { const a = rnd(-.7, .7) + (M.dir > 0 ? 0 : Math.PI), v = rnd(120, 420); add({ x: M.x, y: M.y, vx: Math.cos(a) * v, vy: Math.sin(a) * v, vida: rnd(.2, .45), s: rnd(1.2, 2.6), c: i % 2 ? '#FFFFFF' : '#FFE58A', add: 1, dr: .9 }); } }
+      if (S.m0 && (ps === 'lanza' || ps === 'viaje')) { const p = semPos(t); if (p) {
+        if (Math.random() < dt * (50 + p.q * 40)) add({ x: p.x + rnd(-4, 4), y: p.y + rnd(-4, 4), vx: -p.vx * rnd(.02, .08) + rnd(-20, 20), vy: rnd(-30, 30), vida: rnd(.35, .7), s: rnd(1, 2.2), c: Math.random() < .5 ? '#FFE58A' : '#FFFFFF', add: 1, dr: .95 });   /* polen */
+        if (Math.random() < dt * 14) add({ x: p.x, y: p.y, vx: -p.vx * .06 + rnd(-40, 40), vy: rnd(-60, 20), g: 120, vida: rnd(.5, .9), s: rnd(3, 5), c: Math.random() < .6 ? '#FFF1B8' : '#C8FF9A', hoja: 1, add: 1, r: rnd(0, 6), rot: rnd(-8, 8), dr: .97 }); } }   /* pétalos */
+    },
+    impacto() { const hh = tam(), T0 = cuerpo(S.b), p = semPos(S.I) || T0, x = p.x, y = p.y, chico = S.falla, k = chico ? .5 : 1;
+      API.shake(chico ? 4 : 11); API.vib(chico ? [15] : [30, 20, 40]); if (API.stop && !chico) API.stop(.07);
+      RESTOS.push({ k: 'luzAtras', x, y, r: hh * .55 * k, c: '#FFE58A', t: 0, d: .35 }); RESTOS.push({ k: 'estFlash', x, y, r: hh * .14 * k, c: '#FFF1B8', t: 0, d: .28, a: .7 });
+      RESTOS.push({ k: 'florSol', x, y, pie: chico ? null : T0.pie, w: hh * 1.9 * k, t: 0, d: .95, s: Math.random() * 6, n: 8 });
+      RESTOS.push({ k: 'onda', x, y: T0.pie, r: hh * 1.9 * k, c: '#FFE58A', t: 0, d: .7 }); RESTOS.push({ k: 'onda', x, y: T0.pie, r: hh * 1.2 * k, c: '#FFF1B8', t: -.08, d: .6 });
+      for (let i = 0; i < (chico ? 14 : 34); i++) { const a = rnd(0, PI2), v = rnd(100, 460) * k; add({ x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v - 80, g: 300, vida: rnd(.5, 1.1), s: rnd(1.2, 3), c: i % 3 ? '#FFE58A' : '#FFFFFF', add: 1, dr: .94 }); }
+      for (let i = 0; i < (chico ? 5 : 12); i++) { const a = rnd(0, PI2), v = rnd(120, 340) * k; add({ x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v - 120, g: 260, vida: rnd(.8, 1.4), s: rnd(3.5, 6), c: i % 3 ? '#FFF1B8' : '#C8FF9A', hoja: 1, add: 1, r: a, rot: rnd(-6, 6), dr: .96 }); }
+      if (!chico) RESTOS.push({ k: 'lentoSol', x: T0.x, y: T0.pie, r: hh * .8, t: 0, d: 1.7 }); },
+    dib(g, t, ps, hh) { const c = S.c, M = mano(S.a); g.save(); g.globalCompositeOperation = 'lighter';
+      if (ps === 'carga' || ps === 'cast' || ps === 'apunta') { const q = qDe(t, c.pre[0], S.pre), pul = ps === 'cast' ? Math.sin(qDe(t, c.pre[0] + c.pre[1], S.pre) * Math.PI) : 0, r0 = hh * (.06 + .08 * ease(q) + .04 * pul);
+        orbeSol(g, M.x, M.y, r0, t, Math.min(1, .3 + q));
+        for (let k = 0; k < 2; k++) { const R0 = hh * (.42 - q * .2 + k * .12), ph = t * (k ? -5 : 7); g.globalAlpha = .5 * q; g.strokeStyle = k ? '#BFF4FF' : '#FFE58A'; g.lineWidth = 1.5; g.beginPath(); g.arc(M.x, M.y, R0, ph, ph + 4); g.stroke(); } }
+      if (S.m0 && (ps === 'lanza' || ps === 'viaje')) { const p = semPos(t); if (p) {
+        S.hist = S.hist || []; S.hist.push([p.x, p.y]); if (S.hist.length > 16) S.hist.shift();
+        g.lineCap = 'round'; g.lineJoin = 'round';
+        for (const [lw, a, col] of [[hh * .2, .16, '#FFE58A'], [hh * .08, .42, '#FFF6D8'], [hh * .028, .9, '#FFFFFF']]) { g.strokeStyle = col; g.lineWidth = lw; g.globalAlpha = a * (.6 + p.q * .4); g.beginPath(); S.hist.forEach((h, i) => i ? g.lineTo(h[0], h[1]) : g.moveTo(h[0], h[1])); g.stroke(); }   /* estela curva */
+        const br = .7 + p.q * .6; glow(g, p.x, p.y, hh * .55 * br, '#FFE58A', .3); glow(g, p.x, p.y, hh * .2 * br, '#FFFFFF', .5);   /* brilla más mientras vuela */
+        const izq = Math.cos(p.ang) < 0; spr(g, 'sol_semilla', 0, p.x, p.y, hh * (.7 + p.q * .2), { add: 1, esp: izq, rot: izq ? p.ang - Math.PI : p.ang });
+        orbeSol(g, p.x, p.y, hh * .06 * br, t, 1); } }
+      g.restore(); }
   };
   function tick(api, e) { API = api; if (!API) return; const hh = tam(), B = cuerpo(e.a);
     if (e.k === 'lava') { for (let i = 0; i < 20; i++) add({ x: B.x + rnd(-.4, .4) * hh, y: B.pie - 2, vx: rnd(-40, 40), vy: -rnd(150, 400), vida: rnd(.4, .8), s: rnd(4, 8), c: ['#FFE2A0', '#FF9A2A', '#FF5A12'][i % 3], llama: 1, add: 1 }); RESTOS.push({ k: 'pilar', x: B.x, y: B.pie, w: hh * .5, h: hh * 2.4, c: '#FF7A2A', t: 0, d: .6 }); }
@@ -1151,6 +1387,13 @@
         g.globalCompositeOperation = 'lighter'; glow(g, 0, 0, hh * .3 * (1 - q), '#FFC21A', .7);
         g.globalCompositeOperation = 'source-over'; g.font = '900 ' + Math.round(hh * .16) + 'px system-ui, sans-serif'; g.textAlign = 'center'; g.lineWidth = 4; g.strokeStyle = 'rgba(0,0,0,.75)'; const tx = '−DEF'; g.strokeText(tx, 0, -hh * .26); g.fillStyle = '#FFC21A'; g.fillText(tx, 0, -hh * .26); break; }
       case 'lavaS': dibLava(g, r, hh); break;   /* g65 */
+      case 'estCae': dibEstCae(g, r, hh); break;   /* g69 */
+      case 'estFlash': destello(g, r.x, r.y, r.r * (.8 + q * .6), r.c, (1 - q) * (r.a || 1)); break;
+      case 'estTri': dibEstTri(g, r, q); break;
+      case 'novaCel': dibNova(g, W, H, r, hh); break;
+      case 'novaSpr': { g.globalCompositeOperation = 'lighter'; const a = (q < .08 ? 1 : Math.pow(1 - (q - .08) / .92, 1.8)) * .85; spr(g, 'est_nova', 0, r.x, r.y, W * (1 + .45 * ease(q)), { add: 1, a }); glow(g, r.x, r.y, W * .35 * (1 + q), '#BFF4FF', .35 * a); break; }
+      case 'florSol': dibFlorSol(g, r, q); break;
+      case 'lentoSol': { g.globalCompositeOperation = 'lighter'; const a = q < .15 ? q / .15 : 1 - Math.max(0, (q - .55) / .45); for (let k = 0; k < 3; k++) { const ph = r.t * (1.4 - k * .35) + k * 2.1; g.globalAlpha = a * (.65 - k * .12); g.strokeStyle = k % 2 ? '#BFF4FF' : '#FFE58A'; g.lineWidth = 2.2 - k * .4; g.beginPath(); g.ellipse(r.x, r.y - k * r.r * .22, r.r * (1 - k * .18), r.r * .2 * (1 - k * .18), 0, ph, ph + 3.8); g.stroke(); } g.globalAlpha = 1; break; }
       case 'raizCamino': dibRaizCamino(g, r, hh); break; case 'raizG': dibRaizG(g, r, hh); break; case 'venB': dibVenB(g, r, hh); break;   /* g66 */
       case 'corteGPT': { const a = q < .15 ? q / .15 : 1 - (q - .15) / .85; g.globalCompositeOperation = 'lighter'; spr(g, 'esp_corte', 0, r.x, r.y, r.w * (1 + q * .15), { add: 1, a: a, esp: r.dir < 0 }); break; }
       case 'ondaP': { const rr = r.r * ease(q); g.globalCompositeOperation = 'lighter'; g.strokeStyle = r.c; for (const [lw, al] of [[14, .18], [5, .5], [2, .95]]) { g.globalAlpha = (1 - q) * al; g.lineWidth = lw * (1 - q * .5); g.beginPath(); g.ellipse(r.x, r.y, rr, rr * .09, 0, 0, PI2); g.stroke(); } break; }   /* onda de choque pegada al piso */
@@ -1166,6 +1409,6 @@
     }
     g.restore();
   }
-  window.ULTIS = { _restos: () => RESTOS.map(r => r.k + (r.k === 'raizG' ? '@' + Math.round(r.x) + ',' + Math.round(r.y) + ' t' + r.t.toFixed(2) : '')).join(' '), falta, tick, dibMuro, muroNace, muroGolpe, explotaMarca, dibTorre, pulso, limpia, tiene, empieza, fin, cuadro, mueve, paso, fondo, frente, precarga, conf: CONF, activo: () => !!S, quien: () => S && S.quien, golpeK: () => S ? (S.c.gk == null ? .6 : S.c.gk) : .6,
+  window.ULTIS = { _restos: () => RESTOS.map(r => r.k + (r.k === 'raizG' ? '@' + Math.round(r.x) + ',' + Math.round(r.y) + ' t' + r.t.toFixed(2) : '')).join(' '), falta, tick, cielo, dibMuro, muroNace, muroGolpe, explotaMarca, dibTorre, pulso, limpia, tiene, empieza, fin, cuadro, mueve, paso, fondo, frente, precarga, conf: CONF, activo: () => !!S, quien: () => S && S.quien, golpeK: () => S ? (S.c.gk == null ? .6 : S.c.gk) : .6, sinBoom: () => !!(S && S.c.sinBoom),
     color: c => { if (S) S.col = c; } };
 })();

@@ -158,10 +158,10 @@ canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
 .ct.lk::after{content:"";position:absolute;left:50%;top:37%;width:22%;aspect-ratio:1;transform:translate(-50%,-50%);z-index:3;background:no-repeat center/contain url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M7 11V8a5 5 0 0 1 10 0v3' fill='none' stroke='%23EDF4F0' stroke-width='2.4'/%3E%3Crect x='5' y='11' width='14' height='10' rx='2' fill='%23EDF4F0'/%3E%3C/svg%3E")}
 .ct.lk .ct-f,.ct.lk .ct-ic{filter:grayscale(.75) brightness(.82)}
 .ct .sh{position:absolute;inset:0;border-radius:inherit;overflow:hidden;pointer-events:none;z-index:2}
-.ct.q5 .sh::before,.ct.q6 .sh::before,.ct.q7 .sh::before{content:"";position:absolute;inset:-20% -60%;background:linear-gradient(115deg,transparent 40%,rgba(255,255,255,.28) 50%,transparent 60%);transform:translateX(-60%);animation:ctsh 4.5s ease-in-out infinite}
+.ct.q5 .sh::before,.ct.q6 .sh::before,.ct.q7 .sh::before,.ct.q8 .sh::before{content:"";position:absolute;inset:-20% -60%;background:linear-gradient(115deg,transparent 40%,rgba(255,255,255,.28) 50%,transparent 60%);transform:translateX(-60%);animation:ctsh 4.5s ease-in-out infinite}
 @keyframes ctsh{0%,55%{transform:translateX(-60%)}100%{transform:translateX(60%)}}
 .ct .lf{transform-box:fill-box;transform-origin:0 50%}
-.ct.q6 .lf,.ct.q7 .lf{animation:ctlf 3.2s ease-in-out infinite}.ct .lf:nth-of-type(2n){animation-delay:-1.4s}
+.ct.q6 .lf,.ct.q7 .lf,.ct.q8 .lf{animation:ctlf 3.2s ease-in-out infinite}.ct .lf:nth-of-type(2n){animation-delay:-1.4s}
 @keyframes ctlf{50%{transform:rotate(9deg)}}
 .ct .spk{animation:ctspk 2.4s ease-in-out infinite}.ct .spk:nth-of-type(2n){animation-delay:-1.2s}
 @keyframes ctspk{0%,100%{opacity:.15}50%{opacity:1}}
@@ -804,7 +804,7 @@ const Canto = (() => {
     { id: 'heart', n: 'Corazón de luz', d: 'Un corazón más (y te cura uno).', el: 'corazon', q: 6, max: 3 },
     { id: 'shield', n: 'Escudo de rocío', d: 'Cada 8 s te cubre de un picotazo.', el: 'escudo', q: 6, max: 1 }
   ];
-  const RC = { 3: '#55C27C', 4: '#6FA3FF', 5: '#B48BFF', 6: '#FFCB3D', 7: '#FF6FA0' }, RN = { 3: 'Especial', 4: 'Rara', 5: 'Épica', 6: 'Legendaria', 7: 'Mítica' };
+  const RC = { 3: '#55C27C', 4: '#6FA3FF', 5: '#B48BFF', 6: '#FFCB3D', 7: '#FF6FA0', 8: '#7FE8FF' }, RN = { 3: 'Especial', 4: 'Rara', 5: 'Épica', 6: 'Legendaria', 7: 'Mítica', 8: 'Trascendental' };
 
   function nuevo(cfg) {
     const uno = cfg.des && cfg.des.k === 'uno';
@@ -1217,7 +1217,7 @@ const SIC = {
   luna: c => SVGI('<path d="M15 3a9 9 0 1 0 6 15A7 7 0 0 1 15 3z" fill="C"/>', c),
   dragon: c => SVGI('<path d="M2 14l4-4 3 3 3-5 3 4 3-3 4 4-4 1-3-2-3 3-3-3-3 2z" fill="C"/><circle cx="20" cy="13" r="1" fill="#0E1A1F"/>', c)
 };
-const RCOL = { 1: '#A3AEB2', 2: '#C48E63', 3: '#55C27C', 4: '#6FA3FF', 5: '#B48BFF', 6: '#FFCB3D', 7: '#FF6FA0' }, RNOM = { 1: 'Común', 2: 'Poco común', 3: 'Especial', 4: 'Rara', 5: 'Épica', 6: 'Legendaria', 7: 'Mítica' };
+const RCOL = { 1: '#A3AEB2', 2: '#C48E63', 3: '#55C27C', 4: '#6FA3FF', 5: '#B48BFF', 6: '#FFCB3D', 7: '#FF6FA0', 8: '#7FE8FF' }, RNOM = { 1: 'Común', 2: 'Poco común', 3: 'Especial', 4: 'Rara', 5: 'Épica', 6: 'Legendaria', 7: 'Mítica', 8: 'Trascendental' };
 const SP = {
   confeti: { n: 'Tormenta de confeti', q: 2, cd: 10, c: '#FF85B4', d: '8 de daño y lo deja ciego 3 s: falla 1 de cada 3.' },
   abrazo: { n: 'Abrazo de luz', q: 2, cd: 10, c: '#FF85B4', d: 'Te curas 18 de luz.' },
@@ -1228,7 +1228,7 @@ const SP = {
   fuego: { n: 'Ráfaga de fuego', q: 4, cd: 10, c: '#FF8A5B', d: '12 y lo quema: 3 por segundo durante 4 s.' },
   avispitas: { n: 'Enjambre real', q: 7, cd: 40, c: '#FFC21A', d: 'Invoca un enjambre: le dispara 12 abejas, cada vez más rápido, que explotan al pegar. Cada picadura le baja la defensa y la siguiente pega más. Le deja la defensa rota 2 turnos.', fx: { k: 'multi', n: 12, d: 2, enj: 1 } },   /* g64 · reemplaza a Avispas mensajeras (mismo ícono) */
   celestial: { n: 'Lanza celestial', q: 7, cd: 40, c: '#FFD27A', d: 'Se eleva, abre un sello dorado y lanza una lanza divina: 32. No se puede esquivar.', fx: { k: 'odin', d: 32, imp: 1 } },   /* g58 · reemplaza a Imán de brillo */
-  estrellas: { n: 'Lluvia de estrellas', q: 4, cd: 20, c: '#FFE9A0', d: 'Cinco estrellas fugaces: 5 × 5.' },
+  estrellas: { n: 'Lluvia de estrellas · Danza celestial', q: 8, cd: 60, c: '#7FE8FF', d: 'TRASCENDENTAL. Se eleva, abre el cielo y el campo se vuelve cósmico: durante cerca de un minuto llueven estrellas mientras la pelea sigue (pueden ser críticas, a veces caen tres juntas y al final caen gigantes). Termina con la Nova celestial, una explosión enorme.', fx: { k: 'lluvia', n: 5, d: 5, cielo: 1 } },   /* g69 · rango nuevo, por encima de Mítica */
   tornado: { n: 'Tornado de alas', q: 5, cd: 20, c: '#6FE3C1', d: '14 y lo hace girar 1,5 s.' },
   risa: { n: 'Polvo de risa', q: 5, cd: 20, c: '#FF85B4', d: 'Se tenta de risa 2,5 s y no lanza nada.' },
   siesta: { n: 'Canción de cuna', q: 5, cd: 40, c: '#B79BFF', d: 'Se duerme 4 s (si le pegan, se despierta).' },
@@ -1325,6 +1325,7 @@ const ESPECIALES = {
 Object.assign(SIC, {
   chasquido: c => SVGI('<path d="M8 20c-2-1-3-3-3-6l1-6c0-1 2-1 2 0v4l1-7c0-1 2-1 2 0v6l1-5c0-1 2-1 2 0v6c1-2 3-3 4-2l-3 6c-1 3-3 5-7 4z" fill="C"/><path d="M17 3l1.5 2.5M21 7l-2.6.6M19.8 2.8l-.9 2.6" stroke="C" stroke-width="1.8" stroke-linecap="round"/>', c),
   esponja: c => SVGI('<circle cx="12" cy="12" r="9" fill="C" opacity=".35"/><circle cx="12" cy="12" r="6.5" fill="C"/><circle cx="9.5" cy="10" r="1.3" fill="#0E1A1F" opacity=".45"/><circle cx="14" cy="9" r="1" fill="#0E1A1F" opacity=".45"/><circle cx="13.5" cy="14" r="1.5" fill="#0E1A1F" opacity=".45"/><circle cx="9.5" cy="14.5" r=".9" fill="#0E1A1F" opacity=".45"/>', c),
+  solar: c => SVGI('<g stroke="C" stroke-width="1.4" stroke-linecap="round" opacity=".85"><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M5 19l2-2M17 7l2-2"/></g><circle cx="12" cy="12" r="5.2" fill="C"/><path d="M12 8.2c2.2 1.4 2.6 4.6 0 7.6c-2.6-3-2.2-6.2 0-7.6z" fill="#8bc34a"/><circle cx="12" cy="12" r="1.3" fill="#fff"/>', c),   /* g69 · Semilla solar */
   espada: c => SVGI('<path d="M12 2l2 3v11h-4V5z" fill="C"/><path d="M6 16h12v2H6z" fill="#E8C36A"/><path d="M11 18h2v4h-2z" fill="#8A6A3A"/><path d="M12 3v13" stroke="#fff" stroke-width=".8" opacity=".7"/>', c),
   pasoluz: c => SVGI('<circle cx="6" cy="8" r="2.2" fill="C"/><circle cx="11" cy="5" r="1.6" fill="C" opacity=".8"/><circle cx="16" cy="9" r="2" fill="C"/><circle cx="9" cy="13" r="1.4" fill="C" opacity=".7"/><circle cx="18" cy="15" r="2.4" fill="C"/><circle cx="12" cy="19" r="1.8" fill="C" opacity=".85"/><circle cx="5" cy="17" r="1.2" fill="C" opacity=".6"/>', c),
   atrapadora: c => SVGI('<circle cx="12" cy="12" r="9.5" fill="none" stroke="C" stroke-width="2"/><path d="M6.5 8.5a6.5 6.5 0 0 1 4-3" stroke="#fff" stroke-width="1.6" stroke-linecap="round" opacity=".8"/><circle cx="12" cy="12.5" r="3" fill="C"/><path d="M9 15.5l-1.5 2M15 15.5l1.5 2" stroke="C" stroke-width="1.6" stroke-linecap="round"/>', c),
@@ -1345,7 +1346,7 @@ const PODERES46 = {
   reloj: { n: 'Reloj de arena', q: 6, cd: 40, c: '#FFD27A', d: 'Su tiempo se vuelve lento 6 s: sus hechizos se recargan a la mitad de velocidad. Y 6 de daño.', fx: { k: 'marca', d: 6, m: 'slow', ms: 6 } },
   caldero: { n: 'Caldero burbujeante', q: 4, cd: 20, c: '#9BE05A', d: 'La baña de poción verde: 8 y la envenena 5 s.', fx: { k: 'proy', d: 8, m: 'poison', ms: 5 } },
   prision: { n: 'Prisión de cristal', q: 6, cd: 40, c: '#B8D2FF', d: 'La encierra en cristal: 14 y no se mueve 2,5 s.', fx: { k: 'proy', d: 14, m: 'frozen', ms: 2.5 } },
-  hojas: { n: 'Esfera de hojas', q: 4, cd: 20, c: '#7BE36A', d: 'Al instante. Te envuelve una esfera de hojas: te curas 14 y te cubre 14.', fx: { k: 'yo', heal: 14, sh: 14 } },
+  solar: { n: 'Semilla solar', q: 4, cd: 12, c: '#FFE58A', ic: 'solar', d: 'Extiende el brazo, junta una semilla de luz y la dispara: vuela en curva, florece al pegar (18, puede ser crítico) y deja a la rival lenta 2 s.', fx: { k: 'proy', n: 1, d: 18, m: 'slow', ms: 2, solar: 1 } },   /* g69 · reemplaza a Esfera de hojas */
   pluma: { n: 'Haz de los Eones', q: 7, cd: 40, c: '#FFE58A', d: 'Se eleva, abre el pecho y dispara un láser de luz que cruza el campo: 24. Le deja una marca de luz en el pecho que a los pocos segundos explota y vuelve a pegar.', fx: { k: 'proy', d: 24, marca: 16 } }   /* g64 · reemplaza a Pluma celestial */
 };
 Object.assign(SIC, {
@@ -2489,13 +2490,13 @@ $('salirApp').addEventListener('click', () => { try { parent.postMessage('nw-are
 <script src="arte/piezas.js?v=g25"></script>
 <script src="arte/clips.js?v=g25"></script>
 <script src="arte/rig.js?v=g25"></script>
-<script src="vfx/motor.js?v=g67"></script>
-<script src="vfx/recetas.js?v=g68"></script>
+<script src="vfx/motor.js?v=g69"></script>
+<script src="vfx/recetas.js?v=g69"></script>
 <script src="efectos.js?v=g29"></script>
 <script src="vfx/copa.js?v=g56c"></script>
 <script src="mochila.js?v=g57"></script>
-<script src="vfx/ultis.js?v=g68"></script>
-<script src="torneo.js?v=g67b"></script>
+<script src="vfx/ultis.js?v=g69"></script>
+<script src="torneo.js?v=g69"></script>
 <script src="tienda.js?v=g50"></script>
 </body>
 </html>

@@ -27,7 +27,7 @@
     'cometa', 'luna', 'fenix', 'dragon', 'fantasma', 'petalos', 'rocio', 'polen', 'semilla', 'zarza', 'viento', 'brasas', 'granizo', 'enjambre', 'martillo', 'relampago', 'niebla',
     'raices', 'ola', 'musgo', 'farol', 'meteoros', 'vendaval', 'ortigas', 'telarana', 'prisma', 'trueno', 'latigo', 'sombra', 'hada', 'arcoiris', 'cristal', 'aurora', 'arbol',
     'chasquido', 'esponja', 'espada', 'atrapadora', 'urraca',   /* g65 · Espada sagrada ocupa el lugar de Paso de luciérnaga */
-    'tormenta', 'canon', 'roca', 'muro', 'planta', 'torreta', 'supernova', 'vortice', 'reloj', 'caldero', 'prision', 'hojas', 'pluma', 'flechas', 'abanico', 'sagrado', 'odin', 'nova'];   /* g59 · Nova celestial (al final) · Latigazo infernal ocupa el lugar de Girasol */   /* g58 · Árbol sagrado (al final) · Martillo alado y Lanza fantasma ocupan el lugar de Campana y Chispa */   /* g51 · flechas (70 bits = 12 letras) */   /* g46 · poderes nuevos (al final: 68 bits = 12 letras) */   /* g45 · habilidades especiales (al final: 55 bits = 10 letras) */
+    'tormenta', 'canon', 'roca', 'muro', 'planta', 'torreta', 'supernova', 'vortice', 'reloj', 'caldero', 'prision', 'solar', 'pluma', 'flechas', 'abanico', 'sagrado', 'odin', 'nova'];   /* g59 · Nova celestial (al final) · Latigazo infernal ocupa el lugar de Girasol */   /* g58 · Árbol sagrado (al final) · Martillo alado y Lanza fantasma ocupan el lugar de Campana y Chispa */   /* g51 · flechas (70 bits = 12 letras) */   /* g46 · poderes nuevos (al final: 68 bits = 12 letras) */   /* g45 · habilidades especiales (al final: 55 bits = 10 letras) */
   var B64 = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_';
   function bitsDe(ids) { var on = {}; (ids || []).forEach(function (k) { on[k] = 1; }); var s = ''; for (var i = 0; i < HB.length; i += 6) { var v = 0; for (var j = 0; j < 6; j++) if (on[HB[i + j]]) v |= 1 << j; s += B64[v]; } return s.replace(/A+$/, ''); }
   function deBits(s) { var L = []; String(s || '').split('').forEach(function (ch, i) { var v = B64.indexOf(ch); if (v < 0) return; for (var j = 0; j < 6; j++) if (v & (1 << j) && HB[i * 6 + j]) L.push(HB[i * 6 + j]); }); return L; }
@@ -74,18 +74,20 @@
   var V_COPA = 2;
   var NO_COPA = { cometa: 1, luna: 1, fenix: 1, dragon: 1, aurora: 1, arbol: 1 };   /* los Definitivos no salen en la Copa */
   var INICIO_COPA = ['rayo', 'fuego', 'viento', 'semilla', 'polen', 'hielo', 'confeti', 'petalos'];
-  var QH = { confeti: 2, abrazo: 2, rayo: 3, burbuja: 2, hongo: 4, hielo: 4, fuego: 4, avispitas: 7, celestial: 7, estrellas: 5, tornado: 5, risa: 3, siesta: 5, clones: 5, espejo: 4, sapo: 6,
+  var QH = { confeti: 2, abrazo: 2, rayo: 3, burbuja: 2, hongo: 4, hielo: 4, fuego: 4, avispitas: 7, celestial: 7, estrellas: 8, tornado: 5, risa: 3, siesta: 5, clones: 5, espejo: 4, sapo: 6,
     fantasma: 5, petalos: 2, rocio: 1, polen: 2, semilla: 2, zarza: 3, viento: 3, brasas: 3, granizo: 4, enjambre: 3, martillo: 6, relampago: 4, niebla: 4, raices: 4, ola: 4, musgo: 4,
     farol: 3, meteoros: 6, vendaval: 5, ortigas: 5, telarana: 5, prisma: 6, trueno: 6, latigo: 6, sombra: 6, hada: 5, arcoiris: 7, cristal: 7,
     chasquido: 6, esponja: 4, espada: 7, atrapadora: 5, urraca: 4,
-    tormenta: 6, canon: 6, roca: 5, muro: 5, planta: 5, torreta: 6, supernova: 7, vortice: 6, reloj: 6, caldero: 4, prision: 6, hojas: 4, pluma: 7, flechas: 6, abanico: 5, sagrado: 7, odin: 7, nova: 6 };   /* g46 */   /* g45 */
+    tormenta: 6, canon: 6, roca: 5, muro: 5, planta: 5, torreta: 6, supernova: 7, vortice: 6, reloj: 6, caldero: 4, prision: 6, solar: 4, pluma: 7, flechas: 6, abanico: 5, sagrado: 7, odin: 7, nova: 6 };   /* g46 */   /* g45 */
   function qh(id) { try { var A = window.NW_ARENA; if (A && A.estado) { var h = (A.estado().hech || []).filter(function (x) { return x.id === id; })[0]; if (h) return int(h.q, 1, 7); } } catch (e) {} return QH[id] || 3; }
   function hechCopa() { return HB.filter(function (k) { return !NO_COPA[k]; }); }
   /* g64 · MODO PRUEBA (pedido de Pablo 17/12, «necesito probar los poderes nuevos, después balanceamos»): las de práctica y toda luciérnaga de nivel 5 o más
      tienen al menos 2 hechizos míticos y 2 legendarios (primero los nuevos). Para sacarlo: PRUEBA64 = false. */
   var PRUEBA64 = true, MIT64 = ['espada', 'pluma', 'avispitas', 'odin', 'sagrado', 'celestial'], LEG64 = ['meteoros', 'chasquido', 'torreta', 'vortice', 'sombra', 'latigo', 'martillo', 'nova'];
-  function prueba64(h, r) {
+  function prueba64(h, r, yo) {
     if (!PRUEBA64) return h; h = (h || []).slice();
+    if (h.indexOf('estrellas') < 0 && (yo || r() < .3)) h.push('estrellas');   /* g69 · para probar la Danza celestial: la tuya siempre, las rivales a veces */
+    if (yo && h.indexOf('solar') < 0) h.push('solar');
     [[7, MIT64], [6, LEG64]].forEach(function (x) { var q = x[0], L = x[1].filter(function (k) { return h.indexOf(k) < 0 && HB.indexOf(k) >= 0 && !NO_COPA[k]; });
       var n = h.filter(function (k) { return (QH[k] || 3) === q; }).length;
       while (n < 2 && L.length) { h.push(L.splice(Math.floor(r() * L.length), 1)[0]); n++; } });
@@ -100,13 +102,13 @@
     if (x && typeof x === 'object' && x.v !== V_COPA) { b.dia = x.dia || b.dia; b.riv = x.riv || b.riv; b.reset = 1; x = null; }   /* g39 · reseteo (una vez) */
     st = x && typeof x === 'object' ? x : b;
     if (!Array.isArray(st.hs)) st.hs = [];
-    st.hs = st.hs.map(function (k) { return k === 'pasoluz' ? 'espada' : k === 'campana' ? 'martillo' : k === 'chispa' ? 'fantasma' : k === 'iman' ? 'celestial' : k === 'girasol' ? 'latigo' : k; });   /* Imán → Lanza celestial */   /* g58 · Campana → Martillo alado · Chispa → Lanza fantasma */
+    st.hs = st.hs.map(function (k) { return k === 'hojas' ? 'solar' : k === 'pasoluz' ? 'espada' : k === 'campana' ? 'martillo' : k === 'chispa' ? 'fantasma' : k === 'iman' ? 'celestial' : k === 'girasol' ? 'latigo' : k; });   /* Imán → Lanza celestial */   /* g58 · Campana → Martillo alado · Chispa → Lanza fantasma */
     st.hs = st.hs.filter(function (k) { return HB.indexOf(k) >= 0 && !NO_COPA[k]; });
     /* g40 · se empieza con 3 hechizos al azar (y quien tenía menos, se completa hasta 3) */
     if (st.hs.length < 3) { var HC = hechCopa().filter(function (k) { return qh(k) <= 4 && st.hs.indexOf(k) < 0; }); while (st.hs.length < 3 && HC.length) st.hs.push(HC.splice(Math.floor(Math.random() * HC.length), 1)[0]); try { localStorage.setItem(K, JSON.stringify(st)); } catch (e) {} }
     Object.keys(b).forEach(function (k) { if (st[k] === undefined) st[k] = b[k]; });
     st.lv = int(st.lv, 1, 50);
-    if (st.lv >= 5) { var h64 = prueba64(st.hs, azar(hash('p64:' + st.hs.join(',')))); if (h64.length !== st.hs.length) { st.hs = h64; try { localStorage.setItem(K, JSON.stringify(st)); } catch (e) {} } }   /* g64 · modo prueba */ STATS.forEach(function (k) { st[k] = int(st[k], 1, 99); });
+    if (st.lv >= 5) { var h64 = prueba64(st.hs, azar(hash('p64:' + st.hs.join(','))), 1); if (h64.length !== st.hs.length) { st.hs = h64; try { localStorage.setItem(K, JSON.stringify(st)); } catch (e) {} } }   /* g64 · modo prueba */ STATS.forEach(function (k) { st[k] = int(st[k], 1, 99); });
     st.xp = int(st.xp, 0, 9999); if (st.xp >= necesita(st.lv)) st.xp = necesita(st.lv) - 1;
     ['arm', 'pet', 'tal'].forEach(function (k) { if (!Array.isArray(st[k])) st[k] = []; });
     st.arm = st.arm.filter(function (k) { return ARMAS[k]; }); st.pet = st.pet.filter(function (k) { return MASC[k]; }); st.tal = st.tal.filter(function (k) { return TAL[k]; });
@@ -234,7 +236,7 @@
     o.h = prueba64(o.h, r);   /* g64 · las de práctica: 2 míticos y 2 legendarios */
     return o;
   }
-  function yoFicha() { cargar(); if (st.lv >= 5) { var h64 = prueba64(st.hs, azar(hash('p64:' + st.hs.join(',')))); if (h64.length !== st.hs.length) { st.hs = h64; guardar(); } } return { lv: st.lv, fu: efec('fu'), ag: efec('ag'), ra: efec('ra'), vi: efec('vi'), arm: st.arm.slice(), pet: st.pet.slice(), tal: st.tal.slice(), hs: st.hs.slice(), ty: st.ty || '' }; }
+  function yoFicha() { cargar(); if (st.lv >= 5) { var h64 = prueba64(st.hs, azar(hash('p64:' + st.hs.join(','))), 1); if (h64.length !== st.hs.length) { st.hs = h64; guardar(); } } return { lv: st.lv, fu: efec('fu'), ag: efec('ag'), ra: efec('ra'), vi: efec('vi'), arm: st.arm.slice(), pet: st.pet.slice(), tal: st.tal.slice(), hs: st.hs.slice(), ty: st.ty || '' }; }
 
   /* ---------- rivales: los mismos de la liga (sin consultas nuevas) ---------- */
   function pool() {

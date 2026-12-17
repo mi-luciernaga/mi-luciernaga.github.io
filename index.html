@@ -5833,7 +5833,7 @@ STK.cupsilver=['Copa de plata',4,'#d3dbe8','#7d8aa0','c','g'];STK.gemviolet=['Ge
 var RMAP={heart:1,smile:1,sun:1,cookie:1,balloon:1,spark:2,star:2,coffee:2,mate:2,icecream:2,plant:3,turtle:3,battery:3,book:3,rainbow:3,owl:4,lion:4,shield:4,pizza:4,cake:4,rocket:4,cupsilver:4,bolt:4,gift:5,flame:5,medal:5,gemviolet:5,shootingstar:5,crown:6,trophy:6,chest:6,heartgold:6,diamond:7,fireworks:7,planet:7,champion:7,heartrainbow:7,crownrainbow:7};
 Object.keys(RMAP).forEach(function(k){if(STK[k])STK[k][1]=RMAP[k]});
 (function(){var A=window.NWART3;if(!A)return;var RM={1:1,2:3,3:4,4:5,5:6,6:7};A.regalos.forEach(function(g){if(STK[g[0]])return;var CC={1:['#C9D3D9','#7F8C95'],3:['#8EF0B4','#239C5F'],4:['#9FDCFF','#2F7FE0'],5:['#DDBBFF','#7B35CC'],6:['#FFE48A','#D99500'],7:['#FFBDD6','#D82D6C']}[RM[g[2]]||1];STK[g[0]]=[g[1],RM[g[2]]||1,CC[0],CC[1],'c','g',g[3]];var art=A.gift[g[0]];SK[g[0]]=function(u){return'<g transform="scale(.64)">'+art.replace(/^<svg[^>]*>/,'').replace(/<\/svg>$/,'').split('§F§').join(u)+'</g>'}})})();
-var RAR=[null,{n:'Común',c:'#B9C7C0'},{n:'Poco común',c:'#D9A46B'},{n:'Especial',c:'#5AD594'},{n:'Rara',c:'#6CCBFF'},{n:'Épica',c:'#C38BFF'},{n:'Legendaria',c:'#FFC23D'},{n:'Mítica',c:'#FF85B4'}];
+var RAR=[null,{n:'Común',c:'#B9C7C0'},{n:'Poco común',c:'#D9A46B'},{n:'Especial',c:'#5AD594'},{n:'Rara',c:'#6CCBFF'},{n:'Épica',c:'#C38BFF'},{n:'Legendaria',c:'#FFC23D'},{n:'Mítica',c:'#FF85B4'},{n:'Trascendental',c:'#7FE8FF'}];
 var RP=[0,2,5,10,20,45,100,250];
 function rarByPrice(p){return p<=15?1:p<=30?2:p<=60?3:p<=100?4:p<=160?5:p<=260?6:7}
 var COST={p:1,t:RP};
@@ -7180,7 +7180,7 @@ NWDOM.watch('s3-luci',lic);lic();
 </style>
 <script id="nw-s3-shop">
 (function(){'use strict';
-var RAR={'Gris':1,'Marrón':2,'Verde':3,'Azul':4,'Morado':5,'Dorado':6,'Legendario':7,'Común':1,'Poco común':2,'Especial':3,'Rara':4,'Épica':5,'Legendaria':6,'Mítica':7};
+var RAR={'Gris':1,'Marrón':2,'Verde':3,'Azul':4,'Morado':5,'Dorado':6,'Legendario':7,'Común':1,'Poco común':2,'Especial':3,'Rara':4,'Épica':5,'Legendaria':6,'Mítica':7,'Trascendental':8};
 function shop(){var g=document.querySelectorAll('#nw-pshop .v76-i');if(!g.length)return;
  [].forEach.call(g,function(it){var r=it.querySelector('.nwrar'),n=r?RAR[(r.textContent||'').trim()]||1:1,v='var(--rar-'+n+')';if(it.style.getPropertyValue('--rc')!==v)it.style.setProperty('--rc',v);
   var b=it.querySelector('button:not(.nwgift)');if(b&&it.classList.contains('no')&&!it.querySelector('.nw-falta')){var m=(b.textContent||'').match(/(\d+)/),have=0;try{have=+(document.querySelector('#bar .nwtop .dia')||{}).parentNode.textContent.replace(/\D/g,'')}catch(e){}
@@ -8753,7 +8753,7 @@ function box(k,px,op){var v=BX[k]||BX.gift,u='nwbx'+(++BQ),O='#1B1530',b=v[0],l=
  if(op)return'<svg viewBox="0 -14 120 128"'+sz+' aria-hidden="true">'+d+'<ellipse cx="60" cy="46" rx="44" ry="40" fill="url(#'+u+'g)"/>'+bd+'<g transform="translate(60 40) rotate(-18) translate(-60 -64)">'+ld+'</g>'+sp+'</svg>';
  return'<svg viewBox="0 0 120 120"'+sz+' aria-hidden="true">'+d+bd+ld+sp+'</svg>'}
 window.NW_BOX=box;
-var RC=[null,['Común','#B9C7C0'],['Poco común','#D9A46B'],['Especial','#5AD594'],['Rara','#6CCBFF'],['Épica','#C38BFF'],['Legendaria','#FFC23D'],['Mítica','#FF85B4']],BAN=[0,'','','','','¡Épico!','¡Legendario!','¡Mítico!'];
+var RC=[null,['Común','#B9C7C0'],['Poco común','#D9A46B'],['Especial','#5AD594'],['Rara','#6CCBFF'],['Épica','#C38BFF'],['Legendaria','#FFC23D'],['Mítica','#FF85B4'],['Trascendental','#7FE8FF']],BAN=[0,'','','','','¡Épico!','¡Legendario!','¡Mítico!','¡Trascendental!'];
 /* espera, sacudida y partículas por rareza */
 var TI={ad:[0,350,450,800,900,1300,1700,2300],sa:[0,2,2,3,4,6,7,9],sr:[0,2,2,3,3,5,6,8],pz:[0,8,10,14,18,26,36,48],rn:[0,0,0,0,0,0,10,18],pd:[0,.5,.55,.65,.7,.8,.9,1]};
 function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]})}
@@ -8811,7 +8811,7 @@ function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){retur
 function W(){try{return JSON.parse(localStorage.getItem('a1:v76:wardrobe')||'{}')||{}}catch(e){return{}}}
 function rj(k,d){try{var v=JSON.parse(localStorage.getItem(k)||'null');return v==null?d:v}catch(e){return d}}
 function tab(){try{return sessionStorage.getItem('nw:ltab')||'hoy'}catch(e){return'hoy'}}
-var RN=[null,'Común','Poco común','Especial','Rara','Épica','Legendaria','Mítica'];
+var RN=[null,'Común','Poco común','Especial','Rara','Épica','Legendaria','Mítica','Trascendental'];
 function I(d){return'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+d+'</svg>'}
 var IC={r:I('<path d="M8 4l-4 3 2 4 2-1v10h8V10l2 1 2-4-4-3c-1 2-2.5 3-4 3S9 6 8 4z"/>'),o:I('<path d="M4 17h16M6 17c0-6 2.5-10 6-10s6 4 6 10"/><circle cx="12" cy="5" r="1.5"/>'),f:I('<circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="5"/>'),b:I('<rect x="3" y="5" width="18" height="14" rx="3"/><path d="M3 15l5-4 4 3 3-2 6 4"/>'),l:I('<path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0 0 12 3z"/>'),p:I('<path d="M12 3l2.6 5.6 6 .7-4.5 4.1 1.2 6L12 16.5 6.7 19.4l1.2-6L3.4 9.3l6-.7z"/>'),w:I('<path d="M12 9C9 4 4 3 2 5c1 5 5 8 10 8M12 9c3-5 8-6 10-4-1 5-5 8-10 8M12 9v12"/>'),g:I('<rect x="3" y="9" width="18" height="12" rx="2"/><path d="M12 9v12M3 13h18M12 9C10 5 6 4 6 7s4 2 6 2c2 0 6 1 6-2s-4-2-6 2"/>'),plus:I('<circle cx="12" cy="12" r="9"/><path d="M12 8v8M8 12h8"/>')};
 var CN={r:'Ropa',o:'Accesorios',f:'Marcos',b:'Fondos',l:'Luces',p:'Premium',w:'Alas',g:'Regalos'};
@@ -8881,7 +8881,7 @@ function addPts(n,why){try{window.__nwNoH=1;window.__NW_PAY=1;walletAdd(n,why||'
 function spend(n){try{return walletSpend(n)}catch(e){return false}}
 function toast(m){try{var t=D.createElement('div');t.className='nwtoast';t.textContent=m;D.body.appendChild(t);setTimeout(function(){t.remove()},3200)}catch(e){}}
 function hash(s){var h=2166136261;s=String(s);for(var i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619)}return h>>>0}
-var RN=[null,'Común','Poco común','Especial','Rara','Épica','Legendaria','Mítica'];
+var RN=[null,'Común','Poco común','Especial','Rara','Épica','Legendaria','Mítica','Trascendental'];
 /* ---------- catálogo de la tienda (lo que puede salir) ---------- */
 function pool(){var c={},o=[];try{c=S().catalog()}catch(e){return o}['r','o','f','l','p','w'].forEach(function(t){(c[t]||[]).forEach(function(x){if(x.p>0)o.push({code:t+':'+x.id,n:x.n,p:x.p,q:x.q||1,t:t})})});return o}
 function missing(){var s=S();return pool().filter(function(x){try{return !s.has(x.code)}catch(e){return false}})}
@@ -9039,7 +9039,7 @@ NWDOM.watch('gv',put);setInterval(function(){if(!D.hidden)run()},20000);setTimeo
 </script>
 <link id="nw-rar-css" rel="stylesheet" href="css/rareza.css">
 <link id="nw-acc-css" rel="stylesheet" href="css/accesorios.css">
-<script id="nw-cat" src="js/catalogo.js?v=g65"></script>
+<script id="nw-cat" src="js/catalogo.js?v=g69"></script>
 <link id="nw-cuad-css" rel="stylesheet" href="css/cuadernos.css">
 <script id="nw-cuad" src="js/cuadernos.js"></script>
 <script id="nw-cuadui" src="js/cuadernos-ui.js?v=o3"></script>
@@ -9048,7 +9048,7 @@ NWDOM.watch('gv',put);setInterval(function(){if(!D.hidden)run()},20000);setTimeo
 <script id="nw-cj" src="js/cuaderno-juegos.js"></script>
 <script id="nw-cam" src="js/camino.js?v=o3"></script>
 <script id="nw-cu" src="js/cursos.js?v=o3"></script>
-<script id="nw-arenas" src="js/arenas-entrada.js?v=g67"></script>
+<script id="nw-arenas" src="js/arenas-entrada.js?v=g69"></script>
 <script id="nw-orden" src="js/orden-app.js?v=o1"></script>
 <link id="nw-d4-css" rel="stylesheet" href="css/cuadernos-hoy.css?v=d4">
 <script id="nw-d4" src="js/cuadernos-hoy.js?v=o1"></script>
@@ -12182,6 +12182,6 @@ setInterval(tick,400);
 })();
 </script>
 
-<script id="nw-hreg" src="js/hechizos-regalo.js?v=h2"></script>
+<script id="nw-hreg" src="js/hechizos-regalo.js?v=h3"></script>
 
 <script src="js/identidad.js?v=i2"></script>
