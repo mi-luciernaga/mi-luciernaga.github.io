@@ -102,6 +102,9 @@
       if (r.width < 1 || r.height < 1) continue;
       L.push([s, r, cs.opacity]);
       x0 = Math.min(x0, r.left); y0 = Math.min(y0, r.top); x1 = Math.max(x1, r.right); y1 = Math.max(y1, r.bottom);
+      /* g57i · lo que se dibuja fuera de la caja (alas premium, brillos) también cuenta para el encuadre */
+      try { var bb = s.getBBox(), vb = s.viewBox && s.viewBox.baseVal; if (bb && vb && vb.width > 0 && vb.height > 0) { var sc = Math.min(r.width / vb.width, r.height / vb.height), ox0 = r.left + (r.width - vb.width * sc) / 2, oy0 = r.top + (r.height - vb.height * sc) / 2;
+        x0 = Math.min(x0, ox0 + (bb.x - vb.x) * sc); y0 = Math.min(y0, oy0 + (bb.y - vb.y) * sc); x1 = Math.max(x1, ox0 + (bb.x + bb.width - vb.x) * sc); y1 = Math.max(y1, oy0 + (bb.y + bb.height - vb.y) * sc); } } catch (e) {}
     }
     var k = L.length ? px / Math.max(x1 - x0, y1 - y0) : 1, ox = (px - (x1 - x0) * k) / 2, oy = (px - (y1 - y0) * k) / 2;
     L.forEach(function (q) {
@@ -136,15 +139,20 @@
       var st = c.getAttribute('style') || '', x = parseFloat((/left:([\d.\-]+)px/.exec(st) || [0, 0])[1]), y = parseFloat((/top:([\d.\-]+)px/.exec(st) || [0, 0])[1]);
       var op = parseFloat((/opacity:([\d.]+)/.exec(st) || [0, 1])[1]);
       var cl = c.cloneNode(true); cl.removeAttribute('style'); cl.setAttribute('overflow', 'visible');
+      /* g57i · una imagen SVG no dibuja nada fuera de su caja (aunque diga overflow:visible): las alas premium
+         y sus brillos salen de la caja y quedaban cortadas en un rectángulo. Se agranda la caja un 40 % por lado. */
+      var W0 = +c.getAttribute('width'), H0 = +c.getAttribute('height'), vb = (cl.getAttribute('viewBox') || ('0 0 ' + W0 + ' ' + H0)).split(/[\s,]+/).map(Number), PAD = .4;
+      if (vb.length === 4 && vb[2] > 0 && vb[3] > 0) { cl.setAttribute('viewBox', (vb[0] - vb[2] * PAD) + ' ' + (vb[1] - vb[3] * PAD) + ' ' + vb[2] * (1 + 2 * PAD) + ' ' + vb[3] * (1 + 2 * PAD)); cl.setAttribute('width', W0 * (1 + 2 * PAD)); cl.setAttribute('height', H0 * (1 + 2 * PAD)); x -= W0 * PAD; y -= H0 * PAD; } else PAD = 0;
       var xml = new XMLSerializer().serializeToString(cl);
       if (xml.indexOf('xmlns="http://www.w3.org/2000/svg"') < 0) xml = xml.replace('<svg', '<svg xmlns="http://www.w3.org/2000/svg"');
       if (xml.indexOf('xmlns:xlink') < 0) xml = xml.replace('<svg', '<svg xmlns:xlink="http://www.w3.org/1999/xlink"');
       var k = xml.indexOf('>') + 1; xml = xml.slice(0, k) + '<defs>' + defs + '</defs>' + xml.slice(k);
       if (window.NW_FF2) xml = NW_FF2.embed(xml);
       var im = new Image();
-      imgs[i] = [im, x, y, +c.getAttribute('width'), +c.getAttribute('height'), op];
+      imgs[i] = [im, x, y, W0 * (1 + 2 * PAD), H0 * (1 + 2 * PAD), op];
       im.onload = im.onerror = function () { if (--pend) return;
         try {
+          g.translate(px * esc * .04, px * esc * .04); g.scale(.92, .92);   /* g57i · aire alrededor para que no se corten las alas en el borde */
           imgs.forEach(function (q) { if (!q[0].naturalWidth && !q[0].width) return; g.globalAlpha = q[5]; g.drawImage(q[0], q[1] * esc, q[2] * esc, q[3] * esc, q[4] * esc); });
           var u = cv.toDataURL('image/webp', 0.9); if (u.indexOf('data:image/webp') !== 0) u = cv.toDataURL('image/png');
           cb('<img src="' + u + '" width="' + px + '" height="' + px + '" alt="">');
