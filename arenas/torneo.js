@@ -437,11 +437,11 @@ const Torneo = (() => {
       /* g50 · TIROTEO DE LUZ (pedido de Pablo): ráfaga de 3 a 8 disparos de lejos; a veces la rival contesta y los tiros chocan en el aire */
       if (!tajoYa && a.main && b.main && b.hp > 0 && paso > 3 && paso - tirosP >= BAL.tirosGap && r() < BAL.tiros + Math.max(0, a.ra - 4) * .003) {
         tirosP = paso; a.nb = (a.nb || 0) + 2;
-        const xn = r(), nA = xn < .2 ? 1 : xn < .45 ? 2 : xn < .7 ? 3 : xn < .95 ? 4 + Math.floor(r() * 3) : 7 + Math.floor(r() * 2), duelo = !(b.quieta > 0) && r() < BAL.tirosDuelo * (nA >= 2 ? 1.1 : .6), nB = duelo ? Math.max(1, Math.min(8, nA + Math.floor(r() * 3) - 1)) : 0, pc = .3 + r() * .55, S = [];
+        const xn = r(), nA = xn < .35 ? 3 + Math.floor(r() * 2) : xn < .72 ? 5 + Math.floor(r() * 2) : 7 + Math.floor(r() * 4), duelo = !(b.quieta > 0) && r() < BAL.tirosDuelo * 1.4, nB = duelo ? Math.max(2, Math.min(10, nA + Math.floor(r() * 3) - 1)) : 0, pc = .3 + r() * .55, S = [];
         const tiro = (x, y) => {
           if (y.hp <= 0 || x.hp <= 0) return { r: 'nada', d: 0 }; if (y.muro) return { r: 'muro', d: 0 };
           const pE = Math.max(.04, Math.min(.35, (BAL.esqB + (y.ag - x.ag) * BAL.esqP) * .6)); if (y.tpN || y.cl > 0 || r() < pE) return { r: 'esq', d: 0 };
-          const d = (3 + x.fu * .85) * BAL.tiroX * (.85 + r() * .3) * (1 + x.lv * .015) * (1 + pas(x.side, 'dano'));
+          const d = (3 + x.fu * .85) * BAL.tiroX * .56 * (.85 + r() * .3) * (1 + x.lv * .015) * (1 + pas(x.side, 'dano'));   /* g71 · más tiros, cada uno pega menos (mismo daño total) */
           if ((y.refN || 0) < 2 && r() < refl(y, x) * .6) { y.refN = (y.refN || 0) + 1; return { r: 'refl', d: herir(y, x, d * .9) }; }
           let dd = d; if (y.main && y.ty === 'fuerte' && tl(y, 6)) dd *= .86;   /* piel de roble */
           if (y.main && !y.vul && r() < (y.ty === 'guardiana' ? .3 : .06) + (y.w === 'petalo' ? .1 : 0) + (y.tal && y.tal.corteza ? .04 : 0)) return { r: 'bloq', d: herir(x, y, dd * .3) };   /* g52 · también se bloquean */
@@ -1873,7 +1873,7 @@ ${[['#FFCB3D', 'Tu luciérnaga pelea sola', 'Tú eliges el rival y miras. Se ace
       if (x.s === 'x') { ch++; const off = { x: (Math.random() - .5) * W * .08, y: (Math.random() - .5) * 40 }, mid = () => { const a0 = manoDe(e.a), b0 = manoDe(e.b); return { x: (a0.x + b0.x) / 2 + off.x, y: (a0.y + b0.y) / 2 + off.y }; };
         R.bal.push({ de: e.a, a: mid, t0: t, d: .1, c: cA, el: e.el }, { de: e.b, a: mid, t0: t, d: .1, c: cB, el: e.el2 });
         R.tl.push({ at: t, fn: () => { disparo(e.a, e.el, cA); disparo(e.b, e.el2, cB); } });
-        R.tl.push({ at: t + .1, fn: () => { const m = mid(); brillo(m.x, m.y, e.el, 64, .36); brillo(m.x, m.y, e.el2, 48, .3); P.burst(m.x, m.y, cA, 9, 260, .32, 5); P.burst(m.x, m.y, cB, 9, 260, .32, 5); (R.anillos = R.anillos || []).push({ x: m.x, y: m.y, c: '#FFFFFF', t: 0, d: .24, r: 30 }); R.shake = Math.max(R.shake, 3); vib(4); } });
+        R.tl.push({ at: t + .1, fn: () => { const m = mid(); if (FX3 && typeof SENSA !== 'undefined') { SENSA.golpe(m.x, m.y, e.el || '', .6, 1, { esc: 1.1 }); SENSA.golpe(m.x, m.y, e.el2 || '', .6, -1, { esc: 1.1 }); } R.shake = Math.max(R.shake, 6); R.stop = Math.max(R.stop || 0, .05); brillo(m.x, m.y, e.el, 64, .36); brillo(m.x, m.y, e.el2, 48, .3); P.burst(m.x, m.y, cA, 9, 260, .32, 5); P.burst(m.x, m.y, cB, 9, 260, .32, 5); (R.anillos = R.anillos || []).push({ x: m.x, y: m.y, c: '#FFFFFF', t: 0, d: .24, r: 30 }); R.shake = Math.max(R.shake, 3); vib(4); } });
         continue; }
       const de = x.s === 'a' ? e.a : e.b, a = x.s === 'a' ? e.b : e.a, c = x.s === 'a' ? cA : cB, el = x.s === 'a' ? e.el : e.el2, ld = () => lugar(de).dir;
       R.tl.push({ at: t, fn: () => disparo(de, el, c) });
@@ -2589,7 +2589,7 @@ ${[['#FFCB3D', 'Tu luciérnaga pelea sola', 'Tú eliges el rival y miras. Se ace
     /* g46 · chispazos (si no hay motor de efectos) */
     if (R.cargaT && R.e && R.e.k === 'tiros') for (const id of R.cargaT) { if (!R.res.U[id]) continue; const m = manoDe(id), c = (id === R.e.a ? ELC2[R.e.el] : ELC2[R.e.el2]) || '#FFE9A0', z = 15 + Math.sin(R.tt * 18) * 3; g.save(); g.globalCompositeOperation = 'lighter'; g.globalAlpha = .9; g.drawImage(glow(c, 30), m.x - z, m.y - z, z * 2, z * 2); g.drawImage(glow('#FFFFFF', 20), m.x - z * .35, m.y - z * .35, z * .7, z * .7); g.restore(); }   /* g53 · luz en la mano */
     if (R.e && R.e.k === 'tiros' && R.bal) for (const b of R.bal) { const k = (R.t - b.t0) / b.d; if (k < 0 || k > 1) continue;   /* g53 · rayitos que salen de la mano */
-      if (!b.o) b.o = manoDe(b.de); const A0 = b.o, B1 = typeof b.a === 'function' ? b.a() : b.a, z = b.z || 1, x = lerp(A0.x, B1.x, k), y = lerp(A0.y, B1.y, k), dx = B1.x - A0.x, dy = B1.y - A0.y, L = Math.hypot(dx, dy) || 1, ux = dx / L, uy = dy / L, len = Math.min(54, L * .18) * z;
+      if (!b.o) b.o = manoDe(b.de); const A0 = b.o, B1 = typeof b.a === 'function' ? b.a() : b.a, z = (b.z || 1) * 1.4, x = lerp(A0.x, B1.x, k), y = lerp(A0.y, B1.y, k), dx = B1.x - A0.x, dy = B1.y - A0.y, L = Math.hypot(dx, dy) || 1, ux = dx / L, uy = dy / L, len = Math.min(54, L * .18) * z;
       g.save(); g.globalCompositeOperation = 'lighter'; g.lineCap = 'round';
       g.strokeStyle = b.c; g.globalAlpha = .35; g.lineWidth = 8 * z; g.beginPath(); g.moveTo(x - ux * len, y - uy * len); g.lineTo(x, y); g.stroke();
       g.globalAlpha = .95; g.lineWidth = 3.2 * z; g.beginPath(); g.moveTo(x - ux * len * .85, y - uy * len * .85); g.lineTo(x, y); g.stroke();

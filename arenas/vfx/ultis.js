@@ -48,7 +48,9 @@
     /* g65 · Lluvia de meteoros · Cataclismo ígneo · Espada sagrada (arte de GPT + efectos en código) */
     meteoros: { c: '#FF7A2A', c2: '#FFE2A0', ray: '#FFB060', ojo: '#FFB060', pz: 'cpose', kh: 1.328, pre: [.2, .9, .3], P: 3.6, gk: .55 / 3.6, off: [0, .42, .8, 1.15, 1.48, 2.35], V: 0, LD: 0, sube: 0, oscuro: '#120400', espiral: 0, motas: .3, F: {}, arma: { tipo: 'meteoros' }, boom: { w: 1 }, sello: 0, piezas: ['cpose', 'meteoro1', 'meteoro_roca', 'fuego_suelo', 'meteoB2'] },
     /* g69 · Lluvia de estrellas · Danza celestial (Trascendental): se eleva, abre el círculo celeste y el cielo se vuelve cósmico */
-    estrellas: { c: '#7FE8FF', c2: '#FFF1B8', ray: '#C9A8FF', ojo: '#FFF6C0', pz: 'cpose', kh: 1.328, pre: [.35, 1.8, .6], P: 1.5, gk: .3, V: 0, LD: 0, sube: 0, oscuro: '#030414', osc: .5, rayos: 0, aura: .35, espiral: 0, motas: .5, F: {}, arma: { tipo: 'estrellas' }, boom: { w: 1 }, sello: 0, piezas: ['cpose', 'est_circulo', 'est_galaxia', 'est_fugaz', 'est_nova'] },
+    estrellas: { c: '#7FE8FF', c2: '#FFF1B8', ray: '#C9A8FF', ojo: '#FFF6C0', pz: 'cpose', kh: 1.328, pre: [.35, 1.8, .6], P: 1.5, gk: .3, V: 0, LD: 0, sube: 0, oscuro: '#030414', osc: .5, rayos: 0, aura: .35, espiral: 0, motas: .5, F: {}, arma: { tipo: 'estrellas' }, boom: { w: 1 }, sello: 0, piezas: ['cpose', 'est_circulo', 'est_fugaz', 'est_nova', 'est_cae', 'est_piso'] },
+    /* g71 · Rodamiento espinoso: ella misma se enrolla y gira (su dibujo de siempre), embiste y arrastra */
+    rodamiento: { c: '#7BE36A', c2: '#E8FFB0', ray: '#C8FF9A', ojo: '#E8FFB0', pz: 'cpose', kh: 1.328, pre: [.1, .55, .3], P: 1.9, gk: .35 / 1.9, V: .3, LD: .03, sube: 0, oscuro: '#020803', osc: .1, rayos: 0, aura: .3, sinBoom: 1, sinLanza: 1, espiral: 0, motas: .15, F: {}, arma: { tipo: 'rodamiento' }, boom: { w: 1 }, sello: 0, piezas: ['cpose', 'rod_aro'] },
     /* g70 · Agujero negro: se abre frente a la rival y la mueve de verdad (mueveB / cuadroB) */
     agujero: { c: '#B57CFF', c2: '#E6C8FF', ray: '#C9A0FF', ojo: '#E6C8FF', pz: 'cpose', kh: 1.328, pre: [.15, .55, .2], P: 2.9, gk: 2.2 / 2.9, V: 0, LD: 0, sube: 0, oscuro: '#06020E', osc: .2, rayos: 0, aura: .25, sinBoom: 1, sinLanza: 1, espiral: 0, motas: .15, F: {}, arma: { tipo: 'agujero' }, boom: { w: 1 }, sello: 0, piezas: ['cpose', 'agj_vortice', 'agj_suelo', 'agj_boom'] },
     /* g69 · Semilla solar: junta la luz en la mano y la dispara; la semilla vuela en curva y florece al pegar */
@@ -948,8 +950,8 @@
     const gr = g.createLinearGradient(0, 0, 0, H); gr.addColorStop(0, 'rgba(4,2,22,.93)'); gr.addColorStop(.5, 'rgba(16,9,52,.84)'); gr.addColorStop(.78, 'rgba(24,13,66,.6)'); gr.addColorStop(1, 'rgba(10,6,30,.48)');
     g.globalAlpha = A; g.fillStyle = gr; g.fillRect(-60, -60, W + 120, H + 120);
     g.globalCompositeOperation = 'lighter';
-    for (const [x, y, rr, c, sp] of [[.2, .24, .42, '#5A2AD0', .13], [.8, .16, .38, '#1A8AD0', .1], [.55, .42, .5, '#9A3AC0', .08]]) glow(g, W * (x + Math.sin(t * sp + x * 9) * .04), H * y, W * rr, c, .2 * A);
-    spr(g, 'est_galaxia', 0, W * .5, H * .2, W * .95, { add: 1, a: .5 * A * (.85 + .15 * Math.sin(t * .7)) });
+    for (const [x, y, rr, c, sp] of [[.2, .22, .42, '#4A2AC0', .13], [.82, .14, .36, '#1A7AC0', .1], [.55, .36, .5, '#7A2AA8', .08], [.38, .08, .3, '#2A4AB0', .11]]) glow(g, W * (x + Math.sin(t * sp + x * 9) * .04), H * y, W * rr, c, .17 * A);
+    { g.save(); g.globalAlpha = .22 * A; g.translate(W * .5, H * .2); g.rotate(-.18); const gb = g.createLinearGradient(-W * .6, 0, W * .6, 0); gb.addColorStop(0, 'rgba(0,0,0,0)'); gb.addColorStop(.5, 'rgba(190,170,255,.55)'); gb.addColorStop(1, 'rgba(0,0,0,0)'); g.fillStyle = gb; g.scale(1, .12); g.beginPath(); g.arc(0, 0, W * .6, 0, PI2); g.fill(); g.restore(); }   /* la vía láctea: una franja suave */
     spr(g, 'est_circulo', 0, W * .5, H * .06, W * .52, { add: 1, a: .26 * A * (.8 + .2 * Math.sin(t * 2)) });   /* el portal de donde caen */
     g.fillStyle = '#FFFFFF';
     for (const s of r.st) { g.globalAlpha = A * (.3 + .7 * Math.abs(Math.sin(t * s.w + s.ph))); g.beginPath(); g.arc(s.x * W, s.y * H, s.r, 0, PI2); g.fill(); }
@@ -959,11 +961,11 @@
       for (let i = 1; i < n; i++) { if (i - 1 >= m) break; const f = Math.min(1, m - (i - 1)), a0 = C.p[i - 1], a1 = C.p[i]; g.lineTo((a0[0] + (a1[0] - a0[0]) * f) * W, (a0[1] + (a1[1] - a0[1]) * f) * H); }
       g.stroke(); for (let i = 0; i < n; i++) if (i <= m + .01) glow(g, C.p[i][0] * W, C.p[i][1] * H, 6 + 2 * Math.sin(t * 3 + i), '#CFF6FF', A * .95); }
     /* el suelo cósmico: anillos que giran y rayos de constelación sobre el piso */
-    const cx = W * .5, fy = piso + hh * .04;
-    for (let i = 0; i < 4; i++) { const R0 = W * (.16 + i * .11); g.globalAlpha = A * (.34 - i * .055); g.strokeStyle = i % 2 ? '#FFE58A' : '#7FE8FF'; g.lineWidth = 2; g.setLineDash([R0 * .22, R0 * .08]); g.lineDashOffset = t * (i % 2 ? -30 : 40); g.beginPath(); g.ellipse(cx, fy, R0, R0 * .12, 0, 0, PI2); g.stroke(); }
-    g.setLineDash([]); g.strokeStyle = '#C9A8FF'; g.lineWidth = 1;
-    for (let i = 0; i < 14; i++) { const an = i / 14 * PI2 + t * .06; g.globalAlpha = A * .15; g.beginPath(); g.moveTo(cx, fy); g.lineTo(cx + Math.cos(an) * W * .55, fy + Math.sin(an) * W * .066); g.stroke(); }
-    glow(g, cx, fy, W * .42, '#6A3AFF', .16 * A); g.globalAlpha = 1;
+    const cx = W * .5, fy = piso + hh * .02;   /* el piso: el círculo estelar de GPT (respira y titila) */
+    glow(g, cx, fy, W * .45, '#3A2AA0', .22 * A);
+    spr(g, 'est_piso', 0, cx, fy, W * 1.02 * (1 + .015 * Math.sin(t * 1.3)), { add: 1, sy: .62, a: A * (.62 + .12 * Math.sin(t * 2.1)) });
+    for (let i = 0; i < 6; i++) { const an = t * .5 + i / 6 * PI2, R0 = W * .38; glow(g, cx + Math.cos(an) * R0, fy + Math.sin(an) * R0 * .14, hh * .12, '#FFF1B8', A * (.35 + .3 * Math.sin(t * 4 + i))); }   /* luces que recorren el círculo */
+    g.globalAlpha = 1;
   }
   function estPos(r, t) {   /* dónde va la estrella que cae (acelera al bajar) */
     const q = cl(t / r.fall, 0, 1), u = q * (.45 + .55 * q); return { x: r.x0 + (r.x1 - r.x0) * u, y: r.y0 + (r.y1 - r.y0) * u, q, ang: Math.atan2(r.y1 - r.y0, r.x1 - r.x0) }; }
@@ -971,9 +973,10 @@
     if (r.t < 0 || r.boom) return; const p = estPos(r, r.t), L = r.sz * (r.gig ? 5 : 8) * (.5 + p.q * .7), ca = Math.cos(p.ang), sa = Math.sin(p.ang);
     g.globalCompositeOperation = 'lighter';
     const gr = g.createLinearGradient(p.x - ca * L, p.y - sa * L, p.x, p.y); gr.addColorStop(0, 'rgba(0,0,0,0)'); gr.addColorStop(.7, r.col); gr.addColorStop(1, '#FFFFFF');
-    g.strokeStyle = gr; g.lineCap = 'round'; for (const [w, a] of [[r.sz * 1.3, .22], [r.sz * .55, .55], [r.sz * .18, 1]]) { g.globalAlpha = a; g.lineWidth = w; g.beginPath(); g.moveTo(p.x - ca * L, p.y - sa * L); g.lineTo(p.x, p.y); g.stroke(); }
+    g.strokeStyle = gr; g.lineCap = 'round'; if (r.gig || !SQok('est_cae')) for (const [w, a] of [[r.sz * 1.3, .22], [r.sz * .55, .55], [r.sz * .18, 1]]) { g.globalAlpha = a; g.lineWidth = w; g.beginPath(); g.moveTo(p.x - ca * L, p.y - sa * L); g.lineTo(p.x, p.y); g.stroke(); }
     g.globalAlpha = 1;
     if (r.gig && SQok('est_fugaz')) { const izq = ca < 0; spr(g, 'est_fugaz', 0, p.x, p.y, r.sz * 9, { add: 1, esp: izq, rot: izq ? p.ang + Math.PI - .3 : p.ang + .3, a: .95 }); glow(g, p.x, p.y, r.sz * 2.4, '#FFF1B8', .6); }
+    else if (SQok('est_cae')) { glow(g, p.x, p.y, r.sz * 2.6, r.col, .45); spr(g, 'est_cae', ((r.rot * 10) | 0) % 4, p.x, p.y, r.sz * 7.5, { add: 1, rot: p.ang - 1.16 }); }   /* g71 · estrellas de GPT, orientadas a su caída */
     else estrellaC(g, p.x, p.y, r.sz, r.col, r.rot + r.t * 7, 1);
   }
   function dibEstTri(g, r, q) {   /* tres estrellas que caen juntas: se unen en un triángulo de luz */
@@ -1210,6 +1213,57 @@
       if (ps === 'carga' || ps === 'cast') { const q = qDe(t, S.c.pre[0], S.pre); glow(g, M.x, M.y, hh * (.25 + .2 * q), '#9A5AF0', .6); g.globalCompositeOperation = 'source-over'; g.fillStyle = 'rgba(6,0,14,.9)'; g.beginPath(); g.arc(M.x, M.y, hh * .05 * (.5 + q), 0, PI2); g.fill(); }   /* un agujerito en la mano */
       if (!S.falla && u >= AGJ.atrapa && u < AGJ.cima) { const B = cuerpo(S.b), q = qDe(u, AGJ.atrapa, AGJ.cima); g.globalCompositeOperation = 'lighter';   /* espirales violetas alrededor de ella */
         for (let k = 0; k < 3; k++) { const R0 = hh * (.55 + k * .22), ph = u * (9 + k * 3) + k * 2.1, yy = B.y + hh * (.3 - k * .3); g.globalAlpha = .65 * (1 - q * .4); g.strokeStyle = k === 1 ? '#FFD27A' : '#B57CFF'; g.lineWidth = 2.2 - k * .4; g.beginPath(); g.ellipse(B.x, yy, R0, R0 * .3, 0, ph, ph + Math.PI * 1.3); g.stroke(); } }
+      g.restore(); }
+  };
+  /* ================= g71 · RODAMIENTO ESPINOSO: se enrolla (su propio dibujo, con las alas) y gira cada vez más rápido, embiste, arrastra a la rival
+     con varios golpes, derrapa, se desenrolla y vuelve volando. Todo en código sobre la luciérnaga de siempre: giro real del sprite, copias de
+     movimiento (motion blur), esfera de energía, círculos de velocidad, líneas de velocidad, hojas y espinas despedidas. Solo el aro del piso es de GPT. ---------- */
+  const ROD = { empuja: .56, frena: .9, vuelve: 1.55, golpes: [0, .15, .3, .45] };
+  function rodW(t) {   /* velocidad de giro (vueltas por segundo × 2π) */
+    const c = S.c, ps = parte(t);
+    if (ps === 'prep') return 0; if (ps === 'carga') return 6 + 30 * qDe(t, c.pre[0], c.pre[0] + c.pre[1]); if (ps === 'cast' || ps === 'apunta' || ps === 'lanza' || ps === 'viaje') return 42;
+    const u = t - S.I; if (u < ROD.empuja) return 42; if (u < ROD.frena) return 42 * (1 - qDe(u, ROD.empuja, ROD.frena)) + 4; return 0; }
+  function rodEmpuje(hh, d) {   /* cuánto la arrastra: nunca fuera de la pantalla */
+    if (S.falla) return 0; if (S.rodP != null) return S.rodP; const T = cuerpo(S.b), lib = d > 0 ? VW - hh * .75 - T.x : T.x - hh * .75; return (S.rodP = Math.max(0, Math.min(hh * 1.25, lib))); }
+  function rodRueda(t) { const ps = parte(t), u = t - S.I; return ps === 'carga' || ps === 'cast' || ps === 'apunta' || ps === 'lanza' || ps === 'viaje' || (ps === 'final' && u < ROD.frena); }
+  function rodPos(t, l, hh) {   /* dónde está la bola (x del centro y cuánto baja) */
+    const c = S.c, ps = parte(t), d = l.dir, T = S.rodT || (S.rodT = { x: cuerpo(S.b).x, pie: cuerpo(S.b).pie }), push = rodEmpuje(hh, d), tx = T.x - d * hh * .62, atras = hh * .14;
+    if (ps === 'prep') return { x: l.x, baja: hh * .05 * qDe(t, 0, c.pre[0]) };
+    if (ps === 'carga' || ps === 'cast') return { x: l.x - d * atras * eio(qDe(t, c.pre[0], S.pre)), baja: hh * .16 };
+    if (ps === 'apunta' || ps === 'lanza' || ps === 'viaje') { const q = qDe(t, S.L, S.I); return { x: l.x - d * atras + (tx - l.x + d * atras) * Math.pow(q, 1.4), baja: hh * .16 }; }
+    const u = t - S.I;
+    if (u < ROD.empuja) return { x: tx + d * push * ease(u / ROD.empuja), baja: hh * .16 };
+    if (u < ROD.frena) { const q = qDe(u, ROD.empuja, ROD.frena); return { x: tx + d * (push + hh * .22 * ease(q)), baja: hh * .16 }; }   /* derrapa */
+    const q = qDe(u, ROD.frena, ROD.vuelve), x0 = tx + d * (push + hh * .22); return { x: x0 + (l.x - x0) * eio(q), baja: -Math.sin(q * Math.PI) * hh * .55 }; }   /* vuelve volando, en arco */
+  HK.rodamiento = {
+    cuadro(t, ps) { if (ps === 'prep') return 'y:21'; if (rodRueda(t)) return 'y:5'; const q = qDe(t - S.I, ROD.frena, ROD.vuelve); return q < .25 ? 'y:30' : q < .75 ? 'y:27' : q < 1 ? 'y:31' : null; },   /* agachada → bola → se desenrolla y vuela de vuelta */
+    cuadroB(t, ps) { if (!API.esMain || !API.esMain(S.b) || S.falla) return null; const u = t - S.I; if (u < 0) return null; return u < ROD.empuja ? 'y:23' : u < ROD.frena + .2 ? 'y:22' : null; },
+    mueve(o, t, ps, l, hh) { const P = rodPos(t, l, hh); o.x = P.x; o.y = l.y + P.baja; o.tilt = 0; S.rodAng = S.rodAng || 0; o.rot = rodRueda(t) ? S.rodAng : 0; if (P.baja < -hh * .05) o.vuela = 1; },
+    mueveB(o, t, ps, l, hh) { if (S.falla) return; const u = t - S.I; if (u < 0) return; const d = API.lugar(S.a).dir, push = rodEmpuje(tam(), d);
+      const k = u < ROD.empuja ? ease(u / ROD.empuja) : u < ROD.frena + .15 ? 1 : 1 - eio(qDe(u, ROD.frena + .15, ROD.vuelve)); o.x = l.x + d * push * k; if (u < ROD.empuja) o.y += Math.sin(u * 50) * hh * .015; },   /* la arrastra hacia atrás y después vuelve */
+    paso(dt, t, ps, hh) { const c = S.c, B = cuerpo(S.a), d = B.dir, w = rodW(t); S.rodAng = (S.rodAng || 0) + w * dt * d;
+      if (ps === 'carga' && !S.rodAro) { S.rodAro = 1; RESTOS.push({ k: 'pieza', pz: 'rod_aro', n: 1, x: B.x, y: B.pie, w: hh * 2.6, t: 0, d: c.pre[1] + c.pre[2] + .3, add: 1, a: .85 }); RESTOS.push({ k: 'estFlash', x: B.x, y: B.y, r: hh * .2, c: '#9BF05A', t: 0, d: .25, a: .8 }); }   /* destello verde al enrollarse */
+      if (rodRueda(t) && w > 8) { const n = dt * w * 1.6;   /* hojas y espinas despedidas por el giro (salen tangentes) */
+        for (let i = 0; i < n; i++) { const a = rnd(0, PI2), r = hh * .36, tx = -Math.sin(a) * d, ty = Math.cos(a) * d, v = rnd(160, 380), hoja = Math.random() < .6;
+          add({ x: B.x + Math.cos(a) * r, y: B.y + Math.sin(a) * r, vx: tx * v - (ps === 'viaje' ? d * 200 : 0), vy: ty * v - 40, g: 500, vida: rnd(.35, .7), s: hoja ? rnd(3, 5) : rnd(2, 3.5), c: hoja ? (Math.random() < .5 ? '#7BE36A' : '#C8FF9A') : '#E8FFB0', hoja: hoja ? 1 : 0, frag: hoja ? 0 : 1, add: hoja ? 0 : 1, r: a, rot: rnd(-12, 12), dr: .96 }); }
+        if (ps === 'viaje' || (ps === 'final' && t - S.I < ROD.frena)) for (let i = 0; i < 2; i++) add({ x: B.x - d * hh * rnd(.2, .5), y: B.pie - rnd(0, 6), vx: -d * rnd(40, 160), vy: -rnd(20, 90), vida: rnd(.4, .8), s: rnd(10, 18), c: 'rgba(200,180,140,.5)', humo: 1, a: .45 }); }   /* polvo del suelo */
+      if (ps === 'final' && !S.falla) { const u = t - S.I; S.rodG = S.rodG == null ? -1 : S.rodG;   /* los golpes del arrastre */
+        for (let j = 0; j < ROD.golpes.length; j++) if (S.rodG < j && u >= ROD.golpes[j]) { S.rodG = j; const T = cuerpo(S.b), x = (B.x + T.x) / 2, y = T.y + hh * .05;
+          API.shake(j === 0 ? 16 : 8); API.vib(j === 0 ? [40, 20, 30] : [18]); if (API.stop && j === 0) API.stop(.09);
+          if (typeof SENSA !== 'undefined') SENSA.golpe(x, y, 'nat', j === 0 ? .8 : .45, d, { piso: T.pie, crit: false });
+          RESTOS.push({ k: 'estFlash', x, y, r: hh * (j === 0 ? .26 : .15), c: '#C8FF9A', t: 0, d: .2, a: .85 }); if (j === 0) RESTOS.push({ k: 'onda', x: T.x, y: T.pie, r: hh * 1.8, c: '#9BF05A', t: 0, d: .5 }); } }
+      if (ps === 'final' && S.falla && !S.rodF) { S.rodF = 1; const T = cuerpo(S.b); RESTOS.push({ k: 'onda2', x: B.x + d * hh * .4, y: B.y, r: hh * .9, c: '#C8FF9A', t: 0, d: .3 }); API.shake(6); }
+      if (ps === 'final') { const u = t - S.I; if (u >= ROD.empuja && u < ROD.frena && Math.random() < dt * 40) add({ x: B.x + d * hh * .3, y: B.pie - 2, vx: d * rnd(80, 260), vy: -rnd(80, 260), g: 900, vida: rnd(.25, .5), s: rnd(1.4, 2.6), c: '#FFE58A', add: 1 });   /* chispas del derrape */
+        if (u >= ROD.frena && !S.rodAbre) { S.rodAbre = 1; for (let i = 0; i < 10; i++) add({ x: B.x + rnd(-.4, .4) * hh, y: B.y + rnd(-.3, .3) * hh, vx: rnd(-60, 60), vy: rnd(-80, 20), g: 140, vida: rnd(.9, 1.5), s: rnd(3, 5), c: Math.random() < .5 ? '#7BE36A' : '#C8FF9A', hoja: 1, r: rnd(0, 6), rot: rnd(-5, 5), dr: .97 }); } }   /* se desenrolla: caen hojas */
+    },
+    impacto() {},
+    dib(g, t, ps, hh) { if (!rodRueda(t) || ps === 'prep') return; const B = cuerpo(S.a), d = B.dir, w = rodW(t), k = Math.min(1, w / 42), c = S.c;
+      g.save(); g.globalCompositeOperation = 'lighter';
+      glow(g, B.x, B.y, hh * (.55 + .15 * k), '#5FD04A', .35 + .2 * k); glow(g, B.x, B.y, hh * .3, '#E8FFB0', .25 * k);   /* esfera de energía verde */
+      if (typeof VFX !== 'undefined' && VFX.okSQ && VFX.okSQ('cpose')) { g.globalCompositeOperation = 'source-over';   /* copias de movimiento: el giro se ve como un borrón */
+        for (let i = 1; i <= 3; i++) VFX.piezaSQ('cpose', 5, B.x, B.y, hh * c.kh, { ctx: g, esp: d < 0, rot: (S.rodAng || 0) - d * i * .38 * k, a: .2 * k / i }); g.globalCompositeOperation = 'lighter'; }
+      for (let i = 0; i < 3; i++) { const R0 = hh * (.42 + i * .08), ph = (S.rodAng || 0) * (1 + i * .3) + i * 2; g.globalAlpha = (.5 - i * .12) * k; g.strokeStyle = i === 1 ? '#FFE58A' : '#9BF05A'; g.lineWidth = 3 - i * .7; g.lineCap = 'round'; g.beginPath(); g.arc(B.x, B.y, R0, ph, ph + 2.4); g.stroke(); }   /* círculos de velocidad */
+      if (ps === 'viaje' || ps === 'lanza') { const q = qDe(t, S.L, S.I); for (let i = 0; i < 7; i++) { const yy = B.y + (i - 3) * hh * .1, L = hh * (.8 + ((i * 37) % 5) * .2) * (.5 + q); g.globalAlpha = .45 - Math.abs(i - 3) * .06; g.strokeStyle = i % 2 ? '#C8FF9A' : '#7BE36A'; g.lineWidth = 2.4 - Math.abs(i - 3) * .3; g.beginPath(); g.moveTo(B.x - d * hh * .35, yy); g.lineTo(B.x - d * (hh * .35 + L), yy); g.stroke(); } }   /* líneas de velocidad */
       g.restore(); }
   };
   function tick(api, e) { API = api; if (!API) return; const hh = tam(), B = cuerpo(e.a);
