@@ -325,11 +325,12 @@
     g.strokeStyle = col; g.lineWidth = w * 3; g.globalAlpha *= .35; g.stroke(); g.globalAlpha /= .35; g.strokeStyle = '#FFFFFF'; g.lineWidth = w; g.stroke();
   }
   function rayoA(g, x0, y0, x1, y1, w, col) { rayo(g, x0, y0, Math.atan2(y1 - y0, x1 - x0), Math.hypot(x1 - x0, y1 - y0), w, col, 9); }
-  function glow(g, x, y, r, col, a) { if (r <= 0) return; const gr = g.createRadialGradient(x, y, 0, x, y, r); gr.addColorStop(0, col); gr.addColorStop(1, 'rgba(0,0,0,0)'); g.globalAlpha = a; g.fillStyle = gr; g.fillRect(x - r, y - r, r * 2, r * 2); g.globalAlpha = 1; }
+  let GLK = 1;   /* g78 · en escenarios claros la luz sumada se modera (los efectos no se queman a blanco) */
+  function glow(g, x, y, r, col, a) { if (r <= 0) return; a *= GLK; const gr = g.createRadialGradient(x, y, 0, x, y, r); gr.addColorStop(0, col); gr.addColorStop(1, 'rgba(0,0,0,0)'); g.globalAlpha = a; g.fillStyle = gr; g.fillRect(x - r, y - r, r * 2, r * 2); g.globalAlpha = 1; }
   /* lo de atrás: el cielo se oscurece y el aura crece detrás del cuerpo */
   function fondo(g, W, H, t) {
     VW = W; VH = H; for (const r of RESTOS) if (r.bg && r.t >= 0) { g.save(); dibFondoR(g, W, H, r); g.restore(); }   /* g69 · lo que va detrás de las luciérnagas (el cielo cósmico) */
-    if (!S) return; const c = S.c, ps = parte(t), A0 = c.osc == null ? .45 : c.osc; let a = 0;
+    if (!S) return; const c = S.c, ps = parte(t), cl0 = API && API.claro ? API.claro() : 0, A0 = (c.osc == null ? .45 : c.osc) * (1 + .7 * cl0); let a = 0;
     if (S.ref) a = t < S.I + .3 ? .22 : 0;
     else if (ps === 'prep') a = A0 * qDe(t, 0, c.pre[0]); else if (ps !== 'final') a = A0; else a = A0 * (1 - qDe(t, S.I + .2, S.pre + S.P));
     if (c.arma.tipo === 'sol' && t >= S.I - c.espera * .5 && t < S.I) a = Math.max(a, .45 + .4 * qDe(t, S.I - c.espera * .5, S.I));   /* silencio antes de la nova */
@@ -339,7 +340,7 @@
       g.save(); g.globalCompositeOperation = 'lighter'; glow(g, B.x, B.y, hh * (.9 + q * 1.1 + Math.sin(t * 13) * .06), c.c, (c.aura == null ? .55 : c.aura) * (.4 + q * .6)); g.restore(); }
   }
   function frente(g, W, H, t) {
-    const hh = API ? tam() : 60;
+    const hh = API ? tam() : 60; GLK = 1 - .45 * (API && API.claro ? API.claro() : 0);
     g.save();
     /* partículas */
     for (const p of PART) { const q = p.t / p.vida, a = (1 - q) * (p.a || 1);
@@ -854,7 +855,7 @@
      encima, efectos en código para que se mueva y no parezca sticker. Siempre su luciérnaga de la Copa (hoja cpose).
      ==================================================================================== */
   const SQok = n => typeof VFX !== 'undefined' && VFX.okSQ && VFX.okSQ(n);
-  function spr(g, n, i, x, y, w, o) { if (!SQok(n)) return false; o = Object.assign({ ctx: g }, o || {}); return VFX.piezaSQ(n, i, x, y, w, o); }
+  function spr(g, n, i, x, y, w, o) { if (!SQok(n)) return false; o = Object.assign({ ctx: g }, o || {}); if (o.add || (g.globalCompositeOperation === 'lighter')) o.a = (o.a == null ? 1 : o.a) * (.35 + .65 * GLK); return VFX.piezaSQ(n, i, x, y, w, o); }
   function abejaS(g, x, y, w, ang, t, a, i) {   /* abeja de GPT: gira hacia donde vuela, zumba (alas) y brilla */
     if (!SQok('abejas')) return abeja(g, x, y, w * .28, ang, t, a); const izq = Math.cos(ang) < 0, rot = izq ? ang - Math.PI : ang;
     g.save(); g.globalCompositeOperation = 'lighter'; glow(g, x, y, w * .55, '#FFC21A', .35 * a); g.restore();
@@ -1695,7 +1696,7 @@
   function dibResto(g, W, H, r, hh) {
     if (r.t < 0) return; const q = cl(r.t / r.d, 0, 1); g.save();
     switch (r.k) {
-      case 'blanco': g.globalAlpha = r.a * .85 * (q < .12 ? 1 : Math.pow(1 - (q - .12) / .88, 2)); g.fillStyle = r.c; g.fillRect(-50, -50, W + 100, H + 100); break;
+      case 'blanco': g.globalAlpha = r.a * GLK * .85 * (q < .12 ? 1 : Math.pow(1 - (q - .12) / .88, 2)); g.fillStyle = r.c; g.fillRect(-50, -50, W + 100, H + 100); break;
       case 'esfera': g.globalCompositeOperation = 'lighter'; glow(g, r.x, r.y, r.r * (.5 + ease(q) * 1.1), r.c, 1 - q); glow(g, r.x, r.y, r.r * .55 * (1 - q * .6), '#FFFFFF', (1 - q) * (q < .25 ? 1 : .8)); break;
       case 'rayosR': g.globalCompositeOperation = 'lighter'; g.strokeStyle = r.c; for (let i = 0; i < r.n; i++) { const a = r.s + i / r.n * PI2 + Math.sin(i * 3.1) * .2, L = r.L * (.5 + .5 * Math.abs(Math.sin(i * 1.7))) * ease(q * 2); g.globalAlpha = (1 - q); g.lineWidth = 2 + (i % 3) * 2; g.beginPath(); g.moveTo(r.x + Math.cos(a) * L * .15, r.y + Math.sin(a) * L * .15); g.lineTo(r.x + Math.cos(a) * L, r.y + Math.sin(a) * L * .8); g.stroke(); } break;
       case 'onda': g.globalCompositeOperation = 'lighter'; g.globalAlpha = (1 - q) * .9; g.strokeStyle = r.c; g.lineWidth = 10 * (1 - q) + 2; g.beginPath(); g.ellipse(r.x, r.y, r.r * ease(q), r.r * ease(q) * .22, 0, 0, PI2); g.stroke(); g.globalAlpha = (1 - q) * .4; g.lineWidth = 26 * (1 - q); g.stroke(); break;
@@ -1707,7 +1708,7 @@
       case 'rayitos': g.globalCompositeOperation = 'lighter'; g.globalAlpha = 1 - q; for (let i = 0; i < 3; i++) { const a = rnd(0, PI2); rayo(g, r.x + Math.cos(a) * r.r * .2, r.y + Math.sin(a) * r.r * .2, a, r.r * rnd(.6, 1.2), 1.8, r.c, 6); } break;
       case 'polvo1': { const a = q < .15 ? q / .15 : 1 - (q - .15) / .85; g.globalAlpha = a * .35; const gr = g.createRadialGradient(r.x + r.vx * r.t, r.y - r.t * 20, 0, r.x + r.vx * r.t, r.y - r.t * 20, r.r * (1 + q)); gr.addColorStop(0, r.c); gr.addColorStop(1, 'rgba(0,0,0,0)'); g.fillStyle = gr; g.fillRect(r.x + r.vx * r.t - r.r * 2, r.y - r.t * 20 - r.r * 2, r.r * 4, r.r * 4); break; }
       case 'polvo': { g.globalAlpha = (1 - q) * .5; const gr = g.createRadialGradient(r.x, r.y, 0, r.x, r.y, r.r * (.5 + q)); gr.addColorStop(0, r.c); gr.addColorStop(1, 'rgba(0,0,0,0)'); g.fillStyle = gr; g.fillRect(r.x - r.r * 2, r.y - r.r * 2, r.r * 4, r.r * 4); break; }
-      case 'pieza': if (typeof VFX !== 'undefined') { const i = Math.min(r.n - 1, Math.floor(q * r.n)); VFX.piezaSQ(r.pz, i, r.x, r.y, r.w, { ctx: g, esp: r.dir < 0, add: r.add ? 1 : 0, a: (r.a || 1) * (q > .75 ? 1 - (q - .75) / .25 : 1) }); } break;
+      case 'pieza': if (typeof VFX !== 'undefined') { const i = Math.min(r.n - 1, Math.floor(q * r.n)); VFX.piezaSQ(r.pz, i, r.x, r.y, r.w, { ctx: g, esp: r.dir < 0, add: r.add ? 1 : 0, a: (r.add ? .35 + .65 * GLK : 1) * (r.a || 1) * (q > .75 ? 1 - (q - .75) / .25 : 1) }); } break;
       case 'luzAtras': g.globalCompositeOperation = 'lighter'; glow(g, r.x, r.y, r.r * (.6 + q), r.c, 1 - q); break;
       case 'ondaAlas': g.globalCompositeOperation = 'lighter'; g.globalAlpha = (1 - q) * .8; g.strokeStyle = r.c; g.lineWidth = 8 * (1 - q) + 1; g.beginPath(); g.ellipse(r.x, r.y, r.r * ease(q) * .5, r.r * ease(q), 0, r.dir > 0 ? Math.PI * .5 : -Math.PI * .5, r.dir > 0 ? Math.PI * 1.5 : Math.PI * .5); g.stroke(); break;
       case 'lluvia': if (Math.random() < (1 - q) * .9) add({ x: r.x + rnd(-.5, .5) * r.w, y: r.y - rnd(.4, 1.6) * hh, vx: rnd(-15, 15), vy: rnd(20, 60), vida: rnd(1, 1.8), s: rnd(1.2, 2.4), c: r.c, add: 1, dr: .995 });

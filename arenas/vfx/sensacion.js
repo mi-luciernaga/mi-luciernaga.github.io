@@ -10,7 +10,7 @@
   'use strict';
   const N = 720, P = new Array(N), TAU = Math.PI * 2;
   for (let i = 0; i < N; i++) P[i] = { v: 0 };
-  let cur = 0, vivas = 0;
+  let cur = 0, vivas = 0, KC = 1;   /* g78 · KC: menos luz sumada en escenarios claros (que no se queme a blanco) */
   const rnd = (a, b) => a + Math.random() * (b - a), cl = (v, a, b) => Math.max(a, Math.min(b, v));
   /* colores por elemento: [brillo, medio, borde] */
   const PAL = {
@@ -37,7 +37,7 @@
     let al = p.a * (p.f === 'humo' ? (q < .15 ? q / .15 : 1 - (q - .15) / .85) : p.f === 'destello' || p.f === 'anillo' ? 1 - q : q < .7 ? 1 : 1 - (q - .7) / .3);
     if (p.f === 'brasa' || p.f === 'estrellita') al *= .65 + .35 * Math.sin(p.t * 22 + p.ph);   /* titilan */
     if (al <= .01 || s <= .05) return;
-    g.globalAlpha = cl(al, 0, 1); g.globalCompositeOperation = p.add ? 'lighter' : 'source-over'; g.fillStyle = col; g.strokeStyle = col;
+    g.globalAlpha = cl(al * (p.add ? KC : 1), 0, 1); g.globalCompositeOperation = p.add ? 'lighter' : 'source-over'; g.fillStyle = col; g.strokeStyle = col;
     switch (p.f) {
       case 'chispa': { const sp = Math.hypot(p.vx, p.vy), L = Math.max(s * 1.5, Math.min(s * 9, sp * .035)) * (1 - q * .5), ux = p.vx / (sp || 1), uy = p.vy / (sp || 1);
         g.lineCap = 'round'; g.lineWidth = s; g.beginPath(); g.moveTo(p.x - ux * L, p.y - uy * L); g.lineTo(p.x, p.y); g.stroke(); break; }
@@ -104,5 +104,5 @@
   }
   /* anticipación: un brillito que se junta en la mano un instante antes del golpe o el disparo */
   function junta(x, y, el, k) { k = k || 1; const C = pal(el); for (let i = 0; i < 6; i++) { const a = rnd(0, TAU), r = rnd(16, 30) * k; sale({ f: 'punto', x: x + Math.cos(a) * r, y: y + Math.sin(a) * r, vx: -Math.cos(a) * r * 5, vy: -Math.sin(a) * r * 5, vida: .18, s: 1.6 * k, s1: .6, c: C[0], c2: C[1] }); } }
-  window.SENSA = { golpe, estela, junta, paso, dib, limpia, vivas: () => vivas };
+  window.SENSA = { golpe, estela, junta, paso, dib, limpia, vivas: () => vivas, claro: k => { KC = 1 - .45 * (k || 0); } };
 })();
