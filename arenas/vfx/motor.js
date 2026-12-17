@@ -92,7 +92,8 @@ const VFX = (() => {
     est_fugaz: { c: 1, r: 1, n: 1, w: 620, h: 199, ax: .86, ay: .31, lazy: 1 }, est_nova: { c: 1, r: 1, n: 1, w: 800, h: 267, ax: .545, ay: .39, lazy: 1 }, est_galaxia: { c: 1, r: 1, n: 1, w: 465, h: 190, ax: .5, ay: .5, lazy: 1 }, est_circulo: { c: 1, r: 1, n: 1, w: 395, h: 160, ax: .418, ay: .42, lazy: 1 },
     sol_semilla: { c: 1, r: 1, n: 1, w: 190, h: 150, ax: .62, ay: .48, lazy: 1 }, sol_flor: { c: 1, r: 1, n: 1, w: 363, h: 295, ax: .5, ay: .85, lazy: 1 },
     agj_vortice: { c: 1, r: 1, n: 1, w: 300, h: 269, ax: .518, ay: .492, lazy: 1 }, agj_suelo: { c: 1, r: 1, n: 1, w: 460, h: 219, ax: .5, ay: .72, lazy: 1 }, agj_boom: { c: 1, r: 1, n: 1, w: 460, h: 307, ax: .5, ay: .78, lazy: 1 },
-    est_cae: { c: 4, r: 1, n: 4, w: 200, h: 300, ax: .75, ay: .85, lazy: 1 }, est_piso: { c: 1, r: 1, n: 1, w: 820, h: 307, ax: .5, ay: .5, lazy: 1 }, rod_aro: { c: 1, r: 1, n: 1, w: 520, h: 152, ax: .5, ay: .5, lazy: 1 },   /* g71 */   /* g70 · Agujero negro */
+    est_cae: { c: 4, r: 1, n: 4, w: 200, h: 300, ax: .75, ay: .85, lazy: 1 }, est_piso: { c: 1, r: 1, n: 1, w: 820, h: 307, ax: .5, ay: .5, lazy: 1 }, est_piso2: { c: 1, r: 1, n: 1, w: 820, h: 253, ax: .5, ay: .5, lazy: 1 }, rod_aro: { c: 1, r: 1, n: 1, w: 520, h: 152, ax: .5, ay: .5, lazy: 1 },
+    lat_a: { c: 1, r: 1, n: 1, w: 700, h: 214, ax: .008, ay: .724, lazy: 1 }, lat_b: { c: 1, r: 1, n: 1, w: 340, h: 217, ax: .017, ay: .682, lazy: 1 }, lat_c: { c: 1, r: 1, n: 1, w: 407, h: 217, ax: .009, ay: .727, lazy: 1 }, lat_d: { c: 1, r: 1, n: 1, w: 435, h: 217, ax: .013, ay: .695, lazy: 1 }, lat_e: { c: 1, r: 1, n: 1, w: 563, h: 187, ax: .006, ay: .503, lazy: 1 }, lat_f: { c: 1, r: 1, n: 1, w: 700, h: 171, ax: .006, ay: .503, lazy: 1 }, lat_fuego: { c: 1, r: 1, n: 1, w: 390, h: 223, ax: .5, ay: .92, lazy: 1 },   /* g72 · Latigazo infernal con el arte de GPT */   /* g71 */   /* g70 · Agujero negro */
     /* g58 · poderes con hoja propia (la luciérnaga de la Copa ya viene dibujada): Árbol sagrado, Martillo alado, Espejo, Lanza fantasma, Lanza de Odín */
     arbol_sag: { c: 4, r: 3, n: 12, w: 300, h: 300, ax: 0.401, ay: 0.614, lazy: 1 },
     mart_carga: { c: 4, r: 2, n: 6, w: 451, h: 460, ax: 0.485, ay: 0.675, lazy: 1 },
@@ -110,7 +111,7 @@ const VFX = (() => {
     ccel: { c: 4, r: 2, n: 7, w: 422, h: 357, ax: 0.512, ay: 0.546, lazy: 1 },
     cel_boom: { c: 2, r: 1, n: 2, w: 480, h: 375, ax: 0.5, ay: 0.99, lazy: 1 },
     cel_lanza: { c: 1, r: 1, n: 1, w: 537, h: 219, ax: 0.88, ay: 0.5, lazy: 1 }   /* g57 · rayo del cielo y burbuja · g57c: tajo de luz · g57g/h/j: la luciérnaga de la Copa en movimiento */
-  }, SQV = '?v=g71';
+  }, SQV = '?v=g72';
   function precargar() { if (pedidas) return; pedidas = true; for (const n in SQ) { if (SQ[n].lazy) continue; const i = new Image(); i.decoding = 'async'; i.src = RUTA + 'seq/' + n + '.webp' + SQV; I['seq/' + n] = i; } for (const n of N) { const i = new Image(); i.decoding = 'async'; i.src = RUTA + n + '.webp' + V; I[n] = i; } }
   const ok0 = n => { const i = I[n]; return i && i.complete && i.naturalWidth > 0; };
   const ok = n => ok0(n.indexOf('@') > 0 ? n.slice(0, n.indexOf('@')) : n);
