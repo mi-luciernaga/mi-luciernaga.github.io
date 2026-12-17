@@ -43,8 +43,11 @@
       F: { prep: ['x:0'], carga: ['x:5'], cast: ['x:12', 'x:16'], apunta: ['x:16'], lanza: ['x:11'] }, arma: { tipo: 'vortice' }, boom: { w: 1 }, sello: 0, piezas: ['cvuelo3'] },
     /* g64 · Haz de los Eones · Enjambre real · Chasquido · Triple juicio (con las poses de la hoja cpose; los efectos, en código) */
     pluma: { c: '#FFE58A', c2: '#FFFBE8', ray: '#FFF0A8', ojo: '#FFF6C0', pz: 'cpose', kh: 1.328, pre: [.25, 1.15, .45], P: 2.2, gk: .26, V: .1, LD: .16, sube: .32, oscuro: '#05060F', espiral: 1, motas: .8, F: {}, arma: { tipo: 'laser' }, boom: { w: 2.4 }, sello: 0, piezas: ['cpose'] },
-    avispitas: { c: '#FFC21A', c2: '#FFF1B0', ray: '#FFD860', ojo: '#FFE58A', pz: 'cpose', kh: 1.328, pre: [.2, .9, .45], P: 8.74, gk: .5 / 8.74, off: [0, .95, 1.84, 2.67, 3.43, 4.13, 4.76, 5.33, 5.84, 6.28, 6.66, 6.97], V: 0, LD: 0, sube: 0, oscuro: '#0A0700', espiral: 0, motas: .35, F: {}, arma: { tipo: 'abejas' }, boom: { w: 1 }, sello: 0, piezas: ['cpose'] },
+    avispitas: { c: '#FFC21A', c2: '#FFF1B0', ray: '#FFD860', ojo: '#FFE58A', pz: 'cpose', kh: 1.328, pre: [.2, .9, .45], P: 8.74, gk: .5 / 8.74, off: [0, .95, 1.84, 2.67, 3.43, 4.13, 4.76, 5.33, 5.84, 6.28, 6.66, 6.97], V: 0, LD: 0, sube: 0, oscuro: '#0A0700', espiral: 0, motas: .35, F: {}, arma: { tipo: 'abejas' }, boom: { w: 1 }, sello: 0, piezas: ['cpose', 'abejas', 'panal'] },
     chasquido: { c: '#FFD45A', c2: '#FFF6D0', ray: '#FFE88A', ojo: '#FFF6B0', pz: 'cpose', kh: 1.328, pre: [.2, .45, .25], P: 3.4, gk: .2 / 3.4, off: [0, .85, 2.0], V: 0, LD: 0, sube: 0, oscuro: '#080610', espiral: 0, motas: .3, F: {}, arma: { tipo: 'chasquido' }, boom: { w: 1 }, sello: 0, piezas: ['cpose'] },
+    /* g65 · Lluvia de meteoros · Cataclismo ígneo · Espada sagrada (arte de GPT + efectos en código) */
+    meteoros: { c: '#FF7A2A', c2: '#FFE2A0', ray: '#FFB060', ojo: '#FFB060', pz: 'cpose', kh: 1.328, pre: [.2, .9, .3], P: 3.6, gk: .55 / 3.6, off: [0, .42, .8, 1.15, 1.48, 2.35], V: 0, LD: 0, sube: 0, oscuro: '#120400', espiral: 0, motas: .3, F: {}, arma: { tipo: 'meteoros' }, boom: { w: 1 }, sello: 0, piezas: ['cpose', 'meteoro1', 'meteoro_roca', 'fuego_suelo', 'meteoB'] },
+    espada: { c: '#FFE9A0', c2: '#FFFBE8', ray: '#BFE6FF', ojo: '#FFF6C0', pz: 'cpose', kh: 1.328, pre: [.25, 1.05, .35], P: 2.3, gk: .2, V: .12, LD: .14, sube: 0, oscuro: '#04050C', espiral: 1, motas: .6, F: {}, arma: { tipo: 'espada' }, boom: { w: 1 }, sello: 0, piezas: ['cpose', 'esp_carga', 'esp_corte', 'esp_boom'] },
     espejo: { c: '#DDE6F0', c2: '#FFFFFF', ray: '#BFE6FF', pz: 'cespejo', kh: 1.575, pre: [0, .45, 0], P: 2.0, V: .4, LD: .1, sube: 0, F: {}, arma: { tipo: 'espejo' }, boom: { w: 1.8 }, sello: 0,
       piezas: ['cespejo'] }
   };
@@ -52,7 +55,7 @@
   const listo = L => typeof VFX !== 'undefined' && VFX.okSQ && L.every(n => VFX.okSQ(n));
   function confDe(e) { if (!e || e.k !== 'hech' || e.apagado) return null; if (e.espejo) return CONF.espejo; return CONF[e.sp] || null; }
   function tiene(e) { const c = confDe(e); return !!(c && listo(c.piezas)); }
-  function precarga(ids) { if (typeof VFX === 'undefined' || !VFX.pedirSQ) return; const L = []; for (const id of ids || []) if (CONF[id]) L.push(...CONF[id].piezas); if ((ids || []).indexOf('espejo') >= 0) L.push(...CONF.espejo.piezas); if (L.length) VFX.pedirSQ([...new Set(L)]); }
+  function precarga(ids) { if (typeof VFX === 'undefined' || !VFX.pedirSQ) return; const L = [], EXTRA = { torreta: ['torreta_gpt'], muro: ['muro_gpt'] }; for (const id of ids || []) { if (CONF[id]) L.push(...CONF[id].piezas); if (EXTRA[id]) L.push(...EXTRA[id]); }   /* g65 */ if ((ids || []).indexOf('espejo') >= 0) L.push(...CONF.espejo.piezas); if (L.length) VFX.pedirSQ([...new Set(L)]); }
   /* empieza un poder: devuelve cuánto dura la carga (pre) y el resto (post) */
   function empieza(e, api) {
     const c = confDe(e); API = api; const pre = c.pre[0] + c.pre[1] + c.pre[2];
@@ -599,13 +602,13 @@
     },
     dib(g, t, ps, hh) {
       abejaIni(); const c = S.c, C = colmena(); let ap = ps === 'carga' ? qDe(t, c.pre[0], c.pre[0] + c.pre[1]) : ps === 'final' ? 1 - qDe(t, S.fin, S.fin + .35) : ps === 'prep' ? 0 : 1;
-      if (ap > 0) panal(g, C.x, C.y, hh * .62 * ease(Math.min(1, ap * 1.4)), t, ap);
+      if (ap > 0) { const e2 = ease(Math.min(1, ap * 1.4)); if (!spr(g, 'panal', 0, C.x, C.y, hh * 1.55 * e2 * (1 + .04 * Math.sin(t * 5)), { add: 1, a: ap, esp: C.dir < 0 })) panal(g, C.x, C.y, hh * .62 * e2, t, ap); else { g.save(); g.globalCompositeOperation = 'lighter'; glow(g, C.x, C.y, hh * .8 * e2, '#FFB830', .3 * ap); g.restore(); } }   /* la colmena de GPT, que late */
       const quedan = S.ab.filter(b => !b.fue); g.globalCompositeOperation = 'source-over';
       quedan.forEach((b, i) => { if (ps === 'prep' || (ps === 'carga' && i / 12 > qDe(t, c.pre[0], c.pre[0] + c.pre[1]))) return; const a = i * 2.39 + t * 2.2, x = C.x + Math.cos(a) * hh * (.22 + .1 * Math.sin(i)) + rnd(-1.5, 1.5), y = C.y + Math.sin(a) * hh * .3 + rnd(-1.5, 1.5);
-        abeja(g, x, y, hh * .075, C.dir > 0 ? 0 : Math.PI, t, 1); });   /* las que esperan zumban en la colmena, junto a ella */
+        abejaS(g, x, y, hh * .26, C.dir > 0 ? 0 : Math.PI, t, 1, i); });   /* las que esperan zumban en la colmena, junto a ella */
       for (const b of S.ab) { if (b.h.length < 2) continue; g.save(); g.globalCompositeOperation = 'lighter'; g.lineCap = 'round';
         for (let i = 1; i < b.h.length; i++) { const q = i / b.h.length; g.globalAlpha = q * .8; g.strokeStyle = q > .7 ? '#FFF6C8' : '#FFB830'; g.lineWidth = hh * .07 * q; g.beginPath(); g.moveTo(b.h[i - 1][0], b.h[i - 1][1]); g.lineTo(b.h[i][0], b.h[i][1]); g.stroke(); }   /* estela dorada */
-        g.restore(); if (!b.pego || !b.ok) { const p = b.h[b.h.length - 1], p0 = b.h[b.h.length - 2]; abeja(g, p[0], p[1], hh * .09, Math.atan2(p[1] - p0[1], p[0] - p0[0]), t, b.pego ? Math.max(0, 1 - (t - b.T) / .35) : 1); } }
+        g.restore(); if (!b.pego || !b.ok) { const p = b.h[b.h.length - 1], p0 = b.h[b.h.length - 2]; abejaS(g, p[0], p[1], hh * (.3 + b.j * .008), Math.atan2(p[1] - p0[1], p[0] - p0[0]), t, b.pego ? Math.max(0, 1 - (t - b.T) / .35) : 1, b.j); } }
     }
   };
   /* ---------- Chasquido · Triple juicio ---------- */
@@ -653,6 +656,7 @@
     g.restore();
   }
   function dibTorre(g, x, y, s, t, st) {
+    if (SQok('torreta_gpt')) return dibTorreGPT(g, x, y, s, t, st);   /* g65 · la torreta de GPT es la base */
     const fin = st.fin, nace = Math.min(1, st.nace / .8), at = st.ataca, bob = Math.sin(t * 2.2) * s * .05, sube = ease(nace);
     if (fin >= 0) {   /* desintegración cristalina */
       const q = Math.min(1, fin / 1.2); g.save(); g.globalCompositeOperation = 'lighter';
@@ -682,8 +686,29 @@
     g.restore();
     if (Math.random() < .2) add({ x: x + rnd(-.4, .4) * s, y: cy + rnd(-.3, .3) * s, vx: rnd(-10, 10), vy: -rnd(20, 50), vida: rnd(.5, .9), s: rnd(1, 2), c: Math.random() < .5 ? '#BFE8FF' : '#FFF0A8', add: 1 });
   }
+  function dibTorreGPT(g, x, y, s, t, st) {
+    const fin = st.fin, nace = Math.min(1, st.nace / .8), sube = ease(nace), at = st.ataca, fl = at < 1 ? 1 - at : 0, H = s * 2.05, W = H * 177 / 279, cy = y - H * .74;
+    if (fin >= 0) {   /* desintegración cristalina: la torreta se apaga y se rompe en cristales que suben */
+      const q = Math.min(1, fin / 1.2); g.save(); spr(g, 'torreta_gpt', 0, x, y, W, { a: Math.max(0, 1 - q * 1.6) }); g.globalCompositeOperation = 'lighter'; spr(g, 'torreta_gpt', 0, x, y, W, { a: Math.max(0, .8 - q), add: 1 });
+      for (let i = 0; i < 26; i++) { const a = i * 2.4, v = s * (.3 + (i % 5) * .22) * ease(q), px = x + Math.cos(a) * v, py = y - H * (.2 + (i % 7) * .11) + Math.sin(a) * v * .6 - q * s * .8 * (i % 3);
+        cristal(g, px, py, s * .05, s * .11, i % 2 ? '#BFE8FF' : '#C8B8FF', '#3A7FC0', (1 - q) * .9, a + q * 6); }
+      glow(g, x, cy, s * 1.3 * (1 - q * .6), '#BFE8FF', (1 - q) * .6); g.restore(); return; }
+    g.save();
+    g.globalCompositeOperation = 'lighter'; glow(g, x, y - H * .05, s * 1.1, '#9FD8FF', .25 + .15 * Math.sin(t * 2)); glow(g, x, cy, s * (.6 + .3 * fl + .06 * Math.sin(t * 3)), '#C8D8FF', .45 + .45 * fl);
+    if (nace < 1) glow(g, x, cy, s * 1.8, '#FFFFFF', 1 - nace);
+    g.globalCompositeOperation = 'source-over'; g.beginPath(); g.rect(x - s * 3, y - s * 5, s * 6, s * 5 + 2); g.clip();
+    spr(g, 'torreta_gpt', 0, x, y + H * (1 - sube), W);   /* sube desde el suelo */
+    g.globalCompositeOperation = 'lighter'; spr(g, 'torreta_gpt', 0, x, y + H * (1 - sube), W, { add: 1, a: .12 + .1 * Math.sin(t * 2.4) + fl * .55 });   /* late y brilla al soltar la onda */
+    g.restore(); g.save(); g.globalCompositeOperation = 'lighter';
+    g.strokeStyle = '#FFE58A'; g.lineWidth = 1.6; for (let i = 0; i < 2; i++) { g.globalAlpha = .5; const ry = cy + s * (.15 + i * .55); g.beginPath(); g.ellipse(x, ry, s * (.55 + i * .1), s * .13, 0, t * (1.5 - i * 2.5), t * (1.5 - i * 2.5) + 4.6); g.stroke(); }   /* anillos que giran */
+    g.globalAlpha = 1; for (let i = 0; i < 3; i++) { const a = t * 1.6 + i * 2.09, px = x + Math.cos(a) * s * .62, py = cy + s * .2 + Math.sin(a) * s * .16; cristal(g, px, py, s * .045, s * .09, '#BFE8FF', '#5A9FE0', Math.sin(a) > 0 ? 1 : .55, 0); }
+    for (let i = 0; i < 10; i++) { const a = Math.PI * (.12 + .76 * i / 9), px = x - Math.cos(a) * s * .55, py = y + s * .02 + Math.sin(a) * s * .08, on = i < st.olas; glow(g, px, py, s * .07, on ? '#9FE8FF' : '#334455', on ? .9 : .3); }   /* las ondas que le quedan */
+    if (fl > 0) { g.globalAlpha = fl; g.strokeStyle = '#FFFFFF'; g.lineWidth = 3; g.beginPath(); g.ellipse(x, y, s * (.6 + (1 - fl) * 1.4), s * (.12 + (1 - fl) * .25), 0, 0, PI2); g.stroke(); }
+    g.restore();
+    if (Math.random() < .25) add({ x: x + rnd(-.4, .4) * s, y: cy + rnd(-.5, .5) * s, vx: rnd(-10, 10), vy: -rnd(20, 50), vida: rnd(.5, 1), s: rnd(1, 2.2), c: Math.random() < .5 ? '#BFE8FF' : '#FFF0A8', add: 1 });
+  }
   function pulso(api, iv, e) {   /* una onda: anillos que barren el escenario (celeste, blanco y dorado) y la onda verde que cura */
-    API = api; const hh = tam(), x = iv.x, y = iv.y, cy = y - hh * .82 * 1.35;
+    API = api; const hh = tam(), x = iv.x, y = iv.y, cy = y - hh * .82 * (SQok('torreta_gpt') ? 1.5 : 1.35);
     RESTOS.push({ k: 'esfera', x, y: cy, r: hh * 1.2, c: '#9FD8FF', t: 0, d: .45 }); RESTOS.push({ k: 'rayosR', x, y: cy, n: 12, L: hh * 1.6, c: '#BFE8FF', t: 0, d: .4, s: Math.random() * 6 });
     RESTOS.push({ k: 'ondaP', x, y, r: hh * 9, c: '#9FE8FF', t: 0, d: .9 }); RESTOS.push({ k: 'ondaP', x, y, r: hh * 9, c: '#FFFFFF', t: -.06, d: .9 }); RESTOS.push({ k: 'ondaP', x, y, r: hh * 9, c: '#FFE58A', t: -.12, d: .95 });
     RESTOS.push({ k: 'ondaP', x, y, r: hh * 6, c: '#7DF07A', t: -.2, d: 1 }); RESTOS.push({ k: 'onda2', x, y: cy, r: hh * 2.2, c: '#FFFFFF', t: 0, d: .4 });
@@ -706,6 +731,7 @@
     L.sort((a, b) => (b.back ? 1 : 0) - (a.back ? 1 : 0)); mv.L = L; mv.Lh = hh; return L;
   }
   function dibMuro(g, mv, hh, t, st) {
+    if (SQok('muro_gpt') && VFX.imgSQ) return dibMuroGPT(g, mv, hh, t, st);   /* g65 · el muro de GPT es la base */
     const L = lajas(mv, hh), y = mv.y, sube = ease(Math.min(1, st.nace / .55)), fin = st.fin, fq = fin >= 0 ? Math.min(1, fin / 1.2) : 0, sh = st.hit > 0 ? Math.sin(t * 70) * 3 * st.hit : 0;
     g.save();
     /* tierra removida y rocas en la base (se quedan un poco después de que se hunde) */
@@ -731,6 +757,27 @@
     if (fin >= 0 && !mv.cayo) { mv.cayo = 1; API && API.shake(10); for (let i = 0; i < 40; i++) add({ x: mv.x + rnd(-.6, .6) * hh, y: y - hh * rnd(0, 1.3), vx: rnd(-160, 160), vy: -rnd(40, 260), g: 900, vida: rnd(.6, 1.2), s: rnd(3, 8), c: ['#7E6E5E', '#A89886', '#5A4A3C'][i % 3], roca: 1, r: rnd(0, 6), rot: rnd(-10, 10) });
       for (let i = 0; i < 10; i++) add({ x: mv.x + rnd(-.7, .7) * hh, y: y - rnd(0, .4) * hh, vx: rnd(-40, 40), vy: -rnd(10, 40), vida: rnd(1.2, 2), s: hh * rnd(.2, .35), c: '#8A7660', a: .35, humo: 1 }); }   /* se desmorona */
   }
+  function dibMuroGPT(g, mv, hh, t, st) {
+    const im = VFX.imgSQ('muro_gpt'), y = mv.y, Hh = hh * 1.5, Ww = Hh * 369 / 266 * .78, sube = ease(Math.min(1, st.nace / .55)), fin = st.fin, fq = fin >= 0 ? Math.min(1, fin / 1.2) : 0, sh = st.hit > 0 ? Math.sin(t * 70) * 3 * st.hit : 0, esp = mv.dir < 0;
+    g.save();
+    g.globalAlpha = 1 - fq * .7; g.fillStyle = 'rgba(70,50,34,.85)'; g.beginPath(); g.ellipse(mv.x, y + 2, Ww * .6, hh * .13, 0, 0, PI2); g.fill();   /* tierra removida */
+    g.save(); g.beginPath(); g.rect(mv.x - Ww, y - Hh * 2, Ww * 2, Hh * 2 + hh * .03); g.clip();
+    const N = 5;   /* en lajas: así se puede desmoronar de verdad */
+    for (let i = 0; i < N; i++) { const u0 = i / N, sw = im.width / N, dw = Ww / N, cae = (i % 2 ? 1 : -1) * (.4 + (i * 37 % 10) / 20), dy = Hh * 1.2 * (1 - sube) + fq * fq * Hh * (.9 + i * .08), rot = fq * cae * .35, a = fq > .7 ? 1 - (fq - .7) / .3 : 1;
+      g.save(); const cx = mv.x - Ww / 2 + dw * (i + .5) + sh + fq * cae * hh * .2; g.translate(cx, y + dy); g.rotate(rot); if (esp) g.scale(-1, 1); g.globalAlpha = a;
+      const sx = esp ? im.width - sw * (i + 1) : sw * i; g.drawImage(im, sx, 0, sw, im.height, -dw / 2 - .5, -Hh, dw + 1, Hh);
+      g.globalCompositeOperation = 'lighter'; g.globalAlpha = a * (.12 + .1 * Math.sin(t * 2.2 + i) + st.hit * .5); g.drawImage(im, sx, 0, sw, im.height, -dw / 2 - .5, -Hh, dw + 1, Hh);   /* las grietas doradas laten */
+      g.restore(); }
+    g.restore();
+    g.globalAlpha = 1 - fq; g.strokeStyle = '#3A2A1A'; g.lineWidth = 2.5; g.lineCap = 'round';
+    for (let i = 0; i < 6; i++) { const sx = mv.x + (i - 2.5) * Ww * .17, d = i < 3 ? -1 : 1; g.beginPath(); g.moveTo(sx, y - hh * .03 * sube); g.quadraticCurveTo(sx + d * hh * .15, y + hh * .02, sx + d * hh * (.28 + (i % 2) * .1), y + hh * .07); g.stroke(); }   /* raíces */
+    g.fillStyle = '#6E6052'; for (let i = 0; i < 8; i++) { const rx = mv.x + (i - 3.5) * Ww * .14 + Math.sin(i * 3.1) * hh * .04; g.beginPath(); g.ellipse(rx, y + hh * .015, hh * (.05 + (i % 3) * .02), hh * .035, 0, 0, PI2); g.fill(); }   /* rocas en la base */
+    g.restore();
+    if (fin < 0 && sube >= 1) { if (Math.random() < .1) add({ x: mv.x + rnd(-.45, .45) * Ww, y: y - Hh * rnd(.4, .95), vx: rnd(-8, 8), vy: rnd(10, 40), g: 500, vida: rnd(.5, 1), s: rnd(1.5, 3), c: '#7E6E5E', roca: 1, r: rnd(0, 6), rot: rnd(-6, 6) });
+      if (Math.random() < .06) add({ x: mv.x + rnd(-.6, .6) * Ww, y: y - 4, vx: rnd(-14, 14), vy: -rnd(5, 18), vida: rnd(1, 1.8), s: hh * rnd(.08, .14), c: '#8A7660', a: .25, humo: 1 }); }
+    if (fin >= 0 && !mv.cayo) { mv.cayo = 1; if (API) API.shake(12); for (let i = 0; i < 45; i++) add({ x: mv.x + rnd(-.5, .5) * Ww, y: y - Hh * rnd(0, .9), vx: rnd(-160, 160), vy: -rnd(40, 260), g: 900, vida: rnd(.6, 1.2), s: rnd(3, 8), c: ['#7E6E5E', '#A89886', '#5A4A3C'][i % 3], roca: 1, r: rnd(0, 6), rot: rnd(-10, 10) });
+      for (let i = 0; i < 12; i++) add({ x: mv.x + rnd(-.6, .6) * Ww, y: y - rnd(0, .4) * hh, vx: rnd(-40, 40), vy: -rnd(10, 40), vida: rnd(1.2, 2), s: hh * rnd(.2, .35), c: '#8A7660', a: .35, humo: 1 }); }
+  }
   function muroNace(api, mv) {   /* sale del suelo con una explosión de tierra, piedras y polvo */
     API = api; const hh = tam(); API.shake(16); API.vib([40, 20, 60]);
     RESTOS.push({ k: 'onda', x: mv.x, y: mv.y, r: hh * 2.2, c: '#C9A57A', t: 0, d: .6 }); RESTOS.push({ k: 'polvo', x: mv.x, y: mv.y, r: hh * 1.3, c: '#B49A80', t: 0, d: 1.2 }); RESTOS.push({ k: 'grietas', x: mv.x, y: mv.y, n: 8, L: hh * 1.1, c: '#FFC85A', t: 0, d: 1.6, s: Math.random() * 6 });
@@ -743,6 +790,115 @@
     RESTOS.push({ k: 'esfera', x, y, r: hh * .5, c: '#FFC85A', t: 0, d: .3 }); RESTOS.push({ k: 'rayitos', x, y, r: hh * .5, c: '#FFE0A0', t: 0, d: .3 });
     for (let i = 0; i < (rompe ? 30 : 14); i++) add({ x: x - mv.dir * hh * .3 * -1 * 0, y: y + rnd(-.3, .3) * hh, vx: -mv.dir * -1 * rnd(60, 320) * (Math.random() < .5 ? 1 : -1), vy: -rnd(60, 320), g: 1000, vida: rnd(.5, 1), s: rnd(2, 6), c: ['#7E6E5E', '#A89886'][i % 2], roca: 1, r: rnd(0, 6), rot: rnd(-12, 12) });
     for (let i = 0; i < 12; i++) { const a = rnd(0, PI2), v = rnd(120, 420); add({ x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v, vida: rnd(.2, .45), s: rnd(1.2, 2.4), c: i % 2 ? '#FFE0A0' : '#FFFFFF', add: 1, dr: .9 }); }
+  }
+  /* ====================================================================================
+     g65 · pedido de Pablo: el arte de GPT es la base (abejas, colmena, torreta, muro, meteoros, fuego, espada);
+     encima, efectos en código para que se mueva y no parezca sticker. Siempre su luciérnaga de la Copa (hoja cpose).
+     ==================================================================================== */
+  const SQok = n => typeof VFX !== 'undefined' && VFX.okSQ && VFX.okSQ(n);
+  function spr(g, n, i, x, y, w, o) { if (!SQok(n)) return false; o = Object.assign({ ctx: g }, o || {}); return VFX.piezaSQ(n, i, x, y, w, o); }
+  function abejaS(g, x, y, w, ang, t, a, i) {   /* abeja de GPT: gira hacia donde vuela, zumba (alas) y brilla */
+    if (!SQok('abejas')) return abeja(g, x, y, w * .28, ang, t, a); const izq = Math.cos(ang) < 0, rot = izq ? ang - Math.PI : ang;
+    g.save(); g.globalCompositeOperation = 'lighter'; glow(g, x, y, w * .55, '#FFC21A', .35 * a); g.restore();
+    spr(g, 'abejas', i % 5, x, y, w, { esp: izq, rot, a, sy: 1 + Math.sin(t * 70 + i) * .05 });
+  }
+  /* ---------- Lluvia de meteoros · Cataclismo ígneo ---------- */
+  function metPos(j, t) {   /* null si todavía no aparece; trayectoria desde arriba de la pantalla */
+    const T = cuerpo(S.b), hh = T.hh, v = j === 5 ? .85 : .5, t1 = S.T[j], t0 = t1 - v; if (t < t0) return null;
+    const sd = S.mS[j], ex = T.x + sd.dx * hh, ey = T.pie - hh * .15, sx = ex + sd.sx * hh * 3.2, sy = -hh * (j === 5 ? 2.2 : 1.2), q = Math.min(1, (t - t0) / v), u = q * q * (.4 + .6 * q);
+    return { x: sx + (ex - sx) * u, y: sy + (ey - sy) * u, ang: Math.atan2(ey - sy, ex - sx), q, fue: t >= t1, ex, ey };
+  }
+  HK.meteoros = {
+    cuadro(t, ps) { if (ps === 'prep') return 'y:8'; if (ps === 'carga' || ps === 'cast') return 'y:15'; if (ps === 'latigo') return S.T && t > S.T[5] ? 'y:7' : 'y:4'; const q = qDe(t, S.fin, S.pre + S.P); return q < .5 ? 'y:7' : null; },
+    paso(dt, t, ps, hh) {
+      if (!S.mS) S.mS = [0, 1, 2, 3, 4, 5].map(j => ({ dx: j === 5 ? 0 : [-.55, .5, -.2, .65, .15][j], sx: (cuerpo(S.a).dir > 0 ? -1 : 1) * (j === 5 ? .7 : rnd(.4, 1.1)) }));
+      if (ps === 'carga' || ps === 'cast') { const B = cuerpo(S.a); if (Math.random() < dt * 14) add({ x: B.x + rnd(-1, 1) * hh, y: B.pie - 2, vx: rnd(-20, 20), vy: -rnd(60, 160), vida: rnd(.6, 1.1), s: rnd(3, 6), c: Math.random() < .5 ? '#FF9A3A' : '#FFE2A0', llama: 1, add: 1 }); }
+      for (let j = 0; j < 6; j++) { const p = metPos(j, t); if (!p || p.fue) continue; const big = j === 5 ? 2.4 : 1 + j * .12;
+        for (let i = 0; i < 3; i++) add({ x: p.x + rnd(-8, 8) * big, y: p.y + rnd(-8, 8) * big, vx: -Math.cos(p.ang) * rnd(40, 160), vy: -Math.sin(p.ang) * rnd(40, 160), vida: rnd(.25, .55), s: rnd(3, 7) * big, c: ['#FFE2A0', '#FF9A2A', '#FF5A12'][i], llama: 1, add: 1, dr: .95 });   /* estela de fuego */
+        if (Math.random() < .5) add({ x: p.x, y: p.y, vx: rnd(-20, 20), vy: rnd(-20, 10), vida: rnd(.6, 1.1), s: hh * .12 * big, c: '#3A2A22', a: .35, humo: 1 }); }
+    },
+    golpe(j) {
+      const p = metPos(j, S.T[j] + .001) || { ex: cuerpo(S.b).x, ey: cuerpo(S.b).pie }, hh = tam(), x = p.ex, piso = cuerpo(S.b).pie, big = j === 5, k = big ? 2.4 : .7 + j * .12;
+      RESTOS.push({ k: 'esfera', x, y: piso - hh * .3 * k, r: hh * 1.1 * k, c: '#FF9A3A', t: 0, d: big ? .9 : .5 }); RESTOS.push({ k: 'onda', x, y: piso, r: hh * 2.4 * k, c: '#FF7A2A', t: 0, d: .6 });
+      RESTOS.push({ k: 'onda2', x, y: piso - hh * .3, r: hh * 1.5 * k, c: '#FFE2A0', t: 0, d: .4 });
+      if (SQok('meteoB')) RESTOS.push({ k: 'pieza', pz: 'meteoB', n: 9, x, y: piso + hh * .05, w: hh * (1.6 + j * .3) * (big ? 1.8 : 1), t: 0, d: big ? 1.1 : .8, dir: 1 });
+      for (let i = 0; i < (big ? 70 : 18 + j * 4); i++) add({ x: x + rnd(-.4, .4) * hh * k, y: piso - 4, vx: rnd(-320, 320) * k * .6, vy: -rnd(200, 700) * Math.min(1.6, k), g: 1300, vida: rnd(.6, 1.3), s: rnd(3, 8) * Math.min(1.6, k), c: ['#5E4630', '#7A5A3A', '#3A2A22'][i % 3], roca: 1, r: rnd(0, 6), rot: rnd(-14, 14) });
+      for (let i = 0; i < (big ? 60 : 16); i++) add({ x: x + rnd(-.6, .6) * hh * k, y: piso - rnd(0, .4) * hh, vx: rnd(-90, 90), vy: -rnd(120, 420), vida: rnd(.5, 1.1), s: rnd(4, 10), c: ['#FFE2A0', '#FF9A2A', '#FF5A12'][i % 3], llama: 1, add: 1, dr: .97 });
+      for (let i = 0; i < (big ? 12 : 4); i++) RESTOS.push({ k: 'polvo1', x: x + rnd(-1.2, 1.2) * hh * k * .6, y: piso - rnd(0, .3) * hh, r: hh * rnd(.35, .8) * Math.min(1.6, k), c: '#3A2A22', t: -rnd(0, .2), d: rnd(1.4, 2.4), vx: rnd(-50, 50) });
+      API.shake(big ? 36 : 8 + j * 3); API.cam(0, big ? 26 : 6 + j * 2, big ? .5 : .2); API.vib(big ? [80, 30, 120, 30, 80] : [20 + j * 6]); if (API.stop) API.stop(big ? .18 : .03);
+      if (big) { RESTOS.push({ k: 'blanco', t: 0, d: .5, a: .55, c: '#FFD8A0' }); RESTOS.push({ k: 'crater', x, y: piso, r: hh * 1.6, t: 0, d: 10 }); RESTOS.push({ k: 'rayosR', x, y: piso - hh * .4, n: 20, L: hh * 4, c: '#FFB060', t: 0, d: .7, s: Math.random() * 6 });
+        for (let i = 0; i < 4; i++) RESTOS.push({ k: 'pilar', x: x + rnd(-.8, .8) * hh, y: piso, w: hh * rnd(.4, .8), h: hh * rnd(4, 6), c: '#FF9A3A', t: -i * .05, d: 1 });
+        if (S.e.lava) RESTOS.push({ k: 'lavaS', x, y: piso, w: hh * 3, t: -.3, d: 10.3, s: Math.random() * 6 }); }   /* el suelo queda ardiendo 10 s */
+      else RESTOS.push({ k: 'grietas', x, y: piso, n: 6, L: hh * (.8 + j * .15), c: '#FF9A3A', t: 0, d: 1.8, s: Math.random() * 6 });
+    },
+    dib(g, t, ps, hh) {
+      if (ps === 'carga' || ps === 'cast') { const B = cuerpo(S.a), q = ps === 'carga' ? qDe(t, S.c.pre[0], S.c.pre[0] + S.c.pre[1]) : 1; g.globalCompositeOperation = 'lighter'; glow(g, B.x, B.y - hh * 1.1, hh * (.4 + q * .8), '#FF9A3A', .6 * q);
+        g.strokeStyle = '#FFB060'; g.lineWidth = 2; for (let i = 0; i < 3; i++) { g.globalAlpha = .5 * q; g.beginPath(); g.ellipse(B.x, B.y - hh * (.9 + i * .3), hh * (.5 + i * .2) * q, hh * .1 * q, 0, t * (2 + i), t * (2 + i) + 5); g.stroke(); } g.globalAlpha = 1; }
+      if (!S.T) return;
+      for (let j = 0; j < 6; j++) { const p = metPos(j, t); if (!p || p.fue) continue; const big = j === 5, w = hh * (big ? 2.3 : .55 + j * .13);
+        g.save(); g.globalCompositeOperation = 'lighter'; glow(g, p.x, p.y, w * (big ? .9 : 1.1), '#FF7A2A', .55); g.restore();
+        if (big) { spr(g, 'meteoro1', 0, p.x, p.y, w * 1.25, { rot: p.ang - 2.36, a: .85 }); spr(g, 'meteoro_roca', 0, p.x, p.y, w * .78, { rot: t * 1.6 }); g.save(); g.globalCompositeOperation = 'lighter'; glow(g, p.x, p.y, w * .55, '#FFB060', .4); g.strokeStyle = '#FFD08A'; g.lineWidth = 3;
+          for (let i = 0; i < 3; i++) { g.globalAlpha = .6; g.beginPath(); g.ellipse(p.x, p.y, w * (.55 + i * .12), w * .14, p.ang + .5, t * 6 + i, t * 6 + i + 4); g.stroke(); } g.restore(); }   /* anillos de fuego alrededor del gigante */
+        else if (!spr(g, 'meteoro1', 0, p.x, p.y, w * 1.6, { rot: p.ang - 2.36 })) { glow(g, p.x, p.y, w * .5, '#FFE2A0', 1); }
+      }
+    }
+  };
+  function dibLava(g, r, hh) {   /* suelo en llamas (fuego de GPT que respira) + grietas de lava y brasas */
+    const a = Math.min(1, r.t / .4) * (r.t > r.d - 1.2 ? Math.max(0, (r.d - r.t) / 1.2) : 1), fl = 1 + .06 * Math.sin(r.t * 9) + .04 * Math.sin(r.t * 23 + 1);
+    g.globalCompositeOperation = 'lighter'; g.globalAlpha = a * .5; const gr = g.createRadialGradient(r.x, r.y, 0, r.x, r.y, r.w * .5); gr.addColorStop(0, '#FF7A1A'); gr.addColorStop(1, 'rgba(255,60,0,0)'); g.fillStyle = gr; g.save(); g.translate(r.x, r.y); g.scale(1, .16); g.beginPath(); g.arc(0, 0, r.w * .5, 0, PI2); g.fill(); g.restore();
+    g.globalCompositeOperation = 'source-over'; spr(g, 'fuego_suelo', 0, r.x, r.y + hh * .1, r.w, { a: a * .88, sy: fl * .32 });
+    g.globalCompositeOperation = 'lighter'; spr(g, 'fuego_suelo', 0, r.x, r.y + hh * .1, r.w, { a: a * (.18 + .12 * Math.sin(r.t * 7)), sy: fl * .32, add: 1 });
+    if (Math.random() < .7 * a) add({ x: r.x + rnd(-.45, .45) * r.w, y: r.y - rnd(0, .3) * hh, vx: rnd(-20, 20), vy: -rnd(60, 180), vida: rnd(.6, 1.2), s: rnd(1.5, 3), c: Math.random() < .5 ? '#FFB060' : '#FFE2A0', add: 1 });
+    if (Math.random() < .25 * a) add({ x: r.x + rnd(-.4, .4) * r.w, y: r.y - hh * .6, vx: rnd(-10, 10), vy: -rnd(20, 50), vida: rnd(1.2, 2), s: hh * rnd(.15, .3), c: '#2A1A14', a: .3, humo: 1 });
+  }
+  /* ---------- Espada sagrada ---------- */
+  function espadaDib(g, x, y, ang, L, a, t) {   /* espada de luz: hoja blanca y dorada que vibra, guarda con alas, gema */
+    g.save(); g.translate(x, y); g.rotate(ang); g.globalAlpha = a;
+    g.globalCompositeOperation = 'lighter'; glow(g, L * .55, 0, L * .55, '#FFE58A', .5); for (let i = 0; i < 2; i++) rayo(g, L * rnd(.2, .9), 0, rnd(0, PI2), L * rnd(.12, .3), 1.2, '#BFE6FF', 4);
+    g.globalCompositeOperation = 'source-over'; const gr = g.createLinearGradient(0, -L * .05, 0, L * .05); gr.addColorStop(0, '#FFF6D0'); gr.addColorStop(.5, '#FFFFFF'); gr.addColorStop(1, '#FFD45A'); g.fillStyle = gr;
+    g.beginPath(); g.moveTo(L * .12, -L * .045); g.lineTo(L * .92, -L * .028); g.lineTo(L * 1.04, 0); g.lineTo(L * .92, L * .028); g.lineTo(L * .12, L * .045); g.closePath(); g.fill(); g.strokeStyle = '#C8961E'; g.lineWidth = 1.2; g.stroke();
+    g.fillStyle = '#E8B83B'; g.beginPath(); g.moveTo(L * .12, 0); g.lineTo(L * .07, -L * .17); g.lineTo(L * .14, -L * .06); g.lineTo(L * .14, L * .06); g.lineTo(L * .07, L * .17); g.closePath(); g.fill(); g.stroke();   /* guarda con alas */
+    g.fillStyle = '#8A6A3A'; g.fillRect(-L * .1, -L * .025, L * .17, L * .05); g.fillStyle = '#9FE8FF'; g.beginPath(); g.arc(L * .12, 0, L * .03, 0, PI2); g.fill(); g.beginPath(); g.arc(-L * .11, 0, L * .028, 0, PI2); g.fillStyle = '#FFE58A'; g.fill();
+    g.restore();
+  }
+  HK.espada = {
+    cuadro(t, ps) { const c = S.c; if (ps === 'prep') return 'y:8'; if (ps === 'carga') return 'y:15'; if (ps === 'cast') return 'y:6'; if (ps === 'apunta') return 'y:8'; if (ps === 'lanza' || ps === 'viaje') return 'y:28';
+      const q = qDe(t, S.I, S.pre + S.P); return q < .22 ? 'y:13' : q < .5 ? 'y:27' : q < .65 ? 'y:31' : null; },
+    mueve(o, t, ps, l, hh) { o.tilt *= .3; if (ps === 'prep') { o.x = l.x; o.y = l.y; return; } const T = cuerpo(S.b), ex = T.x - l.dir * hh * .6, d = ex - l.x;
+      if (ps === 'carga') o.y -= hh * .1 * eio(qDe(t, S.c.pre[0], S.c.pre[0] + S.c.pre[1]));
+      else if (ps === 'cast') o.y -= hh * .1; else if (ps === 'apunta') { o.y -= hh * .05; o.x -= l.dir * hh * .08; }
+      else if (ps === 'lanza' || ps === 'viaje') { const q = qDe(t, S.L, S.I); o.x += d * eio(q); o.y -= hh * .05 * (1 - q); o.vuela = 1; }
+      else { const q = qDe(t, S.I, S.pre + S.P); o.x += d * (q < .22 ? 1 : 1 - eio((q - .22) / .43)); o.y -= Math.sin(Math.min(1, Math.max(0, (q - .22) / .43)) * Math.PI) * hh * .5; } },
+    paso(dt, t, ps, hh) {
+      const B = cuerpo(S.a); if (ps === 'carga' && !S.cae) { S.cae = 1; RESTOS.push({ k: 'pilar', x: B.x, y: B.pie, w: hh * .5, h: hh * 7, c: '#FFF0A8', t: 0, d: 1.2 }); }
+      if ((ps === 'carga' || ps === 'cast') && Math.random() < dt * 30) { const a = rnd(0, PI2), r = hh * rnd(.8, 1.5); add({ x: B.x + Math.cos(a) * r, y: B.y + Math.sin(a) * r * .5, vx: -Math.sin(a) * r * 3, vy: Math.cos(a) * r * 1.4, vida: .4, s: rnd(1.4, 2.6), c: Math.random() < .5 ? '#FFF0A8' : '#BFE6FF', add: 1, dr: .98 }); }   /* viento que gira */
+      if ((ps === 'lanza' || ps === 'viaje') && Math.random() < dt * 60) add({ x: B.x - B.dir * hh * rnd(.2, .8), y: B.y + rnd(-.3, .3) * hh, vx: -B.dir * rnd(200, 500), vy: rnd(-40, 40), vida: rnd(.2, .4), s: rnd(1.4, 2.8), c: '#FFF0A8', add: 1, dr: .9 });
+    },
+    impacto() {
+      const hh = tam(), T0 = cuerpo(S.b), mw = S.e.muro2 && API.muro && API.muro(S.b), T = mw ? { x: mw.x, y: mw.y, pie: mw.y + hh * .6, dir: T0.dir } : T0, chico = S.falla, k = chico ? .5 : 1, d = cuerpo(S.a).dir;
+      API.shake(chico ? 10 : 34); API.cam(d * (chico ? 8 : 24), 10, .4); API.vib(chico ? [25] : [70, 30, 110, 30, 70]); if (API.stop && !chico) API.stop(.2);
+      RESTOS.push({ k: 'blanco', t: 0, d: chico ? .15 : .3, a: chico ? .2 : .32, c: '#FFF8E0' });
+      RESTOS.push({ k: 'corteGPT', x: T.x, y: T.y - hh * .2, w: hh * 3 * k, dir: d, t: 0, d: .75 });   /* el corte gigante (de la imagen de GPT) */
+      RESTOS.push({ k: 'pieza', pz: 'esp_boom', n: 1, x: T.x, y: T.pie + hh * .05, w: hh * 3 * k, t: .02, d: 1.1, add: 1, dir: d, a: .7 });
+      RESTOS.push({ k: 'esfera', x: T.x, y: T.y, r: hh * .9 * k, c: '#FFE9A0', t: 0, d: .5 }); RESTOS.push({ k: 'onda', x: T.x, y: T.pie, r: hh * 3.2 * k, c: '#FFE58A', t: 0, d: .7 });
+      RESTOS.push({ k: 'grietas', x: T.x, y: T.pie, n: 10, L: hh * 2 * k, c: '#FFE58A', t: 0, d: 2.4, s: Math.random() * 6 }); RESTOS.push({ k: 'rayitos', x: T.x, y: T.y, r: hh * 1.5, c: '#BFE6FF', t: 0, d: .9 });
+      for (let i = 0; i < 5; i++) RESTOS.push({ k: 'ondaAlas', x: T.x - d * hh * .2, y: T.y - hh * .1, r: hh * (1.4 + i * .4) * k, c: i % 2 ? '#BFE6FF' : '#FFF0A8', t: -i * .05, d: .5, dir: d });   /* viento del corte */
+      for (let i = 0; i < (chico ? 20 : 55); i++) add({ x: T.x + rnd(-.5, .5) * hh, y: T.pie - 4, vx: d * rnd(60, 520), vy: -rnd(200, 800), g: 1200, vida: rnd(.7, 1.4), s: rnd(3, 9), c: ['#6A5A4A', '#8A7660', '#4A3A2A'][i % 3], roca: 1, r: rnd(0, 6), rot: rnd(-14, 14) });   /* tierra */
+      for (let i = 0; i < (chico ? 25 : 70); i++) { const a = rnd(-1, 1) + (d > 0 ? -.4 : Math.PI + .4), v = rnd(250, 950) * k; add({ x: T.x, y: T.y, vx: Math.cos(a) * v, vy: Math.sin(a) * v, vida: rnd(.4, .9), s: rnd(1.5, 3.5), c: i % 3 ? '#FFE9A0' : '#BFE6FF', add: 1, dr: .94 }); }
+    },
+    dib(g, t, ps, hh) {
+      const c = S.c, B = cuerpo(S.a), M = mano(S.a), L = hh * 1.15;
+      if (ps === 'carga') { const q = qDe(t, c.pre[0], c.pre[0] + c.pre[1]); g.globalCompositeOperation = 'lighter'; spr(g, 'esp_carga', 0, B.x, B.y - hh * .7, hh * 3.2, { add: 1, a: Math.min(1, q * 1.6) * .95, esp: B.dir < 0 });   /* el remolino de luz de GPT */
+        const sy = -hh * 2 + (B.y - hh * 1.1 + hh * 2) * ease(Math.min(1, q * 1.3)); g.globalCompositeOperation = 'source-over'; espadaDib(g, M.x, sy, -Math.PI / 2, L, 1, t); }   /* la espada baja del cielo a la mano */
+      else if (ps === 'cast' || ps === 'apunta') espadaDib(g, M.x, M.y, -Math.PI / 2 + B.dir * (ps === 'cast' ? .35 : 1.1), L, 1, t);
+      else if (ps === 'lanza' || ps === 'viaje') { espadaDib(g, M.x - B.dir * hh * .1, M.y, B.dir > 0 ? -.15 : Math.PI + .15, L * 1.1, 1, t); g.globalCompositeOperation = 'lighter'; glow(g, B.x, B.y, hh * 1.2, '#FFE58A', .3); }
+      else if (ps === 'final') { const q = qDe(t, S.I, S.pre + S.P); if (q < .5) espadaDib(g, M.x, M.y, (B.dir > 0 ? 0 : Math.PI) + B.dir * (q < .22 ? .6 * (1 - q / .22) - .3 : -.3), L * 1.1, 1 - Math.max(0, (q - .35) / .15), t);
+        if (q < .2) { const a = 1 - q / .2; g.globalCompositeOperation = 'lighter'; g.strokeStyle = '#FFF6D0'; g.lineCap = 'round'; for (const [lw, al] of [[hh * .35, .2], [hh * .14, .5], [hh * .05, 1]]) { g.globalAlpha = a * al; g.lineWidth = lw; g.beginPath(); g.arc(M.x, M.y, hh * 1.1, B.dir > 0 ? -1.2 : Math.PI - .6, B.dir > 0 ? .6 : Math.PI + 1.2); g.stroke(); } g.globalAlpha = 1; } }   /* media luna del corte */
+    }
+  };
+  function tick(api, e) { API = api; if (!API) return; const hh = tam(), B = cuerpo(e.a);
+    if (e.k === 'lava') { for (let i = 0; i < 20; i++) add({ x: B.x + rnd(-.4, .4) * hh, y: B.pie - 2, vx: rnd(-40, 40), vy: -rnd(150, 400), vida: rnd(.4, .8), s: rnd(4, 8), c: ['#FFE2A0', '#FF9A2A', '#FF5A12'][i % 3], llama: 1, add: 1 }); RESTOS.push({ k: 'pilar', x: B.x, y: B.pie, w: hh * .5, h: hh * 2.4, c: '#FF7A2A', t: 0, d: .6 }); }
+    if (e.k === 'corte') { RESTOS.push({ k: 'corteGPT', x: B.x, y: B.y - hh * .1, w: hh * 1.6, dir: 1, t: 0, d: .45 }); RESTOS.push({ k: 'rayitos', x: B.x, y: B.y, r: hh * .8, c: '#FFF0A8', t: 0, d: .4 }); }
   }
   /* ---------- g62 · Sombras vivientes ---------- */
   function sombraPos(i, t) {   /* dónde va la sombra i (null si todavía no salió o ya pegó) */
@@ -872,7 +1028,7 @@
       case 'rayitos': g.globalCompositeOperation = 'lighter'; g.globalAlpha = 1 - q; for (let i = 0; i < 3; i++) { const a = rnd(0, PI2); rayo(g, r.x + Math.cos(a) * r.r * .2, r.y + Math.sin(a) * r.r * .2, a, r.r * rnd(.6, 1.2), 1.8, r.c, 6); } break;
       case 'polvo1': { const a = q < .15 ? q / .15 : 1 - (q - .15) / .85; g.globalAlpha = a * .35; const gr = g.createRadialGradient(r.x + r.vx * r.t, r.y - r.t * 20, 0, r.x + r.vx * r.t, r.y - r.t * 20, r.r * (1 + q)); gr.addColorStop(0, r.c); gr.addColorStop(1, 'rgba(0,0,0,0)'); g.fillStyle = gr; g.fillRect(r.x + r.vx * r.t - r.r * 2, r.y - r.t * 20 - r.r * 2, r.r * 4, r.r * 4); break; }
       case 'polvo': { g.globalAlpha = (1 - q) * .5; const gr = g.createRadialGradient(r.x, r.y, 0, r.x, r.y, r.r * (.5 + q)); gr.addColorStop(0, r.c); gr.addColorStop(1, 'rgba(0,0,0,0)'); g.fillStyle = gr; g.fillRect(r.x - r.r * 2, r.y - r.r * 2, r.r * 4, r.r * 4); break; }
-      case 'pieza': if (typeof VFX !== 'undefined') { const i = Math.min(r.n - 1, Math.floor(q * r.n)); VFX.piezaSQ(r.pz, i, r.x, r.y, r.w, { ctx: g, esp: r.dir < 0, add: r.add ? 1 : 0, a: q > .75 ? 1 - (q - .75) / .25 : 1 }); } break;
+      case 'pieza': if (typeof VFX !== 'undefined') { const i = Math.min(r.n - 1, Math.floor(q * r.n)); VFX.piezaSQ(r.pz, i, r.x, r.y, r.w, { ctx: g, esp: r.dir < 0, add: r.add ? 1 : 0, a: (r.a || 1) * (q > .75 ? 1 - (q - .75) / .25 : 1) }); } break;
       case 'luzAtras': g.globalCompositeOperation = 'lighter'; glow(g, r.x, r.y, r.r * (.6 + q), r.c, 1 - q); break;
       case 'ondaAlas': g.globalCompositeOperation = 'lighter'; g.globalAlpha = (1 - q) * .8; g.strokeStyle = r.c; g.lineWidth = 8 * (1 - q) + 1; g.beginPath(); g.ellipse(r.x, r.y, r.r * ease(q) * .5, r.r * ease(q), 0, r.dir > 0 ? Math.PI * .5 : -Math.PI * .5, r.dir > 0 ? Math.PI * 1.5 : Math.PI * .5); g.stroke(); break;
       case 'lluvia': if (Math.random() < (1 - q) * .9) add({ x: r.x + rnd(-.5, .5) * r.w, y: r.y - rnd(.4, 1.6) * hh, vx: rnd(-15, 15), vy: rnd(20, 60), vida: rnd(1, 1.8), s: rnd(1.2, 2.4), c: r.c, add: 1, dr: .995 });
@@ -916,6 +1072,8 @@
         if (col >= 1 && !r.boom) { r.boom = 1; RESTOS.push({ k: 'onda2', x, y, r: hh2 * 1.6, c: '#C99BFF', t: 0, d: .5 }); for (let i = 0; i < 12; i++) add({ x, y, vx: rnd(-60, 60), vy: rnd(-60, 30), vida: rnd(.8, 1.4), s: rnd(1.5, 3), c: '#2A0A40', dr: .97 }); }   /* colapso: una última onda */
         if (col > .6 && col < 1) { g.save(); g.globalCompositeOperation = 'lighter'; glow(g, x, y, hh2 * .2 * (1 - col), '#E9DAFF', 1); g.restore(); } } break;
       case 'marcaL': dibMarca(g, r, hh); break;   /* g64 */
+      case 'lavaS': dibLava(g, r, hh); break;   /* g65 */
+      case 'corteGPT': { const a = q < .15 ? q / .15 : 1 - (q - .15) / .85; g.globalCompositeOperation = 'lighter'; spr(g, 'esp_corte', 0, r.x, r.y, r.w * (1 + q * .15), { add: 1, a: a, esp: r.dir < 0 }); break; }
       case 'ondaP': { const rr = r.r * ease(q); g.globalCompositeOperation = 'lighter'; g.strokeStyle = r.c; for (const [lw, al] of [[14, .18], [5, .5], [2, .95]]) { g.globalAlpha = (1 - q) * al; g.lineWidth = lw * (1 - q * .5); g.beginPath(); g.ellipse(r.x, r.y, rr, rr * .09, 0, 0, PI2); g.stroke(); } break; }   /* onda de choque pegada al piso */
       case 'defB': if (API) { const B = cuerpo(r.id), x = B.x, y = B.y - hh * 1.02, pop = 1 + .35 * Math.max(0, 1 - (r.pop = (r.pop || 0) + .016) / .25), a = Math.min(1, r.t / .2) * (r.d < 100 && q > .85 ? (1 - q) / .15 : 1);   /* escudo con flecha abajo: defensa que baja */
         g.translate(x, y); g.scale(pop, pop); g.globalAlpha = a; g.fillStyle = 'rgba(20,10,30,.75)'; g.beginPath(); g.moveTo(0, -hh * .13); g.lineTo(hh * .11, -hh * .09); g.lineTo(hh * .1, hh * .04); g.lineTo(0, hh * .13); g.lineTo(-hh * .1, hh * .04); g.lineTo(-hh * .11, -hh * .09); g.closePath(); g.fill();
@@ -929,6 +1087,6 @@
     }
     g.restore();
   }
-  window.ULTIS = { dibMuro, muroNace, muroGolpe, explotaMarca, dibTorre, pulso, limpia, tiene, empieza, fin, cuadro, mueve, paso, fondo, frente, precarga, conf: CONF, activo: () => !!S, quien: () => S && S.quien, golpeK: () => S ? (S.c.gk == null ? .6 : S.c.gk) : .6,
+  window.ULTIS = { tick, dibMuro, muroNace, muroGolpe, explotaMarca, dibTorre, pulso, limpia, tiene, empieza, fin, cuadro, mueve, paso, fondo, frente, precarga, conf: CONF, activo: () => !!S, quien: () => S && S.quien, golpeK: () => S ? (S.c.gk == null ? .6 : S.c.gk) : .6,
     color: c => { if (S) S.col = c; } };
 })();

@@ -1280,7 +1280,7 @@ const NUEVOS = {
   ola: { n: 'Ola del lago', q: 4, cd: 20, c: '#4FB3FF', ic: 'agua', d: '14 y queda mojado 6 s.', fx: { k: 'chorro', d: 14, m: 'wet', ms: 6 } },
   musgo: { n: 'Manto de musgo', q: 4, cd: 20, c: '#6FBF5A', ic: 'escudo', d: 'Un manto que frena 30 de daño.', fx: { k: 'yo', sh: 30 } },
   farol: { n: 'Farol de cura', q: 4, cd: 20, c: '#FFCB3D', ic: 'sol', d: 'Te curas 26.', fx: { k: 'yo', heal: 26 } },
-  meteoros: { n: 'Lluvia de meteoros', q: 5, cd: 20, c: '#FF8A5B', ic: 'cometa', d: 'Cuatro meteoros: 4 × 7 y quema 2 s.', fx: { k: 'lluvia', n: 4, d: 7, m: 'burn', ms: 2 } },
+  meteoros: { n: 'Lluvia de meteoros · Cataclismo ígneo', q: 6, cd: 30, c: '#FF7A2A', ic: 'cometa', d: 'Caen 6 meteoros del cielo, cada uno más grande; el sexto es gigante. Después el suelo arde 10 s: la que queda encima se quema y puede recibir críticos.', fx: { k: 'multi', n: 6, d: 5, met: 1, m: 'burn', ms: 10 } },   /* g65 */
   vendaval: { n: 'Vendaval', q: 5, cd: 20, c: '#6FE3C1', ic: 'tornado', d: '16 y lo hace girar 2 s.', fx: { k: 'chorro', d: 16, m: 'spin', ms: 2 } },
   ortigas: { n: 'Ortigas', q: 5, cd: 20, c: '#A8E05A', ic: 'hoja', d: '10 y lo quema 5 s.', fx: { k: 'proy', d: 10, m: 'burn', ms: 5 } },
   telarana: { n: 'Tela de araña', q: 5, cd: 40, c: '#E6E6F0', ic: 'telarana', d: '6 y lo deja pegado 3 s.', fx: { k: 'proy', n: 10, d: 6, m: 'frozen', ms: 3 } },
@@ -1318,13 +1318,14 @@ CB.push(['trueno', 'wet', '¡Tormenta eléctrica!', 'Trueno sobre mojada: daño 
 const ESPECIALES = {
   chasquido: { n: 'Chasquido · Triple juicio', q: 6, cd: 25, c: '#FFD45A', ic: 'chasquido', d: 'Tres chasquidos, cada explosión más fuerte: Destello, Ruptura y Cataclismo. Si la Ruptura pega, el Cataclismo hace un 30 % más. Y si la rival está preparando un hechizo, el primero se lo corta.', fx: { k: 'multi', n: 3, d: 10, chq: 1 } },   /* g64 · Triple juicio (mismo ícono; en el Duelo sigue cortando hechizos) */
   esponja: { n: 'Esponja de luz', q: 4, cd: 20, c: '#FFD27A', ic: 'esponja', d: 'Al instante. El próximo hechizo que te tiren en 3 s pierde el 60 % del daño: la mitad vuelve como cura y la mitad como carga del Definitivo. Justo a tiempo, absorbe todo.', fx: { k: 'esp' } },
-  pasoluz: { n: 'Paso de luciérnaga', q: 5, cd: 20, c: '#9FF0E0', ic: 'pasoluz', d: 'Al instante. Te deshaces en luciérnagas 1,2 s y nada te toca (salvo un Definitivo). Justo a tiempo, reapareces detrás y tu próximo aletazo es crítico.', fx: { k: 'esp' } },
+  espada: { n: 'Espada sagrada', q: 7, cd: 40, c: '#FFE9A0', ic: 'espada', d: 'Invoca una espada de luz del cielo y lanza el corte definitivo: 30, con mucha chance de crítico. El corte sigue quemando 2 turnos más.', fx: { k: 'proy', d: 30, espada: 1 } },   /* g65 · reemplaza a Paso de luciérnaga */
   atrapadora: { n: 'Burbuja atrapadora', q: 5, cd: 40, c: '#8FD4FF', ic: 'atrapadora', d: 'La encierra en una burbuja 2 s: flota sin lanzar ni aletear. Cualquier golpe la revienta y pega 20 % más.', fx: { k: 'esp', m: 'bubble' } },
   urraca: { n: 'Urraca de luz', q: 4, cd: 20, c: '#FFE9A0', ic: 'urraca', d: 'Una manita de luz le copia una carta de su mano: la usas una vez en los próximos 10 s y la de ella queda en recarga. Un robo por pelea.', fx: { k: 'esp' } }
 };
 Object.assign(SIC, {
   chasquido: c => SVGI('<path d="M8 20c-2-1-3-3-3-6l1-6c0-1 2-1 2 0v4l1-7c0-1 2-1 2 0v6l1-5c0-1 2-1 2 0v6c1-2 3-3 4-2l-3 6c-1 3-3 5-7 4z" fill="C"/><path d="M17 3l1.5 2.5M21 7l-2.6.6M19.8 2.8l-.9 2.6" stroke="C" stroke-width="1.8" stroke-linecap="round"/>', c),
   esponja: c => SVGI('<circle cx="12" cy="12" r="9" fill="C" opacity=".35"/><circle cx="12" cy="12" r="6.5" fill="C"/><circle cx="9.5" cy="10" r="1.3" fill="#0E1A1F" opacity=".45"/><circle cx="14" cy="9" r="1" fill="#0E1A1F" opacity=".45"/><circle cx="13.5" cy="14" r="1.5" fill="#0E1A1F" opacity=".45"/><circle cx="9.5" cy="14.5" r=".9" fill="#0E1A1F" opacity=".45"/>', c),
+  espada: c => SVGI('<path d="M12 2l2 3v11h-4V5z" fill="C"/><path d="M6 16h12v2H6z" fill="#E8C36A"/><path d="M11 18h2v4h-2z" fill="#8A6A3A"/><path d="M12 3v13" stroke="#fff" stroke-width=".8" opacity=".7"/>', c),
   pasoluz: c => SVGI('<circle cx="6" cy="8" r="2.2" fill="C"/><circle cx="11" cy="5" r="1.6" fill="C" opacity=".8"/><circle cx="16" cy="9" r="2" fill="C"/><circle cx="9" cy="13" r="1.4" fill="C" opacity=".7"/><circle cx="18" cy="15" r="2.4" fill="C"/><circle cx="12" cy="19" r="1.8" fill="C" opacity=".85"/><circle cx="5" cy="17" r="1.2" fill="C" opacity=".6"/>', c),
   atrapadora: c => SVGI('<circle cx="12" cy="12" r="9.5" fill="none" stroke="C" stroke-width="2"/><path d="M6.5 8.5a6.5 6.5 0 0 1 4-3" stroke="#fff" stroke-width="1.6" stroke-linecap="round" opacity=".8"/><circle cx="12" cy="12.5" r="3" fill="C"/><path d="M9 15.5l-1.5 2M15 15.5l1.5 2" stroke="C" stroke-width="1.6" stroke-linecap="round"/>', c),
   urraca: c => SVGI('<path d="M3 14c3-1 5-4 9-4 3 0 5 1 6 3l3-1-2 3c-1 3-4 5-8 5-4 0-6-2-8-6z" fill="C"/><circle cx="16" cy="13" r="1" fill="#0E1A1F"/><path d="M6 9l2-5 2 5" fill="none" stroke="C" stroke-width="1.6" stroke-linejoin="round"/><rect x="14" y="3" width="5" height="7" rx="1" fill="none" stroke="C" stroke-width="1.4" transform="rotate(15 16 6)"/>', c)
@@ -2488,13 +2489,13 @@ $('salirApp').addEventListener('click', () => { try { parent.postMessage('nw-are
 <script src="arte/piezas.js?v=g25"></script>
 <script src="arte/clips.js?v=g25"></script>
 <script src="arte/rig.js?v=g25"></script>
-<script src="vfx/motor.js?v=g64"></script>
-<script src="vfx/recetas.js?v=g64"></script>
+<script src="vfx/motor.js?v=g65"></script>
+<script src="vfx/recetas.js?v=g65"></script>
 <script src="efectos.js?v=g29"></script>
 <script src="vfx/copa.js?v=g56c"></script>
 <script src="mochila.js?v=g57"></script>
-<script src="vfx/ultis.js?v=g64"></script>
-<script src="torneo.js?v=g64"></script>
+<script src="vfx/ultis.js?v=g65"></script>
+<script src="torneo.js?v=g65"></script>
 <script src="tienda.js?v=g50"></script>
 </body>
 </html>
