@@ -46,7 +46,7 @@
     avispitas: { c: '#FFC21A', c2: '#FFF1B0', ray: '#FFD860', ojo: '#FFE58A', pz: 'cpose', kh: 1.328, pre: [.2, .9, .45], P: 8.74, gk: .5 / 8.74, off: [0, .95, 1.84, 2.67, 3.43, 4.13, 4.76, 5.33, 5.84, 6.28, 6.66, 6.97], V: 0, LD: 0, sube: 0, oscuro: '#0A0700', espiral: 0, motas: .35, F: {}, arma: { tipo: 'abejas' }, boom: { w: 1 }, sello: 0, piezas: ['cpose', 'abejas', 'panal'] },
     chasquido: { c: '#FFD45A', c2: '#FFF6D0', ray: '#FFE88A', ojo: '#FFF6B0', pz: 'cpose', kh: 1.328, pre: [.2, .45, .25], P: 3.4, gk: .2 / 3.4, off: [0, .85, 2.0], V: 0, LD: 0, sube: 0, oscuro: '#080610', espiral: 0, motas: .3, F: {}, arma: { tipo: 'chasquido' }, boom: { w: 1 }, sello: 0, piezas: ['cpose'] },
     /* g65 · Lluvia de meteoros · Cataclismo ígneo · Espada sagrada (arte de GPT + efectos en código) */
-    meteoros: { c: '#FF7A2A', c2: '#FFE2A0', ray: '#FFB060', ojo: '#FFB060', pz: 'cpose', kh: 1.328, pre: [.2, .9, .3], P: 3.6, gk: .55 / 3.6, off: [0, .42, .8, 1.15, 1.48, 2.35], V: 0, LD: 0, sube: 0, oscuro: '#120400', espiral: 0, motas: .3, F: {}, arma: { tipo: 'meteoros' }, boom: { w: 1 }, sello: 0, piezas: ['cpose', 'meteoro1', 'meteoro_roca', 'fuego_suelo', 'meteoB'] },
+    meteoros: { c: '#FF7A2A', c2: '#FFE2A0', ray: '#FFB060', ojo: '#FFB060', pz: 'cpose', kh: 1.328, pre: [.2, .9, .3], P: 3.6, gk: .55 / 3.6, off: [0, .42, .8, 1.15, 1.48, 2.35], V: 0, LD: 0, sube: 0, oscuro: '#120400', espiral: 0, motas: .3, F: {}, arma: { tipo: 'meteoros' }, boom: { w: 1 }, sello: 0, piezas: ['cpose', 'meteoro1', 'meteoro_roca', 'fuego_suelo', 'meteoB2'] },
     espada: { c: '#FFE9A0', c2: '#FFFBE8', ray: '#BFE6FF', ojo: '#FFF6C0', pz: 'cpose', kh: 1.328, pre: [.25, 1.05, .35], P: 2.3, gk: .2, V: .12, LD: .14, sube: 0, oscuro: '#04050C', espiral: 1, motas: .6, F: {}, arma: { tipo: 'espada' }, boom: { w: 1 }, sello: 0, piezas: ['cpose', 'esp_carga', 'esp_corte', 'esp_boom'] },
     /* g66 · Raíces · Abrazo de la naturaleza (raíces de GPT + efectos en código) */
     raices: { c: '#9BF05A', c2: '#E8FFB0', ray: '#C8FF8A', ojo: '#C8FF8A', pz: 'cpose', kh: 1.328, pre: [.2, .6, .25], P: 3.4, gk: .22, V: .38, LD: .1, sube: 0, oscuro: '#040A02', espiral: 0, motas: .4, F: {}, arma: { tipo: 'raices' }, boom: { w: 1 }, sello: 0, piezas: ['cpose', 'raices_gpt'] },
@@ -72,7 +72,11 @@
   function limpia() { S = null; PART = []; RESTOS = []; }   /* g59 · otra pelea: no queda nada de la anterior */
   /* ---------- posiciones ---------- */
   const tam = () => API.HL();
-  function cuerpo(id) { const o = API.pose(id), l = API.lugar(id), hh = tam(), fy = l.y + 55 * (l.s / .361) + (o.y - l.y); return { x: o.x, y: fy - hh * .45, fy, pie: l.y + 55 * (l.s / .361), dir: l.dir, hh }; }
+  const ULTPOS = {};
+  function cuerpo(id) {   /* g67 · si la que recibe ya cayó (una mascota que murió), se usa el último lugar donde estaba: el efecto no se rompe */
+    try { const o = API.pose(id), l = API.lugar(id), pet = API.esMain && !API.esMain(id), hh = tam() * (pet ? .45 : 1), off = pet ? 0 : 55 * (l.s / .361), fy = l.y + off + (o.y - l.y), r = { x: o.x, y: fy - hh * .45, fy, pie: l.y + off, dir: l.dir, hh };   /* g67 · las mascotas tienen los pies en l.y (como cuerpoDe de torneo) */
+      if (isFinite(r.x) && isFinite(r.y)) { ULTPOS[id] = r; return r; } } catch (e) {}
+    return ULTPOS[id] || { x: 0, y: 0, fy: 0, pie: 0, dir: 1, hh: tam() }; }
   const mano = id => { const B = cuerpo(id); return { x: B.x + B.dir * B.hh * .42, y: B.y - B.hh * .08, dir: B.dir, hh: B.hh }; };
   /* ---------- en qué parte va ---------- */
   function parte(t) {
@@ -824,7 +828,7 @@
       const p = metPos(j, S.T[j] + .001) || { ex: cuerpo(S.b).x, ey: cuerpo(S.b).pie }, hh = tam(), x = p.ex, piso = cuerpo(S.b).pie, big = j === 5, k = big ? 2.4 : .7 + j * .12;
       RESTOS.push({ k: 'esfera', x, y: piso - hh * .3 * k, r: hh * 1.1 * k, c: '#FF9A3A', t: 0, d: big ? .9 : .5 }); RESTOS.push({ k: 'onda', x, y: piso, r: hh * 2.4 * k, c: '#FF7A2A', t: 0, d: .6 });
       RESTOS.push({ k: 'onda2', x, y: piso - hh * .3, r: hh * 1.5 * k, c: '#FFE2A0', t: 0, d: .4 });
-      if (SQok('meteoB')) RESTOS.push({ k: 'pieza', pz: 'meteoB', n: 9, x, y: piso + hh * .05, w: hh * (1.6 + j * .3) * (big ? 1.8 : 1), t: 0, d: big ? 1.1 : .8, dir: 1 });
+      if (SQok('meteoB2')) RESTOS.push({ k: 'pieza', pz: 'meteoB2', n: 9, x, y: piso + hh * .05, w: hh * (1.6 + j * .3) * (big ? 1.8 : 1), t: 0, d: big ? 1.1 : .8, dir: 1 });
       for (let i = 0; i < (big ? 70 : 18 + j * 4); i++) add({ x: x + rnd(-.4, .4) * hh * k, y: piso - 4, vx: rnd(-320, 320) * k * .6, vy: -rnd(200, 700) * Math.min(1.6, k), g: 1300, vida: rnd(.6, 1.3), s: rnd(3, 8) * Math.min(1.6, k), c: ['#5E4630', '#7A5A3A', '#3A2A22'][i % 3], roca: 1, r: rnd(0, 6), rot: rnd(-14, 14) });
       for (let i = 0; i < (big ? 60 : 16); i++) add({ x: x + rnd(-.6, .6) * hh * k, y: piso - rnd(0, .4) * hh, vx: rnd(-90, 90), vy: -rnd(120, 420), vida: rnd(.5, 1.1), s: rnd(4, 10), c: ['#FFE2A0', '#FF9A2A', '#FF5A12'][i % 3], llama: 1, add: 1, dr: .97 });
       for (let i = 0; i < (big ? 12 : 4); i++) RESTOS.push({ k: 'polvo1', x: x + rnd(-1.2, 1.2) * hh * k * .6, y: piso - rnd(0, .3) * hh, r: hh * rnd(.35, .8) * Math.min(1.6, k), c: '#3A2A22', t: -rnd(0, .2), d: rnd(1.4, 2.4), vx: rnd(-50, 50) });
@@ -1154,6 +1158,6 @@
     }
     g.restore();
   }
-  window.ULTIS = { falta, tick, dibMuro, muroNace, muroGolpe, explotaMarca, dibTorre, pulso, limpia, tiene, empieza, fin, cuadro, mueve, paso, fondo, frente, precarga, conf: CONF, activo: () => !!S, quien: () => S && S.quien, golpeK: () => S ? (S.c.gk == null ? .6 : S.c.gk) : .6,
+  window.ULTIS = { _restos: () => RESTOS.map(r => r.k + (r.k === 'raizG' ? '@' + Math.round(r.x) + ',' + Math.round(r.y) + ' t' + r.t.toFixed(2) : '')).join(' '), falta, tick, dibMuro, muroNace, muroGolpe, explotaMarca, dibTorre, pulso, limpia, tiene, empieza, fin, cuadro, mueve, paso, fondo, frente, precarga, conf: CONF, activo: () => !!S, quien: () => S && S.quien, golpeK: () => S ? (S.c.gk == null ? .6 : S.c.gk) : .6,
     color: c => { if (S) S.col = c; } };
 })();

@@ -39,6 +39,7 @@ const VFX = (() => {
     hongo: { c: 4, r: 4, n: 13, w: 460, h: 284, ax: 0.5, ay: 0.988, lazy: 1 },
     meteoV: { c: 3, r: 1, n: 3, w: 248, h: 218, ax: 0.433, ay: 0.604, ang: 2.62, lazy: 1 },
     meteoB: { c: 4, r: 3, n: 9, w: 488, h: 193, ax: 0.5, ay: 0.979, lazy: 1 },
+    meteoB2: { c: 4, r: 3, n: 9, w: 488, h: 193, ax: 0.5, ay: 0.979, lazy: 1 },   /* g67 · la misma explosión en naranja (la de GPT era violeta) */
     brasaV: { c: 3, r: 1, n: 3, w: 300, h: 181, ax: 0.491, ay: 0.415, ang: 2.72, lazy: 1 },
     brasaB: { c: 5, r: 1, n: 5, w: 374, h: 291, ax: 0.5, ay: 0.986, lazy: 1 },
     semilla_forma: { c: 3, r: 1, n: 3, w: 254, h: 300, ax: 0.5, ay: 0.5, lazy: 1 },
@@ -104,7 +105,7 @@ const VFX = (() => {
     ccel: { c: 4, r: 2, n: 7, w: 422, h: 357, ax: 0.512, ay: 0.546, lazy: 1 },
     cel_boom: { c: 2, r: 1, n: 2, w: 480, h: 375, ax: 0.5, ay: 0.99, lazy: 1 },
     cel_lanza: { c: 1, r: 1, n: 1, w: 537, h: 219, ax: 0.88, ay: 0.5, lazy: 1 }   /* g57 · rayo del cielo y burbuja · g57c: tajo de luz · g57g/h/j: la luciérnaga de la Copa en movimiento */
-  }, SQV = '?v=g66b';
+  }, SQV = '?v=g67';
   function precargar() { if (pedidas) return; pedidas = true; for (const n in SQ) { if (SQ[n].lazy) continue; const i = new Image(); i.decoding = 'async'; i.src = RUTA + 'seq/' + n + '.webp' + SQV; I['seq/' + n] = i; } for (const n of N) { const i = new Image(); i.decoding = 'async'; i.src = RUTA + n + '.webp' + V; I[n] = i; } }
   const ok0 = n => { const i = I[n]; return i && i.complete && i.naturalWidth > 0; };
   const ok = n => ok0(n.indexOf('@') > 0 ? n.slice(0, n.indexOf('@')) : n);

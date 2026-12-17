@@ -2028,7 +2028,8 @@ ${[['#FFCB3D', 'Tu luciérnaga pelea sola', 'Tú eliges el rival y miras. Se ace
     if (R.ener) R.ener = R.ener.filter(c => (c.t += dt * R.vel) < c.d);   /* g56c */
     if (R.vuela) { R.vuela.t += dt * R.vel; if (R.vuela.t >= R.vuela.d) R.vuela = null; }   /* g45 */
     if (R.cae) { R.cae.t += dt; R.cae.vy += 700 * dt; R.cae.x += R.cae.vx * dt; R.cae.y += R.cae.vy * dt; R.cae.r += dt * 9; if (R.cae.y > H * .8) R.cae = null; }
-    for (const n of R.nums) n.t += dt / (n.vida || 1); R.nums = R.nums.filter(n => n.t < 1);
+    for (const n of R.nums) { if (!n.chk) { n.chk = 1; n.dx = (Math.random() - .5) * 18; let oy = 0; for (let k = 0; k < 6; k++) { const pis = R.nums.some(m => m !== n && m.chk && m.t < .45 && Math.abs((m.x + (m.dx || 0)) - (n.x + n.dx)) < 70 && Math.abs((m.y + (m.oy || 0)) - (n.y + oy)) < 24); if (!pis) break; oy -= 25; } n.oy = oy; } n.t += dt / (n.vida || 1); }   /* g67 · los textos no se pisan */
+    R.nums = R.nums.filter(n => n.t < 1);
     R.shake = Math.max(0, R.shake - dt * 30); P.step(dt * R.vel, 0);
     if (k >= 1) { if (e.k === 'fin') { R.e = null; R.i = R.res.ev.length; terminar(); return; } R.e = null; }
   }
@@ -2222,7 +2223,7 @@ ${[['#FFCB3D', 'Tu luciérnaga pelea sola', 'Tú eliges el rival y miras. Se ace
   const camKick = () => { const c = R.camK; if (!c) return [0, 0]; const q = (performance.now() - c.t0) / 1000 / (c.d || .32); if (q >= 1) { R.camK = null; return [0, 0]; } const f = Math.sin(Math.min(1, q * 3) * Math.PI * .5) * (1 - q) * (1 - q); return [c.dx * f, c.dy * f]; };
   const golpeCam = (dx, dy, d) => { R.camK = { t0: performance.now(), dx, dy, d: d || .32 }; };
   /* g58 · lo que necesita ULTIS (arenas/vfx/ultis.js) de la repetición */
-  const ULAPI = { baja: id => { if (R.air) R.air[id] = 0; }, vuela: id => !!(R.air && R.air[id]), muro: id => muroPunto(id), HL: () => HL(), lugar: id => lugar(id), pose: id => pose(id, R.tt || 0), shake: v => { R.shake = Math.max(R.shake || 0, v); }, cam: (dx, dy, d) => golpeCam(dx, dy, d), vib: p => { try { vib(p); } catch (e) {} },
+  const ULAPI = { esMain: id => !!(R.res && R.res.U[id] && R.res.U[id].main), baja: id => { if (R.air) R.air[id] = 0; }, vuela: id => !!(R.air && R.air[id]), muro: id => muroPunto(id), HL: () => HL(), lugar: id => lugar(id), pose: id => pose(id, R.tt || 0), shake: v => { R.shake = Math.max(R.shake || 0, v); }, cam: (dx, dy, d) => golpeCam(dx, dy, d), vib: p => { try { vib(p); } catch (e) {} },
     num: (id, v, c, big) => { const l = lugar(id); R.nums.push({ x: l.x, y: l.y - 185, v, c, t: 0, big: !!big }); },
     stop: v => { R.stop = Math.max(R.stop || 0, v); },
     ref: e => { const l = lugar(e.a); R.anim[e.a] = { k: 'hit', t: 0 }; R.nums.push({ x: l.x, y: l.y - 110, v: '−' + e.refH, c: '#DDE6F0', t: 0, big: true }); R.nums.push({ x: l.x, y: l.y - 160, v: '¡Reflejado!', c: '#BFE6FF', t: 0, big: true }); } };
@@ -2630,7 +2631,14 @@ ${[['#FFCB3D', 'Tu luciérnaga pelea sola', 'Tú eliges el rival y miras. Se ace
         if (q >= 1 && !b.ok) { b.ok = 1; b.fin = now; if (!b.esq) { chis(x, y, '#D86BFF', 1); P.burst(x, y, '#E8A6FF', 12, 200, .45, 6); } } }
       R.pBal = R.pBal.filter(b => !b.fin || now - b.fin < 60); }   /* g56c · disparos de la planta */
     g.textAlign = 'center';
-    for (const n of R.nums) { const k = n.t; g.globalAlpha = 1 - Math.max(0, k - .6) / .4; g.font = '800 ' + (n.ban ? Math.min(30, W / 15) : n.big ? 30 : 22) + 'px "Bricolage Grotesque",system-ui'; g.lineWidth = n.ban ? 7 : 5; if (n.ban) { g.shadowColor = n.c; g.shadowBlur = 18; } g.strokeStyle = 'rgba(10,18,22,.85)'; const y = n.y - ease(Math.min(1, k * 1.4)) * 34, hw = g.measureText(n.v).width / 2 + 10, nx = hw * 2 < W ? Math.max(hw, Math.min(W - hw, n.x)) : W / 2; g.strokeText(n.v, nx, y); g.fillStyle = n.c; g.fillText(n.v, nx, y);   /* g47 · el texto no se sale de la pantalla */ g.shadowBlur = 0; }
+    for (const n of R.nums) { const k = n.t, dano = /^[−+]\d/.test(n.v), cr = n.big && dano, sz0 = n.ban ? Math.min(30, W / 15) : cr ? 36 : n.big ? 30 : dano ? 25 : 21;
+      const pop = k < .12 ? 1 + (1 - k / .12) * (dano ? .7 : .35) : 1 + Math.sin(Math.min(1, (k - .12) / .15) * Math.PI) * .08;   /* g67 · aparece con un golpe (grande → normal) */
+      g.save(); g.globalAlpha = 1 - Math.max(0, k - .62) / .38; g.font = '800 ' + Math.round(sz0) + 'px "Bricolage Grotesque",system-ui'; g.lineWidth = n.ban ? 7 : 5; g.lineJoin = 'round';
+      const y = n.y + (n.oy || 0) - ease(Math.min(1, k * 1.4)) * (dano ? 42 : 34), hw = g.measureText(n.v).width / 2 * pop + 10, x0 = n.x + (n.dx || 0) * Math.min(1, k * 3), nx = hw * 2 < W ? Math.max(hw, Math.min(W - hw, x0)) : W / 2, sh = cr && k < .2 ? (Math.random() - .5) * 6 : 0;
+      g.translate(nx + sh, y); g.scale(pop, pop); if (n.ban || cr) { g.shadowColor = n.c; g.shadowBlur = cr ? 22 : 18; }
+      g.strokeStyle = 'rgba(10,18,22,.88)'; g.strokeText(n.v, 0, 0); g.shadowBlur = 0;
+      if (dano && n.v[0] === '−') { const gr = g.createLinearGradient(0, -sz0 * .7, 0, sz0 * .3); gr.addColorStop(0, '#FFFFFF'); gr.addColorStop(1, n.c === '#fff' || n.c === '#FFFFFF' ? '#FFD9A0' : n.c); g.fillStyle = gr; } else g.fillStyle = n.c;
+      g.fillText(n.v, 0, 0); g.restore(); }   /* g47 · el texto no se sale de la pantalla · g67 · números con degradé, los críticos tiemblan y brillan */
     g.globalAlpha = 1; g.restore();
     momentos();   /* g47 */
     /* vidas */
