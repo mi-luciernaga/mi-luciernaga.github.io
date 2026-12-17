@@ -49,6 +49,8 @@
     meteoros: { c: '#FF7A2A', c2: '#FFE2A0', ray: '#FFB060', ojo: '#FFB060', pz: 'cpose', kh: 1.328, pre: [.2, .9, .3], P: 3.6, gk: .55 / 3.6, off: [0, .42, .8, 1.15, 1.48, 2.35], V: 0, LD: 0, sube: 0, oscuro: '#120400', espiral: 0, motas: .3, F: {}, arma: { tipo: 'meteoros' }, boom: { w: 1 }, sello: 0, piezas: ['cpose', 'meteoro1', 'meteoro_roca', 'fuego_suelo', 'meteoB2'] },
     /* g69 · Lluvia de estrellas · Danza celestial (Trascendental): se eleva, abre el círculo celeste y el cielo se vuelve cósmico */
     estrellas: { c: '#7FE8FF', c2: '#FFF1B8', ray: '#C9A8FF', ojo: '#FFF6C0', pz: 'cpose', kh: 1.328, pre: [.35, 1.8, .6], P: 1.5, gk: .3, V: 0, LD: 0, sube: 0, oscuro: '#030414', osc: .5, rayos: 0, aura: .35, espiral: 0, motas: .5, F: {}, arma: { tipo: 'estrellas' }, boom: { w: 1 }, sello: 0, piezas: ['cpose', 'est_circulo', 'est_galaxia', 'est_fugaz', 'est_nova'] },
+    /* g70 · Agujero negro: se abre frente a la rival y la mueve de verdad (mueveB / cuadroB) */
+    agujero: { c: '#B57CFF', c2: '#E6C8FF', ray: '#C9A0FF', ojo: '#E6C8FF', pz: 'cpose', kh: 1.328, pre: [.15, .55, .2], P: 2.9, gk: 2.2 / 2.9, V: 0, LD: 0, sube: 0, oscuro: '#06020E', osc: .2, rayos: 0, aura: .25, sinBoom: 1, sinLanza: 1, espiral: 0, motas: .15, F: {}, arma: { tipo: 'agujero' }, boom: { w: 1 }, sello: 0, piezas: ['cpose', 'agj_vortice', 'agj_suelo', 'agj_boom'] },
     /* g69 · Semilla solar: junta la luz en la mano y la dispara; la semilla vuela en curva y florece al pegar */
     solar: { c: '#FFE58A', c2: '#9FD8FF', ray: '#BFF4FF', ojo: '#FFF6C0', pz: 'cpose', kh: 1.328, pre: [.12, .55, .2], P: 1.45, gk: .4, V: .42, LD: .1, sube: 0, oscuro: '#05070F', osc: .12, rayos: 0, aura: .18, sinBoom: 1, espiral: 0, motas: .2, F: {}, arma: { tipo: 'solar' }, boom: { w: 1 }, sello: 0, piezas: ['cpose', 'sol_semilla', 'sol_flor'] },
     espada: { c: '#FFE9A0', c2: '#FFFBE8', ray: '#BFE6FF', ojo: '#FFF6C0', pz: 'cpose', kh: 1.328, pre: [.25, 1.05, .35], P: 2.3, gk: .2, V: .12, LD: .14, sube: 0, oscuro: '#04050C', espiral: 1, motas: .6, F: {}, arma: { tipo: 'espada' }, boom: { w: 1 }, sello: 0, piezas: ['cpose', 'esp_carga', 'esp_corte', 'esp_boom'] },
@@ -96,7 +98,7 @@
     if (S.ref) {   /* espejo: la que lo tiene levanta el espejo y lo hace estallar */
       if (id !== S.b) return null; const tc = S.pre + c.V * .55, tb = S.pre + c.V;
       if (t < S.pre - .1) return null; if (t < tb) return 'p:cespejo:1'; if (t < tb + .38) return 'p:cespejo:2'; if (t < tb + .9) return 'p:cespejo:3'; return null; }
-    if (id !== S.a) return null;
+    if (id !== S.a) { const hb = HK[c.arma.tipo]; return id === S.b && hb && hb.cuadroB ? hb.cuadroB(t, ps) : null; }   /* g70 · poderes que mueven a la rival (Agujero negro) */
     if (HK[c.arma.tipo] && HK[c.arma.tipo].cuadro) return HK[c.arma.tipo].cuadro(t, ps);   /* g64 */
     const sec = (L, q) => L[Math.min(L.length - 1, Math.floor(q * L.length))];
     const P = (pz, n) => typeof n === 'string' ? n : 'p:' + pz + ':' + n;
@@ -124,7 +126,8 @@
   }
   /* ---------- 2 · cuánto se mueve (se eleva, retrocede, salta, baja despacio) ---------- */
   function mueve(id, o, t) {
-    if (!S || S.ref || id !== S.a) return; const c = S.c, ps = parte(t), l = API.lugar(id), hh = tam();
+    if (!S || S.ref) return; if (id !== S.a) { const hb = HK[S.c.arma.tipo]; if (id === S.b && hb && hb.mueveB) hb.mueveB(o, t, parte(t), API.lugar(id), tam()); return; }   /* g70 */
+    const c = S.c, ps = parte(t), l = API.lugar(id), hh = tam();
     if (HK[c.arma.tipo] && HK[c.arma.tipo].mueve) return HK[c.arma.tipo].mueve(o, t, ps, l, hh);   /* g64 */
     const alto = c.sube * hh;
     if (ps === 'prep') { o.x = l.x; o.y = l.y; o.tilt = 0; o.rot = 0; return; }   /* completamente inmóvil */
@@ -206,7 +209,7 @@
     if (ps === 'viaje' && c.arma.tipo === 'sol' && Math.random() < dt * 28) { const p2 = puntaArma(t); if (p2) RESTOS.push({ k: 'esfera', x: p2.x - p2.dir * rnd(.2, 1) * hh, y: p2.y + rnd(-.2, .2) * hh, r: hh * rnd(.25, .45), c: c.c, t: 0, d: .35 }); }
     if (c.arma.tipo === 'vortice') pasoVortice(dt, t, ps, hh);
     if (hk && hk.paso) hk.paso(dt, t, ps, hh);
-    if (!S.lanzo && t >= S.L + c.LD * .55) { S.lanzo = true; lanzamiento(); }
+    if (!S.lanzo && t >= S.L + c.LD * .55) { S.lanzo = true; if (!c.sinLanza) lanzamiento(); }
     if (!S.golpe && t >= S.I) { S.golpe = true; impacto(); }
     }
     if (c.arma.tipo === 'sol' && !S.pulsos) S.pulsos = 0;
@@ -937,7 +940,7 @@
     for (let i = 0; i < 90; i++) st.push({ x: Math.random(), y: Math.random() * .66, r: rnd(.5, 1.9), w: rnd(.8, 3.5), ph: rnd(0, 6) });
     for (const [cx, cy, t0] of [[.17, .14, .6], [.8, .1, 1.4], [.5, .3, 2.2], [.3, .42, 3.4], [.72, .38, 4.6]]) { const p = []; let x = cx, y = cy; for (let i = 0; i < 5; i++) { p.push([x, y]); x += rnd(-.06, .07); y += rnd(-.05, .05); } cons.push({ p, t0 }); }
     const r = { k: 'cieloEst', bg: 1, a: id, t: 0, d: 1e9, fin: -1, st, cons }; RESTOS.push(r); return r; }
-  function dibFondoR(g, W, H, r) { if (r.k === 'cieloEst') dibCielo(g, W, H, r); }
+  function dibFondoR(g, W, H, r) { if (r.k === 'cieloEst') dibCielo(g, W, H, r); else if (r.k === 'agjV') dibAgujero(g, W, H, r); }
   function dibCielo(g, W, H, r) {
     if (API && API.vivo && !API.vivo(r.a) && r.fin < 0) r.fin = r.t;   /* si ella cae, el cielo se va */
     let A = Math.min(1, r.t / 1.8); if (r.fin >= 0) { const f = (r.t - r.fin) / 2.2; if (f >= 1) { r.d = 0; return; } A *= 1 - f; }
@@ -1139,6 +1142,74 @@
         const br = .7 + p.q * .6; glow(g, p.x, p.y, hh * .55 * br, '#FFE58A', .3); glow(g, p.x, p.y, hh * .2 * br, '#FFFFFF', .5);   /* brilla más mientras vuela */
         const izq = Math.cos(p.ang) < 0; spr(g, 'sol_semilla', 0, p.x, p.y, hh * (.7 + p.q * .2), { add: 1, esp: izq, rot: izq ? p.ang - Math.PI : p.ang });
         orbeSol(g, p.x, p.y, hh * .06 * br, t, 1); } }
+      g.restore(); }
+  };
+  /* ================= g70 · AGUJERO NEGRO: se abre frente a la rival, la arrastra por el suelo, la levanta, la escupe hacia arriba y cae de golpe =================
+     El agujero es un RESTO de fondo ('agjV', bg:1) anclado al campo: nunca sigue a nadie. A la rival la mueve mueveB() (la luciérnaga se desplaza de verdad,
+     con sus poses de siempre: frena, sale despedida, cae en picada y aterriza). Tiempos (u = t − pre): 0 se abre · .3–1 la arrastra · 1 la atrapa (1.er daño)
+     · 1–1.55 la levanta girando · 1.55 la escupe y el agujero desaparece · 1.7–2.2 cae · 2.2 se estrella (2.º daño) · después se levanta y vuelve a su lugar. */
+  const AGJ = { abre: .3, atrapa: 1, sube: 1.55, cima: 1.7, cae: 2.2 };
+  function agjU(t) { return t - S.pre; }
+  function agjPos() {   /* el lugar del agujero: delante de la rival (entre ella y quien lo lanza), a la altura del pecho; se fija una sola vez */
+    if (S.agj) return S.agj; const l = API.lugar(S.b), T = cuerpo(S.b), hh = T.hh;
+    S.agj = { x: l.x + l.dir * hh * 1.05, y: T.pie - hh * .62, pie: T.pie, lx: l.x, hh }; return S.agj; }
+  function dibAgujero(g, W, H, r) {   /* el agujero negro (de GPT, girando) con el centro bien oscuro y anillos de gravedad en el piso */
+    const u = r.t, hh = r.hh, sc = u < .3 ? ease(u / .3) : r.fin != null ? Math.max(0, 1 - (u - r.fin) / .14) : 1;
+    if (sc <= 0) return; const w = hh * 1.9 * sc * (1 + .04 * Math.sin(u * 9));
+    g.globalCompositeOperation = 'lighter'; spr(g, 'agj_suelo', 0, r.x, r.pie + hh * .05, hh * 3.4 * sc, { add: 1, a: .75 });
+    glow(g, r.x, r.y, w * .9, '#7A3AE0', .35);
+    g.globalCompositeOperation = 'source-over'; const gr = g.createRadialGradient(r.x, r.y, 0, r.x, r.y, w * .3); gr.addColorStop(0, 'rgba(2,0,8,.98)'); gr.addColorStop(.75, 'rgba(8,2,22,.9)'); gr.addColorStop(1, 'rgba(20,6,40,0)');
+    g.fillStyle = gr; g.beginPath(); g.arc(r.x, r.y, w * .3, 0, PI2); g.fill();   /* el centro, completamente oscuro */
+    g.globalCompositeOperation = 'lighter'; spr(g, 'agj_vortice', 0, r.x, r.y, w, { add: 1, rot: -u * 5.5, a: .95 });
+    spr(g, 'agj_vortice', 0, r.x, r.y, w * .72, { add: 1, rot: -u * 8 + 1.7, a: .45 });
+    for (let k = 0; k < 3; k++) { const R0 = w * (.62 + k * .16), ph = -u * (4 + k * 1.5) + k * 2; g.globalAlpha = .45; g.strokeStyle = k === 1 ? '#FFD27A' : '#C9A0FF'; g.lineWidth = 1.6; g.beginPath(); g.ellipse(r.x, r.y, R0, R0 * .34, -.25, ph, ph + 2.2); g.stroke(); }   /* anillos gravitacionales */
+    g.globalAlpha = 1; }
+  HK.agujero = {
+    cuadro(t, ps) { if (ps === 'prep') return 'y:6'; if (ps === 'carga') return 'y:9'; if (ps === 'cast') return 'y:4'; if (ps === 'apunta' || ps === 'lanza' || ps === 'viaje') return 'y:9'; const q = qDe(t, S.I, S.pre + S.P); return q < .3 ? 'y:9' : null; },
+    cuadroB(t, ps) { if (!API.esMain || !API.esMain(S.b)) return null; const u = agjU(t);
+      if (S.falla) return u > .3 && u < 1.1 ? 'y:29' : null;
+      if (u < .3) return null; if (u < AGJ.atrapa) return 'y:29'; if (u < AGJ.sube) return 'y:23'; if (u < AGJ.cima) return 'y:27'; if (u < AGJ.cae) return 'y:26';
+      const q = qDe(t, S.I, S.pre + S.P); return q < .3 ? 'y:21' : q < .6 ? 'y:31' : null; },
+    mueve(o, t, ps, l, hh) { o.tilt *= .3; if (ps === 'carga' || ps === 'cast') o.x -= l.dir * hh * .04; },
+    mueveB(o, t, ps, l, hh0) { const u = agjU(t); if (u < AGJ.abre) return; const P = agjPos(), hh = P.hh;
+      if (S.falla) { const k = u < AGJ.atrapa ? .22 * eio(qDe(u, AGJ.abre, AGJ.atrapa)) : .22 * (1 - eio(qDe(u, AGJ.atrapa, AGJ.atrapa + .4))); o.x = l.x + (P.x - l.x) * k; o.y = l.y; o.tilt = 0; return; }
+      let k = 1, up = 0;
+      if (u < AGJ.atrapa) { const q = qDe(u, AGJ.abre, AGJ.atrapa); k = q * q * (.3 + .7 * q); o.x = l.x + (P.x - l.x) * k + Math.sin(u * 60) * hh * .012; o.y = l.y; o.rot = -l.dir * .12 * q; o.tilt = 0; return; }   /* se resiste, pero la arrastra por el suelo */
+      if (u < AGJ.sube) { const q = qDe(u, AGJ.atrapa, AGJ.sube); up = hh * 1.1 * eio(q); o.rot = Math.sin(u * 18) * .35; }   /* la gravedad la levanta, girando */
+      else if (u < AGJ.cima) { const q = qDe(u, AGJ.sube, AGJ.cima); up = hh * (1.1 + .55 * ease(q)); o.rot = Math.sin(u * 10) * .2 * (1 - q); }   /* la escupe hacia arriba */
+      else if (u < AGJ.cae) { const q = qDe(u, AGJ.cima, AGJ.cae); up = hh * 1.65 * (1 - q * q); o.rot = l.dir * .25 * q; }   /* cae de golpe */
+      else { const q = qDe(t, S.I, S.pre + S.P); k = 1 - eio(cl((q - .35) / .6, 0, 1)); up = 0; o.rot = 0; if (q < .12) o.y += hh * .05 * (1 - q / .12); }   /* se levanta y vuelve a su lugar */
+      o.x = l.x + (P.x - l.x) * k; o.y = (u < AGJ.cae ? l.y : o.y) - up; o.tilt = 0; if (up > hh * .05) o.vuela = 1; },
+    paso(dt, t, ps, hh) { const u = agjU(t), M = mano(S.a);
+      if (ps === 'carga' || ps === 'cast') { if (Math.random() < dt * 30) { const a = rnd(0, PI2), r = hh * rnd(.3, .6); add({ x: M.x + Math.cos(a) * r, y: M.y + Math.sin(a) * r, vx: -Math.cos(a) * r * 2.6, vy: -Math.sin(a) * r * 2.6, vida: .35, s: rnd(1, 2.2), c: Math.random() < .5 ? '#C9A0FF' : '#FFD27A', add: 1 }); } return; }
+      if (u < 0) return; const P = agjPos();
+      if (!S.agjR) { S.agjR = { k: 'agjV', bg: 1, x: P.x, y: P.y, pie: P.pie, hh: P.hh, t: 0, d: 2.2, fin: null }; RESTOS.push(S.agjR); API.shake(8); RESTOS.push({ k: 'onda2', x: P.x, y: P.y, r: P.hh * 1.3, c: '#C9A0FF', t: 0, d: .4 }); }
+      const R = S.agjR, B = cuerpo(S.b);
+      if (u >= AGJ.abre && u < AGJ.atrapa && Math.random() < dt * 60) { const sx = P.x + rnd(-1, 1) * P.hh * 2.6, sy = P.pie - rnd(0, 6); add({ x: sx, y: sy, vx: (P.x - sx) * 2.2, vy: (P.y - sy) * 2.2, vida: .45, s: rnd(2, 4), c: ['#8A7058', '#5E4A38', '#C9A0FF'][(Math.random() * 3) | 0], roca: Math.random() < .5 ? 1 : 0, add: Math.random() < .5 ? 0 : 1, r: rnd(0, 6), rot: rnd(-8, 8) }); }   /* el suelo es arrastrado */
+      if (u >= AGJ.abre && u < AGJ.atrapa) API.shake(2 + 4 * qDe(u, AGJ.abre, AGJ.atrapa));
+      if (!S.agj1 && u >= AGJ.atrapa) { S.agj1 = 1; if (API.baja) API.baja(S.b); API.shake(S.falla ? 6 : 14); API.vib(S.falla ? [15] : [40, 20, 40]);
+        if (!S.falla && S.e.agj && API.num) API.num(S.b, '−' + S.e.agj[0], '#D7B8FF', false);
+        RESTOS.push({ k: 'esfera', x: P.x, y: P.y, r: P.hh * .7, c: '#B57CFF', t: 0, d: .35 });
+        if (S.falla) { R.fin = R.t; R.d = R.t + .2; RESTOS.push({ k: 'onda2', x: P.x, y: P.y, r: P.hh * 1.6, c: '#E6C8FF', t: 0, d: .35 }); }
+        else for (let i = 0; i < 14; i++) add({ x: P.x, y: P.y, vx: 0, vy: 0, vida: rnd(.6, .9), s: rnd(3, 6), c: i % 3 ? '#6E5A48' : '#C9A0FF', roca: i % 3 ? 1 : 0, add: i % 3 ? 0 : 1, r: rnd(0, 6), rot: rnd(-10, 10), orb: { cx: P.x, cy: P.y - P.hh * .4, a: rnd(0, PI2), r: P.hh * rnd(.7, 1.1), w: rnd(8, 13), up: -P.hh * 1.2 } }); }   /* fragmentos de roca que giran con ella */
+      if (S.falla) return;
+      if (u >= AGJ.atrapa && u < AGJ.sube && Math.random() < dt * 40) add({ x: B.x + rnd(-.6, .6) * P.hh, y: B.y + rnd(-.3, .6) * P.hh, vx: rnd(-40, 40), vy: -rnd(80, 220), vida: rnd(.3, .6), s: rnd(1.4, 2.8), c: Math.random() < .5 ? '#C9A0FF' : '#FFFFFF', add: 1 });
+      if (!S.agj2 && u >= AGJ.sube) { S.agj2 = 1; R.fin = R.t; R.d = R.t + .16; API.shake(12); RESTOS.push({ k: 'blanco', t: 0, d: .16, a: .14, c: '#D7B8FF' }); RESTOS.push({ k: 'onda2', x: P.x, y: P.y, r: P.hh * 2.2, c: '#C9A0FF', t: 0, d: .4 }); RESTOS.push({ k: 'estFlash', x: P.x, y: P.y, r: P.hh * .25, c: '#C9A0FF', t: 0, d: .25, a: .8 });
+        for (let i = 0; i < 18; i++) { const a = rnd(-Math.PI * .9, -Math.PI * .1), v = rnd(250, 650); add({ x: P.x, y: P.y, vx: Math.cos(a) * v, vy: Math.sin(a) * v, g: 700, vida: rnd(.4, .8), s: rnd(1.5, 3), c: i % 2 ? '#C9A0FF' : '#FFFFFF', add: 1, dr: .97 }); } }   /* la escupe y el agujero desaparece de golpe */
+      if (u >= AGJ.cima && u < AGJ.cae && Math.random() < dt * 50) add({ x: B.x + rnd(-.25, .25) * P.hh, y: B.y - P.hh * .3, vx: rnd(-20, 20), vy: -rnd(40, 120), vida: .3, s: rnd(1.4, 2.6), c: '#C9A0FF', add: 1 });   /* estela de la caída */
+    },
+    impacto() { const P = agjPos(), hh = P.hh, x = P.x, piso = P.pie; if (S.falla) return;   /* se estrella contra el suelo */
+      API.shake(28); API.vib([70, 30, 100]); if (API.stop) API.stop(.12);
+      RESTOS.push({ k: 'pieza', pz: 'agj_boom', n: 1, x, y: piso + hh * .08, w: hh * 3.6, t: 0, d: 1, add: 1, a: .9 });
+      RESTOS.push({ k: 'onda', x, y: piso, r: hh * 3.2, c: '#B57CFF', t: 0, d: .7 }); RESTOS.push({ k: 'onda', x, y: piso, r: hh * 2.2, c: '#FFD27A', t: -.06, d: .6 });
+      RESTOS.push({ k: 'grietas', x, y: piso, n: 9, L: hh * 1.8, c: '#C9A0FF', t: 0, d: 2, s: Math.random() * 6 });
+      for (let i = 0; i < 26; i++) add({ x: x + rnd(-.5, .5) * hh, y: piso - 4, vx: rnd(-1, 1) * 480, vy: -rnd(250, 760), g: 1300, vida: rnd(.7, 1.3), s: rnd(3, 8), c: ['#6A5A4A', '#8A7660', '#4A3A2A'][i % 3], roca: 1, r: rnd(0, 6), rot: rnd(-14, 14) });   /* tierra y piedras */
+      for (let i = 0; i < 30; i++) { const a = rnd(-Math.PI, 0), v = rnd(200, 700); add({ x, y: piso - hh * .2, vx: Math.cos(a) * v, vy: Math.sin(a) * v, g: 500, vida: rnd(.4, .9), s: rnd(1.5, 3.5), c: i % 3 ? '#C9A0FF' : '#FFD27A', add: 1, dr: .95 }); }
+      for (let i = 0; i < 6; i++) add({ x: x + rnd(-.8, .8) * hh, y: piso - rnd(0, 10), vx: rnd(-60, 60), vy: -rnd(10, 40), vida: rnd(.8, 1.3), s: rnd(14, 24), c: 'rgba(120,100,80,.5)', humo: 1, a: .5 }); },   /* polvo que se disipa */
+    dib(g, t, ps, hh) { const M = mano(S.a), u = agjU(t); g.save(); g.globalCompositeOperation = 'lighter';
+      if (ps === 'carga' || ps === 'cast') { const q = qDe(t, S.c.pre[0], S.pre); glow(g, M.x, M.y, hh * (.25 + .2 * q), '#9A5AF0', .6); g.globalCompositeOperation = 'source-over'; g.fillStyle = 'rgba(6,0,14,.9)'; g.beginPath(); g.arc(M.x, M.y, hh * .05 * (.5 + q), 0, PI2); g.fill(); }   /* un agujerito en la mano */
+      if (!S.falla && u >= AGJ.atrapa && u < AGJ.cima) { const B = cuerpo(S.b), q = qDe(u, AGJ.atrapa, AGJ.cima); g.globalCompositeOperation = 'lighter';   /* espirales violetas alrededor de ella */
+        for (let k = 0; k < 3; k++) { const R0 = hh * (.55 + k * .22), ph = u * (9 + k * 3) + k * 2.1, yy = B.y + hh * (.3 - k * .3); g.globalAlpha = .65 * (1 - q * .4); g.strokeStyle = k === 1 ? '#FFD27A' : '#B57CFF'; g.lineWidth = 2.2 - k * .4; g.beginPath(); g.ellipse(B.x, yy, R0, R0 * .3, 0, ph, ph + Math.PI * 1.3); g.stroke(); } }
       g.restore(); }
   };
   function tick(api, e) { API = api; if (!API) return; const hh = tam(), B = cuerpo(e.a);
