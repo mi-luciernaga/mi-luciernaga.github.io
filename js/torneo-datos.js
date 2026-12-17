@@ -18,7 +18,8 @@
     contra: 4, corteza: 3, aire: 6, furia: 4, hechicera: 5, lince: 4, desarme: 4, manada: 6, parpadeo: 4, manos: 5 };
   var PESO = { 1: 10, 2: 8, 3: 6, 4: 4, 5: 2.2, 6: 1, 7: .45 };
   /* tienda de la Arena (todo con puntos de batalla desde la etapa 3) */
-  var TIENDA = { peleas: { p: 25, n: 3, dia: 2 }, revancha: { p: 40, dia: 1 }, otros: { p: 30 } };
+  var TIENDA = { peleas: { p: 10, n: 5, dia: 99 },   /* g61 · MODO PRUEBA (pedido de Pablo 16/12): peleas baratas y sin tope diario para subir de nivel; antes { p: 25, n: 3, dia: 2 } */
+    revancha: { p: 40, dia: 1 }, otros: { p: 30 } };
   /* H1 · en la Copa los hechizos no se equipan: salen solos, al azar entre TODOS los que tiene la luciérnaga.
      Para que la rival los use, viajan en el código público como 50 bits (9 letras). ORDEN FIJO: no cambiarlo;
      los hechizos nuevos se agregan al final. */
@@ -248,7 +249,7 @@
     return pool().then(function (L) {
       var rnd = azar(hash(hoy() + ':' + r.n + ':' + st.lv));
       L.sort(function (a, b) { return Math.abs(a.f.lv - st.lv) - Math.abs(b.f.lv - st.lv) + (rnd() - .5) * 2.2; });
-      return { l: L.slice(0, 3), cambios: Math.max(0, DIA_CAMBIOS - r.n) };
+      return { l: L.slice(0, 10), cambios: Math.max(0, DIA_CAMBIOS - r.n) };
     });
   }
 
