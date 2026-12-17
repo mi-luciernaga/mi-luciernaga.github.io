@@ -3058,7 +3058,7 @@ ${[['#FFCB3D', 'Tu luciérnaga pelea sola', 'Tú eliges el rival y miras. Se ace
       <button type="button" class="tzgo" id="tzCreaOk">${T && T.dz ? 'Guardar mi luciérnaga' : '¡Crear mi luciérnaga!'}</button>
       ${T && T.dz ? '<button type="button" class="crea-no" data-go="sTorneo">Dejarla como estaba</button>' : ''}</div>`;
     const cv2 = $('tzCreaCv'), tag = $('tzCreaTag'), hist = $('tzCreaHist');
-    const etiqueta = () => { const D = DISENO.leer(CR.dz); tag.textContent = 'Luz ' + D.luzN + (D.br < 0 ? ' · oscura' : D.br > 0 ? ' · brillante' : ''); };
+    const etiqueta = () => { const D = DISENO.leer(CR.dz); tag.textContent = 'Luz ' + D.luzN; };
     const pintaHist = () => { hist.innerHTML = ''; CR.hist.slice(-6).forEach(dz => { const b = document.createElement('button'); b.type = 'button'; b.className = 'crea-mini' + (dz === CR.dz ? ' on' : ''); b.appendChild(dzMini(dz, 52)); b.onclick = () => { CR.dz = dz; etiqueta(); pintaHist(); }; hist.appendChild(b); }); $('tzCreaAtr').disabled = CR.hist.length < 2; };
     $('tzCreaOtra').onclick = () => { CR.dz = DISENO.azar(); CR.hist.push(CR.dz); if (CR.hist.length > 30) CR.hist.shift(); CR.n++; CR.t0 = performance.now(); vib(12); etiqueta(); pintaHist(); };
     $('tzCreaAtr').onclick = () => { const i = CR.hist.indexOf(CR.dz); if (i > 0) { CR.dz = CR.hist[i - 1]; etiqueta(); pintaHist(); } };

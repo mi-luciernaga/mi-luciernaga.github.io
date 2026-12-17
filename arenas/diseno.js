@@ -33,7 +33,9 @@ const DISENO = (() => {
   let A = null, B = null;
   function lienzos(w, h) { if (!A) { A = document.createElement('canvas'); B = document.createElement('canvas'); } if (A.width !== w || A.height !== h) { A.width = B.width = w; A.height = B.height = h; } }
   function capa(g) { const c = g.canvas; lienzos(c.width, c.height); const x = A.getContext('2d'); x.setTransform(1, 0, 0, 1, 0, 0); x.globalCompositeOperation = 'source-over'; x.globalAlpha = 1; x.clearRect(0, 0, A.width, A.height); x.setTransform(g.getTransform()); return x; }
+  const TINTE = false;   /* g84 · a Pablo no le gustó el recoloreo entero: queda apagado hasta tener piezas (alas, armaduras, antenas) */
   function tinte(x, D, X, Y, W, H) {   /* tiñe la caja (en píxeles) de la capa x y respeta su silueta */
+    if (!TINTE) return;
     const y = B.getContext('2d'); y.setTransform(1, 0, 0, 1, 0, 0); y.globalCompositeOperation = 'copy'; y.drawImage(x.canvas, X, Y, W, H, X, Y, W, H);
     x.save(); x.setTransform(1, 0, 0, 1, 0, 0);
     if (D.f > .01) { x.globalCompositeOperation = 'hue'; x.globalAlpha = D.f; x.fillStyle = `hsl(${D.h},85%,50%)`; x.fillRect(X, Y, W, H); x.globalCompositeOperation = 'saturation'; x.globalAlpha = D.f * .35; x.fillStyle = 'hsl(0,75%,50%)'; x.fillRect(X, Y, W, H); }
