@@ -1646,7 +1646,7 @@ ${[['#FFCB3D', 'Tu luciérnaga pelea sola', 'Tú eliges el rival y miras. Se ace
     const seed = hs(rival.key + ':' + Date.now()), escK = Object.keys(ESC)[seed % 6];   /* g45 · un escenario al azar en cada pelea */
     await escListo(escK, 2500);
     const res = simular(yoD, rival, seed);
-    try { if (typeof SENSA !== 'undefined') SENSA.limpia(); } catch (e) {}   /* g70 */
+    try { if (typeof SENSA !== 'undefined') SENSA.limpia(); if (typeof VFX !== 'undefined' && VFX.pedirSQ) VFX.pedirSQ(['bom_orbe', 'ort_proy', 'inf_met2']); } catch (e) {}   /* g70 · g79: piezas pintadas de los disparos básicos */
     try { if (typeof ULTIS !== 'undefined') { if (ULTIS.limpia) ULTIS.limpia(); ULTIS.precarga([].concat(...Object.values(res.U).map(u => u.sp || []))); } } catch (e) {}   /* g58 · g59: y se borra lo que quedó de la pelea anterior */
     try { if (typeof VFX !== 'undefined' && VFX.pedirSQ) VFX.pedirSQ(['cvuelo', 'cvuelo2', 'cvuelo3', 'cpose']); } catch (x) {}   /* g57g · g57h · poses pintadas */
     try { if (typeof VFX !== 'undefined' && VFX.pedirSQ && res.ev.some(e => e.tajo || (e.k === 'choca' && (e.t === 'tajos' || e.t === 'tajoHech')))) VFX.pedirSQ(['tajo_estela', 'tajo_corte', 'tajo_polvo']); } catch (x) {}   /* g57c */
@@ -2638,6 +2638,8 @@ ${[['#FFCB3D', 'Tu luciérnaga pelea sola', 'Tú eliges el rival y miras. Se ace
       g.globalAlpha = .95; g.lineWidth = 3.2 * z; g.beginPath(); g.moveTo(x - ux * len * .85, y - uy * len * .85); g.lineTo(x, y); g.stroke();
       g.strokeStyle = '#FFFFFF'; g.lineWidth = 1.5 * z; g.beginPath(); g.moveTo(x - ux * len * .5, y - uy * len * .5); g.lineTo(x, y); g.stroke();
       g.globalAlpha = 1; const pz = 1 + .18 * Math.sin(R.tt * 40 + b.t0 * 9); g.drawImage(glow(b.c, 20), x - 10 * z * pz, y - 10 * z * pz, 20 * z * pz, 20 * z * pz); g.drawImage(glow('#FFFFFF', 14), x - 4.5 * z, y - 4.5 * z, 9 * z, 9 * z); g.restore();   /* g70 · núcleo que late */
+      if (FX3 && typeof VFX !== 'undefined' && VFX.okSQ) { const el = b.el || '', pz = el === 'fuego' ? 'inf_met2' : el === 'viento' ? 'ort_proy' : 'bom_orbe'; if (VFX.okSQ(pz)) { const ang = Math.atan2(uy, ux), izq = ux < 0;   /* g79 · el disparo básico con arte pintado: bola de energía, hoja o bola de fuego */
+          VFX.piezaSQ(pz, 0, x, y, (pz === 'bom_orbe' ? 30 : pz === 'ort_proy' ? 52 : 44) * z, { ctx: g, add: pz !== 'ort_proy', esp: izq, rot: pz === 'inf_met2' ? (izq ? ang - Math.PI + .72 : ang - .72) : pz === 'bom_orbe' ? R.tt * 8 : (izq ? ang - Math.PI : ang), a: 1 - .3 * (R.claro || 0) }); } }
       if (FX3 && typeof SENSA !== 'undefined' && R.vel) SENSA.estela(x, y, b.el || '', ux * 700, uy * 700, z); }   /* g70 · estela que se apaga sola */
     for (const b of R.brillos || []) { const im = ob(b.n); if (!im) continue; const q = b.t / b.d, z = b.s * (.45 + .85 * ease(Math.min(1, q * 1.6))); g.save(); g.translate(b.x, b.y); g.rotate(b.rot + q * .9); g.globalCompositeOperation = 'lighter'; g.globalAlpha = Math.max(0, 1 - q * q) * (1 - .4 * (R.claro || 0)); g.drawImage(im, -z / 2, -z / 2, z, z); g.restore(); }   /* g51 · estrellitas (g78: menos en escenarios claros) */
     for (const c of R.anillos || []) { const q = c.t / c.d; g.save(); g.globalCompositeOperation = 'lighter'; g.globalAlpha = (1 - q) * .85; g.strokeStyle = c.c; g.lineWidth = 5 * (1 - q) + 1; g.beginPath(); g.arc(c.x, c.y, 8 + c.r * ease(q), 0, 6.283); g.stroke(); g.restore(); }
