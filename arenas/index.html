@@ -1340,7 +1340,7 @@ const PODERES46 = {
   planta: { n: 'Planta carnívora', q: 5, cd: 40, c: '#6FD05A', d: 'Invoca una planta que muerde a la rival 4 veces: 4 × 6.', fx: { k: 'invoca', tipo: 'planta', n: 4, d: 6, cada: 1.5 } },
   torreta: { n: 'Torreta de cristal', q: 6, cd: 40, c: '#9FE8FF', d: 'Una torreta de cristal que dispara 5 veces: 5 × 5.', fx: { k: 'invoca', tipo: 'torreta', n: 5, d: 5, cada: 1.1 } },
   supernova: { n: 'Supernova', q: 7, cd: 40, c: '#FFE14D', d: 'Una estrella explota frente a la rival: 26 y la deja ciega 3 s.', fx: { k: 'nova', d: 26, m: 'blind', ms: 3 } },
-  vortice: { n: 'Vórtice del vacío', q: 6, cd: 20, c: '#B48BFF', d: 'Un agujero que la atrae: 3 × 6 y le roba carga del Definitivo.', fx: { k: 'multi', n: 3, d: 6, gap: 250, t0: 500, roba: .2 } },
+  vortice: { n: 'Vórtice del vacío', q: 6, cd: 25, c: '#B48BFF', d: 'Lanza un disco de vacío que se le queda pegado al pecho: 16 y le destruye la defensa (recibe más daño y no bloquea) por 3 turnos.', fx: { k: 'proy', d: 16, vul: 5, vulT: 3 } },   /* g63 · nuevo Vórtice del vacío (mismo ícono) */
   reloj: { n: 'Reloj de arena', q: 6, cd: 40, c: '#FFD27A', d: 'Su tiempo se vuelve lento 6 s: sus hechizos se recargan a la mitad de velocidad. Y 6 de daño.', fx: { k: 'marca', d: 6, m: 'slow', ms: 6 } },
   caldero: { n: 'Caldero burbujeante', q: 4, cd: 20, c: '#9BE05A', d: 'La baña de poción verde: 8 y la envenena 5 s.', fx: { k: 'proy', d: 8, m: 'poison', ms: 5 } },
   prision: { n: 'Prisión de cristal', q: 6, cd: 40, c: '#B8D2FF', d: 'La encierra en cristal: 14 y no se mueve 2,5 s.', fx: { k: 'proy', d: 14, m: 'frozen', ms: 2.5 } },
@@ -2493,8 +2493,8 @@ $('salirApp').addEventListener('click', () => { try { parent.postMessage('nw-are
 <script src="efectos.js?v=g29"></script>
 <script src="vfx/copa.js?v=g56c"></script>
 <script src="mochila.js?v=g57"></script>
-<script src="vfx/ultis.js?v=g62"></script>
-<script src="torneo.js?v=g62"></script>
+<script src="vfx/ultis.js?v=g63"></script>
+<script src="torneo.js?v=g63"></script>
 <script src="tienda.js?v=g50"></script>
 </body>
 </html>

@@ -38,6 +38,9 @@
     /* g62 · Sombras vivientes: 3 sombras, cada una con su preparación, su movimiento, su velocidad y su estela; la tercera es enorme y deja la maldición */
     sombra: { c: '#9B5CFF', c2: '#E2CCFF', ray: '#B98CFF', ojo: '#C77DFF', pz: 'cvuelo3', kh: 1.67, pre: [.25, .55, 0], P: 2.25, gk: .2 / 2.25, off: [0, .48, 1.02], disp: { v: [.16, .12, .1], p: [.14, .2, .32] }, V: 0, LD: 0, sube: 0, oscuro: '#0A0012', espiral: 0, motas: .45,
       F: { prep: ['x:5'], carga: ['x:5'], cast: ['x:5'] }, arma: { tipo: 'sombras' }, boom: { sombra: 1, w: 2.6 }, sello: 0, piezas: ['cvuelo3'] },
+    /* g63 · Vórtice del vacío: un agujero negro chiquito que nace en la palma, se lanza como un disco y se queda pegado al pecho 5 s */
+    vortice: { c: '#B48BFF', c2: '#E9DAFF', ray: '#C99BFF', ojo: '#C77DFF', pz: 'cvuelo3', kh: 1.67, pre: [.2, .55, .35], P: 1.45, V: .45, LD: .2, sube: 0, oscuro: '#08000F', espiral: 0, motas: .3,
+      F: { prep: ['x:0'], carga: ['x:5'], cast: ['x:12', 'x:16'], apunta: ['x:16'], lanza: ['x:11'] }, arma: { tipo: 'vortice' }, boom: { w: 1 }, sello: 0, piezas: ['cvuelo3'] },
     espejo: { c: '#DDE6F0', c2: '#FFFFFF', ray: '#BFE6FF', pz: 'cespejo', kh: 1.575, pre: [0, .45, 0], P: 2.0, V: .4, LD: .1, sube: 0, F: {}, arma: { tipo: 'espejo' }, boom: { w: 1.8 }, sello: 0,
       piezas: ['cespejo'] }
   };
@@ -179,6 +182,7 @@
       for (const r of RESTOS) if (r.k === 'grietaV' && r.t < r.dur) { const q = r.t / r.dur, x = r.x0 + (r.x1 - r.x0) * q, y = r.y0 + (r.y1 - r.y0) * q; for (let i = 0; i < 3; i++) add({ x: x + rnd(-8, 8), y, vx: rnd(-40, 40), vy: -rnd(80, 220), vida: rnd(.3, .6), s: rnd(3, 6), c: i ? '#FF7A1A' : '#FFD08A', llama: 1, add: 1 }); add({ x, y: y - 4, vx: (r.x1 - r.x0) * rnd(.2, .6), vy: -rnd(200, 420), g: 1200, vida: rnd(.5, .9), s: rnd(3, 7), c: '#6A4428', roca: 1, r: rnd(0, 6), rot: rnd(-12, 12) }); }
     } else {
     if (ps === 'viaje' && c.arma.tipo === 'sol' && Math.random() < dt * 28) { const p2 = puntaArma(t); if (p2) RESTOS.push({ k: 'esfera', x: p2.x - p2.dir * rnd(.2, 1) * hh, y: p2.y + rnd(-.2, .2) * hh, r: hh * rnd(.25, .45), c: c.c, t: 0, d: .35 }); }
+    if (c.arma.tipo === 'vortice') pasoVortice(dt, t, ps, hh);
     if (!S.lanzo && t >= S.L + c.LD * .55) { S.lanzo = true; lanzamiento(); }
     if (!S.golpe && t >= S.I) { S.golpe = true; impacto(); }
     }
@@ -198,6 +202,7 @@
   }
   /* ---------- 6 · impacto ---------- */
   function impacto() {
+    if (S.c.arma.tipo === 'vortice') return pegaVortice();
     const c = S.c, hh = tam(), T = cuerpo(S.ref ? S.a : S.b), x = T.x, y = T.y, piso = T.pie, chico = S.falla, k = chico ? .55 : 1, roj = !!c.boom.rojo || !!c.boom.fuego;
     API.shake(chico ? 10 : 30); API.cam(0, chico ? 8 : 22, .4); API.vib(chico ? [20] : [60, 30, 90, 30, 60]); if (API.stop) API.stop(chico ? .05 : .16);   /* hit stop */
     const fu = !!c.boom.fuego, nv = !!c.boom.nova;
@@ -336,6 +341,7 @@
     g.globalAlpha = 1;
     if (c.off && !c.disp) dibLatigo(g, t, ps, hh);
     if (c.disp) dibSombras(g, t, ps, hh);
+    if (c.arma.tipo === 'vortice') dibVortice(g, t, ps, hh);
     if (c.arma.tipo === 'fantasmas') dibFantasmas(g, t, hh);
     if (c.arma.tipo === 'sol') dibSol(g, t, ps, hh);
     /* 3 · el sello gigante arriba y el arma que se forma */
@@ -414,6 +420,49 @@
     for (let i = 0; i < 4; i++) { const q = qDe(t, S.I + .35 + i * .1, S.I + 1.05 + i * .1); if (q <= 0 || q >= 1) continue; const u = 1 - q, cx = (T.x + B.x) / 2, cy = Math.min(T.y, B.y) - hh * (1 + i * .2), x = u * u * T.x + 2 * u * q * cx + q * q * B.x, y = u * u * T.y + 2 * u * q * cy + q * q * B.y;
       g.save(); g.globalCompositeOperation = 'lighter'; glow(g, x, y, hh * .35, '#FF4D6A', .8 * Math.sin(q * Math.PI)); g.restore();
       g.save(); g.globalAlpha = Math.sin(q * Math.PI); if (typeof VFX !== 'undefined') VFX.piezaSQ('fantasma', 1, x, y, hh * .38, { ctx: g, esp: B.x < T.x }); g.restore(); }
+  }
+  /* ---------- g63 · Vórtice del vacío ---------- */
+  function disco(g, x, y, r, t, giro, k, plano) {   /* centro negro absoluto, disco de acreción violeta, runas, electricidad */
+    if (r < .5) return; const ry = plano == null ? .42 : plano; g.save();
+    g.globalCompositeOperation = 'lighter'; glow(g, x, y, r * 2.6, '#7A2AE0', .45 * k); glow(g, x, y, r * 1.5, '#B48BFF', .5 * k);
+    g.translate(x, y); g.scale(1, ry);
+    for (let i = 0; i < 4; i++) { const rr = r * (1.25 - i * .18); g.lineWidth = r * (.16 - i * .025); g.strokeStyle = i % 2 ? '#E9DAFF' : '#9B5CFF'; for (let j = 0; j < 3; j++) { const a0 = giro * (1 + i * .35) + j * 2.1; g.globalAlpha = (.75 - i * .12) * k; g.beginPath(); g.arc(0, 0, rr, a0, a0 + 1.3); g.stroke(); } }
+    g.globalCompositeOperation = 'source-over'; g.globalAlpha = .7 * k; g.strokeStyle = '#12041C'; g.lineWidth = r * .12; for (let j = 0; j < 3; j++) { const a0 = -giro * 1.4 + j * 2.1; g.beginPath(); g.arc(0, 0, r * 1.05, a0, a0 + .9); g.stroke(); }   /* humo negro girando */
+    g.globalAlpha = k; const gr = g.createRadialGradient(0, 0, 0, 0, 0, r * .62); gr.addColorStop(0, '#000000'); gr.addColorStop(.78, '#000000'); gr.addColorStop(1, 'rgba(20,0,40,0)'); g.fillStyle = gr; g.beginPath(); g.arc(0, 0, r * .62, 0, PI2); g.fill();
+    g.globalCompositeOperation = 'lighter'; g.strokeStyle = '#E9DAFF'; g.lineWidth = Math.max(1, r * .05); g.beginPath(); g.arc(0, 0, r * .5, 0, PI2); g.stroke();   /* borde violeta brillante */
+    g.fillStyle = '#C99BFF'; for (let i = 0; i < 10; i++) { const a = -giro * .5 + i / 10 * PI2, rr = r * 1.45; g.save(); g.translate(Math.cos(a) * rr, Math.sin(a) * rr); g.rotate(a); g.globalAlpha = .7 * k; g.fillRect(-r * .05, -r * .015, r * .1, r * .03); g.fillRect(-r * .015, -r * .06, r * .03, r * .07); g.restore(); }   /* runas */
+    g.restore();
+    g.save(); g.globalCompositeOperation = 'lighter'; g.globalAlpha = k; for (let i = 0; i < 2; i++) { const a = rnd(0, PI2); rayo(g, x + Math.cos(a) * r * .9, y + Math.sin(a) * r * .9 * ry, a, r * rnd(.6, 1.2), 1.2, '#C99BFF', 5); } g.restore();   /* electricidad púrpura */
+  }
+  function vortPos(t) {
+    const c = S.c, hh = tam(), M = mano(S.a), B = cuerpo(S.a), ps = parte(t);
+    if (ps === 'carga' || ps === 'cast' || ps === 'apunta' || (ps === 'lanza' && t < S.L + c.LD * .55)) { const q = qDe(t, c.pre[0], c.pre[0] + c.pre[1]); return { x: M.x + M.dir * hh * .15, y: M.y - hh * .05, r: hh * (.05 + .3 * ease(q)) * (ps === 'carga' ? 1 : 1.1), giro: Math.pow(Math.max(0, t - c.pre[0]), 2) * 22 }; }
+    if (ps === 'lanza' || ps === 'viaje') { const T = cuerpo(S.b), q = qDe(t, S.L + c.LD * .55, S.I), x0 = M.x + M.dir * hh * .15, y0 = M.y - hh * .05, ex = T.x, ey = T.y - hh * .05;
+      return { x: x0 + (ex - x0) * ease(q), y: y0 + (ey - y0) * q - Math.sin(q * Math.PI) * hh * .45 + Math.sin(q * 14) * hh * .06 * (1 - q), r: hh * .4, giro: t * 60, q }; }
+    return null;
+  }
+  function pasoVortice(dt, t, ps, hh) {
+    const c = S.c, B = cuerpo(S.a), p = vortPos(t);
+    if (ps === 'carga' || ps === 'cast') { if (Math.random() < dt * 8) add({ x: B.x + rnd(-1.2, 1.2) * hh, y: B.pie - 3, vx: rnd(-10, 10), vy: -rnd(20, 60), g: -10, vida: rnd(.9, 1.5), s: rnd(3, 6), c: '#6A5A4A', roca: 1, r: rnd(0, 6), rot: rnd(-2, 2), dr: .97 }); }   /* piedritas que flotan */
+    if (p) { const n = ps === 'viaje' ? 5 : 3; for (let i = 0; i < n; i++) { const a = rnd(0, PI2), r = p.r * rnd(1.8, 3.4); add({ x: p.x + Math.cos(a) * r, y: p.y + Math.sin(a) * r * .6, vx: -Math.cos(a) * r * 3.2 + (ps === 'viaje' ? (cuerpo(S.b).x - p.x) * 2 : 0), vy: -Math.sin(a) * r * 2, vida: .3, s: rnd(1.2, 2.6), c: i % 2 ? '#C99BFF' : '#2A0A40', add: i % 2, dr: 1 }); }   /* lo que absorbe */
+      if (Math.random() < dt * (ps === 'viaje' ? 12 : 6)) { const sd = Math.random() < .5 ? -1 : 1; add({ x: p.x + sd * hh * rnd(1, 1.8), y: p.y + rnd(-.5, .8) * hh, vx: -sd * hh * 2.4, vy: rnd(-40, 40), vida: .45, s: rnd(4, 7), c: Math.random() < .5 ? '#7FAF4A' : '#A88A3A', hoja: 1, r: rnd(0, 6), rot: rnd(-12, 12), dr: .98 }); }   /* hojas arrastradas */
+      if (ps === 'viaje') for (let i = 0; i < 4; i++) { const a = t * 40 + i * 1.57, rr = p.r * 1.1; add({ x: p.x + Math.cos(a) * rr * .4, y: p.y + Math.sin(a) * rr, vx: 0, vy: 0, vida: .55, s: p.r * .25, c: i % 2 ? '#3A1060' : '#12041C', a: .45, humo: 1 }); }   /* estela espiral */ }
+  }
+  function dibVortice(g, t, ps, hh) {
+    const c = S.c, B = cuerpo(S.a), p = vortPos(t);
+    if (ps === 'carga' || ps === 'cast' || ps === 'apunta') { const q = ps === 'carga' ? qDe(t, c.pre[0], c.pre[0] + c.pre[1]) : 1;
+      g.save(); g.globalCompositeOperation = 'lighter'; g.globalAlpha = .25 * q; g.strokeStyle = '#B48BFF'; g.lineWidth = 2; for (let i = 0; i < 3; i++) { const rr = hh * (2.2 - ((t * 1.4 + i / 3) % 1) * 1.8); g.beginPath(); g.ellipse(p ? p.x : B.x, p ? p.y : B.y, rr, rr * .5, 0, 0, PI2); g.stroke(); } g.restore();   /* ondas que se cierran: el escenario se comprime */
+      if (ps !== 'carga') { g.save(); g.globalCompositeOperation = 'lighter'; glow(g, B.x + B.dir * hh * .12, B.y - hh * .3, hh * .14, '#C77DFF', 1); g.restore(); } }   /* abre los ojos: violeta */
+    if (ps === 'lanza' && t >= S.L + c.LD * .55 && !S.grV) { S.grV = 1; RESTOS.push({ k: 'grietas', x: B.x, y: B.pie, n: 6, L: hh * .9, c: '#9B5CFF', t: 0, d: 1.6, s: Math.random() * 6 }); RESTOS.push({ k: 'polvo', x: B.x, y: B.pie, r: hh * .9, c: '#B49A80', t: 0, d: .8 }); }   /* el suelo se rompe bajo sus pies */
+    if (p) { if (p.q != null) { g.save(); g.globalCompositeOperation = 'lighter'; g.globalAlpha = .25; g.strokeStyle = '#9B5CFF'; g.lineWidth = hh * .22; g.beginPath(); const M = mano(S.a); g.moveTo(M.x, M.y); g.quadraticCurveTo((M.x + p.x) / 2, Math.min(M.y, p.y) - hh * .5, p.x, p.y); g.stroke(); g.restore(); }
+      disco(g, p.x, p.y, p.r, t, p.giro, 1, p.q != null ? .42 : .55); }
+  }
+  function pegaVortice() {   /* no explota: lo atraviesa y queda pegado al pecho */
+    const hh = tam(), T = cuerpo(S.b), chico = S.falla;
+    API.shake(chico ? 5 : 12); API.cam(T.dir * 8, 4, .25); API.vib([30, 20, 40]); if (API.stop && !chico) API.stop(.08);
+    RESTOS.push({ k: 'onda2', x: T.x, y: T.y, r: hh * 1.6, c: '#B48BFF', t: 0, d: .45 });
+    RESTOS.push({ k: 'esfera', x: T.x, y: T.y, r: hh * .7, c: '#7A2AE0', t: 0, d: .3 });
+    if (!chico) { RESTOS.push({ k: 'portal', id: S.b, t: 0, d: 5.2, ph: Math.random() * 6 }); }
   }
   /* ---------- g62 · Sombras vivientes ---------- */
   function sombraPos(i, t) {   /* dónde va la sombra i (null si todavía no salió o ya pegó) */
@@ -576,6 +625,16 @@
         g.globalCompositeOperation = 'lighter'; g.strokeStyle = '#B98CFF'; g.lineWidth = 1.2; g.globalAlpha = .6 * a; for (let k = 0; k < 2; k++) { const an = r.t * 2 + k * 3; g.beginPath(); g.ellipse(B.x, B.y, hh2 * .6, hh2 * .16, 0, an, an + 1.5); g.stroke(); }
         if (Math.random() < .35 * a) add({ x: B.x + rnd(-.4, .4) * hh2, y: B.y + rnd(-.1, .4) * hh2, vx: rnd(-10, 10), vy: -rnd(30, 70), vida: rnd(.6, 1.1), s: hh2 * rnd(.06, .12), c: '#1A0528', a: .5, humo: 1 });
         if (Math.random() < .15 * a) add({ x: B.x + rnd(-.4, .4) * hh2, y: B.y + rnd(-.3, .3) * hh2, vx: 0, vy: -rnd(20, 50), vida: .8, s: rnd(1.2, 2), c: '#C77DFF', add: 1 }); } break;
+      case 'portal': if (API) { const B = cuerpo(r.id), hh2 = B.hh, fin = r.d - .7, col = r.t > fin ? qDe(r.t, fin, r.d) : 0, vel = 1 - col * .85;   /* gira 5 s sobre el pecho, se frena y colapsa */
+        r.g = (r.g || 0) + .016 * 26 * vel; const x = B.x + Math.sin(r.t * 40) * 1.5, y = B.y - hh2 * .05, rr = hh2 * .26 * (1 - eio(col)) * (r.t < .15 ? r.t / .15 : 1);
+        if (rr > .5) disco(g, x, y, rr, r.t, r.g, 1 - col * .3, .8);
+        if (col < 1) { if (Math.random() < .5 * vel) add({ x: x + rnd(-.4, .4) * hh2, y: y + rnd(-.4, .4) * hh2, vx: rnd(-20, 20), vy: -rnd(20, 50), vida: rnd(.6, 1), s: hh2 * rnd(.06, .12), c: '#4A1A7A', a: .4, humo: 1 });
+          if (Math.random() < .35 * vel) { const a = rnd(0, PI2), d2 = hh2 * rnd(.5, .9); add({ x: x + Math.cos(a) * d2, y: y + Math.sin(a) * d2, vx: -Math.cos(a) * d2 * 2.5, vy: -Math.sin(a) * d2 * 2.5, vida: .4, s: rnd(1.4, 2.4), c: '#C99BFF', add: 1 }); }
+          if (Math.random() < .25 * vel) add({ x: B.x + rnd(-.3, .3) * hh2, y: B.y + rnd(-.3, .4) * hh2, vx: rnd(-40, 40), vy: -rnd(10, 60), g: 60, vida: rnd(.6, 1.1), s: rnd(2, 3.5), c: Math.random() < .5 ? '#4A5A2A' : '#2E3A1A', frag: 1, r: rnd(0, 6), rot: rnd(-8, 8) });   /* la armadura se desintegra */
+          if (Math.floor(r.g / PI2) !== r.vuelta) { r.vuelta = Math.floor(r.g / PI2); g.save(); g.globalCompositeOperation = 'lighter'; glow(g, x, y, hh2 * .5, '#E9DAFF', .6); g.restore(); }   /* destello por cada vuelta */
+          if (Math.random() < .03) RESTOS.push({ k: 'onda2', x, y, r: hh2 * 1.1, c: '#9B5CFF', t: 0, d: .5 }); }
+        if (col >= 1 && !r.boom) { r.boom = 1; RESTOS.push({ k: 'onda2', x, y, r: hh2 * 1.6, c: '#C99BFF', t: 0, d: .5 }); for (let i = 0; i < 12; i++) add({ x, y, vx: rnd(-60, 60), vy: rnd(-60, 30), vida: rnd(.8, 1.4), s: rnd(1.5, 3), c: '#2A0A40', dr: .97 }); }   /* colapso: una última onda */
+        if (col > .6 && col < 1) { g.save(); g.globalCompositeOperation = 'lighter'; glow(g, x, y, hh2 * .2 * (1 - col), '#E9DAFF', 1); g.restore(); } } break;
       case 'aturde': if (API) { const B = cuerpo(r.id); g.globalCompositeOperation = 'lighter'; for (let i = 0; i < 4; i++) { const a = r.t * 5 + i / 4 * PI2, x = B.x + Math.cos(a) * hh * .35, y = B.y - hh * .62 + Math.sin(a) * hh * .1; g.globalAlpha = 1 - q; g.fillStyle = '#FFE14D'; g.beginPath(); for (let k = 0; k < 10; k++) { const rr = k % 2 ? hh * .04 : hh * .1, aa = k / 10 * PI2 + r.t * 3; g.lineTo(x + Math.cos(aa) * rr, y + Math.sin(aa) * rr); } g.closePath(); g.fill(); }
         if (Math.random() < .3) { g.globalAlpha = 1 - q; rayo(g, B.x + rnd(-.3, .3) * hh, B.y - hh * .5, rnd(0, PI2), hh * .3, 1.2, '#FFE14D', 4); } } break;
     }
