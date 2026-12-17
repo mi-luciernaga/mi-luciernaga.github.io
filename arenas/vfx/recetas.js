@@ -21,7 +21,7 @@ const VFXR = (() => {
     /* g46 · poderes nuevos */
     flechas: 'flechas', abanico: 'abanico',   /* g51 */
     martillo: 'roca', fantasma: 'iman', sagrado: 'lluviaMeteoro', odin: 'supernova', celestial: 'supernova', latigo: 'canon', nova: 'supernova',   /* g58 · en el Duelo, con efectos que ya existen (en la Copa van pintados, arenas/vfx/ultis.js) */
-    tormenta: 'tormenta', canon: 'canon', roca: 'roca', muro: 'muro', planta: 'planta', torreta: 'torreta', supernova: 'supernova', vortice: 'vortice', reloj: 'reloj', caldero: 'caldero', prision: 'prision', hojas: 'hojasE', pluma: 'pluma'
+    tormenta: 'tormenta', canon: 'canon', roca: 'roca', muro: 'muro', planta: 'planta', torreta: 'torreta', supernova: 'supernova', vortice: 'vortice', reloj: 'reloj', caldero: 'caldero', prision: 'prision', hojas: 'hojasE', pluma: 'arcoiris'
   };
   /* los que viajan por el aire y pueden chocar con otro */
   const VUELA = { proy: 1, rafaga: 1, hojas: 1, enjambre: 1, hielo: 1, cristal: 1, polen: 1, eco: 1, tela: 1, tornado: 1, semilla: 1 };
@@ -29,15 +29,15 @@ const VFXR = (() => {
     tornado: '#B8FFD0', semilla: '#9BF0BF', lluviaMeteoro: '#FF8A3C', hielo: '#9FDFFF', cristal: '#B8D2FF', polen: '#FFE9A0', eco: '#DDE6F0', tela: '#E6E6F0', ola: '#4FB3FF', lluviaHielo: '#BFEFFF', confeti: '#FF85B4', hongo: '#FF6B6B', avispas: '#FFCB3D', iman: '#FFE14D',
     risa: '#FF85B4', notas: '#B79BFF', niebla: '#CFE3FF', sapo: '#5AD594', clones: '#6CCBFF', sombra: '#9B5CFF', espejo: '#DDE6F0', prisma: '#DCC8FF', manto: '#6FBF5A', arcoiris: '#FF85B4',
     luna: '#DDE6FF', fenix: '#FFB13D', dragon: '#FF6B6B', aurora: '#6FE3C1', arbol: '#5AD594',
-    chasquido: '#C9B8FF', esponja: '#FFD27A', pasoluz: '#9FF0E0', atrapadora: '#8FD4FF', urraca: '#FFE9A0',
+    chasquido: '#FFD45A', esponja: '#FFD27A', pasoluz: '#9FF0E0', atrapadora: '#8FD4FF', urraca: '#FFE9A0',
     flechas: '#FFE38A', abanico: '#9BE07A',
-    tormenta: '#9FD8FF', canon: '#FFE38A', roca: '#C9A57A', muro: '#B8A48A', planta: '#6FD05A', torreta: '#9FE8FF', supernova: '#FFE14D', vortice: '#B48BFF', reloj: '#FFD27A', caldero: '#9BE05A', prision: '#B8D2FF', hojasE: '#7BE36A', pluma: '#C9A2FF' };
+    tormenta: '#9FD8FF', canon: '#FFE38A', roca: '#C9A57A', muro: '#B8A48A', planta: '#6FD05A', torreta: '#9FE8FF', supernova: '#FFE14D', vortice: '#B48BFF', reloj: '#FFD27A', caldero: '#9BE05A', prision: '#B8D2FF', hojasE: '#7BE36A', pluma: '#FFE58A' };
   /* escudos que quedan puestos mientras duran (color de la burbuja) */
   const ESCUDO = { burbuja: '', musgo: '#6FBF5A', prisma: '#DCC8FF', arbol: '#5AD594' };
   /* hechizos que se tira a sí misma (en la Copa salen sin viaje) */
   const PROPIO = { burbuja: 1, abrazo: 1, farol: 1, hada: 1, rocio: 1, aire: 1, clones: 1, espejo: 1, prisma: 1, musgo: 1, esponja: 1, pasoluz: 1, muro: 1, planta: 1, torreta: 1, hojas: 1 };
   /* tiempos de llegada en la Copa (desde que se suelta; el golpe de la Copa cae a los 0,56 s) */
-  function tiemposCopa(id) { if (id === 'sombra') return [.2, .68, 1.22]; if (id === 'latigo') return [.15, .42, .69, .96, 1.3]; const t = TIPO[id] || '';   /* g59 · los 5 latigazos (mismo ritmo que ULTIS) */ if (t === 'flechas') return [.38, .46, .54, .62, .7, .78]; if (t === 'abanico') return [.4, .44, .48, .52, .56]; if (t === 'tormenta' || t === 'canon') return [.4, .5, .6, .7, .8]; if (t === 'vortice') return [.5, .75, 1]; if (t === 'lluviaMeteoro') return [.44, .56, .68]; if (t.indexOf('lluvia') === 0) return [.5, .56, .62]; if (t === 'avispas') return [.42, .49, .56]; if (t === 'fenix' || t === 'aurora') return [.22, .56]; return [.56]; }
+  function tiemposCopa(id) { if (id === 'avispitas') return [0, .95, 1.84, 2.67, 3.43, 4.13, 4.76, 5.33, 5.84, 6.28, 6.66, 6.97]; if (id === 'chasquido') return [0, .85, 2.0];   /* g64 · mismo ritmo que ULTIS */ if (id === 'sombra') return [.2, .68, 1.22]; if (id === 'latigo') return [.15, .42, .69, .96, 1.3]; const t = TIPO[id] || '';   /* g59 · los 5 latigazos (mismo ritmo que ULTIS) */ if (t === 'flechas') return [.38, .46, .54, .62, .7, .78]; if (t === 'abanico') return [.4, .44, .48, .52, .56]; if (t === 'tormenta' || t === 'canon') return [.4, .5, .6, .7, .8]; if (t === 'vortice') return [.5, .75, 1]; if (t === 'lluviaMeteoro') return [.44, .56, .68]; if (t.indexOf('lluvia') === 0) return [.5, .56, .62]; if (t === 'avispas') return [.42, .49, .56]; if (t === 'fenix' || t === 'aurora') return [.22, .56]; return [.56]; }
   /* g54 · rayos que bajan de la nube de tormenta pintada (color de sus rayos) */
   const NUBE = { relampago: '#B9A4FF', trueno: '#C2AEFF', tormenta: '#B9A4FF' };
   const CURA = { abrazo: '#FF85B4', farol: '#FFCB3D', hada: '#FFC2F0', rocio: '#8FD4FF', aire: '#7BE3A6' };

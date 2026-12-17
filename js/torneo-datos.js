@@ -74,13 +74,23 @@
   var V_COPA = 2;
   var NO_COPA = { cometa: 1, luna: 1, fenix: 1, dragon: 1, aurora: 1, arbol: 1 };   /* los Definitivos no salen en la Copa */
   var INICIO_COPA = ['rayo', 'fuego', 'viento', 'semilla', 'polen', 'hielo', 'confeti', 'petalos'];
-  var QH = { confeti: 2, abrazo: 2, rayo: 3, burbuja: 2, hongo: 4, hielo: 4, fuego: 4, avispitas: 4, celestial: 7, estrellas: 5, tornado: 5, risa: 3, siesta: 5, clones: 5, espejo: 4, sapo: 6,
+  var QH = { confeti: 2, abrazo: 2, rayo: 3, burbuja: 2, hongo: 4, hielo: 4, fuego: 4, avispitas: 7, celestial: 7, estrellas: 5, tornado: 5, risa: 3, siesta: 5, clones: 5, espejo: 4, sapo: 6,
     fantasma: 5, petalos: 2, rocio: 1, polen: 2, semilla: 2, zarza: 3, viento: 3, brasas: 3, granizo: 4, enjambre: 3, martillo: 6, relampago: 4, niebla: 4, raices: 4, ola: 4, musgo: 4,
     farol: 3, meteoros: 6, vendaval: 5, ortigas: 5, telarana: 5, prisma: 6, trueno: 6, latigo: 6, sombra: 6, hada: 5, arcoiris: 7, cristal: 7,
-    chasquido: 2, esponja: 4, pasoluz: 5, atrapadora: 5, urraca: 4,
-    tormenta: 6, canon: 6, roca: 5, muro: 5, planta: 5, torreta: 6, supernova: 7, vortice: 6, reloj: 6, caldero: 4, prision: 6, hojas: 4, pluma: 3, flechas: 6, abanico: 5, sagrado: 7, odin: 7, nova: 6 };   /* g46 */   /* g45 */
+    chasquido: 6, esponja: 4, pasoluz: 5, atrapadora: 5, urraca: 4,
+    tormenta: 6, canon: 6, roca: 5, muro: 5, planta: 5, torreta: 6, supernova: 7, vortice: 6, reloj: 6, caldero: 4, prision: 6, hojas: 4, pluma: 7, flechas: 6, abanico: 5, sagrado: 7, odin: 7, nova: 6 };   /* g46 */   /* g45 */
   function qh(id) { try { var A = window.NW_ARENA; if (A && A.estado) { var h = (A.estado().hech || []).filter(function (x) { return x.id === id; })[0]; if (h) return int(h.q, 1, 7); } } catch (e) {} return QH[id] || 3; }
   function hechCopa() { return HB.filter(function (k) { return !NO_COPA[k]; }); }
+  /* g64 · MODO PRUEBA (pedido de Pablo 17/12, «necesito probar los poderes nuevos, después balanceamos»): las de práctica y toda luciérnaga de nivel 5 o más
+     tienen al menos 2 hechizos míticos y 2 legendarios (primero los nuevos). Para sacarlo: PRUEBA64 = false. */
+  var PRUEBA64 = true, MIT64 = ['pluma', 'avispitas', 'odin', 'sagrado', 'celestial'], LEG64 = ['chasquido', 'vortice', 'sombra', 'latigo', 'martillo', 'nova'];
+  function prueba64(h, r) {
+    if (!PRUEBA64) return h; h = (h || []).slice();
+    [[7, MIT64], [6, LEG64]].forEach(function (x) { var q = x[0], L = x[1].filter(function (k) { return h.indexOf(k) < 0 && HB.indexOf(k) >= 0 && !NO_COPA[k]; });
+      var n = h.filter(function (k) { return (QH[k] || 3) === q; }).length;
+      while (n < 2 && L.length) { h.push(L.splice(Math.floor(r() * L.length), 1)[0]); n++; } });
+    return h;
+  }
   var st = null;
   var TY = { agil: 'a', fuerte: 'f', maga: 'm', domadora: 'd', guardiana: 'g', sanadora: 's' }, iTY = { a: 'agil', f: 'fuerte', m: 'maga', d: 'domadora', g: 'guardiana', s: 'sanadora' };   /* g42 · tipos de luciérnaga */
   function base() { return { v: V_COPA, hs: [], ty: '', tyT: 0, lv: 1, xp: 0, fu: 3, ag: 3, ra: 3, vi: 3, arm: [], pet: [], tal: [], pend: null, dia: { d: '', n: 0 }, copa: { d: '', r: 0, out: 0, gano: 0, riv: [] }, copas: 0, w: 0, l: 0, hist: [], riv: { d: '', n: 0 }, visto: 0 }; }
@@ -95,7 +105,8 @@
     /* g40 · se empieza con 3 hechizos al azar (y quien tenía menos, se completa hasta 3) */
     if (st.hs.length < 3) { var HC = hechCopa().filter(function (k) { return qh(k) <= 4 && st.hs.indexOf(k) < 0; }); while (st.hs.length < 3 && HC.length) st.hs.push(HC.splice(Math.floor(Math.random() * HC.length), 1)[0]); try { localStorage.setItem(K, JSON.stringify(st)); } catch (e) {} }
     Object.keys(b).forEach(function (k) { if (st[k] === undefined) st[k] = b[k]; });
-    st.lv = int(st.lv, 1, 50); STATS.forEach(function (k) { st[k] = int(st[k], 1, 99); });
+    st.lv = int(st.lv, 1, 50);
+    if (st.lv >= 5) { var h64 = prueba64(st.hs, azar(hash('p64:' + st.hs.join(',')))); if (h64.length !== st.hs.length) { st.hs = h64; try { localStorage.setItem(K, JSON.stringify(st)); } catch (e) {} } }   /* g64 · modo prueba */ STATS.forEach(function (k) { st[k] = int(st[k], 1, 99); });
     st.xp = int(st.xp, 0, 9999); if (st.xp >= necesita(st.lv)) st.xp = necesita(st.lv) - 1;
     ['arm', 'pet', 'tal'].forEach(function (k) { if (!Array.isArray(st[k])) st[k] = []; });
     st.arm = st.arm.filter(function (k) { return ARMAS[k]; }); st.pet = st.pet.filter(function (k) { return MASC[k]; }); st.tal = st.tal.filter(function (k) { return TAL[k]; });
@@ -220,9 +231,10 @@
     var pr = ENT_PRE[Math.floor(r() * ENT_PRE.length)]; STATS.forEach(function (k) { o[k] += Math.floor(pr[k] / ENT_PASO); });   /* g48 · las de práctica también entrenan */
     var H = hechCopa(), nh = Math.min(14, 3 + (lv >= 5) + Math.floor(Math.max(0, lv - 5) / 3));   /* g40 */ o.h = [];
     while (o.h.length < nh) { var hx = H[Math.floor(r() * H.length)]; if (o.h.indexOf(hx) < 0) o.h.push(hx); }
+    o.h = prueba64(o.h, r);   /* g64 · las de práctica: 2 míticos y 2 legendarios */
     return o;
   }
-  function yoFicha() { cargar(); return { lv: st.lv, fu: efec('fu'), ag: efec('ag'), ra: efec('ra'), vi: efec('vi'), arm: st.arm.slice(), pet: st.pet.slice(), tal: st.tal.slice(), hs: st.hs.slice(), ty: st.ty || '' }; }
+  function yoFicha() { cargar(); if (st.lv >= 5) { var h64 = prueba64(st.hs, azar(hash('p64:' + st.hs.join(',')))); if (h64.length !== st.hs.length) { st.hs = h64; guardar(); } } return { lv: st.lv, fu: efec('fu'), ag: efec('ag'), ra: efec('ra'), vi: efec('vi'), arm: st.arm.slice(), pet: st.pet.slice(), tal: st.tal.slice(), hs: st.hs.slice(), ty: st.ty || '' }; }
 
   /* ---------- rivales: los mismos de la liga (sin consultas nuevas) ---------- */
   function pool() {
@@ -239,6 +251,7 @@
       return L.map(function (x) {
         var t = x.uid && tzDe[x.uid] ? leer(tzDe[x.uid]) : null;
         if (!t) { var hs = hash(x.key + ':tz'); t = armar(hs, clamp(st.lv + (hs % 3) - 1, 1, 50)); }
+        if (t.lv >= 5 && t.h && t.h.length) t.h = prueba64(t.h, azar(hash(x.key + ':p64')));   /* g64 · nivel 5 o más */
         return { key: x.key, ln: x.ln, p: x.p, av: x.av, b: x.b, u: x.u, hs: t.h && t.h.length ? t.h : null, tipo: x.tipo, f: t, real: !!(x.uid && tzDe[x.uid]) };
       });
     });

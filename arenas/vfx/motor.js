@@ -79,6 +79,8 @@ const VFX = (() => {
     cvuelo: { c: 5, r: 3, n: 12, w: 380, h: 326, ax: 0.553, ay: 0.444, lazy: 1 },
     cvuelo2: { c: 5, r: 3, n: 12, w: 380, h: 339, ax: 0.569, ay: 0.485, lazy: 1 },
     cvuelo3: { c: 5, r: 4, n: 17, w: 361, h: 329, ax: 0.572, ay: 0.454, lazy: 1 },
+    /* g64 · 32 poses nuevas de la luciérnaga de la Copa (4 hojas de GPT, fondo blanco limpiado): andar, ataques, defensas, esquivas, golpes recibidos, vuelo */
+    cpose: { c: 5, r: 7, n: 32, w: 377, h: 400, ax: 0.546, ay: 0.512, lazy: 1 },
     /* g58 · poderes con hoja propia (la luciérnaga de la Copa ya viene dibujada): Árbol sagrado, Martillo alado, Espejo, Lanza fantasma, Lanza de Odín */
     arbol_sag: { c: 4, r: 3, n: 12, w: 300, h: 300, ax: 0.401, ay: 0.614, lazy: 1 },
     mart_carga: { c: 4, r: 2, n: 6, w: 451, h: 460, ax: 0.485, ay: 0.675, lazy: 1 },

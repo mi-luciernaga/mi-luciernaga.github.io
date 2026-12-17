@@ -1226,7 +1226,7 @@ const SP = {
   hongo: { n: 'Hongo gigante', q: 3, cd: 10, c: '#FF6B6B', d: 'Le cae un hongo enorme que rebota: 15.' },
   hielo: { n: 'Ráfaga de hielo', q: 4, cd: 20, c: '#9FDFFF', d: '18 y lo congela 1,5 s: no puede lanzar.' },
   fuego: { n: 'Ráfaga de fuego', q: 4, cd: 10, c: '#FF8A5B', d: '12 y lo quema: 3 por segundo durante 4 s.' },
-  avispitas: { n: 'Avispas mensajeras', q: 4, cd: 20, c: '#FFCB3D', d: 'Tres avispitas lo pican: 3 × 7.' },
+  avispitas: { n: 'Enjambre real', q: 7, cd: 40, c: '#FFC21A', d: 'Invoca un enjambre: durante 10 s le dispara 12 abejas, cada vez más rápido. Cada picadura le baja la defensa y la siguiente pega más. Le deja la defensa rota 2 turnos.', fx: { k: 'multi', n: 12, d: 2, enj: 1 } },   /* g64 · reemplaza a Avispas mensajeras (mismo ícono) */
   celestial: { n: 'Lanza celestial', q: 7, cd: 40, c: '#FFD27A', d: 'Se eleva, abre un sello dorado y lanza una lanza divina: 32. No se puede esquivar.', fx: { k: 'odin', d: 32, imp: 1 } },   /* g58 · reemplaza a Imán de brillo */
   estrellas: { n: 'Lluvia de estrellas', q: 4, cd: 20, c: '#FFE9A0', d: 'Cinco estrellas fugaces: 5 × 5.' },
   tornado: { n: 'Tornado de alas', q: 5, cd: 20, c: '#6FE3C1', d: '14 y lo hace girar 1,5 s.' },
@@ -1316,7 +1316,7 @@ CB.push(['trueno', 'wet', '¡Tormenta eléctrica!', 'Trueno sobre mojada: daño 
   ['cristal', 'frozen', '¡Astillas!', 'Lanza sobre congelada: daño ×1,6'], ['arcoiris', 'wet', '¡Arcoíris doble!', 'Arcoíris sobre mojada: daño ×1,6'], ['ortigas', 'wet', '¡Picazón!', 'Ortigas sobre mojada: daño ×1,6']);
 /* ---------- g45 · HABILIDADES ESPECIALES (doc de VFX, aprobadas el 14/12): reglas nuevas, cada una con su efecto propio ---------- */
 const ESPECIALES = {
-  chasquido: { n: 'Chasquido', q: 2, cd: 10, c: '#C9B8FF', ic: 'chasquido', d: 'Al instante. Si la rival está preparando un hechizo, se lo corta y su carta vuelve con media recarga. Si no, 6 de daño.', fx: { k: 'esp' } },
+  chasquido: { n: 'Chasquido · Triple juicio', q: 6, cd: 25, c: '#FFD45A', ic: 'chasquido', d: 'Tres chasquidos, cada explosión más fuerte: Destello, Ruptura y Cataclismo. Si la Ruptura pega, el Cataclismo hace un 30 % más. Y si la rival está preparando un hechizo, el primero se lo corta.', fx: { k: 'multi', n: 3, d: 10, chq: 1 } },   /* g64 · Triple juicio (mismo ícono; en el Duelo sigue cortando hechizos) */
   esponja: { n: 'Esponja de luz', q: 4, cd: 20, c: '#FFD27A', ic: 'esponja', d: 'Al instante. El próximo hechizo que te tiren en 3 s pierde el 60 % del daño: la mitad vuelve como cura y la mitad como carga del Definitivo. Justo a tiempo, absorbe todo.', fx: { k: 'esp' } },
   pasoluz: { n: 'Paso de luciérnaga', q: 5, cd: 20, c: '#9FF0E0', ic: 'pasoluz', d: 'Al instante. Te deshaces en luciérnagas 1,2 s y nada te toca (salvo un Definitivo). Justo a tiempo, reapareces detrás y tu próximo aletazo es crítico.', fx: { k: 'esp' } },
   atrapadora: { n: 'Burbuja atrapadora', q: 5, cd: 40, c: '#8FD4FF', ic: 'atrapadora', d: 'La encierra en una burbuja 2 s: flota sin lanzar ni aletear. Cualquier golpe la revienta y pega 20 % más.', fx: { k: 'esp', m: 'bubble' } },
@@ -1336,16 +1336,16 @@ const PODERES46 = {
   tormenta: { n: 'Tormenta de rayos', q: 6, cd: 20, c: '#9FD8FF', d: 'Caen 5 rayos muy fuertes, uno tras otro: 5 × 7. Cada uno se puede esquivar.', fx: { k: 'multi', n: 5, d: 7, gap: 230, t0: 300, m: 'charged', ms: 3 } },
   canon: { n: 'Cañón del alma', q: 6, cd: 20, c: '#FFE38A', d: 'De la palma salen 5 cañones de luz que explotan: 5 × 6.', fx: { k: 'multi', n: 5, d: 6, gap: 120, t0: 400 } },
   roca: { n: 'Roca gigante', q: 5, cd: 20, c: '#C9A57A', d: 'Una roca enorme: 20 y le rompe la defensa 6 s (recibe 35 % más y no bloquea).', fx: { k: 'proy', d: 20, vul: 6 } },
-  muro: { n: 'Muro de piedra', q: 5, cd: 40, c: '#B8A48A', d: 'Al instante. Levanta un muro que frena todo 5 s (un Definitivo lo rompe y pega a la mitad).', fx: { k: 'yo', muro: 5 } },
+  muro: { n: 'Muro de piedra', q: 5, cd: 40, c: '#B8A48A', d: 'Al instante. Levanta un muro de piedra clavado en el suelo: frena los golpes y todo lo que llega de frente, pero no lo que cae del cielo. En la Copa dura unos 30 s o hasta que le den 4 golpes; en el Duelo, 5 s (un Definitivo lo rompe y pega a la mitad).', fx: { k: 'yo', muro: 5 } },   /* g64 */
   planta: { n: 'Planta carnívora', q: 5, cd: 40, c: '#6FD05A', d: 'Invoca una planta que muerde a la rival 4 veces: 4 × 6.', fx: { k: 'invoca', tipo: 'planta', n: 4, d: 6, cada: 1.5 } },
-  torreta: { n: 'Torreta de cristal', q: 6, cd: 40, c: '#9FE8FF', d: 'Una torreta de cristal que dispara 5 veces: 5 × 5.', fx: { k: 'invoca', tipo: 'torreta', n: 5, d: 5, cada: 1.1 } },
+  torreta: { n: 'Torreta de cristal · Pulso de la vida', q: 6, cd: 40, c: '#9FE8FF', d: 'Invoca una torreta de cristal que suelta 10 ondas de choque (una por turno, cerca de un minuto): cada una pega a todas las rivales, les baja la defensa un poco más y cura a toda tu familia.', fx: { k: 'invoca', tipo: 'torreta', n: 10, d: 4, cada: 6, pulso: 1 } },   /* g64 · reemplaza a la Torreta de cristal */
   supernova: { n: 'Supernova', q: 7, cd: 40, c: '#FFE14D', d: 'Una estrella explota frente a la rival: 26 y la deja ciega 3 s.', fx: { k: 'nova', d: 26, m: 'blind', ms: 3 } },
   vortice: { n: 'Vórtice del vacío', q: 6, cd: 25, c: '#B48BFF', d: 'Lanza un disco de vacío que se le queda pegado al pecho: 16 y le destruye la defensa (recibe más daño y no bloquea) por 3 turnos.', fx: { k: 'proy', d: 16, vul: 5, vulT: 3 } },   /* g63 · nuevo Vórtice del vacío (mismo ícono) */
   reloj: { n: 'Reloj de arena', q: 6, cd: 40, c: '#FFD27A', d: 'Su tiempo se vuelve lento 6 s: sus hechizos se recargan a la mitad de velocidad. Y 6 de daño.', fx: { k: 'marca', d: 6, m: 'slow', ms: 6 } },
   caldero: { n: 'Caldero burbujeante', q: 4, cd: 20, c: '#9BE05A', d: 'La baña de poción verde: 8 y la envenena 5 s.', fx: { k: 'proy', d: 8, m: 'poison', ms: 5 } },
   prision: { n: 'Prisión de cristal', q: 6, cd: 40, c: '#B8D2FF', d: 'La encierra en cristal: 14 y no se mueve 2,5 s.', fx: { k: 'proy', d: 14, m: 'frozen', ms: 2.5 } },
   hojas: { n: 'Esfera de hojas', q: 4, cd: 20, c: '#7BE36A', d: 'Al instante. Te envuelve una esfera de hojas: te curas 14 y te cubre 14.', fx: { k: 'yo', heal: 14, sh: 14 } },
-  pluma: { n: 'Pluma celestial', q: 3, cd: 10, c: '#C9A2FF', d: 'Una pluma que corta: 8, y esquivas más 4 s.', fx: { k: 'proy', d: 8, esq: 4 } }
+  pluma: { n: 'Haz de los Eones', q: 7, cd: 40, c: '#FFE58A', d: 'Se eleva, abre el pecho y dispara un láser de luz que cruza el campo: 24. Le deja una marca de luz en el pecho que a los pocos segundos explota y vuelve a pegar.', fx: { k: 'proy', d: 24, marca: 16 } }   /* g64 · reemplaza a Pluma celestial */
 };
 Object.assign(SIC, {
   tormenta: c => SVGI('<path d="M5 9a4 4 0 0 1 4-5 5 5 0 0 1 9 2 3 3 0 0 1 0 6H6a3 3 0 0 1-1-3z" fill="C" opacity=".55"/><path d="M8 12l-2 5h3l-1 5 4-7H9l2-3zM15 12l-2 4h3l-2 5 5-6h-3l2-3z" fill="C"/>', c),
@@ -2488,13 +2488,13 @@ $('salirApp').addEventListener('click', () => { try { parent.postMessage('nw-are
 <script src="arte/piezas.js?v=g25"></script>
 <script src="arte/clips.js?v=g25"></script>
 <script src="arte/rig.js?v=g25"></script>
-<script src="vfx/motor.js?v=g59"></script>
-<script src="vfx/recetas.js?v=g62"></script>
+<script src="vfx/motor.js?v=g64"></script>
+<script src="vfx/recetas.js?v=g64"></script>
 <script src="efectos.js?v=g29"></script>
 <script src="vfx/copa.js?v=g56c"></script>
 <script src="mochila.js?v=g57"></script>
-<script src="vfx/ultis.js?v=g63"></script>
-<script src="torneo.js?v=g63"></script>
+<script src="vfx/ultis.js?v=g64"></script>
+<script src="torneo.js?v=g64"></script>
 <script src="tienda.js?v=g50"></script>
 </body>
 </html>
