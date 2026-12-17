@@ -77,7 +77,8 @@ const VFX = (() => {
     tajo_corte: { c: 4, r: 1, n: 4, w: 358, h: 302, ax: 0.503, ay: 0.583, lazy: 1 },
     tajo_polvo: { c: 4, r: 1, n: 4, w: 336, h: 298, ax: 0.497, ay: 0.987, lazy: 1 },
     cvuelo: { c: 5, r: 3, n: 12, w: 380, h: 326, ax: 0.553, ay: 0.444, lazy: 1 },
-    cvuelo2: { c: 5, r: 3, n: 12, w: 380, h: 339, ax: 0.569, ay: 0.485, lazy: 1 }   /* g57 · rayo del cielo y burbuja · g57c: tajo de luz · g57g/g57h: la luciérnaga de la Copa en movimiento */
+    cvuelo2: { c: 5, r: 3, n: 12, w: 380, h: 339, ax: 0.569, ay: 0.485, lazy: 1 },
+    cvuelo3: { c: 5, r: 4, n: 17, w: 361, h: 329, ax: 0.572, ay: 0.454, lazy: 1 }   /* g57 · rayo del cielo y burbuja · g57c: tajo de luz · g57g/h/j: la luciérnaga de la Copa en movimiento */
   }, SQV = '?v=g56c';
   function precargar() { if (pedidas) return; pedidas = true; for (const n in SQ) { if (SQ[n].lazy) continue; const i = new Image(); i.decoding = 'async'; i.src = RUTA + 'seq/' + n + '.webp' + SQV; I['seq/' + n] = i; } for (const n of N) { const i = new Image(); i.decoding = 'async'; i.src = RUTA + n + '.webp' + V; I[n] = i; } }
   const ok0 = n => { const i = I[n]; return i && i.complete && i.naturalWidth > 0; };

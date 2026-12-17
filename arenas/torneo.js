@@ -1560,7 +1560,7 @@ ${[['#FFCB3D', 'Tu luciérnaga pelea sola', 'Tú eliges el rival y miras. Se ace
     const seed = hs(rival.key + ':' + Date.now()), escK = Object.keys(ESC)[seed % 6];   /* g45 · un escenario al azar en cada pelea */
     await escListo(escK, 2500);
     const res = simular(yoD, rival, seed);
-    try { if (typeof VFX !== 'undefined' && VFX.pedirSQ) VFX.pedirSQ(['cvuelo', 'cvuelo2']); } catch (x) {}   /* g57g · g57h · poses pintadas */
+    try { if (typeof VFX !== 'undefined' && VFX.pedirSQ) VFX.pedirSQ(['cvuelo', 'cvuelo2', 'cvuelo3']); } catch (x) {}   /* g57g · g57h · poses pintadas */
     try { if (typeof VFX !== 'undefined' && VFX.pedirSQ && res.ev.some(e => e.tajo || (e.k === 'choca' && (e.t === 'tajos' || e.t === 'tajoHech')))) VFX.pedirSQ(['tajo_estela', 'tajo_corte', 'tajo_polvo']); } catch (x) {}   /* g57c */
     try { if (typeof VFXR !== 'undefined' && VFXR.pedir) VFXR.pedir(res.ev.map(e => e.sp).concat(res.ev.map(e => e.sp2), res.ev.map(e => e.invPone))); } catch (x) {}   /* g56 · se bajan solo las hojas de los poderes de esta pelea */
     R = { jefe: rival.jefe || '', esc: escK, escD: ESC[escK], res, i: -1, t: 0, dur: 0, vel: 1, rival, key, enCopa, hp: res.ev.length ? Object.assign({}, res.ev[0].hp) : {}, anim: {}, txt: [], fin: false, ko: '', w: { A: '', B: '' }, shake: 0, nums: [], tt: 0 };
@@ -1956,6 +1956,22 @@ ${[['#FFCB3D', 'Tu luciérnaga pelea sola', 'Tú eliges el rival y miras. Se ace
     rayo: 'invoca', trueno: 'invoca', relampago: 'invoca', estrellas: 'invoca', meteoros: 'invoca', granizo: 'invoca', brasas: 'invoca', petalos: 'invoca', enjambre: 'invoca', arcoiris: 'invoca', cometa: 'invoca', luna: 'invoca', aurora: 'invoca',
     hongo: 'suelo', raices: 'suelo', zarza: 'suelo', semilla: 'suelo', ortigas: 'suelo', arbol: 'suelo' };
   const gesto = id => GESTO[id] || 'lanza';
+  /* g57j · tercera hoja: 0 flota de costado · 1-4 embestidas · 5 carga de costado · 6 frena · 7 sube · 8 giro en anillo · 9 picada · 10 embestida baja · 11 golpe · 12 poder · 13 salto del círculo · 14 estallido · 15 pilar de luz · 16 alas abiertas */
+  const VF3 = (n, alt) => (typeof VFX !== 'undefined' && VFX.okSQ && VFX.okSQ('cvuelo3')) ? 'x:' + n : alt, KHV3 = 1.67;
+  /* alas que aletean: el cuadro quieto separado en alas y cuerpo (img/pelea/c_quieta*_alas / _cuerpo); raíz del ala medida */
+  const ALAP = { c_quieta0: [.539, .548], c_quieta1: [.494, .556] };
+  try { for (const k in ALAP) { PELEA.S[k + '_alas'] = PELEA.S[k]; PELEA.S[k + '_cuerpo'] = PELEA.S[k]; } } catch (er) {}
+  function dibFrame(k, x, fy, hh, l, o, a, t, id) {   /* dibuja cualquier cuadro (pintado de las hojas o de PELEA), girado sobre el centro del cuerpo */
+    const rot = o.rot || 0, al = (o.a == null ? 1 : o.a) * a;
+    if (k[1] === ':' && (k[0] === 'v' || k[0] === 'w' || k[0] === 'x')) { const P3 = { v: ['cvuelo', KHV], w: ['cvuelo2', KHV2], x: ['cvuelo3', KHV3] }[k[0]]; VFX.piezaSQ(P3[0], +k.slice(2), x, fy - hh * .45, hh * P3[1], { ctx: g, esp: l.dir < 0, rot, a: al }); return; }
+    const hc = hh * .45, X = rot ? x - Math.sin(rot) * hc : x, Y = rot ? fy - hc + Math.cos(rot) * hc : fy;
+    if (ALAP[k] && PELEA.im(k + '_alas') && PELEA.im(k + '_cuerpo')) {   /* g57j · las alas aletean todo el tiempo, apenitas */
+      const S0 = PELEA.S[k], f = hh / 330, px = (ALAP[k][0] - .5) * S0[0] * f * (l.dir < 0 ? -1 : 1) * (o.sx || 1), py = -(1 - ALAP[k][1]) * S0[1] * f, ph = t * 2 * Math.PI * 5.2 + (id === 'A0' ? 0 : 1.3), th = Math.sin(ph) * .11 * (l.dir < 0 ? -1 : 1);
+      g.save(); g.translate(X + px, Y + py); g.rotate(rot + th); g.scale(1, 1 - .07 * (.5 + .5 * Math.sin(ph))); g.rotate(-rot); g.translate(-(X + px), -(Y + py));
+      PELEA.pies(g, k + '_alas', X, Y, hh, { flip: l.dir < 0, a: al, sx: o.sx, sy: o.sy, rot }); g.restore();
+      PELEA.pies(g, k + '_cuerpo', X, Y, hh, { flip: l.dir < 0, flash: o.hit, a: al, sx: o.sx, sy: o.sy, rot }); return; }
+    PELEA.pies(g, k, X, Y, hh, { flip: l.dir < 0, flash: o.hit, a: al, sx: o.sx, sy: o.sy, rot });
+  }
   const VF2 = (n, alt) => (typeof VFX !== 'undefined' && VFX.okSQ && VFX.okSQ('cvuelo2')) ? 'w:' + n : alt, KHV2 = 1.35;   /* g57h · 0 patada · 1 giro · 2 voltereta boca abajo · 3 bolita · 4 vuela atrás · 5 escudo de alas · 6 cae · 7 se levanta · 8 picada · 9 despega · 10 agachada · 11 grito */
   const VF = (n, alt) => (typeof VFX !== 'undefined' && VFX.okSQ && VFX.okSQ('cvuelo')) ? 'v:' + n : alt, KHV = 1.389;   /* g57g · poses de vuelo (hoja de GPT): 0 flota · 1-2 embestida · 3 sube · 4 giro · 5 corte · 6 lanza · 7 carga · 8 aterriza · 9 salta · 10 duele · 11 contenta */
   function cuadroMain(id, t) {
@@ -1971,23 +1987,23 @@ ${[['#FFCB3D', 'Tu luciérnaga pelea sola', 'Tú eliges el rival y miras. Se ace
       const q = Math.min(1, R.t / R.dur);
       if (e.k === 'tiros') k = R.t < .25 ? (PELEA.S.c_hcarga ? 'c_hcarga' : 'c_prepara') : q > .92 ? 'c_quieta0' : (an && an.k === 'tiro' && an.t < .12 ? (PELEA.S.c_hlanza ? 'c_hlanza' : 'c_golpe') : (PELEA.S.c_hcarga ? 'c_hcarga' : 'c_prepara')); else
       if (e.k === 'pocion' && PELEA.S.c_hcura) k = q > .9 ? 'c_quieta0' : 'c_hcura'; else
-      if (e.k === 'ult' && PELEA.S.c_hcarga) k = q < .3 ? 'c_hcarga' : q > .92 ? 'c_quieta0' : PELEA.S.c_hdef ? 'c_hdef' : 'c_hinvoca'; else
+      if (e.k === 'ult' && PELEA.S.c_hcarga) k = q < .3 ? VF3(5, 'c_hcarga') : q > .92 ? 'c_quieta0' : PELEA.S.c_hdef ? 'c_hdef' : 'c_hinvoca'; else   /* g57j · de costado, no de frente */
       if (e.k === 'choque' && PELEA.S.c_hcarga) { const gs = gesto(e.b === id ? e.sp2 : e.sp); k = q < .28 ? 'c_hcarga' : q > .9 ? 'c_quieta0' : 'c_h' + gs; } else
       if (e.k === 'combo') { const i = Math.max(0, Math.floor((R.t - .1) / .25)), tp = e.tipos[Math.min(i, e.tipos.length - 1)]; k = e.arma ? (Math.floor(R.t / .1) % 2 ? 'c_golpe' : 'c_prepara') : R.t < .1 ? 'c_prepara' : tp === 'ala' && PELEA.S.c_ale ? 'c_ale' : tp === 'puno' ? (PELEA.S.c_golpe ? 'c_golpe' : 'c_hlanza') : 'c_hlanza'; } else
       if (e.k === 'rafaga') k = q < .25 ? paso : q < .82 ? (Math.floor(R.t / .09) % 2 ? 'c_golpe' : 'c_prepara') : paso; else
       if (e.k === 'talento' && PELEA.S.c_hcarga) k = e.t === 'carga' ? 'c_hcarga' : e.t === 'terremoto' ? (q < .4 ? 'c_hcarga' : PELEA.S.c_hsuelo ? 'c_hsuelo' : 'c_golpe') : e.t === 'viento' ? (PELEA.S.c_esquiva2 ? 'c_esquiva2' : 'c_esquiva') : e.t === 'doma' ? 'c_hinvoca' : e.t === 'muralla' ? 'c_hdefensa' : e.t === 'luna' ? 'c_hinvoca' : 'c_hcura'; else
-      if (e.a === id && e.k === 'golpe' && e.tajo === 1) k = q < .14 ? VF2(9, VF(3, 'c_esquiva')) : q < .3 ? VF(Math.floor(R.t / .07) % 2 ? 2 : 1, 'c_esquiva') : q < .42 ? VF2(8, VF(2, 'c_esquiva')) : q < .6 ? VF(5, 'c_golpe') : q < .9 ? VF2(Math.floor(R.t / .09) % 2 ? 3 : 2, VF(4, 'c_esquiva2')) : VF(8, 'c_quieta0'); else
-      if (e.a === id && e.k === 'buff') k = VF2(11, 'c_hinvoca'); else
-      if (e.k === 'frenesi' && e.ini && R.res.U[id].main) k = VF2(11, 'c_hinvoca'); else   /* g57g · vuela de costado, corta y vuelve con una voltereta */
+      if (e.a === id && e.k === 'golpe' && e.tajo === 1) k = q < .14 ? VF3(7, VF2(9, VF(3, 'c_esquiva'))) : q < .3 ? VF3([1, 2, 4][Math.floor(R.t / .07) % 3], VF(Math.floor(R.t / .07) % 2 ? 2 : 1, 'c_esquiva')) : q < .42 ? VF3(9, VF2(8, VF(2, 'c_esquiva'))) : q < .6 ? VF(5, 'c_golpe') : q < .9 ? VF2(Math.floor(R.t / .09) % 2 ? 3 : 2, VF(4, 'c_esquiva2')) : VF(8, 'c_quieta0'); else
+      if (e.a === id && e.k === 'buff') k = q < .6 ? VF3(5, 'c_hcarga') : VF3(0, 'c_quieta0'); else   /* g57j · se carga de costado */
+      if (e.k === 'frenesi' && e.ini && R.res.U[id].main) k = VF3(5, 'c_hcarga'); else   /* g57g · vuela de costado, corta y vuelve con una voltereta */
       if (e.a === id && tiraW(e)) k = R.t < lanzaT() - .14 ? (q < .1 ? 'c_quieta0' : 'c_prepara') : R.t < lanzaT() + .12 ? 'c_golpe' : 'c_quieta0'; else
-      if (e.k === 'golpe' && e.tajo === 2 && e.a === id && PELEA.S.c_hcarga) k = R.t < tajoLanza() ? VF(7, 'c_hcarga') : q < .75 ? VF(6, PELEA.S.c_hlanza ? 'c_hlanza' : 'c_golpe') : 'c_quieta0'; else
+      if (e.k === 'golpe' && e.tajo === 2 && e.a === id && PELEA.S.c_hcarga) k = R.t < tajoLanza() ? VF3(5, VF(7, 'c_hcarga')) : q < .75 ? VF(6, PELEA.S.c_hlanza ? 'c_hlanza' : 'c_golpe') : 'c_quieta0'; else
       if (e.k === 'choca' && (e.t === 'tajos' || e.t === 'tajoHech') && (e.a === id || e.b === id)) { const tp = (e.ta || [])[id === e.a ? 0 : 1]; k = tp === 1 ? (q < .46 ? VF(Math.floor(R.t / .07) % 2 ? 2 : 1, 'c_esquiva') : q < .62 ? VF(5, 'c_golpe') : q < .9 ? VF(4, 'c_quieta0') : 'c_quieta0') : tp === 2 ? (q < .3 ? VF(7, 'c_hcarga') : q < .7 ? VF(6, 'c_hlanza') : 'c_quieta0') : (q < .3 ? 'c_hcarga' : q < .7 ? (PELEA.S.c_hlanza ? 'c_hlanza' : 'c_golpe') : 'c_quieta0'); } else   /* g57g */
       if (e.k === 'choca' && (e.t === 'punos' || e.t === 'tajos' || e.t === 'tajoHech')) k = q < .38 ? paso : q < .45 ? 'c_prepara' : q < .62 ? 'c_golpe' : paso; else
-      if ((e.k === 'bola' || (e.k === 'choca' && e.t === 'bolas')) && PELEA.S.c_hcarga) k = q < .3 ? 'c_hcarga' : q < .75 ? 'c_hlanza' : 'c_quieta0'; else
+      if ((e.k === 'bola' || (e.k === 'choca' && e.t === 'bolas')) && PELEA.S.c_hcarga) k = q < .3 ? VF3(5, 'c_hcarga') : q < .75 ? 'c_hlanza' : 'c_quieta0'; else
       if (e.k === 'cielo' && PELEA.S.c_hcura) k = q < .45 ? 'c_quieta' + alt : q < .85 ? (e.o === 'fruta' ? 'c_hcura' : 'c_hdefensa') : 'c_quieta0'; else
       if (e.a === id && vuelaBasico(e)) k = q < .38 ? VF(Math.floor(R.t / .07) % 2 ? 2 : 1, paso) : q < .45 ? 'c_prepara' : q < .6 ? (!e.arma ? VF2(R.i % 4 === 0 ? 1 : 0, 'c_golpe') : 'c_golpe') : paso; else   /* g57h · a veces el básico va volando (con patada o giro si no tiene arma) */
       if ((e.k === 'golpe' || e.k === 'contra' || e.k === 'pica') && e.b) k = q < .38 ? paso : q < .45 ? 'c_prepara' : q < .6 ? (e.a === id && !e.arma && e.k === 'golpe' && R.i % 5 === 1 ? VF2(0, 'c_golpe') : 'c_golpe') : paso;
-      else if (e.k === 'hech' && PELEA.S.c_hcarga) { const gs = gesto(e.sp), qh = R.pre ? (R.t < R.pre ? 0 : Math.min(1, (R.t - R.pre) / (R.dur - R.pre))) : q; k = gs === 'defensa' ? 'c_hdefensa' : qh < .28 ? 'c_hcarga' : qh > .9 ? 'c_quieta0' : 'c_h' + gs; }
+      else if (e.k === 'hech' && PELEA.S.c_hcarga) { const gs = gesto(e.sp), qh = R.pre ? (R.t < R.pre ? 0 : Math.min(1, (R.t - R.pre) / (R.dur - R.pre))) : q; k = gs === 'defensa' ? 'c_hdefensa' : qh < .28 ? VF3(5, 'c_hcarga') : qh > .9 ? 'c_quieta0' : 'c_h' + gs; }
       else if (e.k === 'aire' && PELEA.S.c_hcura) k = q < .25 ? 'c_hcarga' : 'c_hcura';
       else if (e.k === 'aliento' && PELEA.S.c_hcarga) k = PELEA.S.c_aliento ? (q < .85 ? 'c_aliento' : 'c_quieta0') : q < .6 ? 'c_hcarga' : 'c_quieta0';   /* g33 · g35: pose propia */
       else if (e.k === 'aletazo' && PELEA.S.c_ale) k = q < .2 ? 'c_prepara' : q < .75 ? 'c_ale' : 'c_quieta0';   /* g35 */
@@ -2272,6 +2288,7 @@ ${[['#FFCB3D', 'Tu luciérnaga pelea sola', 'Tú eliges el rival y miras. Se ace
   function pose(id, t) {
     const l = lugar(id), e = R.e, o = { x: l.x, y: l.y, tilt: l.dir * .06, sx: 1, sy: 1, flap: 2.4, amp: .36, cara: null, a: 1, hit: 0, brazo: 0 };
     o.y += Math.sin(t * 2 + (l.dir > 0 ? 0 : 2)) * (R.res.U[id].main ? 6 : 4);
+    if (R.res.U[id].main && R.ko !== id && R.ko2 !== id) { const ph = l.dir > 0 ? 0 : 2.4, hq = HL(); o.x += Math.sin(t * .75 + ph) * hq * .07; o.y += Math.sin(t * 1.3 + ph * .7) * hq * .06; o.tilt += Math.sin(t * .75 + ph) * .04; }   /* g57j · vuela en el lugar: sube, baja y se corre de costado */
     if (e && R.t >= 0) {
       const k = Math.min(1, R.t / R.dur);
       if (e.a === id && tiraW(e) && R.res.U[id].main) { const L0 = lanzaT() / R.dur, a = k < L0 ? k / L0 : Math.max(0, 1 - (k - L0) / .2); o.x -= l.dir * (k < L0 ? 10 * a : -8 * a); o.tilt = -l.dir * .15 * a; o.flap = 4; o.amp = .5; }   /* g57e · toma impulso y lanza */
@@ -2363,12 +2380,16 @@ ${[['#FFCB3D', 'Tu luciérnaga pelea sola', 'Tú eliges el rival y miras. Se ace
         const anG = R.anim[id], fantas = (R.tajo && R.tajo.tipo === 1 && R.tajo.a === id && !R.tajo.hit) || (anG && anG.k === 'esq' && (anG.v === 2 || anG.v === 4)); R.gh = R.gh || {}; if (!fantas) R.gh[id] = [];
         if (fantas) { const HT = R.gh[id] = R.gh[id] || []; HT.push([o.x, o.y]); if (HT.length > 14) HT.shift();   /* g57e · copias de luz que deja la embestida · g57g: y los esquives rápidos */
           for (let q = 0; q < 4; q++) { const p2 = HT[HT.length - 4 - q * 3]; if (!p2 || Math.abs(p2[0] - o.x) < 8) continue; g.save(); try { g.filter = 'sepia(1) saturate(4) brightness(1.6)'; } catch (er) {} g.globalCompositeOperation = 'lighter';
-            const hc = hh * .45, rr = o.rot || 0, fy2 = l.y + 55 * (l.s / .361) + (p2[1] - l.y); if ((c.k[0] === 'v' || c.k[0] === 'w') && c.k[1] === ':') { VFX.piezaSQ(c.k[0] === 'w' ? 'cvuelo2' : 'cvuelo', +c.k.slice(2), p2[0], fy2 - hc, hh * (c.k[0] === 'w' ? KHV2 : KHV), { ctx: g, esp: l.dir < 0, rot: rr, a: .3 - q * .065 }); g.restore(); continue; } PELEA.pies(g, c.k, p2[0] - Math.sin(rr) * hc, fy2 - hc + Math.cos(rr) * hc, hh, { flip: l.dir < 0, a: .3 - q * .065, sx: o.sx, sy: o.sy, rot: rr }); g.restore(); } }
+            const hc = hh * .45, rr = o.rot || 0, fy2 = l.y + 55 * (l.s / .361) + (p2[1] - l.y); if ((c.k[0] === 'v' || c.k[0] === 'w' || c.k[0] === 'x') && c.k[1] === ':') { VFX.piezaSQ(c.k[0] === 'x' ? 'cvuelo3' : c.k[0] === 'w' ? 'cvuelo2' : 'cvuelo', +c.k.slice(2), p2[0], fy2 - hc, hh * (c.k[0] === 'x' ? KHV3 : c.k[0] === 'w' ? KHV2 : KHV), { ctx: g, esp: l.dir < 0, rot: rr, a: .3 - q * .065 }); g.restore(); continue; } PELEA.pies(g, c.k, p2[0] - Math.sin(rr) * hc, fy2 - hc + Math.cos(rr) * hc, hh, { flip: l.dir < 0, a: .3 - q * .065, sx: o.sx, sy: o.sy, rot: rr }); g.restore(); } }
+        /* g57j · fundido corto (0,1 s) entre un cuadro y el siguiente: no cambia de golpe como un sticker */
+        R.kx = R.kx || {}; const kx = R.kx[id], nowK = performance.now(); if (!kx || kx.k !== c.k) { R.kx[id] = { k: c.k, t0: nowK, prev: kx ? kx.k : null }; }
+        { const z = R.kx[id], qz = (nowK - z.t0) / 100; if (z.prev && qz < 1 && z.prev !== 'c_cae' && c.k !== 'c_cae') dibFrame(z.prev, o.x, fy, hh, l, o, (1 - qz) * .85, t, id); }
         if (c.k === 'c_cae') PELEA.pies(g, c.k, o.x + l.dir * 20, l.y + 55 * (l.s / .361) + 6, hh, { flip: l.dir < 0, a: o.a });
+        else if (c.k[0] === 'x' && c.k[1] === ':') dibFrame(c.k, o.x, fy, hh, l, o, 1, t, id);   /* g57j */
         else if (c.k[0] === 'w' && c.k[1] === ':') { VFX.piezaSQ('cvuelo2', +c.k.slice(2), o.x, fy - hh * .45, hh * KHV2, { ctx: g, esp: l.dir < 0, rot: o.rot || 0, a: o.a == null ? 1 : o.a }); }   /* g57h */
         else if (c.k[0] === 'v' && c.k[1] === ':') { VFX.piezaSQ('cvuelo', +c.k.slice(2), o.x, fy - hh * .45, hh * KHV, { ctx: g, esp: l.dir < 0, rot: o.rot || 0, a: o.a == null ? 1 : o.a }); }   /* g57g · pose de vuelo pintada, girada sobre el centro del cuerpo */
         else if (o.rot) { const hc = hh * .45; PELEA.pies(g, c.k, o.x - Math.sin(o.rot) * hc, fy - hc + Math.cos(o.rot) * hc, hh, { flip: l.dir < 0, flash: o.hit, a: o.a, sx: o.sx, sy: o.sy, rot: o.rot }); }   /* g57g · girada (vuelo en picada, voltereta) */
-        else { PELEA.pies(g, c.k, o.x, fy, hh, { flip: l.dir < 0, flash: o.hit, a: o.a, sx: o.sx, sy: o.sy });
+        else { dibFrame(c.k, o.x, fy, hh, l, o, 1, t, id);   /* g57j · (con alas que aletean si es el cuadro quieto) */
           if (w && c.w && !armaFuera(id)) PELEA.arma(g, w, o.x, fy, hh, c.k, c.w, { flip: l.dir < 0 }); }
         cubre45(id, o.x, fy, hh, t);   /* g45 */
         cubre46(id, o.x, fy, hh, t, l.dir);   /* g46 */
