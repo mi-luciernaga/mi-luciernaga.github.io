@@ -20,6 +20,7 @@ const VFXR = (() => {
     chasquido: 'chasquido', esponja: 'esponja', pasoluz: 'pasoluz', atrapadora: 'atrapadora', urraca: 'urraca',
     /* g46 · poderes nuevos */
     flechas: 'flechas', abanico: 'abanico',   /* g51 */
+    martillo: 'roca', fantasma: 'iman', sagrado: 'lluviaMeteoro', odin: 'supernova', celestial: 'supernova',   /* g58 · en el Duelo, con efectos que ya existen (en la Copa van pintados, arenas/vfx/ultis.js) */
     tormenta: 'tormenta', canon: 'canon', roca: 'roca', muro: 'muro', planta: 'planta', torreta: 'torreta', supernova: 'supernova', vortice: 'vortice', reloj: 'reloj', caldero: 'caldero', prision: 'prision', hojas: 'hojasE', pluma: 'pluma'
   };
   /* los que viajan por el aire y pueden chocar con otro */

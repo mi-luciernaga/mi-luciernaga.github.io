@@ -1227,13 +1227,13 @@ const SP = {
   hielo: { n: 'Ráfaga de hielo', q: 4, cd: 20, c: '#9FDFFF', d: '18 y lo congela 1,5 s: no puede lanzar.' },
   fuego: { n: 'Ráfaga de fuego', q: 4, cd: 10, c: '#FF8A5B', d: '12 y lo quema: 3 por segundo durante 4 s.' },
   avispitas: { n: 'Avispas mensajeras', q: 4, cd: 20, c: '#FFCB3D', d: 'Tres avispitas lo pican: 3 × 7.' },
-  iman: { n: 'Imán de brillo', q: 4, cd: 20, c: '#FFE14D', d: '10 y le roba carga del Definitivo.' },
+  celestial: { n: 'Lanza celestial', q: 7, cd: 40, c: '#FFD27A', d: 'Se eleva, abre un sello dorado y lanza una lanza divina: 32. No se puede esquivar.', fx: { k: 'odin', d: 32, imp: 1 } },   /* g58 · reemplaza a Imán de brillo */
   estrellas: { n: 'Lluvia de estrellas', q: 4, cd: 20, c: '#FFE9A0', d: 'Cinco estrellas fugaces: 5 × 5.' },
   tornado: { n: 'Tornado de alas', q: 5, cd: 20, c: '#6FE3C1', d: '14 y lo hace girar 1,5 s.' },
   risa: { n: 'Polvo de risa', q: 5, cd: 20, c: '#FF85B4', d: 'Se tenta de risa 2,5 s y no lanza nada.' },
   siesta: { n: 'Canción de cuna', q: 5, cd: 40, c: '#B79BFF', d: 'Se duerme 4 s (si le pegan, se despierta).' },
   clones: { n: 'Clones de luz', q: 5, cd: 20, c: '#6CCBFF', d: 'Dos clones tuyos se comen los próximos 2 golpes.' },
-  espejo: { n: 'Espejo de luna', q: 6, cd: 20, c: '#DDE6F0', d: 'Devuelve el próximo hechizo que te tiren.' },
+  espejo: { n: 'Espejo de luna', q: 6, cd: 20, c: '#DDE6F0', d: 'Automático: cuando te tiran un hechizo y el espejo está listo, aparece solo y se lo devuelve entero.' },
   sapo: { n: '¡Sapo!', q: 6, cd: 40, c: '#5AD594', d: 'Lo convierte en sapo 3 s: no lanza y recibe +25 % de daño.' }
 };
 const ULT = {
@@ -1252,7 +1252,7 @@ const CB = [
   ['avispitas', 'laugh', '¡Cosquillas!', 'Avispas sobre tentada: ×1,5 y más risa'], ['estrellas', 'blind', '¡Lluvia a ciegas!', 'Estrellas sobre ciega: ×1,5'],
   ['tornado', 'burn', '¡Torbellino de fuego!', 'Tornado sobre quemada: +15 y quema más'], ['tornado', 'charged', '¡Tormenta!', 'Tornado sobre cargada: +18'],
   ['confeti', 'laugh', '¡Fiesta!', 'Confeti sobre tentada: +2 s de risa'], ['risa', 'blind', '¡Carcajada!', 'Risa sobre ciega: 4 s tentada'],
-  ['siesta', 'laugh', '¡Ataque de sueño!', 'Canción de cuna sobre tentada: 5 s dormida'], ['iman', 'charged', '¡Sobrecarga!', 'Imán sobre cargada: roba el doble'],
+  ['siesta', 'laugh', '¡Ataque de sueño!', 'Canción de cuna sobre tentada: 5 s dormida'], 
   ['sapo', 'wet', '¡Sapo feliz!', 'Sapo sobre mojada: 4,5 s de sapo']
 ];
 const comboDe = (id, st) => CB.find(c => c[0] === id && st[c[1]] > 0);
@@ -1263,7 +1263,7 @@ const MARCA = { confeti: ['blind'], rayo: ['charged'], burbuja: ['wet'], hielo: 
 const ELC = { viento: '#6FE3C1', rayo: '#FFE14D', fuego: '#FF8A5B', hielo: '#9FDFFF' }, ELN = { viento: 'Ráfaga de viento', rayo: 'Ráfaga eléctrica', fuego: 'Ráfaga de fuego', hielo: 'Ráfaga helada' };
 function elemDe(av) { const w = (String(av || '').split('~')[1] || '').split('^')[0], M = { dr: 'fuego', fe: 'fuego', fx: 'fuego', cr: 'hielo', ic: 'hielo', ec: 'rayo', el: 'rayo', au: 'viento' }; if (M[w]) return M[w]; const L = ['viento', 'rayo', 'fuego', 'hielo']; let h = 0; for (const ch of (w || String(av || 'x'))) h = (h * 31 + ch.charCodeAt(0)) >>> 0; return L[h % 4]; }
 const NUEVOS = {
-  chispa: { n: 'Chispa veloz', q: 2, cd: 10, c: '#FFE14D', ic: 'rayo', d: 'Una chispa rápida: 10.', fx: { k: 'rayo', d: 10 } },
+  fantasma: { n: 'Lanza fantasma', q: 5, cd: 20, c: '#FF4D6A', ic: 'espiral', d: 'Fantasmas rojos le chupan la vida: 8, te quedas con el 12 % de su vida y queda sangrando 10 s (−1 por segundo).', fx: { k: 'drena', d: 8, drena: .12, sangra: 10 } },
   petalos: { n: 'Lluvia de pétalos', q: 2, cd: 10, c: '#FF9AC0', ic: 'petalo', d: 'Cuatro pétalos: 4 × 3 y lo deja ciego 2 s.', fx: { k: 'lluvia', n: 4, d: 3, m: 'blind', ms: 2 } },
   rocio: { n: 'Gota de rocío', q: 2, cd: 10, c: '#8FD4FF', ic: 'gota', d: 'Te curas 12 y te sacas una marca.', fx: { k: 'yo', heal: 12, limpia: 1 } },
   polen: { n: 'Nube de polen', q: 2, cd: 10, c: '#FFE9A0', ic: 'nube', d: '6 y lo deja ciego 3 s.', fx: { k: 'proy', d: 6, m: 'blind', ms: 3 } },
@@ -1273,7 +1273,7 @@ const NUEVOS = {
   brasas: { n: 'Brasas', q: 3, cd: 10, c: '#FF8A5B', ic: 'fuego', d: 'Tres brasas: 3 × 4 y lo quema 3 s.', fx: { k: 'lluvia', n: 3, d: 4, m: 'burn', ms: 3 } },
   granizo: { n: 'Granizo', q: 3, cd: 20, c: '#BFEFFF', ic: 'hielo', d: 'Cinco piedritas de hielo: 5 × 3 y congela 1 s.', fx: { k: 'lluvia', n: 5, d: 3, m: 'frozen', ms: 1 } },
   enjambre: { n: 'Enjambre de luz', q: 3, cd: 20, c: '#FFCB3D', ic: 'estrellas', d: 'Ocho lucecitas lo rodean: 16.', fx: { k: 'proy', n: 8, d: 16 } },
-  campana: { n: 'Eco de campana', q: 3, cd: 20, c: '#DDE6F0', ic: 'espiral', d: '8 y lo marea 1,5 s.', fx: { k: 'proy', d: 8, m: 'spin', ms: 1.5 } },
+  martillo: { n: 'Martillo alado', q: 6, cd: 30, c: '#FFCB3D', ic: 'roca', d: 'Un martillo de luz parte la tierra: 16 y la deja aturdida 2 s (no puede lanzar ni golpear).', fx: { k: 'martillo', d: 16, m: 'stun', ms: 2 } },
   relampago: { n: 'Relámpago encadenado', q: 4, cd: 20, c: '#FFE14D', ic: 'rayo', d: 'Dos relámpagos: 2 × 10 y queda cargado 4 s.', fx: { k: 'rayo', n: 2, d: 10, m: 'charged', ms: 4 } },
   niebla: { n: 'Niebla del lago', q: 4, cd: 20, c: '#CFE3FF', ic: 'nube', d: 'Lo deja mojado y ciego 4 s.', fx: { k: 'marca', m: 'wet', m2: 'blind', ms: 4 } },
   raices: { n: 'Raíces', q: 4, cd: 20, c: '#8FCB4A', ic: 'raiz', d: '8 y lo atrapa 2 s.', fx: { k: 'chorro', d: 8, m: 'frozen', ms: 2 } },
@@ -1310,7 +1310,7 @@ Object.assign(SIC, {
 });
 for (const [k, v] of Object.entries(NUEVOS)) { SP[k] = v; SIC[k] = SIC[v.ic] || SIC.estrellas; if (v.fx.m) MARCA[k] = [v.fx.m]; }
 for (const [k, v] of Object.entries(NUEVOS_U)) { ULT[k] = v; SIC[k] = SIC[v.ic] || SIC.estrellas; if (v.fx.m) MARCA[k] = [v.fx.m]; }
-CB.push(['chispa', 'wet', '¡Chispazo!', 'Chispa sobre mojada: daño ×1,6'], ['trueno', 'wet', '¡Tormenta eléctrica!', 'Trueno sobre mojada: daño ×1,6'], ['relampago', 'wet', '¡Cortocircuito!', 'Relámpago sobre mojada: daño ×1,6'],
+CB.push(['trueno', 'wet', '¡Tormenta eléctrica!', 'Trueno sobre mojada: daño ×1,6'], ['relampago', 'wet', '¡Cortocircuito!', 'Relámpago sobre mojada: daño ×1,6'],
   ['viento', 'burn', '¡Llamarada!', 'Viento sobre quemada: daño ×1,6'], ['vendaval', 'burn', '¡Remolino de fuego!', 'Vendaval sobre quemada: daño ×1,6'], ['granizo', 'wet', '¡Escarcha!', 'Granizo sobre mojada: daño ×1,6'],
   ['brasas', 'spin', '¡Chispas al viento!', 'Brasas sobre girando: daño ×1,6'], ['ola', 'charged', '¡Descarga!', 'Ola sobre cargada: daño ×1,6'], ['meteoros', 'frozen', '¡Deshielo!', 'Meteoros sobre congelada: daño ×1,6'],
   ['cristal', 'frozen', '¡Astillas!', 'Lanza sobre congelada: daño ×1,6'], ['arcoiris', 'wet', '¡Arcoíris doble!', 'Arcoíris sobre mojada: daño ×1,6'], ['ortigas', 'wet', '¡Picazón!', 'Ortigas sobre mojada: daño ×1,6']);
@@ -1359,15 +1359,20 @@ for (const [k, v] of Object.entries(PODERES46)) { SP[k] = v; if (v.fx.m) MARCA[k
 /* g51 · poderes de flechas (arte de GPT) */
 const PODERES51 = {
   flechas: { n: 'Lluvia de flechas de luz', q: 6, cd: 20, c: '#FFE38A', d: 'Seis flechas doradas caen sobre la rival: 6 × 5. Cada una se puede esquivar.', fx: { k: 'multi', n: 6, d: 5, gap: 95, t0: 420 } },
-  abanico: { n: 'Abanico de luz', q: 5, cd: 15, c: '#9BE07A', d: 'Cinco flechas de hoja salen en abanico: 5 × 5.', fx: { k: 'multi', n: 5, d: 5, gap: 45, t0: 320 } }
+  abanico: { n: 'Abanico de luz', q: 5, cd: 15, c: '#9BE07A', d: 'Cinco flechas de hoja salen en abanico: 5 × 5.', fx: { k: 'multi', n: 5, d: 5, gap: 45, t0: 320 } },
+  /* g58 · Árbol sagrado (arte de GPT): crece un árbol bajo sus pies, absorbe su luz, explota y cae sobre la rival */
+  sagrado: { n: 'Árbol sagrado', q: 7, cd: 40, c: '#B8F06A', d: 'Crece un árbol de luz, explota y cae sobre la rival: 26, salpica a sus compañeros y le rompe la defensa 4 s.', fx: { k: 'proy', d: 26, vul: 4 } },
+  /* g58 · Lanza de Odín (arte de GPT): flota 4 s cargando una lanza enorme de rayos y la tira a toda velocidad */
+  odin: { n: 'Lanza de Odín', q: 7, cd: 40, c: '#FFE14D', d: 'Carga una lanza enorme de rayos y la tira a toda velocidad: 30. No se puede esquivar.', fx: { k: 'odin', d: 30, imp: 1 } }
 };
 for (const [k, v] of Object.entries(PODERES51)) SP[k] = v;
-ST.poison = ['Envenenada', '#9BE05A']; ST.slow = ['Lenta', '#FFD27A']; ST.vul = ['Defensa rota', '#E0C49A'];
+ST.poison = ['Envenenada', '#9BE05A']; ST.stun = ['Aturdida', '#FFCB3D']; ST.bleed = ['Sangrando', '#FF4D6A'];   /* g58 */ ST.slow = ['Lenta', '#FFD27A']; ST.vul = ['Defensa rota', '#E0C49A'];
 CB.push(['tormenta', 'wet', '¡Tormenta eléctrica!', 'Tormenta sobre mojada: daño ×1,6'], ['caldero', 'burn', '¡Caldo hirviendo!', 'Caldero sobre quemada: daño ×1,6'], ['roca', 'frozen', '¡Rompehielos!', 'Roca sobre congelada: daño ×1,6'], ['canon', 'blind', '¡A ciegas!', 'Cañón sobre ciega: daño ×1,6']);
 /* g46 · íconos pintados (ChatGPT) para cada hechizo: van dentro de un <svg> para que todo lo de antes (tamaños, brillo, siluetas) siga igual */
-const ICIMG = {}; 'confeti abrazo rayo burbuja hongo hielo fuego avispitas iman estrellas tornado risa siesta clones espejo sapo chispa petalos rocio polen semilla zarza viento brasas granizo enjambre campana relampago niebla raices ola musgo farol meteoros vendaval ortigas telarana prisma trueno girasol sombra hada arcoiris cristal chasquido esponja pasoluz atrapadora urraca cometa luna fenix dragon aurora arbol'.split(' ').forEach(k => ICIMG[k] = k);
+const ICIMG = {}; 'confeti abrazo rayo burbuja hongo hielo fuego avispitas estrellas tornado risa siesta clones espejo sapo petalos rocio polen semilla zarza viento brasas granizo enjambre relampago niebla raices ola musgo farol meteoros vendaval ortigas telarana prisma trueno girasol sombra hada arcoiris cristal chasquido esponja pasoluz atrapadora urraca cometa luna fenix dragon aurora arbol'.split(' ').forEach(k => ICIMG[k] = k);
 Object.assign(ICIMG, { supernova: 'xdestello', vortice: 'xvortice', reloj: 'xreloj', caldero: 'xcaldero', prision: 'xcristal', hojas: 'xhojas', pluma: 'xpluma' });   /* g46 */
 ICIMG.flechas = 'flechas'; ICIMG.abanico = 'abanico';   /* g51 */
+ICIMG.martillo = 'martillo'; ICIMG.fantasma = 'fantasma'; ICIMG.sagrado = 'sagrado'; ICIMG.odin = 'odin'; ICIMG.celestial = 'celestial';   /* g58 · íconos sacados de las hojas de GPT */
 const ico = (id, c) => ICIMG[id] ? `<svg viewBox="0 0 24 24" aria-hidden="true"><image href="../img/hechizos/ic/${ICIMG[id]}.webp?v=g46" x="-2.5" y="-2.5" width="29" height="29"/></svg>` : (SIC[id] || SIC.estrellas)(c || (SP[id] || ULT[id] || {}).c || '#fff');
 
 
@@ -1424,8 +1429,8 @@ const Duelo = (() => {
   function fxp(o) { if (CTX && CTX.nuevo && VIS[o.k]) return; S.fx.push(o); }
   { const pb = P.burst.bind(P); P.burst = (...a) => { if (CTX && CTX.nuevo) return; pb(...a); }; }
   /* daño base de los hechizos que viajan (para el «¡Kaboom!»: cada una recibe el 40 %) */
-  const DMG = { fuego: 12, viento: 12, vendaval: 16, tornado: 14, semilla: 12, ortigas: 10, zarza: 10, enjambre: 16, hielo: 18, cristal: 34, polen: 6, campana: 8, telarana: 6 };
-  const ELEM = { fuego: 'fuego', viento: 'viento', vendaval: 'viento', tornado: 'viento', semilla: 'nat', ortigas: 'nat', zarza: 'nat', enjambre: 'luz', hielo: 'agua', cristal: 'luz', polen: 'nat', campana: 'luz', telarana: 'nat' };
+  const DMG = { fuego: 12, viento: 12, vendaval: 16, tornado: 14, semilla: 12, ortigas: 10, zarza: 10, enjambre: 16, hielo: 18, cristal: 34, polen: 6, telarana: 6 };
+  const ELEM = { fuego: 'fuego', viento: 'viento', vendaval: 'viento', tornado: 'viento', semilla: 'nat', ortigas: 'nat', zarza: 'nat', enjambre: 'luz', hielo: 'agua', cristal: 'luz', polen: 'nat', telarana: 'nat' };
   const GANA = { agua: 'fuego', fuego: 'nat', nat: 'rayo', rayo: 'agua', viento: 'magia' };
   function hostDuelo() {
     const base = H * .27 / 300 * 1.9;
@@ -1502,8 +1507,8 @@ const Duelo = (() => {
   }
   const pos = side => side === 'el' ? { x: W * .7, y: H * .25 } : { x: W * .3, y: H * .5 };
   const otro = f => f === S.yo ? S.el : S.yo;
-  const libre = f => !(f.st.frozen > 0 || f.st.sleep > 0 || f.st.frog > 0 || f.st.spin > 0 || f.st.laugh > 0 || f.st.bubble > 0);   /* g45: atrapada en la burbuja */
-  const porque = f => f.st.bubble > 0 ? 'atrapada en una burbuja' : f.st.frozen > 0 ? 'congelada' : f.st.sleep > 0 ? 'dormida' : f.st.frog > 0 ? 'sapo' : f.st.spin > 0 ? 'girando' : 'tentada';
+  const libre = f => !(f.st.stun > 0 || f.st.frozen > 0 || f.st.sleep > 0 || f.st.frog > 0 || f.st.spin > 0 || f.st.laugh > 0 || f.st.bubble > 0);   /* g45: atrapada en la burbuja */
+  const porque = f => f.st.stun > 0 ? 'aturdida' : f.st.bubble > 0 ? 'atrapada en una burbuja' : f.st.frozen > 0 ? 'congelada' : f.st.sleep > 0 ? 'dormida' : f.st.frog > 0 ? 'sapo' : f.st.spin > 0 ? 'girando' : 'tentada';
   /* «Titila usó Rayo del cielo»: un anuncio por vez, arriba */
   function anuncio(quien, id, nom, c, verbo) {
     const box = $('dCall'); box.innerHTML = ''; const d = document.createElement('div'); d.className = 'ann'; d.style.setProperty('--c', c);
@@ -1608,6 +1613,7 @@ const Duelo = (() => {
     fxp({ k: 'rune', x: A.x, y: A.y + (f.side === 'yo' ? 90 : 60), c, r: f.side === 'yo' ? 110 : 70, t: 0, life: .7 });
     if (!ult && !deCast) { if (f.side === 'el') anuncio(f.n, id, def.n, c); else call(def.n, c, 'yo', true); }
     const ataca = !['abrazo', 'burbuja', 'espejo', 'clones'].includes(id);
+    if (!ult && ataca && !DEFENSA[id] && !o.mir && o.sp) { const se = o.sp.find(x => x.id === 'espejo' && x.t <= 0 && !x.rob); if (se) { o.mir = 1; gastar(o, se); call('¡Espejo de luna!', '#DDE6F0', o.side); try { if (window.VFX && VFX.espejoSQ) VFX.espejoSQ(o.side); } catch (e) {} } }   /* g58 · el espejo sale solo y devuelve el hechizo entero */
     if (f.side === 'yo' && !ult) { const i = f.sp.findIndex(s => s.id === id); const e = $('cd' + i); if (e) { e.classList.remove('fire'); void e.offsetWidth; e.classList.add('fire'); } }
     const cb = !ult && comboDe(id, o.st);
     let m = cadena(f, cb ? 1 : 0);
@@ -1630,7 +1636,7 @@ const Duelo = (() => {
       case 'abrazo': curar(f, 18); break;
       case 'sapo': fxp({ k: 'puff', x: B.x, y: B.y, t: 0, life: .5 }); en(150, () => { if (o.mir) { o.mir = 0; call('¡Reflejado!', '#DDE6F0', o.side); marcar(f, 'frog', 3); return; } marcar(o, 'frog', k ? 4.5 : 3); P.burst(B.x, B.y, '#5AD594', 26, 230, .5, 12); }); break;
       case 'clones': f.cl = 2; P.burst(A.x, A.y, '#6CCBFF', 22, 230, .5, 10); break;
-      case 'iman': fxp({ k: 'drain', a: B, b: src, t: 0, life: .6 }); en(500, () => { dano(f, o, 10, 1, m); const r = Math.min(o.ch, k ? .6 : .3); o.ch -= r; f.ch = Math.min(1, f.ch + r); num(o, '−carga', '#FFE14D'); }); break;
+      /* g58 · Imán de brillo se fue: ahora es Lanza celestial (va por gen, como los poderes nuevos) */
       case 'estrellas': for (let i = 0; i < 5; i++) { fxp({ k: 'star', x: B.x + rnd(-50, 50), y: B.y, t: -i * .14, life: .45 }); en(450 + i * 140, () => dano(f, o, 5, 0, m * (k ? 1.5 : 1))); } break;
       /* definitivos: escena propia */
       case 'cometa': fxp({ k: 'comet', x: B.x, y: B.y, t: 0, life: .9 }); en(900, () => { flash(.85, '#FFE9A0'); S.shake = 24; P.burst(B.x, B.y, '#FFCB3D', 70, 480, .9, 16); P.burst(B.x, B.y, '#FFFFFF', 30, 300, .5, 10); ring(B.x, B.y, '#FFCB3D', 220); dano(f, o, 50, 1, m); }); break;
@@ -1727,6 +1733,9 @@ const Duelo = (() => {
           const dd = dano(f, o, D(fx.d), 1, m); if (dd && i === 0) marca(); if (dd && fx.roba) { const r2 = Math.min(o.ch, fx.roba / fx.n); o.ch -= r2; f.ch = Math.min(1, f.ch + r2); } }); }
         if (fx.roba) en((fx.t0 || 300) + 50, () => num(o, '−carga', '#B48BFF')); break; }
       case 'invoca': { const inv = { f, tipo: fx.tipo, n: fx.n, d: D(fx.d), cada: fx.cada, next: S.t + .9, vis: null }; S.inv = S.inv || []; S.inv.push(inv); if (CTX) CTX.invoc = inv; break; }
+      case 'odin': en(700, () => { dano(f, o, D(fx.d), 1, m); S.shake = Math.max(S.shake, 22); flash(.6, '#FFF6B0'); for (let i = 0; i < 3; i++) fxp({ k: 'bolt', x: B.x + rnd(-40, 40), y: B.y, t: -i * .06, life: .35 }); P.burst(B.x, B.y, c, 40, 420, .7, 12); }); break;   /* g58 · Lanza de Odín */
+      case 'martillo': en(620, () => { if (dano(f, o, D(fx.d), 1, m)) { marca(); if (o.cast) cortar(o, '¡Aturdida!'); } S.shake = Math.max(S.shake, 16); flash(.35, '#FFE9A0'); P.burst(B.x, B.y + 20, '#C9A57A', 30, 320, .7, 10); P.burst(B.x, B.y, c, 24, 300, .5, 9); }); break;   /* g58 · Martillo alado */
+      case 'drena': en(560, () => { const dd = dano(f, o, D(fx.d), 1, m); if (!dd) return; const x = Math.max(1, Math.round(o.hp * fx.drena)); o.hp = Math.max(1, o.hp - x); num(o, '−' + x, '#FF4D6A'); curar(f, x); if (fx.sangra) marcar(o, 'bleed', fx.sangra); P.burst(B.x, B.y, c, 24, 260, .6, 9); }); break;   /* g58 · Lanza fantasma */
       case 'nova': en(650, () => { if (dano(f, o, D(fx.d), 1, m)) marca(); flash(.6, '#FFF6D0'); S.shake = 18; }); break;
       case 'marca': fxp({ k: 'puff', x: B.x, y: B.y, t: 0, life: .5 }); for (let i = 0; i < 8; i++) fxp({ k: 'dot', a: src, b: B, c, t: -i * .04, life: .4 }); en(300, () => { if (dano(f, o, D(fx.d || 6), 1, m)) marca(); }); break;   /* g33: también pegan un poco (antes, 0) */
     }
@@ -1824,7 +1833,7 @@ const Duelo = (() => {
     return true;
   }
   /* ---------- esquivar a un costado (cada 8 s) ---------- */
-  const NEG = { frozen: 1, wet: 1, burn: 1, sleep: 1, frog: 1, spin: 1, laugh: 1, blind: 1, bubble: 1, poison: 1, slow: 1, vul: 1 }, ESQ_CD = 8;
+  const NEG = { frozen: 1, wet: 1, burn: 1, sleep: 1, frog: 1, spin: 1, laugh: 1, blind: 1, bubble: 1, poison: 1, slow: 1, vul: 1, stun: 1, bleed: 1 }, ESQ_CD = 8;
   function esquivar(f, dir) {
     if (!S || S.fin || S.pausa || f.esqCd > 0 || f.esq) return false;
     if (!libre(f)) { if (f === S.yo) call('No puedes: estás ' + porque(f), '#B1C4BC', 'yo', true); return false; }
@@ -1900,7 +1909,7 @@ const Duelo = (() => {
     if (S.pausa) return; S.t += dt; if (NV()) VFX.paso(dt);
     S.ev.sort((a, b) => a.at - b.at); while (S.ev.length && S.ev[0].at <= S.t) S.ev.shift().fn();
     for (const f of [S.yo, S.el]) {
-      for (const k in f.st) { if (f.st[k] > 0) { f.st[k] -= dt; if (k === 'poison' && !S.fin) { f.pt = (f.pt || 0) + dt; if (f.pt >= 1) { f.pt = 0; f.hp = Math.max(0, f.hp - 2); num(f, '−2', '#9BE05A'); if (f.hp <= 0) terminar(otro(f)); } } if (k === 'burn' && !S.fin) { f.bt = (f.bt || 0) + dt; if (f.bt >= 1) { f.bt = 0; f.hp = Math.max(0, f.hp - 3); num(f, '−3', '#FF8A5B'); if (f.hp <= 0) terminar(otro(f)); } } } }
+      for (const k in f.st) { if (f.st[k] > 0) { f.st[k] -= dt; if (k === 'poison' && !S.fin) { f.pt = (f.pt || 0) + dt; if (f.pt >= 1) { f.pt = 0; f.hp = Math.max(0, f.hp - 2); num(f, '−2', '#9BE05A'); if (f.hp <= 0) terminar(otro(f)); } } if (k === 'bleed' && !S.fin) { f.blt = (f.blt || 0) + dt; if (f.blt >= 1) { f.blt = 0; f.hp = Math.max(0, f.hp - 1); num(f, '−1', '#FF4D6A'); if (f.hp <= 0) terminar(otro(f)); } } if (k === 'burn' && !S.fin) { f.bt = (f.bt || 0) + dt; if (f.bt >= 1) { f.bt = 0; f.hp = Math.max(0, f.hp - 3); num(f, '−3', '#FF8A5B'); if (f.hp <= 0) terminar(otro(f)); } } } }
       f.bcd = Math.max(0, (f.bcd || 0) - dt);
       /* g45 · esponja que vence, burbuja que se va, cartas copiadas que se van, flotar dentro de la burbuja */
       if (f.vMuro && !(f.muro > S.t)) { f.vMuro.cerrar(); f.vMuro = null; }   /* g46 */
@@ -2477,12 +2486,13 @@ $('salirApp').addEventListener('click', () => { try { parent.postMessage('nw-are
 <script src="arte/piezas.js?v=g25"></script>
 <script src="arte/clips.js?v=g25"></script>
 <script src="arte/rig.js?v=g25"></script>
-<script src="vfx/motor.js?v=g57j"></script>
-<script src="vfx/recetas.js?v=g57b"></script>
+<script src="vfx/motor.js?v=g58"></script>
+<script src="vfx/recetas.js?v=g58"></script>
 <script src="efectos.js?v=g29"></script>
 <script src="vfx/copa.js?v=g56c"></script>
 <script src="mochila.js?v=g57"></script>
-<script src="torneo.js?v=g57j"></script>
+<script src="vfx/ultis.js?v=g58"></script>
+<script src="torneo.js?v=g58"></script>
 <script src="tienda.js?v=g50"></script>
 </body>
 </html>

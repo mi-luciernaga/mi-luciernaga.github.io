@@ -22,11 +22,11 @@
   /* H1 · en la Copa los hechizos no se equipan: salen solos, al azar entre TODOS los que tiene la luciérnaga.
      Para que la rival los use, viajan en el código público como 50 bits (9 letras). ORDEN FIJO: no cambiarlo;
      los hechizos nuevos se agregan al final. */
-  var HB = ['confeti', 'abrazo', 'rayo', 'burbuja', 'hongo', 'hielo', 'fuego', 'avispitas', 'iman', 'estrellas', 'tornado', 'risa', 'siesta', 'clones', 'espejo', 'sapo',
-    'cometa', 'luna', 'fenix', 'dragon', 'chispa', 'petalos', 'rocio', 'polen', 'semilla', 'zarza', 'viento', 'brasas', 'granizo', 'enjambre', 'campana', 'relampago', 'niebla',
+  var HB = ['confeti', 'abrazo', 'rayo', 'burbuja', 'hongo', 'hielo', 'fuego', 'avispitas', 'celestial', 'estrellas', 'tornado', 'risa', 'siesta', 'clones', 'espejo', 'sapo',
+    'cometa', 'luna', 'fenix', 'dragon', 'fantasma', 'petalos', 'rocio', 'polen', 'semilla', 'zarza', 'viento', 'brasas', 'granizo', 'enjambre', 'martillo', 'relampago', 'niebla',
     'raices', 'ola', 'musgo', 'farol', 'meteoros', 'vendaval', 'ortigas', 'telarana', 'prisma', 'trueno', 'girasol', 'sombra', 'hada', 'arcoiris', 'cristal', 'aurora', 'arbol',
     'chasquido', 'esponja', 'pasoluz', 'atrapadora', 'urraca',
-    'tormenta', 'canon', 'roca', 'muro', 'planta', 'torreta', 'supernova', 'vortice', 'reloj', 'caldero', 'prision', 'hojas', 'pluma', 'flechas', 'abanico'];   /* g51 · flechas (70 bits = 12 letras) */   /* g46 · poderes nuevos (al final: 68 bits = 12 letras) */   /* g45 · habilidades especiales (al final: 55 bits = 10 letras) */
+    'tormenta', 'canon', 'roca', 'muro', 'planta', 'torreta', 'supernova', 'vortice', 'reloj', 'caldero', 'prision', 'hojas', 'pluma', 'flechas', 'abanico', 'sagrado', 'odin'];   /* g58 · Árbol sagrado (al final) · Martillo alado y Lanza fantasma ocupan el lugar de Campana y Chispa */   /* g51 · flechas (70 bits = 12 letras) */   /* g46 · poderes nuevos (al final: 68 bits = 12 letras) */   /* g45 · habilidades especiales (al final: 55 bits = 10 letras) */
   var B64 = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_';
   function bitsDe(ids) { var on = {}; (ids || []).forEach(function (k) { on[k] = 1; }); var s = ''; for (var i = 0; i < HB.length; i += 6) { var v = 0; for (var j = 0; j < 6; j++) if (on[HB[i + j]]) v |= 1 << j; s += B64[v]; } return s.replace(/A+$/, ''); }
   function deBits(s) { var L = []; String(s || '').split('').forEach(function (ch, i) { var v = B64.indexOf(ch); if (v < 0) return; for (var j = 0; j < 6; j++) if (v & (1 << j) && HB[i * 6 + j]) L.push(HB[i * 6 + j]); }); return L; }
@@ -72,12 +72,12 @@
      El Grimorio queda para el Duelo. Reseteo de la Copa para todas (pedido de Pablo, 14/12): V_COPA. */
   var V_COPA = 2;
   var NO_COPA = { cometa: 1, luna: 1, fenix: 1, dragon: 1, aurora: 1, arbol: 1 };   /* los Definitivos no salen en la Copa */
-  var INICIO_COPA = ['rayo', 'fuego', 'viento', 'semilla', 'chispa', 'hielo', 'confeti', 'petalos'];
-  var QH = { confeti: 2, abrazo: 2, rayo: 3, burbuja: 2, hongo: 4, hielo: 4, fuego: 4, avispitas: 4, iman: 3, estrellas: 5, tornado: 5, risa: 3, siesta: 5, clones: 5, espejo: 4, sapo: 6,
-    chispa: 1, petalos: 2, rocio: 1, polen: 2, semilla: 2, zarza: 3, viento: 3, brasas: 3, granizo: 4, enjambre: 3, campana: 3, relampago: 4, niebla: 4, raices: 4, ola: 4, musgo: 4,
+  var INICIO_COPA = ['rayo', 'fuego', 'viento', 'semilla', 'polen', 'hielo', 'confeti', 'petalos'];
+  var QH = { confeti: 2, abrazo: 2, rayo: 3, burbuja: 2, hongo: 4, hielo: 4, fuego: 4, avispitas: 4, celestial: 7, estrellas: 5, tornado: 5, risa: 3, siesta: 5, clones: 5, espejo: 4, sapo: 6,
+    fantasma: 5, petalos: 2, rocio: 1, polen: 2, semilla: 2, zarza: 3, viento: 3, brasas: 3, granizo: 4, enjambre: 3, martillo: 6, relampago: 4, niebla: 4, raices: 4, ola: 4, musgo: 4,
     farol: 3, meteoros: 6, vendaval: 5, ortigas: 5, telarana: 5, prisma: 6, trueno: 6, girasol: 6, sombra: 6, hada: 5, arcoiris: 7, cristal: 7,
     chasquido: 2, esponja: 4, pasoluz: 5, atrapadora: 5, urraca: 4,
-    tormenta: 6, canon: 6, roca: 5, muro: 5, planta: 5, torreta: 6, supernova: 7, vortice: 6, reloj: 6, caldero: 4, prision: 6, hojas: 4, pluma: 3, flechas: 6, abanico: 5 };   /* g46 */   /* g45 */
+    tormenta: 6, canon: 6, roca: 5, muro: 5, planta: 5, torreta: 6, supernova: 7, vortice: 6, reloj: 6, caldero: 4, prision: 6, hojas: 4, pluma: 3, flechas: 6, abanico: 5, sagrado: 7, odin: 7 };   /* g46 */   /* g45 */
   function qh(id) { try { var A = window.NW_ARENA; if (A && A.estado) { var h = (A.estado().hech || []).filter(function (x) { return x.id === id; })[0]; if (h) return int(h.q, 1, 7); } } catch (e) {} return QH[id] || 3; }
   function hechCopa() { return HB.filter(function (k) { return !NO_COPA[k]; }); }
   var st = null;
@@ -89,6 +89,7 @@
     if (x && typeof x === 'object' && x.v !== V_COPA) { b.dia = x.dia || b.dia; b.riv = x.riv || b.riv; b.reset = 1; x = null; }   /* g39 · reseteo (una vez) */
     st = x && typeof x === 'object' ? x : b;
     if (!Array.isArray(st.hs)) st.hs = [];
+    st.hs = st.hs.map(function (k) { return k === 'campana' ? 'martillo' : k === 'chispa' ? 'fantasma' : k === 'iman' ? 'celestial' : k; });   /* Imán → Lanza celestial */   /* g58 · Campana → Martillo alado · Chispa → Lanza fantasma */
     st.hs = st.hs.filter(function (k) { return HB.indexOf(k) >= 0 && !NO_COPA[k]; });
     /* g40 · se empieza con 3 hechizos al azar (y quien tenía menos, se completa hasta 3) */
     if (st.hs.length < 3) { var HC = hechCopa().filter(function (k) { return qh(k) <= 4 && st.hs.indexOf(k) < 0; }); while (st.hs.length < 3 && HC.length) st.hs.push(HC.splice(Math.floor(Math.random() * HC.length), 1)[0]); try { localStorage.setItem(K, JSON.stringify(st)); } catch (e) {} }

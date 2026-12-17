@@ -78,7 +78,23 @@ const VFX = (() => {
     tajo_polvo: { c: 4, r: 1, n: 4, w: 336, h: 298, ax: 0.497, ay: 0.987, lazy: 1 },
     cvuelo: { c: 5, r: 3, n: 12, w: 380, h: 326, ax: 0.553, ay: 0.444, lazy: 1 },
     cvuelo2: { c: 5, r: 3, n: 12, w: 380, h: 339, ax: 0.569, ay: 0.485, lazy: 1 },
-    cvuelo3: { c: 5, r: 4, n: 17, w: 361, h: 329, ax: 0.572, ay: 0.454, lazy: 1 }   /* g57 · rayo del cielo y burbuja · g57c: tajo de luz · g57g/h/j: la luciérnaga de la Copa en movimiento */
+    cvuelo3: { c: 5, r: 4, n: 17, w: 361, h: 329, ax: 0.572, ay: 0.454, lazy: 1 },
+    /* g58 · poderes con hoja propia (la luciérnaga de la Copa ya viene dibujada): Árbol sagrado, Martillo alado, Espejo, Lanza fantasma, Lanza de Odín */
+    arbol_sag: { c: 4, r: 3, n: 12, w: 300, h: 300, ax: 0.401, ay: 0.614, lazy: 1 },
+    mart_carga: { c: 4, r: 2, n: 6, w: 451, h: 460, ax: 0.485, ay: 0.675, lazy: 1 },
+    mart_golpe: { c: 4, r: 2, n: 6, w: 422, h: 377, ax: 0.485, ay: 0.642, lazy: 1 },
+    mart_boom: { c: 4, r: 2, n: 5, w: 445, h: 320, ax: 0.5, ay: 0.988, lazy: 1 },
+    mart_boom2: { c: 1, r: 1, n: 1, w: 460, h: 415, ax: 0.5, ay: 0.992, lazy: 1 },
+    cespejo: { c: 4, r: 1, n: 4, w: 400, h: 306, ax: 0.346, ay: 0.619, lazy: 1 },
+    cfant: { c: 4, r: 3, n: 12, w: 440, h: 295, ax: 0.534, ay: 0.588, lazy: 1 },
+    fantasma: { c: 2, r: 1, n: 2, w: 150, h: 130, ax: 0.55, ay: 0.5, lazy: 1 },
+    codin: { c: 4, r: 2, n: 7, w: 460, h: 370, ax: 0.35, ay: 0.52, lazy: 1 },
+    odin_boom: { c: 2, r: 1, n: 2, w: 460, h: 267, ax: 0.5, ay: 0.988, lazy: 1 },
+    odin_lanza: { c: 2, r: 1, n: 2, w: 537, h: 250, ax: 0.88, ay: 0.5, lazy: 1 },
+    odin_luz: { c: 1, r: 1, n: 1, w: 560, h: 267, ax: 0.5, ay: 0.9, lazy: 1 },
+    ccel: { c: 4, r: 2, n: 7, w: 422, h: 357, ax: 0.512, ay: 0.546, lazy: 1 },
+    cel_boom: { c: 2, r: 1, n: 2, w: 480, h: 375, ax: 0.5, ay: 0.99, lazy: 1 },
+    cel_lanza: { c: 1, r: 1, n: 1, w: 537, h: 219, ax: 0.88, ay: 0.5, lazy: 1 }   /* g57 · rayo del cielo y burbuja · g57c: tajo de luz · g57g/h/j: la luciérnaga de la Copa en movimiento */
   }, SQV = '?v=g56c';
   function precargar() { if (pedidas) return; pedidas = true; for (const n in SQ) { if (SQ[n].lazy) continue; const i = new Image(); i.decoding = 'async'; i.src = RUTA + 'seq/' + n + '.webp' + SQV; I['seq/' + n] = i; } for (const n of N) { const i = new Image(); i.decoding = 'async'; i.src = RUTA + n + '.webp' + V; I[n] = i; } }
   const ok0 = n => { const i = I[n]; return i && i.complete && i.naturalWidth > 0; };
