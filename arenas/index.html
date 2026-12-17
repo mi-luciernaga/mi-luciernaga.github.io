@@ -1287,7 +1287,7 @@ const NUEVOS = {
   prisma: { n: 'Prisma', q: 5, cd: 20, c: '#DCC8FF', ic: 'cristal', d: 'Devuelve el próximo hechizo y te cubre 12.', fx: { k: 'yo', mir: 1, sh: 12 } },
   trueno: { n: 'Trueno', q: 6, cd: 20, c: '#FFE14D', ic: 'rayo', d: '24 y queda cargado 5 s.', fx: { k: 'rayo', d: 24, m: 'charged', ms: 5 } },
   latigo: { n: 'Latigazo infernal', q: 6, cd: 30, c: '#FF7A1A', ic: 'hoja', d: 'Una enredadera ancestral en llamas: 5 latigazos, cada uno más fuerte (5 × 5), y la deja ardiendo 10 s.', fx: { k: 'multi', n: 5, d: 5, gap: 270, t0: 520, m: 'burn', ms: 10, crece: 1 } },   /* g59 · reemplaza a Girasol solar */
-  sombra: { n: 'Paso de sombra', q: 6, cd: 20, c: '#9A8ACB', ic: 'clones', d: 'Tres sombras tuyas se comen 3 golpes.', fx: { k: 'yo', cl: 3 } },
+  sombra: { n: 'Sombras vivientes', q: 6, cd: 25, c: '#9B5CFF', ic: 'clones', d: 'Tres sombras vivientes, cada una más fuerte (3 × 7). La deja maldita: sus próximos 3 hechizos pegan menos y por 3 turnos no esquiva ni bloquea.', fx: { k: 'multi', n: 3, d: 7, gap: 330, t0: 480, m: 'vul', ms: 6, crece: 1, maldita: 1 } },   /* g62 · reemplaza a Paso de sombra (mismo ícono) */
   hada: { n: 'Polvo de hada', q: 6, cd: 40, c: '#FFC2F0', ic: 'estrellas', d: 'Te curas 20 y te sacas todas las marcas.', fx: { k: 'yo', heal: 20, limpia: 9 } },
   arcoiris: { n: 'Arcoíris', q: 7, cd: 40, c: '#FF85B4', ic: 'arcoiris', d: '30 y lo deja ciego 3 s.', fx: { k: 'chorro', d: 30, m: 'blind', ms: 3 } },
   cristal: { n: 'Lanza de cristal', q: 7, cd: 40, c: '#B8D2FF', ic: 'cristal', d: 'Una lanza de cristal: 34.', fx: { k: 'proy', n: 5, d: 34 } }
@@ -1758,10 +1758,10 @@ const Duelo = (() => {
   $('dVel').addEventListener('click', () => { VEL = VEL === 1 ? 2 : 1; try { localStorage.setItem('nwp:vel', String(VEL)); } catch (e) {} pintarTg(); });
   pintarTg();
   /* ---------- preparar un hechizo: se ve venir (barra arriba de la luciérnaga) ---------- */
-  const DEFENSA = { burbuja: 1, espejo: 1, prisma: 1, musgo: 1, clones: 1, sombra: 1, esponja: 1, pasoluz: 1, muro: 1 }, INSTANTE = { chasquido: 1, hojas: 1 };   /* g45 · g46: muro y esfera de hojas */
+  const DEFENSA = { burbuja: 1, espejo: 1, prisma: 1, musgo: 1, clones: 1, esponja: 1, pasoluz: 1, muro: 1 }, INSTANTE = { chasquido: 1, hojas: 1 };   /* g45 · g46: muro y esfera de hojas */
   /* g34 · qué pose usa cada momento (con las poses nuevas) */
   const GESTO2 = { flechas: 'lanza', abanico: 'lanza', proy: 'lanza', rafaga: 'lanza', hojas: 'lanza', enjambre: 'lanza', haz: 'lanza', hielo: 'lanza', cristal: 'lanza', polen: 'lanza', eco: 'lanza', tela: 'lanza', ola: 'lanza', tornado: 'lanza', semilla: 'lanza', avispas: 'lanza', risa: 'lanza', iman: 'lanza', arcoiris: 'lanza', dragon: 'lanza',
-    suelo: 'suelo', arbol: 'suelo', cura: 'cura', fenix: 'cura', burbuja: 'escudo', manto: 'escudo', prisma: 'escudo', espejo: 'escudo', clones: 'escudo', sombra: 'escudo',
+    suelo: 'suelo', arbol: 'suelo', cura: 'cura', fenix: 'cura', burbuja: 'escudo', manto: 'escudo', prisma: 'escudo', espejo: 'escudo', clones: 'escudo',
     chasquido: 'golpe', esponja: 'escudo', pasoluz: 'esquiva', atrapadora: 'lanza', urraca: 'lanza',
     tormenta: 'invoca', canon: 'lanza', roca: 'lanza', muro: 'suelo', planta: 'suelo', torreta: 'suelo', supernova: 'invoca', vortice: 'lanza', reloj: 'invoca', caldero: 'invoca', prision: 'lanza', hojasE: 'cura', pluma: 'lanza' };   /* g46 */
   function pose2(f, t) {
@@ -2155,7 +2155,7 @@ const ICS = {
   poc: () => '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 3h6M10 3v5L5.5 16a4 4 0 0 0 3.5 6h6a4 4 0 0 0 3.5-6L14 8V3" fill="none" stroke="#EDF4F0" stroke-width="1.6" stroke-linejoin="round"/><path d="M7 15h10l1 2a3 3 0 0 1-2.6 4.4H8.6A3 3 0 0 1 6 17z" fill="#7BE3A6"/><path d="M12 13.5s-2-1.2-2-2.4a1.1 1.1 0 0 1 2-.6 1.1 1.1 0 0 1 2 .6c0 1.2-2 2.4-2 2.4z" fill="#FF85B4"/></svg>'
 };
 /* categorías del Grimorio */
-const H_DEF = { burbuja: 1, espejo: 1, prisma: 1, musgo: 1, clones: 1, sombra: 1, esponja: 1, pasoluz: 1 }, H_CURA = { abrazo: 1, farol: 1, hada: 1 };
+const H_DEF = { burbuja: 1, espejo: 1, prisma: 1, musgo: 1, clones: 1, esponja: 1, pasoluz: 1 }, H_CURA = { abrazo: 1, farol: 1, hada: 1 };
 const catH = id => ULT[id] ? 'u' : H_DEF[id] ? 'd' : H_CURA[id] ? 'c' : 'a';
 const hx = id => (YO && YO.hech || []).find(x => x.id === id) || null;
 const tiene = id => !!(YO && YO.h.includes(id));
@@ -2489,12 +2489,12 @@ $('salirApp').addEventListener('click', () => { try { parent.postMessage('nw-are
 <script src="arte/clips.js?v=g25"></script>
 <script src="arte/rig.js?v=g25"></script>
 <script src="vfx/motor.js?v=g59"></script>
-<script src="vfx/recetas.js?v=g59"></script>
+<script src="vfx/recetas.js?v=g62"></script>
 <script src="efectos.js?v=g29"></script>
 <script src="vfx/copa.js?v=g56c"></script>
 <script src="mochila.js?v=g57"></script>
-<script src="vfx/ultis.js?v=g59"></script>
-<script src="torneo.js?v=g60b"></script>
+<script src="vfx/ultis.js?v=g62"></script>
+<script src="torneo.js?v=g62"></script>
 <script src="tienda.js?v=g50"></script>
 </body>
 </html>

@@ -70,7 +70,7 @@ const Torneo = (() => {
   /* g33 · BALANCE de la Copa (pedido de Pablo 14/12: más daño de hechizos, críticos, esquivas y bloqueos, que se usen todos, peleas parejas hasta el final).
      Todos los números en un solo lugar; medido con 3.000 peleas simuladas (ver MAPA sección 49). */
   const BAL = { /* g40 · como El Bruto: golpes, esquivas, bloqueos y contras; cada hechizo 1 vez por pelea y fuerte; poción de rocío (MAPA 56) */ vida: 1.3, hProb: .8, hCd: 1, hMult: 1.7, hMin: 12, hEstado: 16, hCura: 2.2, hEsc: 2, hUsos: 2, hGolpes: 2, hMasc: .3, bola: .22, punoP: .5, choca: .12, chocaGap: 6, apoyo: .32, cieloP: .2, cieloGap: 9, cieloMax: 3, ultCarga: 100, hIni: 2, poc: .22, pocVida: .35, hCrit: .14, hCritX: 1.7, hEsqB: .13, hEsqP: .012, hEsqMax: .35,
-    esqB: .19, esqP: .02, esqMin: .07, esqMax: .5, bloq: .14, bloqX: .3, crit: .13, contra: .17, aliento: .4, alientoX: 1.5, alientoEsq: .14, empuje: 1.25, hFu: .03, bloqAg: .01, hRar: { 2: 1.12, 3: 1.18, 4: 1.25, 5: 1.35, 6: 1.5, 7: 1.65 }, plantaN: 9, plantaX: .44, sangN: 4, sangX: .03, espejoX: 1, espejoP: .35,   /* g58 · Lanza fantasma: 4 turnos sangrando (3 % de su vida cada uno) · Espejo: devuelve el hechizo entero */ frenN: 7, frenX: .55, elecN: 5, elecC: .35, aireN: 5, aireX: .7, aireEsq: .1,   /* g57h · frenesí y buffs de clase */
+    esqB: .19, esqP: .02, esqMin: .07, esqMax: .5, bloq: .14, bloqX: .3, crit: .13, contra: .17, aliento: .4, alientoX: 1.5, alientoEsq: .14, empuje: 1.25, hFu: .03, bloqAg: .01, hRar: { 2: 1.12, 3: 1.18, 4: 1.25, 5: 1.35, 6: 1.5, 7: 1.65 }, plantaN: 9, plantaX: .44, sangN: 4, sangX: .03, maldN: 3, maldX: .65, maldT: 3, espejoX: 1, espejoP: .35,   /* g58 · Lanza fantasma: 4 turnos sangrando (3 % de su vida cada uno) · Espejo: devuelve el hechizo entero */ frenN: 7, frenX: .55, elecN: 5, elecC: .35, aireN: 5, aireX: .7, aireEsq: .1,   /* g57h · frenesí y buffs de clase */
     tajo3: .97, tajoX: 1.7, tajoChoca: .2, tajoHech: .09, empateV: .12, empateP: .25,   /* g57c · Tajo de luz: 93 % de las peleas trae 3 (si no, 1 o 2); si chocan dos tajos, onda y rayos. Empate: doble K.O. cuando la que gana queda casi sin vida */   /* g56c · los hechizos pegan más según su rareza; la planta dura ~30 s y dispara chiquito */
    
     chq: .5, chqCd: 1, chqGap: 5, chqMax: 2,
@@ -115,7 +115,7 @@ const Torneo = (() => {
     if (fx.k === 'invoca') { o.inv = fx.tipo; o.d = 0; }
     if (fx.muro) o.muro = 1; if (fx.vul) o.vul = 1; if (fx.esq) o.esqY = 1;
     if (fx.drena) { o.drena = fx.drena; o.sangra = 1; } if (fx.k === 'martillo') o.robaT = 1; if (fx.imp) o.imp = 1;   /* g58 */
-    if (fx.m === 'poison') o.m = 'veneno'; if (fx.m === 'slow') o.m = 'lento';
+    if (fx.m === 'poison') o.m = 'veneno'; if (fx.m === 'slow') o.m = 'lento'; if (fx.maldita) o.m = 'maldita';   /* g62 · Sombras vivientes */
     return o;
   }
 
@@ -157,6 +157,7 @@ const Torneo = (() => {
     const push = e => { if (POP.length) e.pop = POP.splice(0); e.hp = snap(); e.es = [Math.round(M.A.sh || 0), Math.round(M.B.sh || 0)]; e.bf = [M.A.elecN || 0, M.A.aireN || 0, M.B.elecN || 0, M.B.aireN || 0]; if (frenOn) e.fren = 1; e.w = { A: M.A.w, B: M.B.w }; ev.push(e); };   /* g56c · escudo de cada una */
     const GOLPE_K = { golpe: 1, bola: 1, rafaga: 1, choca: 1, aletazo: 1, pica: 1, contra: 1 }, segH = () => { let n = 0; for (let i = ev.length - 1; i >= 0 && n < 3; i--) { const k = ev[i].k; if (k === 'hech' || k === 'choque' || k === 'ult') n++; else if (GOLPE_K[k]) break; } return n; };   /* g43 · nunca 3 hechizos seguidos sin un golpe en medio */
     function herir(a, b, d, k) {
+      if (a.malAct) d *= BAL.maldX;   /* g62 · maldita: sus hechizos pegan menos */
       /* g33 · empuje: la que va perdiendo pega un poco más y la que va ganando un poco menos (peleas parejas hasta el final) */
       if (a !== b && a.side !== b.side) { const pa = M[a.side].hp / M[a.side].max, pb = M[b.side].hp / M[b.side].max; d *= Math.max(.75, Math.min(1.35, 1 + (pb - pa) * BAL.empuje)); }
       if (b.moja && a.side !== b.side) { d *= 1.25; b.moja = 0; }   /* g38 · mojada por la Libélula */
@@ -220,7 +221,7 @@ const Torneo = (() => {
     const pesoC = (x, y) => { const e1 = VIAJA[x], e2 = VIAJA[y]; let p = (SP[x] || {}).q || 3; if (GANA_E[e1] === e2) p += 2; if (e1 === 'fuego' && e2 === 'viento') p += 2; return p; };
     const marcaC = (c, fx) => { if (fx.m === 'quema') c.quema = 3; if (fx.m === 'quieta') c.quieta = 1; if (fx.m === 'ciega') c.ciega = 2; };
     const parp = c => c.tal && c.tal.parpadeo ? .08 : 0;   /* g45 · talento Parpadeo: +8 de esquiva de hechizos */
-    const esqH = (c, de) => r() < Math.max(.03, Math.min(BAL.hEsqMax, BAL.hEsqB + (c.ag - de.ag) * BAL.hEsqP + (c.aliento ? BAL.alientoEsq : 0) + parp(c)));
+    const esqH = (c, de) => !c.sinEsq && r() < Math.max(.03, Math.min(BAL.hEsqMax, BAL.hEsqB + (c.ag - de.ag) * BAL.hEsqP + (c.aliento ? BAL.alientoEsq : 0) + parp(c)));
     /* g45 · Esponja de luz: se traga el 60 % del hechizo; vuelve mitad cura y mitad carga del Definitivo */
     function absorbe(b, d, e) { if (!b.main || !b.esp || d <= 0) return d; const ab = d * .6; b.esp--; e.espQ = b.esp; const cu = Math.round(Math.min(b.max - b.hp, ab / 2)); b.hp += cu; b.carga = Math.min(BAL.ultCarga, (b.carga || 0) + ab / 2 / b.max * 200); e.esp = Math.round(ab); e.espCura = cu; e.espDe = b.id; return d - ab; }
     /* g46 · poderes nuevos: muro, invocaciones y ráfagas de varios golpes (cada uno se puede esquivar) */
@@ -239,7 +240,8 @@ const Torneo = (() => {
       }
       e.d = tot; if (fx.roba && tot) { const x = Math.min(b.carga || 0, 20); b.carga = (b.carga || 0) - x; a.carga = Math.min(BAL.ultCarga, (a.carga || 0) + 20); e.roba = 1; }
       if (fx.m === 'ciega' && tot) b.ciega = 2;
-      if (fx.m === 'quema' && tot && b.main) { b.quema = 3; e.quema = 1; }   /* g59 · Latigazo infernal: queda ardiendo */
+      if (fx.m === 'quema' && tot && b.main) { b.quema = 3; e.quema = 1; }
+      if (fx.m === 'maldita' && tot && b.main) { b.mald = BAL.maldN; b.sinEsq = BAL.maldT + 1; e.maldita = 1; }   /* g62 · Sombras vivientes: queda maldita */   /* g59 · Latigazo infernal: queda ardiendo */
     }
     /* g45 · las 5 habilidades especiales */
     function esp45(a, b, id, e) {
@@ -295,6 +297,7 @@ const Torneo = (() => {
           push(ev2); despues(b0); if (M.A.hp <= 0 || M.B.hp <= 0) break; } }
       if (a.quieta > 0) { a.quieta--; const bb = a.burb && a.quieta <= 0; if (bb) a.burb = 0; push({ k: 'quieta', a: a.id, burb: bb ? 1 : 0, flota: a.burb ? 1 : 0 }); continue; }
       if (a.main && a.quema > 0) { a.quema--; const d = herir(a, a, 3); push({ k: 'quema', a: a.id, d }); despues(a); if (a.hp <= 0) break; }
+      a.malAct = 0; if (a.sinEsq > 0) a.sinEsq--;   /* g62 */
       if (a.main && a.sang > 0) { a.sang--; const d = Math.max(2, Math.round(a.max * BAL.sangX)); a.hp -= d; DMG[a.side === 'A' ? 'B' : 'A'] += d; push({ k: 'sangra', a: a.id, d, fin: a.sang ? 0 : 1 }); despues(a); if (a.hp <= 0) break; }   /* g58 · Lanza fantasma */
       if (a.main && a.ven > 0) { a.ven--; const d = herir(a, a, 1 + (a.venD || 1)); push({ k: 'veneno', a: a.id, d }); if (!a.ven) a.venD = 0; despues(a); if (a.hp <= 0) break; }   /* g38 · veneno del Avispón */
       /* g41 · ayudas del cielo: caen cerca de la que va perdiendo (casi siempre) */
@@ -330,7 +333,7 @@ const Torneo = (() => {
         a.cdS--;
         if (quedan(a).length && (a.eco || (segH() < 2 && paso >= BAL.hIni * 2 && a.cdS <= 0 && (a.nb || 0) >= BAL.hGolpes && r() < (a.tal.hechicera ? .55 : BAL.hProb) * (a.ty === 'maga' ? 1.3 : 1)))) {
           a.cdS = a.tal.hechicera ? 1 : BAL.hCd; const id = sacar(a), fx = efecto(id); let b = M[a.side === 'A' ? 'B' : 'A'];
-          const e = { k: 'hech', a: a.id, b: b.id, sp: id }; a.nb = 0; if (a.eco) { a.eco = 0; e.eco = 1; }
+          const e = { k: 'hech', a: a.id, b: b.id, sp: id }; a.nb = 0; a.malAct = a.mald > 0 ? 1 : 0; if (a.mald > 0) { a.mald--; e.mald = 1; } if (a.eco) { a.eco = 0; e.eco = 1; }
           if (a.apaga) { a.apaga = 0; e.apagado = 1; push(e); continue; }   /* g45 · un Chasquido le apagó este hechizo */
           if (E45[id]) { esp45(a, b, id, e); push(e); despues(b); despues(a); continue; }   /* g45 */
           if (fx.multi || fx.inv || fx.muro) { esp46(a, b, id, fx, e); push(e); despues(b); despues(a); continue; }   /* g46 */
@@ -346,7 +349,7 @@ const Torneo = (() => {
             b.espY = 1; let d = base * (1 + pas(a.side, 'hDmg')) * (1 + a.lv * .02) * (1 + Math.max(0, a.fu - 3) * BAL.hFu) * (.9 + r() * .2) * BAL.espejoX; if (a.main) d = Math.min(d, a.max * .4);
             e.espejo = 1; e.d = 0; e.refH = herir(b, a, d); if (fx.m === 'quema') a.quema = 3; if (fx.m === 'quieta') a.quieta = 1; if (fx.m === 'ciega') a.ciega = 2;
             push(e); despues(a); despues(b); continue; }
-          if (base) { if (b.anula) { b.anula = 0; e.anula = 1; } else if (b.main && b.muro) { b.muro--; e.muro2 = 1; } else if (b.tpN) { b.tpN--; e.esq = 1; e.tp = 1; } else if (b.suerte) { b.suerte--; e.esq = 1; e.suerte = 1; } else if (b.cl > 0) { b.cl--; e.clon = 1; } else if (!fx.imp && r() < Math.max(.03, Math.min(BAL.hEsqMax, BAL.hEsqB + (b.ag - a.ag) * BAL.hEsqP + (b.aliento ? BAL.alientoEsq : 0) - pas(a.side, 'esqR') + parp(b)))) { e.esq = 1; if (parp(b)) e.parp = 1; } else { let d = base * (1 + pas(a.side, 'hDmg')) * (1 + a.lv * .02) * (1 + Math.max(0, a.fu - 3) * BAL.hFu) * (.9 + r() * .2) * (a.aliento ? BAL.alientoX : 1); if (r() < BAL.hCrit + (a.tal.lince ? .06 : 0)) { d *= BAL.hCritX; e.crit = 1; } if (a.ty === 'maga') d *= 1.2; if (b.main && b.ty === 'maga' && tl(b, 1)) d *= .65; if (b.main) d = Math.min(d, b.max * .4); d = absorbe(b, d, e); e.d = herir(a, b, d);   /* g40: pega fuerte, pero nunca más del 40 % de la vida de una luciérnaga de un solo hechizo */ if (fx.m === 'quema') b.quema = 3; if (fx.m === 'quieta') b.quieta = 1; if (fx.m === 'ciega') b.ciega = 2; e.m = fx.m || '';
+          if (base) { if (b.anula) { b.anula = 0; e.anula = 1; } else if (b.main && b.muro) { b.muro--; e.muro2 = 1; } else if (b.tpN) { b.tpN--; e.esq = 1; e.tp = 1; } else if (b.suerte) { b.suerte--; e.esq = 1; e.suerte = 1; } else if (b.cl > 0) { b.cl--; e.clon = 1; } else if (!fx.imp && !b.sinEsq && r() < Math.max(.03, Math.min(BAL.hEsqMax, BAL.hEsqB + (b.ag - a.ag) * BAL.hEsqP + (b.aliento ? BAL.alientoEsq : 0) - pas(a.side, 'esqR') + parp(b)))) { e.esq = 1; if (parp(b)) e.parp = 1; } else { let d = base * (1 + pas(a.side, 'hDmg')) * (1 + a.lv * .02) * (1 + Math.max(0, a.fu - 3) * BAL.hFu) * (.9 + r() * .2) * (a.aliento ? BAL.alientoX : 1); if (r() < BAL.hCrit + (a.tal.lince ? .06 : 0)) { d *= BAL.hCritX; e.crit = 1; } if (a.ty === 'maga') d *= 1.2; if (b.main && b.ty === 'maga' && tl(b, 1)) d *= .65; if (b.main) d = Math.min(d, b.max * .4); d = absorbe(b, d, e); e.d = herir(a, b, d);   /* g40: pega fuerte, pero nunca más del 40 % de la vida de una luciérnaga de un solo hechizo */ if (fx.m === 'quema') b.quema = 3; if (fx.m === 'quieta') b.quieta = 1; if (fx.m === 'ciega') b.ciega = 2; e.m = fx.m || '';
             if (fx.drena && b.hp > 0) { const x = Math.max(1, Math.round(b.hp * fx.drena)); b.hp -= x; DMG[a.side] += x; const cu = Math.round(Math.min(a.max - a.hp, x)); a.hp += cu; e.drena = x; e.cura = cu; if (b.main) { b.sang = BAL.sangN; e.sangra = 1; } }   /* g58 · Lanza fantasma */
             if (fx.robaT && b.main && b.hp > 0) { a.t -= 10 / vel(a) * .7; e.robaT = 1; }   /* g58 · Martillo alado: la aturde y le roba el turno */
             if (fx.m === 'veneno') { b.ven = 4; b.venD = Math.max(b.venD || 1, 2); } if (fx.m === 'lento' && b.main) { b.t += 10 / vel(b) * 1.1; b.cdS += 1; e.lento = 1; } if (fx.vul && b.main) { b.vul = 2; e.vul = 1; }   /* g46 */
@@ -449,7 +452,7 @@ const Torneo = (() => {
       /* g36 · Bellotín ataja con su escudo los golpes que van a su luciérnaga */
       if (b.main) { const gd = vivos(b.side).find(x => !x.main && MASC[x.pet].escudo && x.quieta <= 0); if (gd && r() < MASC[gd.pet].escudo) { e.ataja = gd.id; e.d = 0; push(e); continue; } }
       if (e.tajo) pEsq *= .5;   /* g57c · el tajo cuesta esquivarlo */
-      if (r() < pEsq) {
+      if (!b.sinEsq && r() < pEsq) {   /* g62 · maldita: no esquiva */
         e.esq = 1; push(e);
         if (b.main && r() < (b.tal.contra ? .45 : BAL.contra) + pas(b.side, 'contra') + (b.ty === 'agil' && tl(b, 12) ? .2 : 0) && a.hp > 0) { const d = herir(b, a, (3 + b.fu * 1.1) * (.85 + r() * .3)); push({ k: 'contra', a: b.id, b: a.id, d }); despues(a); }
         continue;
@@ -467,7 +470,7 @@ const Torneo = (() => {
         if (a.elecN > 0) { a.elecN--; e.elec = 1; }   /* g57h · cuerpo eléctrico */
       } else d = a.dmg * (.8 + r() * .4) * (e.roca ? 1.6 : e.rayo ? 1.7 : 1);
       /* g33: bloqueo (con escudo o garrote, más) */
-      if (b.main && !b.vul && r() < BAL.bloq + Math.max(-.06, Math.min(.12, (b.ag - (a.main ? a.ag : a.ag || 0)) * BAL.bloqAg)) + (b.w === 'petalo' ? .12 : 0) + (b.w === 'ramita' ? .06 : 0) + (b.tal.corteza ? .04 : 0) + pas(b.side, 'bloq') + (b.ty === 'guardiana' ? .2 : 0)) { d *= BAL.bloqX; e.bloq = 1; e.crit = 0; }
+      if (b.main && !b.vul && !b.sinEsq && r() < BAL.bloq + Math.max(-.06, Math.min(.12, (b.ag - (a.main ? a.ag : a.ag || 0)) * BAL.bloqAg)) + (b.w === 'petalo' ? .12 : 0) + (b.w === 'ramita' ? .06 : 0) + (b.tal.corteza ? .04 : 0) + pas(b.side, 'bloq') + (b.ty === 'guardiana' ? .2 : 0)) { d *= BAL.bloqX; e.bloq = 1; e.crit = 0; }
       if (b.main && b.ty === 'fuerte' && tl(b, 6)) d *= .86;   /* g42 · piel de roble */
       if (b.main && b.muralla > 0) { b.muralla--; d *= .5; e.muralla = 1; }   /* g42 · muralla */
       if (e.bloq && (tipo === 'bola' || tipo === 'aletazo') && b.main && (b.refN || 0) < 2 && a.hp > 0 && r() < refl(b, a) * 1.8) { b.refN = (b.refN || 0) + 1; e.refl = herir(b, a, d / BAL.bloqX * .8); d = 0; }   /* g50 · ¡Reflejo! */
@@ -1613,6 +1616,7 @@ ${[['#FFCB3D', 'Tu luciérnaga pelea sola', 'Tú eliges el rival y miras. Se ace
     switch (e.k) {
       case 'hech': {
         if (e.apagado) return ['apagado', 'Un Chasquido le apagó este hechizo: lo pierde sin que pase nada.'];
+        if (e.maldita) return ['maldita', 'Sombras vivientes: queda maldita. Sus próximos 3 hechizos pegan menos y por 3 turnos no esquiva ni bloquea.'];
         if (e.espejo) return ['espejoA', 'Espejo de luna: sale solo cuando le tiran un hechizo y se lo devuelve entero (no siempre llega a tiempo).'];
         if (e.drena) return ['drena', 'Lanza fantasma: le chupa vida (la que lo tira se la queda) y la deja sangrando unos turnos.'];
         if (e.robaT) return ['robaT', 'Martillo alado: la deja aturdida (pierde su turno) y la que lo tira vuelve a actuar enseguida.'];
@@ -1679,7 +1683,7 @@ ${[['#FFCB3D', 'Tu luciérnaga pelea sola', 'Tú eliges el rival y miras. Se ace
         if (e.robaT && !e.esq) return `${B(e.a)} parte la tierra con el <b style="color:#FFCB3D">Martillo alado</b> · ${e.d} · ${B(e.b)} queda aturdida y pierde el turno`;
         if (e.muroPone) return `${B(e.a)} levanta un <b style="color:#E0C49A">Muro de piedra</b> · frena los 3 ataques siguientes`;
         if (e.invPone) return `${B(e.a)} invoca una <b style="color:${e.invPone === 'torreta' ? '#9FE8FF' : '#6FD05A'}">${e.invPone === 'torreta' ? 'Torreta de cristal' : 'Planta carnívora'}</b> · ${e.invPone === 'planta' ? 'le dispara sola unos 30 segundos' : 'ataca sola en sus 3 turnos siguientes'}`;
-        if (e.hits) { const ok = e.hits.filter(x => x > 0).length; return `${B(e.a)} tira <b>${esc(s ? s.n : e.sp)}</b> · ${ok} de ${e.hits.length} ${ok === 1 ? 'pega' : 'pegan'}${e.d ? ' · ' + e.d : ''}${e.roba ? ' · le roba carga del Definitivo' : ''}`; }
+        if (e.hits) { const ok = e.hits.filter(x => x > 0).length; return `${B(e.a)} tira <b>${esc(s ? s.n : e.sp)}</b> · ${ok} de ${e.hits.length} ${ok === 1 ? 'pega' : 'pegan'}${e.d ? ' · ' + e.d : ''}${e.roba ? ' · le roba carga del Definitivo' : ''}${e.maldita ? ' · <b style="color:#B98CFF">queda maldita</b>' : ''}${e.quema ? ' · queda ardiendo' : ''}${e.mald ? ' · (maldita: pega menos)' : ''}`; }
         if (e.espPone) return `${B(e.a)} se envuelve en una <b style="color:#FFD27A">Esponja de luz</b> · el próximo hechizo que le tiren pierde más de la mitad`;
         if (e.tpPone) return `${B(e.a)} usa <b style="color:#9FF0E0">Paso de luciérnaga</b> · se deshace en luciérnagas: los 3 ataques siguientes la atraviesan`;
         if (E45[e.sp] && !e.esq && !e.clon && !e.anula) {
@@ -1987,7 +1991,7 @@ ${[['#FFCB3D', 'Tu luciérnaga pelea sola', 'Tú eliges el rival y miras. Se ace
   const MANO = { c_quieta0: [.45, .7, -22], c_quieta1: [.455, .7, -22], c_paso0: [.85, .618, 2], c_paso1: [.872, .641, 2], c_prepara: [.245, .65, -150], c_golpe: [.898, .53, 12],
     c_duele: [.815, .496, 62], c_esquiva: [.141, .623, -138], c_festeja: [.077, .396, -93], c_hechizo: [.093, .466, -158] }   /* en el dibujo de cada cuadro (los que miran a la izquierda se espejan solos) */
   /* H2 (primera parte): un gesto según la familia del hechizo. Carga primero; después lanza, invoca, golpea el suelo, defiende o cura */
-  const GESTO = { muro: 'suelo', planta: 'suelo', torreta: 'suelo', hojas: 'cura', tormenta: 'invoca', supernova: 'invoca', reloj: 'invoca', caldero: 'invoca', burbuja: 'defensa', espejo: 'defensa', prisma: 'defensa', musgo: 'defensa', clones: 'defensa', sombra: 'defensa', esponja: 'defensa', pasoluz: 'defensa',
+  const GESTO = { muro: 'suelo', planta: 'suelo', torreta: 'suelo', hojas: 'cura', tormenta: 'invoca', supernova: 'invoca', reloj: 'invoca', caldero: 'invoca', burbuja: 'defensa', espejo: 'defensa', prisma: 'defensa', musgo: 'defensa', clones: 'defensa', sombra: 'lanza', esponja: 'defensa', pasoluz: 'defensa',
     abrazo: 'cura', farol: 'cura', hada: 'cura',
     rayo: 'invoca', trueno: 'invoca', relampago: 'invoca', estrellas: 'invoca', meteoros: 'invoca', granizo: 'invoca', brasas: 'invoca', petalos: 'invoca', enjambre: 'invoca', arcoiris: 'invoca', cometa: 'invoca', luna: 'invoca', aurora: 'invoca',
     hongo: 'suelo', raices: 'suelo', zarza: 'suelo', semilla: 'suelo', ortigas: 'suelo', arbol: 'suelo' };
