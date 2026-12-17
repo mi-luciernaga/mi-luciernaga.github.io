@@ -8,7 +8,7 @@
    ===================================================================== */
 const VFXR = (() => {
   const TIPO = {
-    fuego: 'proy', viento: 'rafaga', vendaval: 'rafaga', tornado: 'tornado', semilla: 'semilla', solar: 'semilla', agujero: 'vortice', rodamiento: 'rafaga', ortigas: 'hojas', zarza: 'hojas', enjambre: 'enjambre', girasol: 'haz',
+    fuego: 'proy', viento: 'rafaga', vendaval: 'rafaga', tornado: 'tornado', semilla: 'semilla', solar: 'semilla', agujero: 'vortice', rodamiento: 'rafaga', infierno: 'lluviaFuego', ortigas: 'hojas', zarza: 'hojas', enjambre: 'enjambre', girasol: 'haz',
     brasas: 'lluviaFuego', meteoros: 'lluviaMeteoro', estrellas: 'lluviaEstrella', petalos: 'lluviaPetalo', rayo: 'rayo', chispa: 'rayo', relampago: 'rayo', trueno: 'rayo',
     raices: 'suelo', burbuja: 'burbuja', abrazo: 'cura', farol: 'cura', hada: 'cura', rocio: 'cura', aire: 'cura', cometa: 'cometa',
     /* g32: el resto */

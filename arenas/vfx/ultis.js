@@ -49,6 +49,8 @@
     meteoros: { c: '#FF7A2A', c2: '#FFE2A0', ray: '#FFB060', ojo: '#FFB060', pz: 'cpose', kh: 1.328, pre: [.2, .9, .3], P: 3.6, gk: .55 / 3.6, off: [0, .42, .8, 1.15, 1.48, 2.35], V: 0, LD: 0, sube: 0, oscuro: '#120400', espiral: 0, motas: .3, F: {}, arma: { tipo: 'meteoros' }, boom: { w: 1 }, sello: 0, piezas: ['cpose', 'meteoro1', 'meteoro_roca', 'fuego_suelo', 'meteoB2'] },
     /* g69 · Lluvia de estrellas · Danza celestial (Trascendental): se eleva, abre el círculo celeste y el cielo se vuelve cósmico */
     estrellas: { c: '#7FE8FF', c2: '#FFF1B8', ray: '#C9A8FF', ojo: '#FFF6C0', pz: 'cpose', kh: 1.328, pre: [.35, 1.8, .6], P: 1.5, gk: .3, V: 0, LD: 0, sube: 0, oscuro: '#030414', osc: .5, rayos: 0, aura: .35, espiral: 0, motas: .5, F: {}, arma: { tipo: 'estrellas' }, boom: { w: 1 }, sello: 0, piezas: ['cpose', 'est_circulo', 'est_fugaz', 'est_nova', 'est_cae', 'est_piso', 'est_piso2', 'est_fondo'] },
+    /* g74 · Entrada al infierno (Trascendental): portal de fuego y dimensión volcánica (mismo motor que la Danza celestial) */
+    infierno: { c: '#FF6A1A', c2: '#FFE2A0', ray: '#FFB040', ojo: '#FFB060', pz: 'cpose', kh: 1.328, pre: [.3, 1.4, .7], P: 1.6, gk: .3, V: 0, LD: 0, sube: 0, oscuro: '#140200', osc: .45, rayos: 0, aura: .35, sinBoom: 1, sinLanza: 1, espiral: 0, motas: .3, F: {}, arma: { tipo: 'infierno' }, boom: { w: 1 }, sello: 0, piezas: ['cpose', 'inf_fondo', 'inf_met1', 'inf_met2', 'inf_boom', 'inf_crater', 'inf_portal'] },
     /* g71 · Rodamiento espinoso: ella misma se enrolla y gira (su dibujo de siempre), embiste y arrastra */
     rodamiento: { c: '#7BE36A', c2: '#E8FFB0', ray: '#C8FF9A', ojo: '#E8FFB0', pz: 'cpose', kh: 1.328, pre: [.1, .55, .3], P: 1.9, gk: .35 / 1.9, V: .3, LD: .03, sube: 0, oscuro: '#020803', osc: .1, rayos: 0, aura: .3, sinBoom: 1, sinLanza: 1, espiral: 0, motas: .15, F: {}, arma: { tipo: 'rodamiento' }, boom: { w: 1 }, sello: 0, piezas: ['cpose', 'rod_aro'] },
     /* g70 · Agujero negro: se abre frente a la rival y la mueve de verdad (mueveB / cuadroB) */
@@ -967,12 +969,12 @@
     if (a <= 0) return; g.save(); g.globalCompositeOperation = 'lighter'; glow(g, x, y, r * 1.6, col, .55 * a); g.globalAlpha = cl(a, 0, 1); g.strokeStyle = '#FFFFFF'; g.lineCap = 'round';
     for (const [w, L] of [[r * .22, r * 2.1], [r * .09, r * 3.4]]) { g.lineWidth = Math.max(1, w); g.beginPath(); g.moveTo(x - L, y); g.lineTo(x + L, y); g.moveTo(x, y - L * .75); g.lineTo(x, y + L * .75); g.stroke(); }
     g.restore(); }
-  function cieloAbre(id) {   /* el cielo cósmico: uno por luciérnaga, se reusa si ya está */
-    for (const r of RESTOS) if (r.k === 'cieloEst' && r.a === id && r.fin < 0) return r;
+  function cieloAbre(id, dim) {   /* el cielo cósmico (o el infierno): uno solo a la vez; si había otra dimensión abierta, se cierra */
+    dim = dim || 1; let ya = null; for (const r of RESTOS) if (r.k === 'cieloEst' && r.fin < 0) { if (r.a === id && r.dim === dim) ya = r; else r.fin = r.t; } if (ya) return ya;
     const st = [], cons = [];
     for (let i = 0; i < 90; i++) st.push({ x: Math.random(), y: Math.random() * .66, r: rnd(.5, 1.9), w: rnd(.8, 3.5), ph: rnd(0, 6) });
     for (const [cx, cy, t0] of [[.17, .14, .6], [.8, .1, 1.4], [.5, .3, 2.2], [.3, .42, 3.4], [.72, .38, 4.6]]) { const p = []; let x = cx, y = cy; for (let i = 0; i < 5; i++) { p.push([x, y]); x += rnd(-.06, .07); y += rnd(-.05, .05); } cons.push({ p, t0 }); }
-    const r = { k: 'cieloEst', bg: 1, a: id, t: 0, d: 1e9, fin: -1, st, cons }; RESTOS.push(r); return r; }
+    const r = { k: 'cieloEst', bg: 1, a: id, dim, t: 0, d: 1e9, fin: -1, st, cons }; RESTOS.push(r); return r; }
   function dibFondoR(g, W, H, r) { if (r.k === 'cieloEst') dibCielo(g, W, H, r); else if (r.k === 'agjV') dibAgujero(g, W, H, r); }
   /* g73 · DIMENSIÓN ESTELAR: el escenario de GPT reemplaza a la arena. Se abre en un círculo que crece desde ella (borde de luz) y se cierra al final.
      Vida en código: estrellas que titilan, la galaxia y la nebulosa que respiran, luces que recorren el círculo mágico del piso, brillos en los cristales
@@ -999,10 +1001,35 @@
     g.restore();
     if (abre < 1 || cierra > 0) { g.save(); g.globalCompositeOperation = 'lighter'; for (const [lw, a, c] of [[hh * .5, .18, '#7FE8FF'], [hh * .16, .55, '#FFE9A0'], [hh * .05, 1, '#FFFFFF']]) { g.globalAlpha = a; g.strokeStyle = c; g.lineWidth = lw; g.beginPath(); g.arc(B.x, B.y, R, 0, PI2); g.stroke(); } g.restore(); }   /* el borde del portal */
   }
+  /* g74 · ENTRADA AL INFIERNO: el escenario volcánico de GPT reemplaza a la arena; se abre con un borde de fuego desde el portal.
+     Vida en código: la lava de las grietas y del círculo late, los volcanes brillan, brasas y ceniza suben todo el tiempo, y a lo lejos caen meteoritos que revientan en el horizonte. */
+  function dibInfierno(g, W, H, r, B, piso, hh) {
+    const im = typeof VFX !== 'undefined' && VFX.imgSQ ? VFX.imgSQ('inf_fondo') : null, t = r.t;
+    const abre = ease(Math.min(1, t / 1.2)), cierra = r.fin >= 0 ? ease(Math.min(1, (r.t - r.fin) / 1.1)) : 0, R = Math.max(0, Math.hypot(W, H) * 1.1 * abre * (1 - cierra));
+    if (r.fin >= 0 && cierra >= 1) { r.d = 0; return; } if (R <= 1) return;
+    const ox = r.px != null ? r.px : B.x, oy = r.py != null ? r.py : B.y;
+    g.save(); g.beginPath(); g.arc(ox, oy, R, 0, PI2); g.clip();
+    if (!im) { g.fillStyle = '#2A0804'; g.fillRect(0, 0, W, H); g.restore(); return; }
+    const iw = 1600, ih = 900, sc = Math.max(W / iw, H / ih) * 1.05, dw = iw * sc, dh = ih * sc, dy = cl(piso - .74 * dh, H - dh, 0), dx = (W - dw) / 2 + Math.sin(t * .06) * W * .01, X = u => dx + u * dw, Y = v => dy + v * dh;
+    g.globalAlpha = 1; g.globalCompositeOperation = 'source-over'; g.drawImage(im, dx, dy, dw, dh);
+    g.globalCompositeOperation = 'lighter';
+    for (const [u, v, rr] of [[.29, .28, .07], [.73, .37, .05]]) glow(g, X(u), Y(v), dw * rr, '#FF7A1A', .25 + .2 * Math.abs(Math.sin(t * 1.4 + u * 9)));   /* los volcanes laten */
+    glow(g, X(.5), Y(.735), dw * .2, '#FF5A14', .16 + .12 * Math.sin(t * 2.2));   /* el círculo de runas respira */
+    for (let i = 0; i < 9; i++) { const an = -t * .4 + i / 9 * PI2; glow(g, X(.5) + Math.cos(an) * dw * .28, Y(.735) + Math.sin(an) * dh * .09, hh * .14, '#FFB040', .5 + .3 * Math.sin(t * 6 + i)); }
+    for (const [u, v] of [[.08, .55], [.13, .52], [.94, .5], [.83, .5], [.23, .72], [.7, .84], [.4, .9], [.88, .78]]) glow(g, X(u), Y(v), hh * .3, '#FF6A1A', .25 + .25 * Math.abs(Math.sin(t * 2.6 + u * 30)));   /* lava que fluye */
+    if (Math.random() < .5) add({ x: rnd(0, W), y: piso + rnd(-10, 40), vx: rnd(-30, 30), vy: -rnd(40, 140), vida: rnd(1.2, 2.4), s: rnd(1.2, 2.6), c: Math.random() < .7 ? '#FFB040' : '#FF5A14', add: 1, dr: .99 });   /* brasas que suben */
+    if (Math.random() < .12) add({ x: rnd(0, W), y: piso - rnd(0, H * .4), vx: rnd(10, 40), vy: rnd(10, 30), vida: rnd(2, 3), s: rnd(1, 2), c: '#8A7A74', add: 0, dr: 1 });   /* ceniza que cae */
+    r.dec = r.dec || []; if (r.t - (r.decT || 0) > .45 && r.dec.length < 4) { r.decT = r.t; r.dec.push({ x: Math.random() * W * 1.1, t0: r.t, v: rnd(.5, .8), s: rnd(.4, .7), n: Math.random() < .5 ? 'inf_met1' : 'inf_met2' }); }
+    r.dec = r.dec.filter(o => r.t - o.t0 < 1.2);
+    for (const o of r.dec) { const u = (r.t - o.t0) / 1.2, x = o.x - u * W * .2, y = -H * .05 + u * (Y(.6) + H * .05) * o.v, a = u < .85 ? 1 : 1 - (u - .85) / .15; spr(g, o.n, 0, x, y, hh * o.s, { add: 1, a: a * .75, esp: true, rot: Math.atan2(Y(.6) * o.v, -W * .2) - Math.PI + .72 }); if (u > .97 && !o.b) { o.b = 1; glow(g, x, y, hh * .6, '#FFB040', .7); } }   /* meteoritos que caen a lo lejos */
+    g.restore();
+    if (abre < 1 || cierra > 0) { g.save(); g.globalCompositeOperation = 'lighter'; for (const [lw, a, c] of [[hh * .6, .25, '#FF5A14'], [hh * .2, .6, '#FFB040'], [hh * .06, 1, '#FFF1C0']]) { g.globalAlpha = a; g.strokeStyle = c; g.lineWidth = lw; g.beginPath(); g.arc(ox, oy, R, 0, PI2); g.stroke(); } g.restore(); }   /* el borde de fuego que se abre */
+  }
   function dibCielo(g, W, H, r) {
     if (API && API.vivo && !API.vivo(r.a) && r.fin < 0) r.fin = r.t;   /* si ella cae, el cielo se va */
     let A = Math.min(1, r.t / 1.8); if (r.fin >= 0) { const f = (r.t - r.fin) / 2.2; if (f >= 1) { r.d = 0; return; } A *= 1 - f; }
     if (A <= 0) return; const t = r.t, hh = tam(), B = cuerpo(r.a), piso = B.pie;
+    if (r.dim === 'inf') return dibInfierno(g, W, H, r, B, piso, hh);   /* g74 */
     if (typeof VFX !== 'undefined' && VFX.imgSQ && VFX.imgSQ('est_fondo')) return dibCieloGPT(g, W, H, r, B, piso, hh);   /* g73 · el escenario estelar de GPT */
     const gr = g.createLinearGradient(0, 0, 0, H); gr.addColorStop(0, 'rgba(4,2,22,.93)'); gr.addColorStop(.5, 'rgba(16,9,52,.84)'); gr.addColorStop(.78, 'rgba(24,13,66,.6)'); gr.addColorStop(1, 'rgba(10,6,30,.48)');
     g.globalAlpha = A; g.fillStyle = gr; g.fillRect(-60, -60, W + 120, H + 120);
@@ -1034,6 +1061,7 @@
     const gr = g.createLinearGradient(p.x - ca * L, p.y - sa * L, p.x, p.y); gr.addColorStop(0, 'rgba(0,0,0,0)'); gr.addColorStop(.7, r.col); gr.addColorStop(1, '#FFFFFF');
     g.strokeStyle = gr; g.lineCap = 'round'; if (r.gig || !SQok('est_cae')) for (const [w, a] of [[r.sz * 1.3, .22], [r.sz * .55, .55], [r.sz * .18, 1]]) { g.globalAlpha = a; g.lineWidth = w; g.beginPath(); g.moveTo(p.x - ca * L, p.y - sa * L); g.lineTo(p.x, p.y); g.stroke(); }
     g.globalAlpha = 1;
+    if (r.inf && SQok('inf_met1')) { const n = r.gig ? 'inf_met1' : (r.rot * 10 | 0) % 2 ? 'inf_met1' : 'inf_met2', izq = ca < 0; glow(g, p.x, p.y, r.sz * 3, '#FF6A1A', .5); spr(g, n, 0, p.x, p.y, r.sz * (r.gig ? 7.5 : 6.5), { add: 1, esp: izq, rot: izq ? p.ang - Math.PI + .72 : p.ang - .72 }); return; }   /* g74 · meteorito de GPT, girado según su caída */
     if (r.gig && SQok('est_fugaz')) { const izq = ca < 0; spr(g, 'est_fugaz', 0, p.x, p.y, r.sz * 9, { add: 1, esp: izq, rot: izq ? p.ang + Math.PI - .3 : p.ang + .3, a: .95 }); glow(g, p.x, p.y, r.sz * 2.4, '#FFF1B8', .6); }
     else if (SQok('est_cae')) { glow(g, p.x, p.y, r.sz * 2.6, r.col, .45); spr(g, 'est_cae', ((r.rot * 10) | 0) % 4, p.x, p.y, r.sz * 7.5, { add: 1, rot: p.ang - 1.16 }); }   /* g71 · estrellas de GPT, orientadas a su caída */
     else estrellaC(g, p.x, p.y, r.sz, r.col, r.rot + r.t * 7, 1);
@@ -1044,6 +1072,7 @@
     for (const [w, a] of [[9, .18], [3.5, .5], [1.4, 1]]) { g.globalAlpha = a * Math.min(1, q * 2.5); g.lineWidth = w; g.beginPath(); g.moveTo(P[0].x, P[0].y); g.lineTo(P[1].x, P[1].y); g.lineTo(P[2].x, P[2].y); g.closePath(); g.stroke(); }
     g.globalAlpha = 1; }
   function estBoom(r) {   /* la estrella pega: explosión, onda en el piso, chispas y esquirlas */
+    if (r.inf) return infBoom(r);
     const hh = tam(), k = r.gig ? 2.1 : r.cr ? 1.35 : 1, x = r.x1, y = r.y1, T = cuerpo(r.tid), piso = T.pie;
     API.shake(r.gig ? 24 : r.cr ? 13 : 7); if (r.gig) { API.vib([45, 30, 80]); RESTOS.push({ k: 'blanco', t: 0, d: .2, a: .12, c: '#FFF6D8' }); }
     RESTOS.push({ k: 'esfera', x, y, r: hh * .5 * k, c: r.col, t: 0, d: .4 });
@@ -1054,9 +1083,18 @@
     for (let i = 0; i < (r.gig ? 44 : 20); i++) { const a = rnd(0, PI2), v = rnd(140, 600) * (r.gig ? 1.4 : 1); add({ x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v - 120, g: 650, vida: rnd(.4, .9), s: rnd(1.4, 3.2), c: i % 3 ? r.col : '#FFFFFF', add: 1, dr: .95 }); }
     for (let i = 0; i < (r.gig ? 14 : 5); i++) { const a = rnd(-Math.PI, 0), v = rnd(200, 520); add({ x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v, g: 900, vida: rnd(.6, 1.1), s: rnd(3, 6), c: i % 2 ? '#BFF4FF' : '#FFE58A', frag: 1, add: 1, r: rnd(0, 6), rot: rnd(-10, 10) }); }   /* esquirlas de estrella */
   }
+  function infBoom(r) {   /* g74 · el meteorito pega: explosión de GPT, cráter de lava que queda un rato, rocas, brasas y humo */
+    const hh = tam(), k = r.gig ? 1.8 : r.cr ? 1.3 : 1, x = r.x1, T = cuerpo(r.tid), piso = T.pie;
+    API.shake(r.gig ? 26 : r.cr ? 15 : 9); if (r.gig) API.vib([50, 30, 90]);
+    RESTOS.push({ k: 'pieza', pz: 'inf_boom', n: 1, x, y: piso + hh * .05, w: hh * 2.4 * k, t: 0, d: .8, add: 1, a: .95 });
+    RESTOS.push({ k: 'pieza', pz: 'inf_crater', n: 1, x, y: piso + hh * .02, w: hh * 2 * k, t: -.05, d: 2.6, add: 1, a: .8 });
+    RESTOS.push({ k: 'onda', x, y: piso, r: hh * 1.8 * k, c: '#FF7A2A', t: 0, d: .6 });
+    if (typeof SENSA !== 'undefined') SENSA.golpe(x, r.y1, 'fuego', r.gig ? 1 : .6, Math.sign(r.x1 - r.x0) || 1, { piso, crit: r.cr });
+    for (let i = 0; i < (r.gig ? 22 : 10); i++) add({ x: x + rnd(-.4, .4) * hh, y: piso - 4, vx: rnd(-1, 1) * 420, vy: -rnd(220, 620), g: 1300, vida: rnd(.6, 1.1), s: rnd(3, 7) * k, c: ['#3A2A22', '#5A3A2A', '#2A1A14'][i % 3], roca: 1, r: rnd(0, 6), rot: rnd(-12, 12) });
+    for (let i = 0; i < 4; i++) add({ x: x + rnd(-.5, .5) * hh, y: piso - rnd(0, .3) * hh, vx: rnd(-50, 50), vy: -rnd(30, 80), vida: rnd(1, 1.6), s: rnd(16, 26) * k, c: 'rgba(60,40,36,.55)', humo: 1, a: .55 }); }
   function triBoom(r) {   /* la explosión combinada del triángulo, en el centro */
     const hh = tam(), x = (r.L[0].x1 + r.L[1].x1 + r.L[2].x1) / 3, y = (r.L[0].y1 + r.L[1].y1 + r.L[2].y1) / 3, T = cuerpo(r.L[0].tid);
-    API.shake(20); API.vib([40, 30, 60]); if (API.num) API.num(r.L[0].tid, '¡Tríada estelar!', '#FFF1B8', true);
+    API.shake(20); API.vib([40, 30, 60]); if (API.num) API.num(r.L[0].tid, r.L[0].inf ? '¡Tríada de fuego!' : '¡Tríada estelar!', r.L[0].inf ? '#FFB060' : '#FFF1B8', true);
     RESTOS.push({ k: 'esfera', x, y, r: hh * 1.05, c: '#FFF1B8', t: 0, d: .5 }); RESTOS.push({ k: 'estFlash', x, y, r: hh * .32, c: '#7FE8FF', t: 0, d: .55, a: .85 });
     for (let i = 0; i < 3; i++) RESTOS.push({ k: 'onda', x, y: T.pie, r: hh * (1.9 + i * .7), c: ['#BFF4FF', '#FFE58A', '#C9A8FF'][i], t: -i * .07, d: .75 });
     for (let i = 0; i < 6; i++) { const a = i / 6 * PI2; add({ x, y, vx: Math.cos(a) * 260, vy: Math.sin(a) * 260 - 60, g: 200, vida: .7, s: hh * .07, c: '#FFF1B8', frag: 1, add: 1, r: a, rot: 6 }); }
@@ -1072,6 +1110,7 @@
   /* ---------- el final: las estrellas convergen y estalla la NOVA CELESTIAL ---------- */
   function pasoNova(r, dt) {
     if (!API) return; const hh = tam();
+    if (r.inf && r.t < r.tC) { const q = r.t / r.tC, piso = cuerpo(r.b).pie; API.shake(3 + q * 9); if (Math.random() < dt * (40 + q * 140)) add({ x: rnd(0, VW), y: piso - rnd(0, 10), vx: rnd(-30, 30), vy: -rnd(120, 420) * (1 + q), vida: rnd(.4, .8), s: rnd(3, 8), c: ['#FFE2A0', '#FF9A2A', '#FF5A12'][(Math.random() * 3) | 0], llama: 1, add: 1 }); return; }   /* g74 · el infierno ruge antes de la erupción */
     if (r.t < r.tC) { const q = r.t / r.tC;
       if (Math.random() < dt * (30 + q * 110)) { const lado = (Math.random() * 4) | 0, ex = lado === 0 ? -20 : lado === 1 ? VW + 20 : rnd(0, VW), ey = lado < 2 ? rnd(0, VH * .8) : -20, T = rnd(.35, .6);
         add({ x: ex, y: ey, vx: (r.x - ex) / T, vy: (r.y - ey) / T, vida: T, s: rnd(1.6, 3.4) * (1 + q), c: EST_C[(Math.random() * 5) | 0], add: 1 }); }   /* polvo de estrellas que entra al núcleo */
@@ -1080,6 +1119,7 @@
       if (q > .5) API.shake(3 + q * 6);
       return; }
     if (r.boom) return; r.boom = 1;
+    if (r.inf) return infErupcion(r);
     const piso = cuerpo(r.b).pie;
     API.shake(46); API.vib([90, 40, 140, 40, 220]); if (API.stop) API.stop(.28);
     RESTOS.push({ k: 'blanco', t: 0, d: .6, a: .55, c: '#FFFFFF' });
@@ -1096,7 +1136,23 @@
     for (let i = 0; i < 40; i++) add({ x: rnd(0, VW), y: piso + rnd(-4, 8), vx: rnd(-30, 30), vy: -rnd(120, 420), vida: rnd(.6, 1.3), s: rnd(1.5, 3), c: i % 2 ? '#BFF4FF' : '#FFE58A', add: 1 });   /* el piso suelta chispas */
     for (const c of RESTOS) if (c.k === 'cieloEst' && c.a === r.a && c.fin < 0) c.fin = c.t + .6;   /* después de la Nova, el cielo vuelve a la normalidad */
   }
+  function infErupcion(r) {   /* g74 · el final del infierno: el suelo revienta en una erupción que arrasa el mapa */
+    const hh = tam(), piso = cuerpo(r.b).pie;
+    API.shake(46); API.vib([90, 40, 140, 40, 220]); if (API.stop) API.stop(.25);
+    RESTOS.push({ k: 'blanco', t: 0, d: .55, a: .45, c: '#FFB060' });
+    for (let i = 0; i < 7; i++) { const x = VW * (.08 + i * .14) + rnd(-20, 20); RESTOS.push({ k: 'pieza', pz: 'inf_boom', n: 1, x, y: piso + hh * .06, w: hh * rnd(2.4, 3.6), t: -i * .07 * (i % 2 ? 1 : .5), d: 1.1, add: 1, a: .95 }); RESTOS.push({ k: 'pieza', pz: 'inf_crater', n: 1, x, y: piso, w: hh * 2.4, t: -i * .05, d: 3, add: 1, a: .8 }); }
+    RESTOS.push({ k: 'pieza', pz: 'inf_boom', n: 1, x: r.tx, y: piso + hh * .1, w: hh * 5, t: 0, d: 1.3, add: 1, a: 1 });
+    RESTOS.push({ k: 'pilar', x: r.tx, y: piso + hh * .1, w: VW * .12, h: VH * 2.2, c: '#FF8A2A', t: 0, d: 1.5 }); RESTOS.push({ k: 'pilar', x: r.tx, y: piso + hh * .1, w: VW * .05, h: VH * 2.2, c: '#FFE2A0', t: .04, d: 1.3 });
+    for (let i = 0; i < 4; i++) RESTOS.push({ k: 'onda', x: r.tx, y: piso, r: VW * (.5 + i * .2), c: ['#FFE2A0', '#FF8A2A', '#FF5A14', '#FFB040'][i], t: -i * .08, d: 1.2 });
+    RESTOS.push({ k: 'grietas', x: r.tx, y: piso, n: 18, L: VW * .45, c: '#FF7A2A', t: 0, d: 3.2, s: Math.random() * 6 });
+    for (let i = 0; i < 90; i++) add({ x: rnd(0, VW), y: piso - 4, vx: rnd(-200, 200), vy: -rnd(400, 1100), g: 1300, vida: rnd(.8, 1.6), s: rnd(3, 9), c: ['#3A2A22', '#5A3A2A', '#2A1A14'][i % 3], roca: 1, r: rnd(0, 6), rot: rnd(-12, 12) });
+    for (let i = 0; i < 120; i++) add({ x: rnd(0, VW), y: piso - rnd(0, 20), vx: rnd(-80, 80), vy: -rnd(200, 700), vida: rnd(.5, 1.2), s: rnd(4, 10), c: ['#FFE2A0', '#FF9A2A', '#FF5A12'][i % 3], llama: 1, add: 1, dr: .95 });
+    for (const c of RESTOS) if (c.k === 'cieloEst' && c.a === r.a && c.fin < 0) c.fin = c.t + .8;
+  }
   function dibNova(g, W, H, r, hh) {
+    if (r.inf) { g.globalCompositeOperation = 'lighter'; if (r.t < r.tC) { const q = r.t / r.tC; g.globalAlpha = .2 * q * q; g.fillStyle = '#FF5A14'; g.fillRect(-60, -60, W + 120, H + 120); g.globalAlpha = 1;   /* el suelo ruge y se pone al rojo */
+        const piso = cuerpo(r.b).pie; for (let i = 0; i < 6; i++) glow(g, W * (.1 + i * .16), piso, hh * (.6 + q * 1.6), '#FF6A1A', .35 + .4 * q * Math.abs(Math.sin(r.t * 9 + i))); }
+      else { const q = (r.t - r.tC) / (r.d - r.tC); glow(g, r.tx, cuerpo(r.b).pie, W * .5 * (1 + q), '#FF8A2A', .45 * (1 - q)); } g.globalAlpha = 1; return; }
     g.globalCompositeOperation = 'lighter';
     if (r.t < r.tC) { const q = r.t / r.tC, q2 = q * q;
       g.globalAlpha = .24 * q2; g.fillStyle = '#EAF6FF'; g.fillRect(-60, -60, W + 120, H + 120); g.globalAlpha = 1;   /* la pantalla se ilumina */
@@ -1108,19 +1164,30 @@
   }
   /* lo llama torneo.js al empezar cada evento del cielo: arma las estrellas y devuelve cuándo pega cada una */
   function cielo(api, e) {
-    API = api; if (!API) return null; const hh = tam(), out = []; cieloAbre(e.a);
+    API = api; if (!API) return null; const hh = tam(), out = []; cieloAbre(e.a, e.dim || 1); const inf = e.dim === 'inf';
     if (e.k === 'estrellas') { const k = (e.ola || 1) / (e.n || 12), hits = e.hits || [], com = e.combo && hits.length >= 3 ? hits.slice(-3) : [], tri = [];
       hits.forEach((h, i) => { const id = h[0], d = h[1], cr = h[2], gig = h[3], T = cuerpo(id), enC = com.indexOf(h) >= 0;
         const at = enC ? .8 : .42 + i * .15, fall = gig ? .72 : rnd(.48, .56), lado = Math.random() < .5 ? -1 : 1;
         const x1 = d ? T.x + rnd(-.15, .15) * T.hh : T.x + lado * T.hh * rnd(.8, 1.1), y1 = d ? T.y + T.hh * .05 : T.pie - 4;   /* si esquiva, cae al lado */
         const x0 = x1 - lado * VW * rnd(.22, .4) * (gig ? 1.15 : 1), y0 = -hh * rnd(.3, 1.2);   /* nace arriba, fuera de la pantalla */
         const sz = hh * (gig ? .5 : .12 + k * .09 + Math.random() * .05), col = gig ? '#FFE58A' : EST_C[(Math.random() * 5) | 0];
-        const r = { k: 'estCae', x0, y0, x1, y1, t: -(at - fall), d: 99, fall, sz, col, gig: !!gig, cr: !!cr, tid: id, rot: rnd(0, 6) };
+        const r = { k: 'estCae', x0, y0, x1, y1, t: -(at - fall), d: 99, fall, sz: inf ? sz * 1.15 : sz, col: inf ? (gig ? '#FFB040' : ['#FF8A2A', '#FFB040', '#FF5A14'][i % 3]) : col, gig: !!gig, cr: !!cr, tid: id, rot: rnd(0, 6), inf };
         RESTOS.push(r); if (enC) tri.push(r); out.push({ at, id, d, cr, gig }); });
       if (tri.length === 3) RESTOS.push({ k: 'estTri', L: tri, t: -(.8 - .52), d: .52 }); }
-    if (e.k === 'novaC') { const T = cuerpo(e.b); RESTOS.push({ k: 'novaCel', x: VW * .5, y: VH * .36, tx: T.x, ty: T.y, a: e.a, b: e.b, t: 0, d: 4.4, tC: 1.75 }); for (const h of e.hits || []) out.push({ at: 1.8, id: h[0], d: h[1], cr: 0, gig: 1, nova: 1 }); }
+    if (e.k === 'novaC') { const T = cuerpo(e.b); RESTOS.push({ k: 'novaCel', x: VW * .5, y: VH * .36, tx: T.x, ty: T.y, a: e.a, b: e.b, t: 0, d: 4.4, tC: 1.75, inf }); for (const h of e.hits || []) out.push({ at: 1.8, id: h[0], d: h[1], cr: 0, gig: 1, nova: 1, inf }); }
     return out;
   }
+  HK.infierno = {   /* g74 · abre un portal de fuego delante suyo; por ahí entra el infierno */
+    cuadro(t, ps) { if (ps === 'prep') return 'y:6'; if (ps === 'carga') return 'y:9'; if (ps === 'cast' || ps === 'apunta') return 'y:15'; const q = qDe(t, S.I, S.pre + S.P); return q < .5 ? 'y:15' : q < .8 ? 'y:31' : null; },
+    mueve(o, t, ps, l, hh) { o.tilt *= .3; if (ps === 'carga') o.x -= l.dir * hh * .06 * eio(qDe(t, S.c.pre[0], S.c.pre[0] + S.c.pre[1])); else if (ps === 'cast' || ps === 'apunta') { o.x -= l.dir * hh * .06; o.y -= hh * .04; } },
+    paso(dt, t, ps, hh) { const B = cuerpo(S.a), px = B.x + B.dir * hh * 1.1, py = B.y - hh * .1;
+      if ((ps === 'carga' || ps === 'cast') && Math.random() < dt * 50) { const a = rnd(0, PI2), r = hh * rnd(.6, 1.2); add({ x: px + Math.cos(a) * r * .5, y: py + Math.sin(a) * r, vx: -Math.cos(a) * r, vy: -Math.sin(a) * r * 2, vida: .5, s: rnd(3, 6), c: ['#FFE2A0', '#FF9A2A', '#FF5A12'][(Math.random() * 3) | 0], llama: 1, add: 1 }); }
+      if (ps === 'cast' && !S.infAbre) { S.infAbre = 1; const r = cieloAbre(S.a, 'inf'); r.px = px; r.py = py; API.shake(14); API.vib([40, 30, 70]); if (API.num) API.num(S.a, '🔥 Entrada al infierno 🔥', '#FFB060', true); } },
+    impacto() {},
+    dib(g, t, ps, hh) { const c = S.c, B = cuerpo(S.a), px = B.x + B.dir * hh * 1.1, py = B.y - hh * .1; let q = 0;
+      if (ps === 'carga') q = .6 * ease(qDe(t, c.pre[0], c.pre[0] + c.pre[1])); else if (ps === 'cast' || ps === 'apunta') q = .6 + .4 * ease(qDe(t, c.pre[0] + c.pre[1], S.pre)); else if (ps === 'final') q = 1 - qDe(t, S.I, S.pre + S.P); if (q <= 0) return;
+      g.save(); g.globalCompositeOperation = 'lighter'; glow(g, px, py, hh * 1.2 * q, '#FF5A14', .5 * q); spr(g, 'inf_portal', 0, px, py, hh * 1.6 * q * (1 + .04 * Math.sin(t * 14)), { add: 1, a: Math.min(1, q * 1.5), sy: 1 + .05 * Math.sin(t * 9) }); g.restore(); }   /* el desgarro de fuego */
+  };
   const circY = (B, hh) => Math.max(B.y - hh * 1.55, hh * .75);   /* el círculo, arriba de ella pero dentro de la pantalla */
   HK.estrellas = {   /* el lanzamiento: se eleva despacio, abre las alas, levanta los brazos y abre el cielo */
     cuadro(t, ps) { const c = S.c; if (ps === 'prep') return 'y:24'; if (ps === 'carga') return qDe(t, c.pre[0], c.pre[0] + c.pre[1]) < .3 ? 'y:25' : 'y:15'; if (ps === 'cast' || ps === 'apunta') return 'y:15'; const q = qDe(t, S.I, S.pre + S.P); return q < .55 ? 'y:24' : q < .85 ? 'y:31' : null; },
@@ -1129,7 +1196,7 @@
       else if (ps === 'final') { const q = qDe(t, S.I, S.pre + S.P); up = alto * (1 - eio(cl((q - .25) / .6, 0, 1))); } else up = alto + Math.sin(t * 2.2) * hh * .03;
       o.y -= up; if (up > hh * .05) o.vuela = 1; },
     paso(dt, t, ps, hh) { const B = cuerpo(S.a);
-      if (ps === 'carga' && !S.cielo0) { S.cielo0 = 1; cieloAbre(S.a); }
+      if (ps === 'carga' && !S.cielo0) { S.cielo0 = 1; cieloAbre(S.a, 1); }
       if (ps === 'carga' || ps === 'cast' || ps === 'apunta') { const cx = B.x, cy = circY(B, hh);
         if (Math.random() < dt * 42) { const a = rnd(0, PI2), r = hh * rnd(1, 2.4); add({ x: cx + Math.cos(a) * r, y: cy + Math.sin(a) * r * .4, vx: -Math.cos(a) * r * 1.6, vy: -Math.sin(a) * r * .65, vida: .6, s: rnd(1.2, 2.6), c: EST_C[(Math.random() * 5) | 0], add: 1, dr: .97 }); }   /* polvo de estrellas que entra al círculo */
         if (Math.random() < dt * 18) add({ x: B.x + rnd(-.5, .5) * hh, y: B.y + rnd(-.3, .6) * hh, vx: rnd(-10, 10), vy: -rnd(60, 160), vida: rnd(.6, 1.1), s: rnd(1.2, 2.4), c: Math.random() < .5 ? '#7FE8FF' : '#FFF1B8', add: 1 }); }
