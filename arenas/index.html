@@ -1199,6 +1199,7 @@ const SVGI = (d, c) => `<svg viewBox="0 0 24 24" aria-hidden="true">${d.replace(
 const SIC = {
   hielo: c => SVGI('<path d="M12 2v20M3.3 7l17.4 10M3.3 17 20.7 7M9 4l3 3 3-3M9 20l3-3 3 3" fill="none" stroke="C" stroke-width="2" stroke-linecap="round"/>', c),
   fuego: c => ICO.fuego(c), rayo: c => ICO.rayo(c),
+  oleada: c => SVGI('<path d="M2 16c3 0 3-2 5-2s2 2 5 2 3-2 5-2 2 2 5 2v4H2z" fill="C"/><path d="M4 13c0-5 4-9 9-9 2 0 4 1 5 2-3-1-6 0-7 3 2-1 4 0 4 2-2-1-5 0-6 2z" fill="C"/><circle cx="18" cy="5" r="1.3" fill="#cfeeff"/>', c),   /* g75 */
   burbuja: c => SVGI('<circle cx="12" cy="12" r="8.5" fill="none" stroke="C" stroke-width="2.2"/><circle cx="9" cy="9" r="2" fill="C"/>', c),
   tornado: c => SVGI('<path d="M3 5h18M5 9h14M7 13h10M9 17h6M11 21h2" fill="none" stroke="C" stroke-width="2.4" stroke-linecap="round"/>', c),
   risa: c => SVGI('<circle cx="12" cy="12" r="9" fill="none" stroke="C" stroke-width="2"/><path d="M7 13a5 5 0 0 0 10 0z" fill="C"/><path d="M8 9h2M14 9h2" stroke="C" stroke-width="2" stroke-linecap="round"/>', c),
@@ -1222,7 +1223,7 @@ const SP = {
   confeti: { n: 'Tormenta de confeti', q: 2, cd: 10, c: '#FF85B4', d: '8 de daño y lo deja ciego 3 s: falla 1 de cada 3.' },
   abrazo: { n: 'Abrazo de luz', q: 2, cd: 10, c: '#FF85B4', d: 'Te curas 18 de luz.' },
   rayo: { n: 'Rayo del cielo', q: 3, cd: 10, c: '#FFE14D', d: '12 de daño y lo deja cargado 5 s.' },
-  burbuja: { n: 'Burbuja', q: 3, cd: 20, c: '#4FB3FF', d: 'Te cubre una burbuja de 24 y lo salpica: queda mojado 6 s.' },
+  oleada: { n: 'Ola devastadora', q: 3, cd: 20, c: '#4FB3FF', ic: 'oleada', d: 'Invoca una ola gigante que cruza toda la arena: golpea a la rival y a TODAS sus mascotas (una vez a cada una). En el Duelo la deja mojada.', fx: { k: 'ola', d: 16, m: 'wet', ms: 4, ola: 1 } },   /* g75 · reemplaza a Burbuja */
   hongo: { n: 'Hongo gigante', q: 3, cd: 10, c: '#FF6B6B', d: 'Le cae un hongo enorme que rebota: 15.' },
   hielo: { n: 'Ráfaga de hielo', q: 4, cd: 20, c: '#9FDFFF', d: '18 y lo congela 1,5 s: no puede lanzar.' },
   fuego: { n: 'Ráfaga de fuego', q: 4, cd: 10, c: '#FF8A5B', d: '12 y lo quema: 3 por segundo durante 4 s.' },
@@ -1240,7 +1241,7 @@ const ULT = {
   cometa: { n: 'Cometa', q: 6, c: '#FFCB3D', d: 'Un cometa gigante cae del cielo: 50 de daño.' },
   luna: { n: 'Luna llena', q: 6, c: '#DDE6FF', d: 'Sale la luna: 26 de daño y se duerme 4 s.' },
   fenix: { n: 'Renacer de Fénix', q: 7, c: '#FFB13D', d: 'Te curas 50 y lo quemas 5 s.' },
-  dragon: { n: 'Dragón de papel', q: 7, c: '#FF6B6B', d: 'Un dragón de papel lo atraviesa: 40 y lo quema.' }
+  dragon: { n: 'Dragón de papel', q: 7, c: '#FF6B6B', d: 'Invoca un dragón de papel que vuela serpenteando hasta la rival y estalla en fuegos artificiales: 40 y la quema.' }
 };
 const ST = { frozen: ['Congelada', '#9FDFFF'], wet: ['Mojada', '#4FB3FF'], burn: ['Quemada', '#FF8A5B'], sleep: ['Dormida', '#B79BFF'], frog: ['Sapo', '#5AD594'], spin: ['Girando', '#6FE3C1'], laugh: ['Tentada', '#FF85B4'], blind: ['Ciega', '#FFCB3D'], charged: ['Cargada', '#FFE14D'] };
 /* [hechizo, marca que rompe, nombre, qué hace] */
@@ -1672,7 +1673,7 @@ const Duelo = (() => {
           if (de.tp > S.t || (de.esq && de.esq.t < de.esq.d * .9)) { inf.r = 'nada'; if (de.esq) esquivo(de); return; }
           if (de.cl > 0) { de.cl--; num(de, '¡Era un clon!', '#6CCBFF'); inf.r = 'nada'; return; }
           inf.r = robar(a2, de, inf); }); break; }
-      case 'dragon': fxp({ k: 'dragon', a: src, b: B, t: 0, life: 1.3 }); en(850, () => { S.shake = 20; dano(f, o, 40, 1, m); marcar(o, 'burn', 4); P.burst(B.x, B.y, '#FF6B6B', 50, 420, .8, 14); }); break;
+      case 'dragon': try { if (typeof VFX !== 'undefined' && VFX.pedirSQ) VFX.pedirSQ(['drg_cuerpo', 'drg_boom']); } catch (er) {} fxp({ k: 'dragon', a: src, b: B, t: 0, life: 1.4 }); en(870, () => { S.shake = 20; dano(f, o, 40, 1, m); marcar(o, 'burn', 4); P.burst(B.x, B.y, '#FF6B6B', 50, 420, .8, 14); }); break;
     }
   }
   /* ---------- g45 · ayudas de las habilidades especiales ---------- */
@@ -1733,6 +1734,7 @@ const Duelo = (() => {
     switch (fx.k) {
       case 'rayo': for (let i = 0; i < (fx.n || 1); i++) en(200 + i * 230, () => { fxp({ k: 'bolt', x: B.x + rnd(-24, 24), y: B.y, t: 0, life: .35 }); P.burst(B.x, B.y, c, 16, 260, .4, 9); dano(f, o, D(fx.d), 1, m); if (i === 0) marca(); }); break;
       case 'chorro': fxp({ k: 'stream', a: src, b: B, c, c2: '#FFFFFF', t: 0, life: ult ? .9 : .45, n: ult ? 7 : 4 }); en(ult ? 820 : 420, () => { dano(f, o, D(fx.d), 1, m); marca(); P.burst(B.x, B.y, c, ult ? 50 : 22, ult ? 380 : 260, .6, 10); if (ult) S.shake = 16; }); break;
+      case 'ola': { const dir = B.x > A.x ? 1 : -1; try { if (typeof VFX !== 'undefined' && VFX.pedirSQ) VFX.pedirSQ(['ola_gpt']); } catch (er) {} fxp({ k: 'ola', a: src, b: B, dir, t: 0, life: 1.5 }); en(800, () => { dano(f, o, D(fx.d), 1, m); marca(); P.burst(B.x, B.y, '#8FD4FF', 40, 320, .6, 10); P.burst(B.x, B.y, '#FFFFFF', 16, 260, .5, 7); S.shake = 12; }); break; }   /* g75 · Ola devastadora en el Duelo */
       case 'proy': for (let i = 0; i < (fx.n || 6); i++) fxp({ k: 'dot', a: src, b: { x: B.x + rnd(-26, 26), y: B.y + rnd(-18, 18) }, c, t: -i * .035, life: .45 }); en(480, () => { dano(f, o, D(fx.d), 1, m); marca(); P.burst(B.x, B.y, c, 20, 240, .5, 10); }); break;
       case 'lluvia': for (let i = 0; i < (fx.n || 4); i++) { fxp({ k: 'star', x: B.x + rnd(-50, 50), y: B.y, t: -i * .14, life: .45 }); en(450 + i * 140, () => { P.burst(B.x + rnd(-30, 30), B.y, c, 10, 200, .4, 8); dano(f, o, D(fx.d), 0, m); if (i === 0) marca(); }); } break;
       /* g46 · ráfaga: n golpes seguidos; cada uno se puede esquivar (se decide al lanzar, así el dibujo lo sabe) */
@@ -2100,7 +2102,18 @@ const Duelo = (() => {
       if (f.k === 'comet' && k < 1) { const x = lerp(-80, f.x, ease(k)), y = lerp(-80, f.y, ease(k)), r = 1 + k; g.drawImage(glow('#FFCB3D', 64), x - 110 * r, y - 110 * r, 220 * r, 220 * r); g.drawImage(core(64), x - 30 * r, y - 30 * r, 60 * r, 60 * r); for (let i = 0; i < 6; i++) P.add({ x, y, vx: rnd(-120, -30), vy: rnd(-120, -30), life: .7, size: rnd(10, 20), color: i % 2 ? '#FFE14D' : '#FF8A5B', drag: 1 }); }
       if (f.k === 'phoenix' && k < 1) { const y = f.y - k * 180, a = Math.sin(k * Math.PI); g.globalAlpha = a; g.drawImage(glow('#FFB13D', 64), f.x - 200, y - 150, 400, 300); for (const s of [-1, 1]) { g.save(); g.translate(f.x, y); g.scale(s, 1); for (let j = 0; j < 3; j++) { g.strokeStyle = ['#FFE14D', '#FFB13D', '#FF6B3D'][j]; g.lineWidth = 7 - j * 2; g.beginPath(); g.moveTo(0, 0); g.quadraticCurveTo(90, -70 - Math.sin(T * 12) * 24 + j * 14, 170 - j * 20, -10 + j * 16); g.stroke(); } g.restore(); } g.globalAlpha = 1; P.add({ x: f.x + rnd(-90, 90), y: y + rnd(-20, 20), vx: rnd(-20, 20), vy: rnd(40, 90), life: .7, size: rnd(8, 14), color: '#FF8A5B', drag: 1 }); }
       if (f.k === 'moon' && k < 1) { const a = Math.sin(k * Math.PI); g.globalAlpha = a; g.drawImage(glow('#DDE6FF', 64), W / 2 - 180, H * .02 - 60, 360, 360); g.globalCompositeOperation = 'source-over'; g.fillStyle = '#F4F6FF'; g.beginPath(); g.arc(W / 2, H * .18 - a * 20, 70, 0, 6.283); g.fill(); g.fillStyle = '#D8DDF0'; [[-22, -12, 14], [20, 16, 10], [12, -30, 7]].forEach(c2 => { g.beginPath(); g.arc(W / 2 + c2[0], H * .18 - a * 20 + c2[1], c2[2], 0, 6.283); g.fill(); }); g.globalAlpha = 1; if (Math.random() < .5) P.add({ x: W / 2 + rnd(-120, 120), y: H * .18 + rnd(-40, 60), vx: 0, vy: rnd(20, 60), life: 1, size: rnd(3, 6), color: '#FFFFFF', drag: 0 }); }
-      if (f.k === 'dragon' && k < 1) { g.globalCompositeOperation = 'source-over'; for (let i = 0; i < 14; i++) { const q = clamp(k * 1.6 - i * .05, 0, 1), x = lerp(-60, W + 60, q), y = lerp(f.b.y + 60, f.b.y - 40, q) + Math.sin(q * 12 + i) * 24; g.save(); g.translate(x, y); g.rotate(q * 10 + i); g.fillStyle = i ? (i % 2 ? '#FF6B6B' : '#FFF4E8') : '#FF4040'; g.strokeStyle = '#2A1A10'; g.lineWidth = 2; const s2 = i ? 18 - i * .6 : 28; g.fillRect(-s2 / 2, -s2 / 2, s2, s2); g.strokeRect(-s2 / 2, -s2 / 2, s2, s2); g.restore(); if (i === 0 && Math.random() < .6) P.add({ x, y, vx: rnd(-40, 0), vy: rnd(-20, 20), life: .5, size: rnd(8, 14), color: '#FF8A5B', drag: 1 }); } }
+      if (f.k === 'ola' && k < 1) { const im = typeof VFX !== 'undefined' && VFX.imgSQ ? VFX.imgSQ('ola_gpt') : null, dir = f.dir || 1, ww = Math.min(W * .8, 620), wh = ww * 603 / 1100, q = k * (.7 + .3 * k), x0 = dir > 0 ? -ww * .05 : W + ww * .05, x1 = dir > 0 ? W + ww : -ww, xf = lerp(x0, x1, q), yb = f.b.y + 55, al = Math.min(1, k * 7) * (k > .85 ? (1 - k) / .15 : 1);   /* g75 · la ola de GPT cruza la arena */
+        if (im) { g.save(); g.globalCompositeOperation = 'source-over'; g.globalAlpha = al; g.translate(xf, yb); g.scale(dir, 1 + .05 * Math.sin(k * 26)); g.drawImage(im, -ww * .92, -wh * .79, ww, wh * Math.min(1, .35 + k * 4)); g.restore(); }
+        for (let i = 0; i < 3; i++) P.add({ x: xf + rnd(-20, 20), y: yb - wh * rnd(.3, .75), vx: dir * rnd(100, 320), vy: -rnd(60, 240), g: 600, life: rnd(.3, .6), size: rnd(2, 5), color: Math.random() < .5 ? '#FFFFFF' : '#8FD4FF', drag: 1 }); }
+      if (f.k === 'dragon' && k < 1 && typeof VFX !== 'undefined' && VFX.imgSQ && VFX.imgSQ('drg_cuerpo')) { const im = VFX.imgSQ('drg_cuerpo'), bm = VFX.imgSQ('drg_boom'), dir = f.b.x > f.a.x ? 1 : -1, ex = .62;   /* g75 · el dragón de papel de GPT: se junta energía, sale compacto, se desenrolla serpenteando y estalla en fuegos artificiales */
+        if (k < .14) { const q = k / .14; g.drawImage(glow('#FF5A3A', 64), f.a.x - 70 * q, f.a.y - 70 * q, 140 * q, 140 * q); g.drawImage(glow('#FFD45A', 40), f.a.x - 30 * q, f.a.y - 30 * q, 60 * q, 60 * q); for (let i = 0; i < 2; i++) P.add({ x: f.a.x + rnd(-50, 50), y: f.a.y + rnd(-50, 50), vx: 0, vy: 0, g: 0, life: .25, size: rnd(2, 4), color: Math.random() < .5 ? '#FF5A3A' : '#FFD45A', drag: 4 }); }
+        else if (k < ex) { const q = (k - .14) / (ex - .14), qq = q * (.75 + .25 * q), px = -(f.b.y - f.a.y), py = f.b.x - f.a.x, pl = Math.hypot(px, py) || 1, wv = Math.sin(q * Math.PI * 3) * 55 * (1 - q * .6), hx = lerp(f.a.x, f.b.x, qq) + px / pl * wv, hy = lerp(f.a.y - 20, f.b.y, qq) + py / pl * wv, dy = Math.cos(q * Math.PI * 3) * 55 * Math.PI * 3 * (1 - q * .6) / Math.max(1, Math.abs(f.b.x - f.a.x)), ang = Math.atan(dy) * .6, len = Math.min(W * .55, 420) * (.32 + .68 * Math.min(1, q * 1.8)), hh2 = len * 438 / 900 * (1 - .35 * (1 - Math.min(1, q * 1.8)));
+          const base = Math.atan2(f.b.y - f.a.y, f.b.x - f.a.x) + ang, alReves = Math.cos(base) < 0; g.save(); g.globalCompositeOperation = 'source-over'; g.translate(hx, hy); g.rotate(base); if (alReves) g.scale(1, -1); g.drawImage(im, -len * .985, -hh2 * .47, len, hh2 * (1 + .04 * Math.sin(k * 40))); g.restore();   /* g75 · siempre mira hacia la rival */
+          for (let i = 0; i < 3; i++) P.add({ x: hx - dir * rnd(20, len * .6), y: hy + rnd(-30, 30), vx: rnd(-40, 40), vy: rnd(-20, 60), g: 120, life: rnd(.4, .8), size: rnd(3, 6), color: ['#E8282A', '#FFD45A', '#FF7A3A'][i % 3], drag: 1 }); }   /* papelitos y chispas que suelta al volar */
+        else if (bm) { const q = (k - ex) / (1 - ex), s2 = Math.min(W * .45, 330) * (.4 + .9 * Math.min(1, q * 2.2)); g.save(); g.globalAlpha = q < .6 ? 1 : 1 - (q - .6) / .4; g.globalCompositeOperation = 'lighter'; g.drawImage(bm, f.b.x - s2 * .5 * 271 / 420, f.b.y - s2 * .5, s2 * 271 / 420, s2); g.restore();
+          if (q < .3) for (let i = 0; i < 6; i++) { const a = rnd(0, 6.28), v = rnd(150, 520); P.add({ x: f.b.x, y: f.b.y, vx: Math.cos(a) * v, vy: Math.sin(a) * v - 80, g: 260, life: rnd(.6, 1.2), size: rnd(3, 6), color: ['#E8282A', '#FFD45A', '#FF6BD0', '#B57CFF', '#FFFFFF'][i % 5], drag: 1.2 }); } }   /* fuegos artificiales y papelitos */
+      }
+      else if (f.k === 'dragon' && k < 1) { g.globalCompositeOperation = 'source-over'; for (let i = 0; i < 14; i++) { const q = clamp(k * 1.6 - i * .05, 0, 1), x = lerp(-60, W + 60, q), y = lerp(f.b.y + 60, f.b.y - 40, q) + Math.sin(q * 12 + i) * 24; g.save(); g.translate(x, y); g.rotate(q * 10 + i); g.fillStyle = i ? (i % 2 ? '#FF6B6B' : '#FFF4E8') : '#FF4040'; g.strokeStyle = '#2A1A10'; g.lineWidth = 2; const s2 = i ? 18 - i * .6 : 28; g.fillRect(-s2 / 2, -s2 / 2, s2, s2); g.strokeRect(-s2 / 2, -s2 / 2, s2, s2); g.restore(); if (i === 0 && Math.random() < .6) P.add({ x, y, vx: rnd(-40, 0), vy: rnd(-20, 20), life: .5, size: rnd(8, 14), color: '#FF8A5B', drag: 1 }); } }
       if (f.k === 'num' && k < 1) { g.globalCompositeOperation = 'source-over'; const b = k < .2 ? 1 + (1 - k / .2) * .5 : 1; g.save(); g.translate(f.x, f.y - ease(k) * 40); g.scale(b, b); g.globalAlpha = k > .7 ? (1 - k) / .3 : 1; g.textAlign = 'center'; g.font = '800 ' + (f.big ? 36 : 22) + 'px "Bricolage Grotesque",system-ui'; g.lineWidth = 6; g.strokeStyle = 'rgba(0,0,0,.6)'; g.strokeText(f.txt, 0, 0); g.fillStyle = f.c; g.fillText(f.txt, 0, 0); g.restore(); g.globalAlpha = 1; }
       g.globalCompositeOperation = 'source-over';
     }
@@ -2495,14 +2508,14 @@ $('salirApp').addEventListener('click', () => { try { parent.postMessage('nw-are
 <script src="arte/piezas.js?v=g25"></script>
 <script src="arte/clips.js?v=g25"></script>
 <script src="arte/rig.js?v=g25"></script>
-<script src="vfx/motor.js?v=g74"></script>
-<script src="vfx/recetas.js?v=g74"></script>
+<script src="vfx/motor.js?v=g75"></script>
+<script src="vfx/recetas.js?v=g75"></script>
 <script src="efectos.js?v=g29"></script>
 <script src="vfx/copa.js?v=g56c"></script>
 <script src="mochila.js?v=g57"></script>
-<script src="vfx/ultis.js?v=g74"></script>
+<script src="vfx/ultis.js?v=g75"></script>
 <script src="vfx/sensacion.js?v=g70"></script>
-<script src="torneo.js?v=g74"></script>
+<script src="torneo.js?v=g75"></script>
 <script src="tienda.js?v=g50"></script>
 </body>
 </html>

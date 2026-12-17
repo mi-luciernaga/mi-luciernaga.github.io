@@ -37,7 +37,7 @@ var TYPES={
 /* Hechizos de arena (Etapa G, entrega 2). Fuente única: las Arenas (arenas/index.html) los dibujan y
    js/arenas-datos.js guarda cuáles tiene cada luciérnaga (cofres). [id, nombre, rareza 1–7, 'u' si es Definitivo]
    Todavía no se compran ni se regalan (regalable:false). */
-var SPELLS=[['confeti','Tormenta de confeti',2],['abrazo','Abrazo de luz',2],['rayo','Rayo del cielo',3],['burbuja','Burbuja',3],['hongo','Hongo gigante',3],
+var SPELLS=[['confeti','Tormenta de confeti',2],['abrazo','Abrazo de luz',2],['rayo','Rayo del cielo',3],['oleada','Ola devastadora',3],['hongo','Hongo gigante',3],
  ['hielo','Ráfaga de hielo',4],['fuego','Ráfaga de fuego',4],['avispitas','Enjambre real',7],['celestial','Lanza celestial',7],['estrellas','Lluvia de estrellas · Danza celestial',8],
  ['tornado','Tornado de alas',5],['risa','Polvo de risa',5],['siesta','Canción de cuna',5],['clones','Clones de luz',5],['espejo','Espejo de luna',6],['sapo','¡Sapo!',6],
  ['cometa','Cometa',6,'u'],['luna','Luna llena',6,'u'],['fenix','Renacer de Fénix',7,'u'],['dragon','Dragón de papel',7,'u'],

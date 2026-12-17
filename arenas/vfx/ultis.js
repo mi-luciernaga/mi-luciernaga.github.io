@@ -49,6 +49,8 @@
     meteoros: { c: '#FF7A2A', c2: '#FFE2A0', ray: '#FFB060', ojo: '#FFB060', pz: 'cpose', kh: 1.328, pre: [.2, .9, .3], P: 3.6, gk: .55 / 3.6, off: [0, .42, .8, 1.15, 1.48, 2.35], V: 0, LD: 0, sube: 0, oscuro: '#120400', espiral: 0, motas: .3, F: {}, arma: { tipo: 'meteoros' }, boom: { w: 1 }, sello: 0, piezas: ['cpose', 'meteoro1', 'meteoro_roca', 'fuego_suelo', 'meteoB2'] },
     /* g69 · Lluvia de estrellas · Danza celestial (Trascendental): se eleva, abre el círculo celeste y el cielo se vuelve cósmico */
     estrellas: { c: '#7FE8FF', c2: '#FFF1B8', ray: '#C9A8FF', ojo: '#FFF6C0', pz: 'cpose', kh: 1.328, pre: [.35, 1.8, .6], P: 1.5, gk: .3, V: 0, LD: 0, sube: 0, oscuro: '#030414', osc: .5, rayos: 0, aura: .35, espiral: 0, motas: .5, F: {}, arma: { tipo: 'estrellas' }, boom: { w: 1 }, sello: 0, piezas: ['cpose', 'est_circulo', 'est_fugaz', 'est_nova', 'est_cae', 'est_piso', 'est_piso2', 'est_fondo'] },
+    /* g75 · Ola devastadora: invoca agua delante suyo y una ola gigante (de GPT) cruza TODA la arena; golpea a la rival y a sus mascotas cuando las alcanza */
+    oleada: { c: '#4FB3FF', c2: '#CFEFFF', ray: '#8FD4FF', ojo: '#CFEFFF', pz: 'cpose', kh: 1.328, pre: [.15, .6, .35], P: 2.1, gk: .75, V: 0, LD: 0, sube: 0, oscuro: '#020814', osc: .18, rayos: 0, aura: .3, sinBoom: 1, sinLanza: 1, espiral: 0, motas: .2, F: {}, arma: { tipo: 'ola' }, boom: { w: 1 }, sello: 0, piezas: ['cpose', 'ola_gpt', 'ola_inv', 'ola_spl'] },
     /* g74 · Entrada al infierno (Trascendental): portal de fuego y dimensión volcánica (mismo motor que la Danza celestial) */
     infierno: { c: '#FF6A1A', c2: '#FFE2A0', ray: '#FFB040', ojo: '#FFB060', pz: 'cpose', kh: 1.328, pre: [.3, 1.4, .7], P: 1.6, gk: .3, V: 0, LD: 0, sube: 0, oscuro: '#140200', osc: .45, rayos: 0, aura: .35, sinBoom: 1, sinLanza: 1, espiral: 0, motas: .3, F: {}, arma: { tipo: 'infierno' }, boom: { w: 1 }, sello: 0, piezas: ['cpose', 'inf_fondo', 'inf_met1', 'inf_met2', 'inf_boom', 'inf_crater', 'inf_portal'] },
     /* g71 · Rodamiento espinoso: ella misma se enrolla y gira (su dibujo de siempre), embiste y arrastra */
@@ -1188,6 +1190,38 @@
       if (ps === 'carga') q = .6 * ease(qDe(t, c.pre[0], c.pre[0] + c.pre[1])); else if (ps === 'cast' || ps === 'apunta') q = .6 + .4 * ease(qDe(t, c.pre[0] + c.pre[1], S.pre)); else if (ps === 'final') q = 1 - qDe(t, S.I, S.pre + S.P); if (q <= 0) return;
       g.save(); g.globalCompositeOperation = 'lighter'; glow(g, px, py, hh * 1.2 * q, '#FF5A14', .5 * q); spr(g, 'inf_portal', 0, px, py, hh * 1.6 * q * (1 + .04 * Math.sin(t * 14)), { add: 1, a: Math.min(1, q * 1.5), sy: 1 + .05 * Math.sin(t * 9) }); g.restore(); }   /* el desgarro de fuego */
   };
+  /* ---------- g75 · OLA DEVASTADORA ---------- */
+  const OLA_T = 1.7;
+  function olaGeo(aId, hh) { const A = cuerpo(aId), d = A.dir, ww = hh * 5.2, xs = A.x + d * hh * .45, xe = d > 0 ? VW + ww : -ww; return { A, d, ww, wh: ww * 603 / 1100, xs, xe, pie: A.pie }; }
+  const olaF = q => q * (.7 + .3 * q);
+  function olaQ(G, x) { const c = cl((x - G.xs) / (G.xe - G.xs), 0, 1); return (-.7 + Math.sqrt(.49 + 1.2 * c)) / .6; }
+  function olaTiempos(api, e) {   /* cuándo alcanza la ola a cada una (lo usa torneo.js para poner el número justo ahí) */
+    API = api; if (!API) return null; const c = CONF.oleada, pre = c.pre[0] + c.pre[1] + c.pre[2], hh = tam(), G = olaGeo(e.a, hh);
+    return (e.olaH || []).map(h => { const T = cuerpo(h[0]); return { at: pre + OLA_T * olaQ(G, T.x) + .04, id: h[0], d: h[1], cr: h[2], r: h[3] }; }); }
+  HK.ola = {
+    cuadro(t, ps) { if (ps === 'prep') return 'y:6'; if (ps === 'carga' || ps === 'cast') return 'y:9'; const u = t - S.pre; return u < .25 ? 'y:10' : u < .6 ? 'y:11' : null; },
+    mueve(o, t, ps, l, hh) { o.tilt *= .3; if (ps === 'carga' || ps === 'cast') o.x -= l.dir * hh * .05 * eio(qDe(t, S.c.pre[0], S.pre)); else { const u = t - S.pre; if (u < .3) o.x += l.dir * hh * .06 * Math.sin(u / .3 * Math.PI); } },
+    mueveB(o, t, ps, l, hh) { if (!S.olaT || S.e.olaH == null) return; const h = S.e.olaH.find(x => x[0] === S.b); if (!h || !h[1]) return; const u = t - S.olaT[S.b]; if (u < -.05 || u > .55) return; const k = Math.sin(cl((u + .05) / .6, 0, 1) * Math.PI); o.x += API.lugar(S.a).dir * hh * .5 * k; o.y -= hh * .28 * k; o.rot = (o.rot || 0) + API.lugar(S.a).dir * .25 * k; },   /* la ola la levanta y la arrastra un poco */
+    paso(dt, t, ps, hh) { const G = olaGeo(S.a, hh), fx = G.A.x + G.d * hh * .8;
+      if (!S.olaT) { S.olaT = {}; for (const h of S.e.olaH || []) S.olaT[h[0]] = S.pre + OLA_T * olaQ(G, cuerpo(h[0]).x); }
+      if (ps === 'carga' || ps === 'cast') { if (Math.random() < dt * 50) { const a = rnd(0, PI2), r = hh * rnd(.5, 1); add({ x: fx + Math.cos(a) * r, y: G.pie - hh * .3 + Math.sin(a) * r * .5, vx: -Math.cos(a) * r * 2.2, vy: -Math.sin(a) * r * 1.1, vida: .4, s: rnd(1.4, 3), c: Math.random() < .5 ? '#CFEFFF' : '#4FB3FF', add: 1 }); }   /* el agua se junta delante suyo */
+        if (Math.random() < dt * 8) add({ x: fx + rnd(-.4, .4) * hh, y: G.pie - rnd(0, .3) * hh, vx: rnd(-10, 10), vy: -rnd(40, 110), vida: rnd(.6, 1), s: rnd(2, 4), c: '#BFEFFF', add: 1 }); return; }   /* burbujas */
+      const u = t - S.pre; if (u < 0 || u > OLA_T) return; const xf = G.xs + (G.xe - G.xs) * olaF(u / OLA_T);
+      for (let i = 0; i < 3; i++) add({ x: xf - G.d * rnd(0, .25) * G.ww, y: G.pie - G.wh * rnd(.35, .75), vx: G.d * rnd(120, 380), vy: -rnd(80, 300), g: 700, vida: rnd(.35, .7), s: rnd(1.6, 3.6), c: Math.random() < .55 ? '#FFFFFF' : '#8FD4FF', add: 1, dr: .97 });   /* espuma y gotas de la cresta */
+      if (Math.random() < .4) add({ x: xf - G.d * rnd(.1, .7) * G.ww, y: G.pie - rnd(0, 8), vx: G.d * rnd(20, 80), vy: -rnd(10, 40), vida: rnd(.7, 1.2), s: rnd(14, 24), c: 'rgba(200,235,255,.45)', humo: 1, a: .45 });   /* bruma al ras del piso */
+      API.shake(2.5);
+      for (const id in S.olaT) { if (S.olaHit && S.olaHit[id]) continue; if (t >= S.olaT[id]) { (S.olaHit = S.olaHit || {})[id] = 1; const h = (S.e.olaH || []).find(x => x[0] === id), T = cuerpo(id), pega = h && h[1] > 0, k = (API.esMain && API.esMain(id)) ? 1 : .6;
+          RESTOS.push({ k: 'pieza', pz: 'ola_spl', n: 2, x: T.x, y: T.pie + hh * .05, w: hh * (pega ? 2.2 : 1.4) * k, t: 0, d: .55, a: .95 });   /* salpicadura de GPT */
+          RESTOS.push({ k: 'onda', x: T.x, y: T.pie, r: hh * 1.6 * k, c: '#8FD4FF', t: 0, d: .5 }); RESTOS.push({ k: 'estFlash', x: T.x, y: T.y, r: hh * .16 * k, c: '#CFEFFF', t: 0, d: .25, a: .7 });
+          if (pega && typeof SENSA !== 'undefined') SENSA.golpe(T.x, T.y, 'agua', .7 * k, G.d, { piso: T.pie, crit: !!h[2], esc: k }); } }
+    },
+    impacto() {},
+    dib(g, t, ps, hh) { const G = olaGeo(S.a, hh), fx = G.A.x + G.d * hh * .8;
+      if (ps === 'carga' || ps === 'cast') { const q = qDe(t, S.c.pre[0], S.pre), i = Math.min(2, Math.floor(q * 3)); spr(g, 'ola_inv', i, fx, G.pie + hh * .04, hh * (1 + q * .9), { esp: G.d < 0, a: Math.min(1, q * 3) }); g.save(); g.globalCompositeOperation = 'lighter'; glow(g, fx, G.pie - hh * .35, hh * (.5 + q * .6), '#4FB3FF', .35 * q); g.restore(); return; }
+      const u = t - S.pre; if (u < 0 || u > OLA_T + .1) return; const q = cl(u / OLA_T, 0, 1), xf = G.xs + (G.xe - G.xs) * olaF(q), sube = Math.min(1, .3 + u * 2.6), al = u > OLA_T - .1 ? Math.max(0, (OLA_T + .1 - u) / .2) : 1;
+      g.save(); g.globalCompositeOperation = 'lighter'; const gr = g.createLinearGradient(G.xs, 0, xf, 0); gr.addColorStop(0, 'rgba(79,179,255,0)'); gr.addColorStop(1, 'rgba(143,212,255,.35)'); g.fillStyle = gr; g.globalAlpha = al * .8; g.fillRect(Math.min(G.xs, xf), G.pie - hh * .06, Math.abs(xf - G.xs), hh * .14); g.restore();   /* el piso mojado detrás de la ola */
+      spr(g, 'ola_gpt', 0, xf, G.pie + hh * .06, G.ww, { esp: G.d < 0, sy: sube * (1 + .04 * Math.sin(t * 9)), a: .95 * al }); }   /* la ola de GPT, que crece al salir y avanza */
+  };
   const circY = (B, hh) => Math.max(B.y - hh * 1.55, hh * .75);   /* el círculo, arriba de ella pero dentro de la pantalla */
   HK.estrellas = {   /* el lanzamiento: se eleva despacio, abre las alas, levanta los brazos y abre el cielo */
     cuadro(t, ps) { const c = S.c; if (ps === 'prep') return 'y:24'; if (ps === 'carga') return qDe(t, c.pre[0], c.pre[0] + c.pre[1]) < .3 ? 'y:25' : 'y:15'; if (ps === 'cast' || ps === 'apunta') return 'y:15'; const q = qDe(t, S.I, S.pre + S.P); return q < .55 ? 'y:24' : q < .85 ? 'y:31' : null; },
@@ -1661,6 +1695,6 @@
     }
     g.restore();
   }
-  window.ULTIS = { _restos: () => RESTOS.map(r => r.k + (r.k === 'raizG' ? '@' + Math.round(r.x) + ',' + Math.round(r.y) + ' t' + r.t.toFixed(2) : '')).join(' '), falta, tick, cielo, dibMuro, muroNace, muroGolpe, explotaMarca, dibTorre, pulso, limpia, tiene, empieza, fin, cuadro, mueve, paso, fondo, frente, precarga, conf: CONF, activo: () => !!S, quien: () => S && S.quien, golpeK: () => S ? (S.c.gk == null ? .6 : S.c.gk) : .6, sinBoom: () => !!(S && S.c.sinBoom),
+  window.ULTIS = { _restos: () => RESTOS.map(r => r.k + (r.k === 'raizG' ? '@' + Math.round(r.x) + ',' + Math.round(r.y) + ' t' + r.t.toFixed(2) : '')).join(' '), falta, tick, cielo, olaTiempos, dibMuro, muroNace, muroGolpe, explotaMarca, dibTorre, pulso, limpia, tiene, empieza, fin, cuadro, mueve, paso, fondo, frente, precarga, conf: CONF, activo: () => !!S, quien: () => S && S.quien, golpeK: () => S ? (S.c.gk == null ? .6 : S.c.gk) : .6, sinBoom: () => !!(S && S.c.sinBoom),
     color: c => { if (S) S.col = c; } };
 })();
