@@ -10,6 +10,9 @@
     DIA_CAMBIOS = 10, DIA_EST = 2, COPA_DIAM = 30;
   /* catálogo (los nombres y dibujos viven en arenas/torneo.js; acá, ids y códigos de 2 letras para el código público) */
   var ARMAS = { espina: 'es', aguijon: 'ag', bellota: 'be', ramita: 'ra', petalo: 'pe', gota: 'go', pluma: 'pl', piedra: 'pi', pinza: 'pz' };
+  /* g82 · armas espirituales: aparecen, gastan sus cargas y se esfuman; hasta 2 veces por pelea */
+  var AE = { martillo: 'mt', lanza: 'ln', espada: 'ec', guadana: 'gd', escudo: 'eo', boomer: 'bm', tridente: 'td' }, iAE = {}; Object.keys(AE).forEach(function (k) { iAE[AE[k]] = k; });
+  var QAE = { martillo: 5, lanza: 5, espada: 4, guadana: 6, escudo: 4, boomer: 3, tridente: 5 };
   var MASC = { abeja: 'ab', mariquita: 'ma', hormigas: 'ho', escarabajo: 'ec', avispon: 'av', libelula: 'li', mantis: 'mn', grillo: 'gr', raton: 'rt', arana: 'ar', lagarto: 'lg', escorpion: 'sc', oruga: 'or', dorado: 'do' };   /* g36: 5 nuevos (códigos al final) · g38: escarabajo dorado */
   var TAL = { contra: 'co', corteza: 'cr', aire: 'ai', furia: 'fu', hechicera: 'he', lince: 'lx', desarme: 'de', manada: 'mp', parpadeo: 'pp', manos: 'mu' };   /* g45 · Parpadeo y Manos de urraca (códigos al final) */
   var RARAS = { avispon: 1, mantis: 1, dorado: 1, aire: 1, manada: 1 };
@@ -90,6 +93,7 @@
     if (h.indexOf('estrellas') < 0 && (yo || r() < .3)) h.push('estrellas');
     if (h.indexOf('infierno') < 0 && (yo || r() < .3)) h.push('infierno');   /* g74 */   /* g69 · para probar la Danza celestial: la tuya siempre, las rivales a veces */
     if (yo && h.indexOf('solar') < 0) h.push('solar');
+    if (yo && st && PRUEBA64) Object.keys(AE).forEach(function (k) { if (st.ae.indexOf(k) < 0) st.ae.push(k); });   /* g82 · para probar: todas las armas espirituales */
     if (yo && h.indexOf('agujero') < 0) h.push('agujero');   /* g70 */
     if (yo && h.indexOf('rodamiento') < 0) h.push('rodamiento');   /* g71 */
     if (yo && h.indexOf('oleada') < 0) h.push('oleada');   /* g75 */
@@ -107,7 +111,7 @@
     var b = base(), x = rj(K, null);
     if (x && typeof x === 'object' && x.v !== V_COPA) { b.dia = x.dia || b.dia; b.riv = x.riv || b.riv; b.reset = 1; x = null; }   /* g39 · reseteo (una vez) */
     st = x && typeof x === 'object' ? x : b;
-    if (!Array.isArray(st.hs)) st.hs = [];
+    if (!Array.isArray(st.hs)) st.hs = []; if (!Array.isArray(st.ae)) st.ae = []; st.ae = st.ae.filter(function (k) { return AE[k]; });
     st.hs = st.hs.map(function (k) { return k === 'urraca' ? 'bombas' : k === 'burbuja' ? 'oleada' : k === 'farol' ? 'agujero' : k === 'hojas' ? 'solar' : k === 'pasoluz' ? 'espada' : k === 'campana' ? 'martillo' : k === 'chispa' ? 'fantasma' : k === 'iman' ? 'celestial' : k === 'girasol' ? 'latigo' : k; });   /* Imán → Lanza celestial */   /* g58 · Campana → Martillo alado · Chispa → Lanza fantasma */
     st.hs = st.hs.filter(function (k) { return HB.indexOf(k) >= 0 && !NO_COPA[k]; });
     /* g40 · se empieza con 3 hechizos al azar (y quien tenía menos, se completa hasta 3) */
@@ -166,6 +170,7 @@
     paga(out.pb, 'Cofre ' + tier + ' del Tocón');
     if (r() < c.st) { var k = STATS[Math.floor(r() * 4)]; st[k] = int(st[k] + 1, 1, 99); out.stat = k; }
     if (r() < c.raro) { var H = hechizosQueFaltan(); if (H.length) { var tt = 0; H.forEach(function (h) { tt += PESO[h.q]; }); var y = r() * tt, j = 0; for (; j < H.length - 1; j++) { y -= PESO[H[j].q]; if (y <= 0) break; } st.hs.push(H[j].id); out.hech = H[j].id; }
+      else if (Object.keys(AE).some(function (k) { return st.ae.indexOf(k) < 0; })) { var AF = Object.keys(AE).filter(function (k) { return st.ae.indexOf(k) < 0; }), a3 = AF[Math.floor(r() * AF.length)]; st.ae.push(a3); out.ae = a3; }
       else if (!window.SIN_ARMAS) { var AR = Object.keys(ARMAS).filter(function (a) { return st.arm.indexOf(a) < 0; }); if (AR.length) { var a2 = AR[Math.floor(r() * AR.length)]; st.arm.push(a2); out.arma = a2; } } }
     return out;
   }
@@ -178,9 +183,9 @@
   function fundir(k) { cargar(); var c = cajas(), i = CAJ.indexOf(k); if (i < 0 || i > 2 || (c[k] | 0) < 3) return { ok: false, no: 'nada' }; c[k] -= 3; c[CAJ[i + 1]]++; guardar(); return { ok: true, a: CAJ[i + 1], estado: estado() }; }
   /* g81 · cosméticos de la Copa (se compran con puntos de batalla; solo se ven, no cambian la pelea) */
   var COS = {
-    m: { hoja: { n: 'Marco de hojas', p: 60, c: '#6FBF4A' }, oro: { n: 'Marco dorado', p: 150, c: '#FFC93D' }, cristal: { n: 'Marco de cristal', p: 220, c: '#7FD8FF' }, brasa: { n: 'Marco de brasas', p: 300, c: '#FF7A3D' }, estelar: { n: 'Marco estelar', p: 450, c: '#C59BFF' }, rey: { n: 'Marco del Tocón', p: 0, c: '#FFE38A', copas: 5 } },
-    t: { chispa: { n: 'Chispita valiente', p: 40 }, pantano: { n: 'Terror del Pantano', p: 90 }, sombra: { n: 'Sombra veloz', p: 90 }, faro: { n: 'Faro del bosque', p: 120 }, tormenta: { n: 'Hija de la tormenta', p: 180 }, leyenda: { n: 'Leyenda de las ramas', p: 350 }, reina: { n: 'Reina del Tocón', p: 0, copas: 10 } },
-    a: { verde: { n: 'Aura de musgo', p: 120, c: '#7BE36A' }, azul: { n: 'Aura de rocío', p: 120, c: '#6FC8FF' }, fuego: { n: 'Aura de brasas', p: 200, c: '#FF8A3D' }, violeta: { n: 'Aura de nebulosa', p: 260, c: '#B98BFF' }, dorada: { n: 'Aura dorada', p: 400, c: '#FFD84D' }, campeon: { n: 'Aura de campeona', p: 0, c: '#FFF2A8', copas: 3 } }
+    m: { hoja: { n: 'Marco de hojas', p: 30, c: '#6FBF4A' }, oro: { n: 'Marco dorado', p: 80, c: '#FFC93D' }, cristal: { n: 'Marco de cristal', p: 120, c: '#7FD8FF' }, brasa: { n: 'Marco de brasas', p: 170, c: '#FF7A3D' }, estelar: { n: 'Marco estelar', p: 250, c: '#C59BFF' }, rey: { n: 'Marco del Tocón', p: 0, c: '#FFE38A', copas: 5 } },
+    t: { chispa: { n: 'Chispita valiente', p: 20 }, pantano: { n: 'Terror del Pantano', p: 50 }, sombra: { n: 'Sombra veloz', p: 50 }, faro: { n: 'Faro del bosque', p: 70 }, tormenta: { n: 'Hija de la tormenta', p: 100 }, leyenda: { n: 'Leyenda de las ramas', p: 200 }, reina: { n: 'Reina del Tocón', p: 0, copas: 10 } },
+    a: { verde: { n: 'Aura de musgo', p: 60, c: '#7BE36A' }, azul: { n: 'Aura de rocío', p: 60, c: '#6FC8FF' }, fuego: { n: 'Aura de brasas', p: 110, c: '#FF8A3D' }, violeta: { n: 'Aura de nebulosa', p: 150, c: '#B98BFF' }, dorada: { n: 'Aura dorada', p: 220, c: '#FFD84D' }, campeon: { n: 'Aura de campeona', p: 0, c: '#FFF2A8', copas: 3 } }
   };
   function cos() { if (!st.cos || typeof st.cos !== 'object') st.cos = { m: '', t: '', a: '', ya: [] }; if (!Array.isArray(st.cos.ya)) st.cos.ya = []; return st.cos; }
   function cosTiene(g, k) { var x = COS[g] && COS[g][k]; if (!x) return false; return x.copas ? (st.copas | 0) >= x.copas : cos().ya.indexOf(g + ':' + k) >= 0; }
@@ -188,7 +193,7 @@
   function cosPoner(g, k) { cargar(); if (!COS[g]) return { ok: false }; if (k && !cosTiene(g, k)) return { ok: false, no: 'falta' }; var c = cos(); c[g] = c[g] === k ? '' : k; guardar(); publicar(); return { ok: true, estado: estado() }; }
   function cosEstado() { var c = cos(), o = { m: c.m, t: c.t, a: c.a, cat: {} }; Object.keys(COS).forEach(function (g) { o.cat[g] = Object.keys(COS[g]).map(function (k) { var x = COS[g][k]; return { k: k, n: x.n, p: x.p, c: x.c || '', copas: x.copas || 0, tiene: cosTiene(g, k), puesto: c[g] === k }; }); }); return o; }
   /* g81 · entrenamiento pagado: +1 atributo, 1 por día, cada compra sube el precio */
-  function statPrecio() { return 50 + 25 * Math.min(20, st.stC | 0); }
+  function statPrecio() { return 40 + 20 * Math.min(20, st.stC | 0); }
   function comprarStat(k) { cargar(); if (STATS.indexOf(k) < 0) return { ok: false, no: 'nada' }; var d = dia(st.dia); if (d.st) return { ok: false, no: 'hoy' }; var r = cobrar(statPrecio()); if (!r.ok) return r; d.st = 1; st.stC = (st.stC | 0) + 1; st[k] = int(st[k] + 1, 1, 99); guardar(); publicar(); return Object.assign(r, { estado: estado() }); }
   function abrirCofre() { cargar(); var l = llaves(); if (l.n < LL_COFRE) return { ok: false, no: 'llaves' }; l.n -= LL_COFRE; var pr = premio(tierAzar(Math.random)); guardar(); publicar(); emit('torneo:cofre', { tier: pr.tier }); return { ok: true, premio: pr, estado: estado() }; }
   /* ===== g51 · Calendario de 7 días ===== un regalo por día; si faltas un día no se pierde lo avanzado */
@@ -233,23 +238,23 @@
   var iARM = inv(ARMAS), iMASC = inv(MASC), iTAL = inv(TAL);
   function codigo() {
     cargar();
-    return [st.lv, efec('fu'), efec('ag'), efec('ra'), efec('vi')].join('.') + '|' + st.arm.map(function (k) { return ARMAS[k]; }).join(',') + '|' + st.pet.map(function (k) { return MASC[k]; }).join(',') + '|' + st.tal.map(function (k) { return TAL[k]; }).join(',') + '|' + bitsDe(st.hs) + '|' + (TY[st.ty] || '') + '|' + (st.copas | 0) + '|' + ((st.cos && st.cos.m) || '') + '.' + ((st.cos && st.cos.t) || '');   /* g39: los hechizos de la Copa · g81: copas y cosméticos */
+    return [st.lv, efec('fu'), efec('ag'), efec('ra'), efec('vi')].join('.') + '|' + st.arm.map(function (k) { return ARMAS[k]; }).join(',') + '|' + st.pet.map(function (k) { return MASC[k]; }).join(',') + '|' + st.tal.map(function (k) { return TAL[k]; }).join(',') + '|' + bitsDe(st.hs) + '|' + (TY[st.ty] || '') + '|' + (st.copas | 0) + '|' + ((st.cos && st.cos.m) || '') + '.' + ((st.cos && st.cos.t) || '') + '|' + st.ae.map(function (k) { return AE[k]; }).join(',');   /* g39: los hechizos de la Copa · g81: copas y cosméticos */
   }
   function leer(tz) {
     if (typeof tz !== 'string' || tz.length > 120) return null;
     var p = tz.split('|'), n = (p[0] || '').split('.').map(Number);
     if (n.length !== 5 || n.some(function (v) { return !isFinite(v); })) return null;
     var dec = function (s, m) { return (s || '').split(',').map(function (c) { return m[c]; }).filter(Boolean); };
-    return { lv: int(n[0], 1, 50), fu: int(n[1], 1, 99), ag: int(n[2], 1, 99), ra: int(n[3], 1, 99), vi: int(n[4], 1, 99), arm: dec(p[1], iARM), pet: dec(p[2], iMASC), tal: dec(p[3], iTAL), h: p.length > 4 ? deBits(p[4]) : null, ty: iTY[p[5]] || '', cp: int(p[6] || 0, 0, 9999), cm: String((p[7] || '').split('.')[0] || '').slice(0, 12), ct: String((p[7] || '').split('.')[1] || '').slice(0, 12) };
+    return { lv: int(n[0], 1, 50), fu: int(n[1], 1, 99), ag: int(n[2], 1, 99), ra: int(n[3], 1, 99), vi: int(n[4], 1, 99), arm: dec(p[1], iARM), pet: dec(p[2], iMASC), tal: dec(p[3], iTAL), h: p.length > 4 ? deBits(p[4]) : null, ty: iTY[p[5]] || '', cp: int(p[6] || 0, 0, 9999), cm: String((p[7] || '').split('.')[0] || '').slice(0, 12), ct: String((p[7] || '').split('.')[1] || '').slice(0, 12), ae: dec(p[8], iAE) };
   }
   /* luciérnagas que todavía no jugaron el Torneo: se arman solas (siempre igual para la misma) con tu nivel ±1 */
   function armar(seed, lv) {
-    var r = azar(seed), o = { lv: lv, fu: 3, ag: 3, ra: 3, vi: 3, arm: [], pet: [], tal: [] };
+    var r = azar(seed), o = { lv: lv, fu: 3, ag: 3, ra: 3, vi: 3, arm: [], ae: [], pet: [], tal: [] };
     var A = Object.keys(ARMAS), M = Object.keys(MASC).filter(function (k) { return !RARAS[k] && petOk(k); }), T = Object.keys(TAL).filter(function (k) { return !RARAS[k]; });
     for (var i = 1; i < lv; i++) {
       var x = r();
       if (x < .45) { var s = STATS[Math.floor(r() * 4)]; o[s] += 2; o[STATS[Math.floor(r() * 4)]] += 1; }
-      else if (x < .7) { var a = A[Math.floor(r() * A.length)]; if (!window.SIN_ARMAS && o.arm.indexOf(a) < 0) o.arm.push(a); else o.fu += 2; }   /* g81 · sin armas físicas: fuerza */
+      else if (x < .7) { var a = A[Math.floor(r() * A.length)], ka = ['martillo', 'lanza', 'espada', 'guadana', 'escudo', 'boomer', 'tridente'], a2 = ka[Math.floor(r() * ka.length)]; if (!window.SIN_ARMAS && o.arm.indexOf(a) < 0) o.arm.push(a); else if (o.ae.length < 2 && o.ae.indexOf(a2) < 0 && i >= 3) o.ae.push(a2); else o.fu += 2; }   /* g82 · los bots también traen armas espirituales */   /* g81 · sin armas físicas: fuerza */
       else if (x < .85) { var m = M[Math.floor(r() * M.length)]; if (o.pet.indexOf(m) < 0 && o.pet.length < 3) o.pet.push(m); else o.vi += 2; }
       else { var t = T[Math.floor(r() * T.length)]; if (o.tal.indexOf(t) < 0) o.tal.push(t); else o.ag += 2; }
     }
@@ -262,7 +267,7 @@
     o.h = prueba64(o.h, r);   /* g64 · las de práctica: 2 míticos y 2 legendarios */
     return o;
   }
-  function yoFicha() { cargar(); if (st.lv >= 5) { var h64 = prueba64(st.hs, azar(hash('p64:' + st.hs.join(','))), 1); if (h64.length !== st.hs.length) { st.hs = h64; guardar(); } } return { lv: st.lv, fu: efec('fu'), ag: efec('ag'), ra: efec('ra'), vi: efec('vi'), arm: st.arm.slice(), pet: st.pet.slice(), tal: st.tal.slice(), hs: st.hs.slice(), ty: st.ty || '' }; }
+  function yoFicha() { cargar(); if (st.lv >= 5) { var h64 = prueba64(st.hs, azar(hash('p64:' + st.hs.join(','))), 1); if (h64.length !== st.hs.length) { st.hs = h64; guardar(); } } return { lv: st.lv, fu: efec('fu'), ag: efec('ag'), ra: efec('ra'), vi: efec('vi'), arm: st.arm.slice(), ae: st.ae.slice(), pet: st.pet.slice(), tal: st.tal.slice(), hs: st.hs.slice(), ty: st.ty || '' }; }
 
   /* ---------- rivales: los mismos de la liga (sin consultas nuevas) ---------- */
   function pool() {
@@ -308,6 +313,7 @@
     if (falta > 0) { var HH = hechizosQueFaltan(), o2 = []; while (o2.length < 2 && HH.length) { var tt = 0; HH.forEach(function (h) { tt += PESO[h.q]; }); var y = r() * tt, j = 0; for (; j < HH.length - 1; j++) { y -= PESO[HH[j].q]; if (y <= 0) break; } var hh = HH.splice(j, 1)[0]; if (!antes['hech:' + hh.id]) o2.push({ t: 'hech', id: hh.id, q: hh.q }); } if (o2.length) return o2; }
     STATS.forEach(function (k) { L.push({ o: { t: 'stat', s: k, n: 3 }, w: 7 }); });
     for (var a = 0; a < STATS.length; a++) for (var b = 0; b < STATS.length; b++) if (a !== b) L.push({ o: { t: 'stat', s: STATS[a], n: 2, s2: STATS[b], n2: 1 }, w: 1.6 });
+    Object.keys(AE).forEach(function (k) { if (st.ae.indexOf(k) < 0) L.push({ o: { t: 'ae', id: k, q: QAE[k] }, w: PESO[QAE[k]] * 1.2 }); });   /* g82 */
     if (!window.SIN_ARMAS) Object.keys(ARMAS).forEach(function (k) { if (st.arm.indexOf(k) < 0) L.push({ o: { t: 'arma', id: k, q: Q[k] }, w: PESO[Q[k]] * 1.3 }); });
     if (st.pet.length < 3) Object.keys(MASC).forEach(function (k) { if (st.pet.indexOf(k) < 0 && petOk(k)) L.push({ o: { t: 'masc', id: k, q: Q[k] }, w: PESO[Q[k]] * .8 }); });
     Object.keys(TAL).forEach(function (k) { if (st.tal.indexOf(k) < 0) L.push({ o: { t: 'tal', id: k, q: Q[k] }, w: PESO[Q[k]] }); });
@@ -327,6 +333,7 @@
     var o = p[i];
     if (o.t === 'stat') { st[o.s] += o.n; if (o.s2) st[o.s2] += o.n2; }
     else if (o.t === 'arma' && st.arm.indexOf(o.id) < 0) st.arm.push(o.id);
+    else if (o.t === 'ae' && AE[o.id] && st.ae.indexOf(o.id) < 0) st.ae.push(o.id);
     else if ((o.t === 'masc' || o.t === 'cofre') && st.pet.indexOf(o.id) < 0 && st.pet.length < 3) st.pet.push(o.id);
     else if (o.t === 'tal' && st.tal.indexOf(o.id) < 0) st.tal.push(o.id);
     else if (o.t === 'hech' && st.hs.indexOf(o.id) < 0) st.hs.push(o.id);   /* g39: a los hechizos de la Copa */
@@ -441,7 +448,7 @@
 
   function estado() {
     cargar(); var d = dia(st.dia), t = tope(), fe = farol();
-    return { lv: st.lv, xp: st.xp, need: necesita(st.lv), fu: st.fu, ag: st.ag, ra: st.ra, vi: st.vi, arm: st.arm, pet: st.pet, tal: st.tal, pend: st.pend,
+    return { lv: st.lv, xp: st.xp, need: necesita(st.lv), fu: st.fu, ag: st.ag, ra: st.ra, vi: st.vi, arm: st.arm, ae: st.ae, pet: st.pet, tal: st.tal, pend: st.pend,
       vic: porVictorias(st.lv),
       hoy: { n: d.n, de: EN_MAX, quedan: fe.n, estudio: estudio(), extra: DIA_EST, prox: fe.n >= EN_MAX ? 0 : Math.max(0, fe.t + EN_REC - Date.now()), max: EN_MAX, recMin: EN_REC / 60000 },
       mis: (function () { var m = misiones(); return { l: m.l.map(function (it) { var x = MIS[it.id]; return { id: it.id, n: x[0], v: it.v, de: x[1], p: x[2], cob: it.cob }; }), w: { id: 'semana', n: MIS_W[0], v: m.w.v, de: MIS_W[1], p: MIS_W[2], cob: m.w.cob } }; })(),

@@ -15,7 +15,8 @@ const Tienda = (() => {
 <p class="hint" style="margin:-2px 0 0">Todo con <b style="color:#FFC46B">puntos de batalla</b>, los que ganas peleando. Los hechizos ya no se venden: salen en la <b>caja del día</b>, en los cofres y al subir de nivel. Toca el precio y después confirma: nunca se cobra sin querer.</p>
 <div id="tiList" style="display:flex;flex-direction:column;gap:12px"></div>`;
   PH.appendChild(scr);
-  { const st2 = document.createElement('style'); st2.textContent = `.ti-st{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;margin-top:6px}.ti-st .ti-b{font-size:12.5px;padding:7px 6px;width:100%}
+  { const st2 = document.createElement('style'); st2.textContent = `.ti-b.off,.ti-b:disabled{background:#4A4238!important;color:#CDBFA6!important;box-shadow:none!important;cursor:default;font-size:12px}.ti-b.seg{background:linear-gradient(180deg,#FFE27A,#F2B630)!important;color:#4A2A00!important}
+.ti-st{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;margin-top:6px}.ti-st .ti-b{font-size:12.5px;padding:7px 6px;width:100%}
 .ti-cos{display:flex;flex-direction:column;gap:3px;padding:10px 12px;border-radius:16px;background:rgba(255,255,255,.06);border:2px solid rgba(255,255,255,.1)}.ti-cos>b{font:800 15px 'Bricolage Grotesque';color:#FFF3DC}.ti-cos>small{color:#CFE3D2;font-size:12px}
 .ti-cg{display:grid;grid-template-columns:repeat(auto-fill,minmax(132px,1fr));gap:8px;margin-top:6px}.ti-c{display:flex;flex-direction:column;align-items:center;gap:5px;padding:9px 6px;border-radius:14px;background:rgba(0,0,0,.18);border:2px solid rgba(255,255,255,.1);text-align:center}.ti-c.on{border-color:var(--cc);box-shadow:0 0 12px var(--cc)}
 .ti-c span{font:700 12.5px 'Bricolage Grotesque';color:#FFF3DC;min-height:30px;display:flex;align-items:center}.ti-c .ti-b{width:100%;font-size:12.5px;padding:6px}
@@ -56,13 +57,13 @@ const Tienda = (() => {
     if (t && t.stP) {   /* g81 · entrenamiento extra: +1 atributo para siempre */
       const ya = t.stHoy, nf = t.stP > saldo;
       L.push(`<div class="ti-it${ya ? ' apag' : ''}"><span class="gm on q5" style="--rc:${RCOL[5]};--ec:#FF9A5A" aria-hidden="true">${IC.peleas}<i class="rq"></i></span><span class="ti-tx"><b>Entrenamiento extra</b><small>+1 al atributo que elijas, para siempre. Uno por día; cada vez cuesta un poco más.</small><em>${ya ? 'Ya entrenaste hoy' : nf ? 'Te faltan ' + (t.stP - saldo) + ' puntos' : 'Elige qué entrenar'}</em>
-        <span class="ti-st">${[['fu', 'Fuerza'], ['ag', 'Agilidad'], ['ra', 'Rapidez'], ['vi', 'Vida']].map(([k, n]) => `<button type="button" class="ti-b" data-k="stat:${k}" data-p="${t.stP}" ${ya || nf ? 'disabled' : ''}>${n} ${window.PBI} ${t.stP}</button>`).join('')}</span></span></div>`);
+        <span class="ti-st">${[['fu', 'Fuerza'], ['ag', 'Agilidad'], ['ra', 'Rapidez'], ['vi', 'Vida']].map(([k, n]) => `<button type="button" data-k="stat:${k}" data-p="${t.stP}" ${ya || nf ? 'disabled' : ''} class="ti-b${ya || nf ? ' off' : ''}">${n} ${window.PBI} ${t.stP}</button>`).join('')}</span></span></div>`);
     }
     if (t && t.cos) {   /* g81 · cosméticos: solo se ven, no cambian la pelea */
       const G = [['a', 'Auras en combate', 'Un halo de tu color alrededor de tu luciérnaga mientras pelea.'], ['m', 'Marcos para tu retrato', 'Se ven en tu tarjeta, en el cuadro de la copa y en las posiciones.'], ['t', 'Títulos', 'Aparecen debajo de tu nombre para que todas lo vean.']];
       L.push(sec('Para lucirte'));
       G.forEach(([g, n, d]) => { L.push(`<div class="ti-cos"><b>${n}</b><small>${d}</small><div class="ti-cg">${t.cos.cat[g].map(x => {
-        const b = x.puesto ? `<button type="button" class="ti-b alt" data-k="pon:${g}:${x.k}">Quitar</button>` : x.tiene ? `<button type="button" class="ti-b alt" data-k="pon:${g}:${x.k}">Usar</button>` : x.copas ? `<button type="button" class="ti-b off" disabled>🏆 ${x.copas} copas</button>` : `<button type="button" class="ti-b" data-k="cos:${g}:${x.k}" data-p="${x.p}" ${x.p > saldo ? 'disabled' : ''}>${window.PBI} ${x.p}</button>`;
+        const b = x.puesto ? `<button type="button" class="ti-b alt" data-k="pon:${g}:${x.k}">Quitar</button>` : x.tiene ? `<button type="button" class="ti-b alt" data-k="pon:${g}:${x.k}">Usar</button>` : x.copas ? `<button type="button" class="ti-b off" disabled>🏆 ${x.copas} copas</button>` : x.p > saldo ? `<button type="button" class="ti-b off" disabled>Te faltan ${window.PBI} ${x.p - saldo}</button>` : `<button type="button" class="ti-b" data-k="cos:${g}:${x.k}" data-p="${x.p}">${window.PBI} ${x.p}</button>`;
         return `<div class="ti-c${x.puesto ? ' on' : ''}" style="--cc:${x.c || '#C59BFF'}"><i class="sw ${g}"></i><span>${esc(x.n)}</span>${b}</div>`; }).join('')}</div></div>`); });
     }
     L.push(sec('Para el Duelo'));
@@ -79,7 +80,7 @@ const Tienda = (() => {
     /* primer toque: pide confirmar */
     if (!b.dataset.ok) {
       document.querySelectorAll('#tiList .ti-b.seg').forEach(x => { delete x.dataset.ok; x.classList.remove('seg'); x.innerHTML = x.dataset.h || window.PBI + ' ' + x.dataset.p; });
-      b.dataset.h = b.innerHTML; b.dataset.ok = 1; b.classList.add('seg'); b.textContent = '¿Seguro?';
+      b.dataset.h = b.innerHTML; b.dataset.ok = 1; b.classList.add('seg'); b.textContent = '¿Comprar? Toca otra vez';
       setTimeout(() => { if (b.isConnected && b.dataset.ok) { delete b.dataset.ok; b.classList.remove('seg'); b.innerHTML = b.dataset.h || window.PBI + ' ' + b.dataset.p; } }, 3200);
       return;
     }
