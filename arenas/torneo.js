@@ -513,7 +513,7 @@ const Torneo = (() => {
     o = o || {}; const m = MASC[id]; if (!m) return;
     /* compañero con dibujo nuevo (tortuga, rana): cuadros pintados, mirando hacia la rival */
     if (typeof PELEA !== 'undefined' && PELEA && PELEA.PET[id]) {
-      const pf = PELEA.PET[id], fr = o.fr || ('quieta' + (Math.floor(t / .5 + (o.ph || 0)) % 2)), h = 50 * s;
+      const pf = PELEA.PET[id], fr = o.fr || 'quieta0', h = 50 * s;
       const op = { ref: 160, flip: dir < 0, a: o.a, flash: o.hit, sx: o.sx, sy: o.sy };   /* g46 · respiración */
       if (PELEA.pies(g, pf + '_' + fr, x, y + h * .5, h, op)) return;
       /* g40 · si esa pose no existe o todavía no cargó: su pose quieta; y si tampoco, nada (nunca el dibujo viejo) */
@@ -771,7 +771,7 @@ const Torneo = (() => {
 .tzlt{display:inline-flex;align-items:center;gap:3px;font-weight:800}.tzlt img{display:inline-block!important;vertical-align:-4px}
 .tzr .mk{display:flex;gap:4px}.tzr .mk canvas{border-radius:50%;background:#0E1A1F}
 .tzr button{flex:none;min-height:48px;padding:0 16px;border-radius:16px;border:0;background:var(--luz);color:#0E1A1F;font:800 16px 'Bricolage Grotesque';cursor:pointer}
-@media (min-width:900px){#phone:has(#sTzPel.on),#phone:has(#sTorneo.on){max-width:min(1040px,96vw)!important}}   /* g43: la portada de la Copa también se abre ancha en PC */#sTzPel{padding:0;background:#0E1A1F}#sTzPel.on{display:flex!important;flex-direction:column}#tzCv{position:relative;flex:1 1 auto;min-height:0;width:100%;height:auto}@media (max-width:640px){#tzCv{flex:0 0 auto;height:min(112vw,60vh)}#sTzPel .tzbar{flex:1 1 auto;min-height:0}#sTzPel .tzlog{flex:1 1 auto;height:auto;min-height:112px}}   /* g42: la pelea arriba y el registro abajo, sin taparse */
+@media (min-width:900px){#phone:has(#sTzPel.on),#phone:has(#sTorneo.on){max-width:min(1040px,96vw)!important}}   /* g43: la portada de la Copa también se abre ancha en PC */#sTzPel{padding:0;background:#0E1A1F}#sTzPel.on{display:flex!important;flex-direction:column}#tzCv{position:relative;flex:1 1 auto;min-height:0;width:100%;height:auto}@media (max-width:640px){#tzCv{flex:0 0 auto;height:min(82vw,52vh)}#sTzPel .tzbar{flex:1 1 auto;min-height:0}#sTzPel .tzlog{flex:1 1 auto;height:auto;min-height:112px}}   /* g42: la pelea arriba y el registro abajo, sin taparse */
 .tzpl{position:absolute;left:10px;right:56px;top:calc(8px + env(safe-area-inset-top));display:flex;justify-content:space-between;gap:8px;z-index:3;pointer-events:none}
 .tzpl>div{flex:0 1 300px;min-width:0;display:flex;flex-direction:column;gap:3px;padding:5px 9px 6px;border-radius:12px;background:rgba(14,26,31,.72);border:1px solid rgba(255,255,255,.08);backdrop-filter:blur(8px)}
 .tzpl>div.r{align-items:flex-end;text-align:right}.tzpl b{font:800 13.5px 'Bricolage Grotesque';white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}.tzpl small{font-size:10.5px;color:var(--ink2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}.tzpl .tzlt img{width:14px!important;height:14px!important}
@@ -893,9 +893,17 @@ const Torneo = (() => {
 .hy .bar{width:90%;height:6px;border-radius:4px;background:#EADCB8;overflow:hidden}.hy .bar i{display:block;height:100%;background:linear-gradient(90deg,#FFD84D,#F2B630)}
 .hy.jf{background:linear-gradient(180deg,#3A2050,#1A1230);border-color:#B48BFF;color:#F3EAFF}.hy.jf small{color:#D4C4F0}.hy.jf img{width:82px;height:66px}.hy.jf.ok{opacity:.75}
 .tzcof{position:fixed;inset:0;z-index:45;display:none;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:20px;background:radial-gradient(circle at 50% 40%,rgba(90,62,20,.75),rgba(8,14,18,.97) 62%);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);text-align:center;color:#FFF6E2;overflow-y:auto}.tzcof>*{position:relative;z-index:1}.tzcof .cf{z-index:0}
-.tzcof.on{display:flex}.tzcof .cf{width:min(220px,56vw);height:min(220px,56vw);position:relative}.tzcof .cf img{width:100%;height:100%;object-fit:contain}.tzcof .cf.sac img{animation:cfsac .5s ease-in-out infinite}
-.tzcof .cf::before{content:"";position:absolute;inset:-40%;background:conic-gradient(from 0deg,transparent,rgba(255,230,140,.5),transparent 20%,rgba(255,230,140,.4),transparent 45%,rgba(255,230,140,.45),transparent 70%,rgba(255,230,140,.4),transparent);border-radius:50%;opacity:0;animation:cfray 6s linear infinite;transition:opacity .4s}.tzcof .cf.ab::before{opacity:1}
-@keyframes cfsac{0%,100%{transform:rotate(0)}25%{transform:rotate(-6deg) scale(1.03)}75%{transform:rotate(6deg) scale(1.03)}}@keyframes cfray{to{transform:rotate(360deg)}}
+.tzcof.on{display:flex}.tzcof .cf{width:min(240px,60vw);height:min(240px,60vw);position:relative;--cc:255,214,110}   /* g60 · cofre nuevo: sin disco, luz con bordes suaves */
+.tzcof .cf img{position:relative;z-index:2;width:100%;height:100%;object-fit:contain;filter:drop-shadow(0 10px 14px rgba(0,0,0,.45))}
+.tzcof .cf .halo{position:absolute;inset:-35%;border-radius:50%;background:radial-gradient(circle,rgba(var(--cc),.5) 0%,rgba(var(--cc),.16) 35%,rgba(var(--cc),0) 68%);opacity:.3;z-index:0;transition:opacity .5s;animation:cfhalo 2.4s ease-in-out infinite}
+.tzcof .cf .ray{position:absolute;inset:-60%;z-index:1;background:repeating-conic-gradient(from 0deg,rgba(var(--cc),.4) 0deg 5deg,rgba(var(--cc),0) 5deg 20deg);-webkit-mask:radial-gradient(circle,#000 6%,rgba(0,0,0,.55) 28%,transparent 60%);mask:radial-gradient(circle,#000 6%,rgba(0,0,0,.55) 28%,transparent 60%);opacity:0;transform:scale(.4);transition:opacity .5s,transform .8s cubic-bezier(.2,1.3,.4,1);animation:cfray 16s linear infinite}
+.tzcof .cf .cfl{position:absolute;inset:-25%;z-index:3;border-radius:50%;background:radial-gradient(circle,#fff 0%,rgba(255,255,255,.85) 16%,rgba(var(--cc),.45) 38%,rgba(var(--cc),0) 64%);opacity:0;pointer-events:none}
+.tzcof .cf.sac img{animation:cfcarga 1.1s cubic-bezier(.5,0,.9,.6) both}.tzcof .cf.sac .halo{animation:cfcrece 1.1s ease-in both}
+.tzcof .cf.ab .halo{opacity:1}.tzcof .cf.ab .ray{opacity:1;transform:scale(1)}.tzcof .cf.ab .cfl{animation:cfflash .75s ease-out both}.tzcof .cf.ab img{animation:cfpop .7s cubic-bezier(.2,1.5,.4,1) both,cfflota 3.2s ease-in-out .7s infinite}
+.tzcof .cf .pt{position:absolute;left:50%;top:46%;width:var(--s);height:var(--s);margin:calc(var(--s) / -2);border-radius:50%;background:var(--c);box-shadow:0 0 8px var(--c);z-index:3;pointer-events:none;animation:cfpt var(--d) cubic-bezier(.12,.7,.3,1) both}.tzcof .cf .pt.hj{border-radius:70% 0;box-shadow:none}
+@keyframes cfcarga{0%{transform:none}20%{transform:rotate(-2deg)}30%{transform:rotate(2deg)}45%{transform:rotate(-4deg) scale(1.02)}55%{transform:rotate(4deg) scale(1.03)}68%{transform:rotate(-6deg) scale(1.05,.97)}78%{transform:rotate(6deg) scale(1.06,.95)}88%{transform:rotate(-3deg) scale(1.1,.9) translateY(4%)}100%{transform:scale(1.12,.86) translateY(6%)}}
+@keyframes cfcrece{from{opacity:.2;transform:scale(.8)}to{opacity:.85;transform:scale(1.05)}}@keyframes cfpop{0%{transform:scale(.85,1.2) translateY(-6%)}45%{transform:scale(1.12,.92)}70%{transform:scale(.97,1.04)}100%{transform:none}}@keyframes cfflota{50%{transform:translateY(-3%)}}
+@keyframes cfflash{0%{opacity:0;transform:scale(.3)}14%{opacity:1}100%{opacity:0;transform:scale(1.7)}}@keyframes cfhalo{50%{transform:scale(1.08)}}@keyframes cfray{to{rotate:360deg}}@keyframes cfpt{0%{transform:translate(0,0) scale(.3);opacity:1}70%{opacity:1}100%{transform:translate(var(--x),var(--y)) scale(1) rotate(var(--r));opacity:0}}
 .tzcof h2{margin:0;font:800 26px 'Bricolage Grotesque'}.tzcof .tg{white-space:nowrap;font:800 12px 'Bricolage Grotesque';letter-spacing:.1em}.tzcof .pr{display:flex;flex-direction:column;gap:6px;min-width:240px}.tzcof .pr div{padding:8px 14px;border-radius:12px;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.15);font-weight:700;animation:tzpop .45s cubic-bezier(.2,1.6,.4,1) both}
 .tzcof button{min-width:220px;min-height:50px;border:0;border-radius:16px;background:linear-gradient(180deg,#FFE38A,#F2B630);color:#3A2408;font:800 17px 'Bricolage Grotesque';box-shadow:0 4px 0 #B07A12;cursor:pointer}
 .tzcal{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;width:min(440px,100%)}.tzcal div{display:flex;flex-direction:column;align-items:center;gap:3px;padding:8px 4px;border-radius:14px;background:rgba(255,255,255,.07);border:2px solid rgba(255,255,255,.12);font-size:11.5px;font-weight:700}
@@ -1215,13 +1223,18 @@ ${[['#FFCB3D', 'Tu luciérnaga pelea sola', 'Tú eliges el rival y miras. Se ace
   const TIERN = { madera: ['Cofre de madera', '#C9A06A'], plata: ['Cofre de plata', '#BFD6E6'], oro: ['Cofre de oro', '#FFD84D'], leyenda: ['¡Cofre legendario!', '#FF8AD0'] };
   function ovCof() { let o = $('tzCof'); if (!o) { o = document.createElement('div'); o.id = 'tzCof'; o.className = 'tzcof'; document.body.appendChild(o); } return o; }
   /* abre un cofre con animación: tiembla, se abre con rayos y muestra los premios uno por uno */
-  function mostrarCofre(pr, titulo, extra) {
-    const o = ovCof(), tn = TIERN[pr.tier] || TIERN.madera, lines = premioLineas(pr).concat(extra || []);
-    o.innerHTML = `<span class="tg" style="color:${tn[1]}">${esc(titulo || 'COPA DEL TOCÓN')}</span><div class="cf sac"><img src="${UI('cofre_' + pr.tier)}" alt=""></div><h2 style="color:${tn[1]}">${tn[0]}</h2><div class="pr"></div><button type="button" style="visibility:hidden">¡Genial!</button>`;
+  function mostrarCofre(pr, titulo, extra) {   /* g60 · tiembla cada vez más, se aplasta… y se abre con destello, rayos suaves, chispas y hojas */
+    const o = ovCof(), tn = TIERN[pr.tier] || TIERN.madera, lines = premioLineas(pr).concat(extra || []), CC = { madera: '255,190,110', plata: '205,228,255', oro: '255,214,110', leyenda: '255,140,220' };
+    o.innerHTML = `<span class="tg" style="color:${tn[1]}">${esc(titulo || 'COPA DEL TOCÓN')}</span><div class="cf sac" style="--cc:${CC[pr.tier] || CC.oro}"><i class="halo"></i><i class="ray"></i><img src="${UI('cofre_' + pr.tier)}" alt=""><i class="cfl"></i></div><h2 style="color:${tn[1]};opacity:0;transition:opacity .4s">${tn[0]}</h2><div class="pr"></div><button type="button" style="visibility:hidden">¡Genial!</button>`;
     o.classList.add('on'); vib([20, 30, 20, 30]);
-    setTimeout(() => { const cf = o.querySelector('.cf'); cf.classList.remove('sac'); cf.classList.add('ab'); cf.querySelector('img').src = UI('cofre_' + pr.tier + '_ab'); vib([40, 30, 80]);
-      lines.forEach((x, i) => setTimeout(() => { const d = document.createElement('div'); d.innerHTML = x; o.querySelector('.pr').appendChild(d); vib(10); }, 250 + i * 260));
-      setTimeout(() => { const b = o.querySelector('button'); b.style.visibility = 'visible'; b.onclick = () => { o.classList.remove('on'); pintar(); }; }, 300 + lines.length * 260); }, 1100);
+    const ab = new Image(); ab.src = UI('cofre_' + pr.tier + '_ab');   /* que el abierto ya esté cargado al abrir */
+    setTimeout(() => { const cf = o.querySelector('.cf'); if (!cf) return; cf.classList.remove('sac'); cf.classList.add('ab'); cf.querySelector('img').src = ab.src; vib([40, 30, 80]); o.querySelector('h2').style.opacity = 1;
+      const col = ['rgb(' + (CC[pr.tier] || CC.oro) + ')', '#FFFFFF', '#FFF3C4'];
+      for (let i = 0; i < 34; i++) { const p = document.createElement('i'), hj = i % 5 === 0, a = Math.random() * 6.283, v = 70 + Math.random() * 120, sz = hj ? 9 + Math.random() * 6 : 3 + Math.random() * 5;
+        p.className = 'pt' + (hj ? ' hj' : ''); p.style.cssText = `--x:${(Math.cos(a) * v).toFixed(0)}%;--y:${(Math.sin(a) * v * .8 - 30).toFixed(0)}%;--s:${sz.toFixed(1)}px;--c:${hj ? (i % 2 ? '#7CC45A' : '#A8D86A') : col[i % 3]};--d:${(.9 + Math.random() * .8).toFixed(2)}s;--r:${(Math.random() * 540 - 270).toFixed(0)}deg`;
+        cf.appendChild(p); }
+      lines.forEach((x, i) => setTimeout(() => { const d = document.createElement('div'); d.innerHTML = x; o.querySelector('.pr').appendChild(d); vib(10); }, 380 + i * 280));
+      setTimeout(() => { const b = o.querySelector('button'); b.style.visibility = 'visible'; b.style.animation = 'tzpop .45s cubic-bezier(.2,1.6,.4,1) both'; b.onclick = () => { o.classList.remove('on'); pintar(); }; }, 450 + lines.length * 280); }, 1100);
   }
   async function cofreUI() {
     if (!T) await cargar(); const L = T.ll;
@@ -1552,14 +1565,14 @@ ${[['#FFCB3D', 'Tu luciérnaga pelea sola', 'Tú eliges el rival y miras. Se ace
   }
 
   /* g45 · la luciérnaga es la protagonista: más grande (antes H × ,205) y los compañeros siempre más chicos que ella */
-  const HL = () => Math.min(H * .27, W * (W < 600 ? .26 : .36));   /* g55 · en el celu, más chicas (antes casi se tocaban) */
+  const HL = () => Math.min(H * (W < 600 ? .3 : .27), W * (W < 600 ? .22 : .36));   /* g60 · en el celu: un poco más chicas y con más campo entre ellas */   /* g55 · en el celu, más chicas (antes casi se tocaban) */
   function lugar(id) {
     const u = R.res.U[id], sd = (R.lado && R.lado[id]) || u.side0 || u.side, A = sd === 'A', dir = A ? 1 : -1;   /* g42 · el compañero domado se cambia de lado recién cuando pasa */
     const piso = H * ((R && R.escD && R.escD.piso) || .78), sM = Math.min(.4, W / 1080);   /* g45 · al centro del tocón, no en el borde */
-    if (u.main) return { x: W * (W < 600 ? (A ? .25 : .75) : (A ? .31 : .69)),   /* g55 · en el celu, más separadas */ y: piso - 55 * (sM / .361) - ((R && R.alt && R.alt[id]) || 0), dir, s: sM, alt: (R && R.alt && R.alt[id]) || 0 };   /* g46 · combate aéreo */
+    if (u.main) return { x: W * (W < 600 ? (A ? .2 : .8) : (A ? .31 : .69)),   /* g55 · en el celu, más separadas */ y: piso - 55 * (sM / .361) - ((R && R.alt && R.alt[id]) || 0), dir, s: sM, alt: (R && R.alt && R.alt[id]) || 0 };   /* g46 · combate aéreo */
     const ladoDe = k => (R.lado && R.lado[k]) || R.res.U[k].side0 || R.res.U[k].side, i = Object.keys(R.res.U).filter(k => ladoDe(k) === sd && !R.res.U[k].main).indexOf(id);
     const sP = HL() * .46 / 50, hP = 50 * sP;   /* el «quieta» del compañero mide 46 % de la luciérnaga */
-    return { x: W < 600 ? W * (A ? .09 : .91) + dir * (i % 2) * W * .04 + dir * Math.floor(i / 2) * W * .015 : W * (A ? .15 : .85) - dir * (i % 2) * W * .045 + dir * Math.floor(i / 2) * W * .02,   /* g55 · en el celu, en los bordes */ y: piso + H * .045 + (i % 3) * H * .025 - hP * .5, dir, s: sP };
+    return { x: W < 600 ? W * (A ? .065 : .935) + dir * (i % 2) * W * .04 + dir * Math.floor(i / 2) * W * .015 : W * (A ? .15 : .85) - dir * (i % 2) * W * .045 + dir * Math.floor(i / 2) * W * .02,   /* g55 · en el celu, en los bordes */ y: piso + H * .045 + (i % 3) * H * .025 - hP * .5, dir, s: sP };
   }
   async function pelear(rival, enCopa) {
     if (!FF.yo) await registrar('yo', YO.yo.av);
@@ -1773,6 +1786,7 @@ ${[['#FFCB3D', 'Tu luciérnaga pelea sola', 'Tú eliges el rival y miras. Se ace
     /* g36 · compañeros que atacan de lejos: el disparo lo dibuja el motor de efectos */
     if (FX3 && e.k === 'pica' && FXH.mascota) { const u = R.res.U[e.a]; if (u && !u.main && MASC[u.pet] && (MASC[u.pet].lejos || e.roca || e.rayo)) { const la = lugar(e.a), bb = blanco(e.b); FXH.mascota(e, { pet: u.pet, de: { x: la.x + la.dir * 20, y: la.y - 14 }, a: { x: bb[0], y: bb[1] }, hh: HL(), esq: !!e.esq }); } }
     if (e.multi) R.dur = .42;
+    if ((e.k === 'hech' || e.k === 'ult') && e.b && (e.d > 0 || (e.hits && e.hits.some(x => x > 0)) || e.refH) && !e.esq) R.dur += R.ult ? .35 : .55;   /* g60 · la que recibió el hechizo se queda dolida: nadie ataca mientras sigue la explosión */
     rigEvento(e);
     const tx = texto(e); if (tx) { let ex = null; try { ex = explica(e); } catch (er) {} log(tx, ex); }   /* g45 · con su explicación la primera vez */
   }
@@ -1858,7 +1872,7 @@ ${[['#FFCB3D', 'Tu luciérnaga pelea sola', 'Tú eliges el rival y miras. Se ace
     if (e.roba && e.b) { const l = lugar(e.b); R.nums.push({ x: l.x, y: l.y - 180, v: '−carga', c: '#B48BFF', t: 0 }); }
     if (FX3 && (e.k === 'hech' || e.k === 'aire' || e.k === 'choque' || e.k === 'ult')) { const r = FXH.impacto(); if (r) { const fuerte = e.k === 'hech' && e.d > 0; R.shake = Math.max(R.shake, r.shake * (fuerte ? 1.8 : 1)); R.stop = Math.max(r.stop, fuerte ? .2 : 0); } }
     rigImpacto(e);
-    if (e.b && e.d && !e.esq && !e.clon && !e.hits && e.k !== 'tiros') { const l = lugar(e.b); R.anim[e.b] = { k: 'hit', t: 0, crit: !!(e.crit && R.res.U[e.b] && R.res.U[e.b].main) }; R.nums.push({ x: l.x, y: l.y - (R.res.U[e.b].main ? 110 : 30), v: '−' + e.d, c: e.crit ? '#FFE14D' : '#fff', t: 0, big: e.crit }); R.shake = Math.max(R.shake, e.crit ? 10 : 4); P.burst(l.x, l.y - (R.res.U[e.b].main ? 50 : 4), e.k === 'aletazo' ? ELC[e.el] : e.k === 'hech' ? (SP[e.sp] || ULT[e.sp] || {}).c || '#fff' : '#FFE9A0', e.crit ? 26 : 14, 240, .5, 9); vib(e.crit ? 30 : 10); }
+    if (e.b && e.d && !e.esq && !e.clon && !e.hits && e.k !== 'tiros') { const l = lugar(e.b); R.anim[e.b] = { k: 'hit', t: 0, crit: !!(e.crit && R.res.U[e.b] && R.res.U[e.b].main), d: (e.k === 'hech' || e.k === 'ult') ? .95 : 0 }; R.nums.push({ x: l.x, y: l.y - (R.res.U[e.b].main ? 110 : 30), v: '−' + e.d, c: e.crit ? '#FFE14D' : '#fff', t: 0, big: e.crit }); R.shake = Math.max(R.shake, e.crit ? 10 : 4); P.burst(l.x, l.y - (R.res.U[e.b].main ? 50 : 4), e.k === 'aletazo' ? ELC[e.el] : e.k === 'hech' ? (SP[e.sp] || ULT[e.sp] || {}).c || '#fff' : '#FFE9A0', e.crit ? 26 : 14, 240, .5, 9); vib(e.crit ? 30 : 10); }
     /* g38 · ayudas de los compañeros */
     if (e.k === 'escudo') { const l = lugar(e.b); R.nums.push({ x: l.x, y: l.y - 130, v: '+' + e.sh + ' escudo', c: e.gran ? '#FFE14D' : '#8FD4FF', t: 0, big: !!e.gran }); P.burst(l.x, l.y - 40, e.gran ? '#FFCB3D' : '#8FD4FF', e.gran ? 34 : 18, 200, .6, 8); if (e.a && R.res.U[e.a]) R.anim[e.a] = { k: 'def', t: 0 }; if (e.gran) R.shake = Math.max(R.shake, 6); }
     /* g42 · talentos */
@@ -1957,7 +1971,7 @@ ${[['#FFCB3D', 'Tu luciérnaga pelea sola', 'Tú eliges el rival y miras. Se ace
     if (!R.pego && k >= (R.ult && typeof ULTIS !== 'undefined' && ULTIS.activo() ? ULTIS.golpeK() : e.k === 'hech' || e.k === 'choque' || e.k === 'ult' ? (FX3 ? .6 : .55) : FX3 && e.k === 'aire' ? .45 : e.k === 'golpe' || e.k === 'contra' || e.k === 'pica' ? .45 : e.k === 'aletazo' ? .5 : e.k === 'cielo' ? .5 : e.k === 'choca' ? .5 : e.k === 'rafaga' ? .25 : e.k === 'talento' ? .45 : e.k === 'bola' ? .55 : e.k === 'apoyo' ? .6 : .3)) impacto(e);
     if ((e.k === 'golpe' || e.k === 'contra') && e.b && R.res.U[e.a] && R.res.U[e.a].main && k < .4 && Math.random() < .55 * R.vel) { const o = pose(e.a, 0); P.burst(o.x - lugar(e.a).dir * 18, lugar(e.a).y + 40, '#C9A57A', 2, 60, .45, 6); }
     if (e.k === 'golpe' && R.res.U[e.a] && R.res.U[e.a].main && k > .58 && k < .6) { const l = lugar(e.a); P.burst(l.x, l.y + 40, '#C9A57A', 6, 90, .5, 7); }
-    for (const id in R.anim) { R.anim[id].t += dt * R.vel; if (R.anim[id].t > .5) delete R.anim[id]; }
+    for (const id in R.anim) { R.anim[id].t += dt * R.vel; if (R.anim[id].t > (R.anim[id].d || .5)) delete R.anim[id]; }   /* g60 · los golpes de hechizo duran más */
     if (R.chis) R.chis = R.chis.filter(c => (c.t += dt * R.vel) < c.d);
     if (R.anillos) R.anillos = R.anillos.filter(c => (c.t += dt * R.vel) < c.d);   /* g50 */
     if (R.brillos) R.brillos = R.brillos.filter(c => (c.t += dt * R.vel) < c.d);   /* g51 */
@@ -1990,14 +2004,15 @@ ${[['#FFCB3D', 'Tu luciérnaga pelea sola', 'Tú eliges el rival y miras. Se ace
     const F = R.fis = R.fis || {}, now = performance.now(), f0 = F[id], e = R.e;
     let vx = 0, vy = 0;
     if (f0 && now - f0.tm < 200) { const dts = Math.max(.008, (now - f0.tm) / 1000); vx = f0.vx + ((o.x - f0.x) / dts - f0.vx) * .3; vy = f0.vy + ((o.y - f0.y) / dts - f0.vy) * .3; }
-    const nf = F[id] = { x: o.x, y: o.y, vx, vy, tm: now, k: c.k, rb: f0 && f0.k !== c.k ? now : f0 ? f0.rb : 0, land: f0 ? f0.land : 0, airP: f0 ? f0.airP : 0, up: f0 ? f0.up : 0 };
+    const fam = k => String(k).replace(/\d+$/, ''), cambio = f0 && f0.k !== c.k && fam(f0.k) !== fam(c.k) && now - (f0.k0 || 0) > 150;
+    const nf = F[id] = { x: o.x, y: o.y, vx, vy, tm: now, k: c.k, k0: f0 && f0.k === c.k ? f0.k0 : now, rb: cambio ? now : f0 ? f0.rb : 0, land: f0 ? f0.land : 0, airP: f0 ? f0.airP : 0, up: f0 ? f0.up : 0 };
     if (c.k === 'c_cae' || (R.ko === id) || (R.ult && typeof ULTIS !== 'undefined' && ULTIS.quien && ULTIS.quien() === id && R.t < (R.pre || 0) * .25)) return;   /* caída y el instante de silencio: quieta */
     const sp = Math.hypot(vx, vy) / hh, st = Math.min(.1, sp * .018);
     if (st > .005) { const hx = Math.abs(vx) / (Math.abs(vx) + Math.abs(vy) + 1e-3); o.sx = (o.sx || 1) * (1 + st * (hx - (1 - hx) * .6)); o.sy = (o.sy || 1) * (1 + st * ((1 - hx) - hx * .6)); }
     o.lean = (o.lean || 0) + Math.max(-.13, Math.min(.13, vx / hh * .022));   /* se inclina hacia donde va, como si empujara el aire */
     o.vel = sp;
     if (nf.rb && now - nf.rb < 300) { const u = (now - nf.rb) / 1000, b = Math.exp(-u * 15) * Math.sin(u * 36) * .055; o.sx = (o.sx || 1) * (1 + b); o.sy = (o.sy || 1) * (1 - b); }   /* rebote al llegar a la pose */
-    const br = Math.sin(t * 2.3 + (id === 'A0' ? 0 : 1.7)); o.sy = (o.sy || 1) * (1 + br * .012); o.sx = (o.sx || 1) * (1 - br * .007);   /* respira */
+    /* (la respiración ya la da pose(): una sola, lenta y suave) */
     /* despegue y aterrizaje */
     const aire = R.air && R.air[id] ? 1 : 0;
     if (aire !== nf.airP) { if (aire) { nf.up = now; P.burst(o.x, fy, '#C9A57A', 10, 150, .5, 7); P.burst(o.x, fy, '#8CC850', 6, 200, .9, 6); (R.anillos = R.anillos || []).push({ x: o.x, y: fy, c: '#E8D8B0', t: 0, d: .35 }); } nf.airP = aire; }
@@ -2011,7 +2026,7 @@ ${[['#FFCB3D', 'Tu luciérnaga pelea sola', 'Tú eliges el rival y miras. Se ace
   function abdomen(id, o, k, l, hh, fy, t) {
     if (k !== 'c_quieta0' && k !== 'c_quieta1') return; const x = o.x + l.dir * hh * .124 * (o.sx || 1), y = fy - hh * .252 * (o.sy || 1), p = .5 + .5 * Math.sin(t * 2.6 + (id === 'A0' ? 0 : 2));
     g.save(); g.globalCompositeOperation = 'lighter'; const gr = g.createRadialGradient(x, y, 0, x, y, hh * (.14 + .05 * p)); gr.addColorStop(0, 'rgba(255,220,120,.55)'); gr.addColorStop(.5, 'rgba(255,170,50,.22)'); gr.addColorStop(1, 'rgba(255,150,40,0)');
-    g.globalAlpha = .45 + .4 * p; g.fillStyle = gr; g.fillRect(x - hh * .2, y - hh * .2, hh * .4, hh * .4); g.restore();
+    g.globalAlpha = .5 + .18 * p; g.fillStyle = gr; g.fillRect(x - hh * .2, y - hh * .2, hh * .4, hh * .4); g.restore();
   }
   /* g59 · corrección de tamaño por cuadro: así la luciérnaga pintada mide lo mismo que la de siempre en cualquier pose (área de la armadura comparada con c_quieta0) */
   const CORR = {"cvuelo": [0.95, 1.0, 0.96, 1.09, 1.1, 1.01, 1.01, 1.1, 0.99, 1.09, 0.94, 1.0], "cvuelo2": [0.89, 0.98, 0.97, 1.1, 1.01, 0.99, 0.98, 0.94, 1.02, 1.07, 1.04, 1.01], "cvuelo3": [0.9, 0.86, 0.87, 0.94, 1.06, 0.87, 1.02, 1.06, 1.09, 0.9, 0.98, 0.94, 0.92, 1.1, 1.1, 1.1, 0.89]};
@@ -2032,7 +2047,7 @@ ${[['#FFCB3D', 'Tu luciérnaga pelea sola', 'Tú eliges el rival y miras. Se ace
   const VF = (n, alt) => (typeof VFX !== 'undefined' && VFX.okSQ && VFX.okSQ('cvuelo')) ? 'v:' + n : alt, KHV = 1.389;   /* g57g · poses de vuelo (hoja de GPT): 0 flota · 1-2 embestida · 3 sube · 4 giro · 5 corte · 6 lanza · 7 carga · 8 aterriza · 9 salta · 10 duele · 11 contenta */
   function cuadroMain(id, t) {
     const u = R.res.U[id], e = R.e, an = R.anim[id], alt = Math.floor(t / .5 + (id[0] === 'A' ? 0 : 1)) % 2, paso = 'c_paso' + (Math.floor(t / .13) % 2);
-    let k = 'c_quieta' + alt; const sinArma = !(R.w && R.w[id[0]]);   /* g35: sin arma se pueden usar las poses nuevas */
+    let k = 'c_quieta0'; const sinArma = !(R.w && R.w[id[0]]);   /* g35: sin arma se pueden usar las poses nuevas */
     if (R.ko === id || R.ko2 === id) k = 'c_cae';
     else if (R.fin && R.ko) k = id[0] === 'A' ? VF(11, sinArma && PELEA.S.c_fest2 ? 'c_fest2' : 'c_festeja') : sinArma && PELEA.S.c_fest2 ? 'c_fest2' : 'c_festeja';
     else if (an && an.k === 'hit' && (an.crit || (R.e && R.e.crit && R.e.b === id && R.res.U[id].main))) k = VF2(an.t < .3 ? 6 : 7, 'c_duele');   /* g57h · crítico: cae y se levanta */
@@ -2056,7 +2071,7 @@ ${[['#FFCB3D', 'Tu luciérnaga pelea sola', 'Tú eliges el rival y miras. Se ace
       if (e.k === 'choca' && (e.t === 'tajos' || e.t === 'tajoHech') && (e.a === id || e.b === id)) { const tp = (e.ta || [])[id === e.a ? 0 : 1]; k = tp === 1 ? (q < .46 ? VF(Math.floor(R.t / .07) % 2 ? 2 : 1, 'c_esquiva') : q < .62 ? VF(5, 'c_golpe') : q < .9 ? VF(4, 'c_quieta0') : 'c_quieta0') : tp === 2 ? (q < .3 ? VF(7, 'c_hcarga') : q < .7 ? VF(6, 'c_hlanza') : 'c_quieta0') : (q < .3 ? 'c_hcarga' : q < .7 ? (PELEA.S.c_hlanza ? 'c_hlanza' : 'c_golpe') : 'c_quieta0'); } else   /* g57g */
       if (e.k === 'choca' && (e.t === 'punos' || e.t === 'tajos' || e.t === 'tajoHech')) k = q < .38 ? paso : q < .45 ? 'c_prepara' : q < .62 ? 'c_golpe' : paso; else
       if ((e.k === 'bola' || (e.k === 'choca' && e.t === 'bolas')) && PELEA.S.c_hcarga) k = q < .3 ? VF3(5, 'c_hcarga') : q < .75 ? 'c_hlanza' : 'c_quieta0'; else
-      if (e.k === 'cielo' && PELEA.S.c_hcura) k = q < .45 ? 'c_quieta' + alt : q < .85 ? (e.o === 'fruta' ? 'c_hcura' : 'c_hdefensa') : 'c_quieta0'; else
+      if (e.k === 'cielo' && PELEA.S.c_hcura) k = q < .45 ? 'c_quieta0' : q < .85 ? (e.o === 'fruta' ? 'c_hcura' : 'c_hdefensa') : 'c_quieta0'; else
       if (e.a === id && vuelaBasico(e)) k = q < .38 ? VF(Math.floor(R.t / .07) % 2 ? 2 : 1, paso) : q < .45 ? 'c_prepara' : q < .6 ? (!e.arma ? VF2(R.i % 4 === 0 ? 1 : 0, 'c_golpe') : 'c_golpe') : paso; else   /* g57h · a veces el básico va volando (con patada o giro si no tiene arma) */
       if ((e.k === 'golpe' || e.k === 'contra' || e.k === 'pica') && e.b) k = q < .38 ? paso : q < .45 ? 'c_prepara' : q < .6 ? (e.a === id && !e.arma && e.k === 'golpe' && R.i % 5 === 1 ? VF2(0, 'c_golpe') : 'c_golpe') : paso;
       else if (e.k === 'hech' && PELEA.S.c_hcarga) { const gs = gesto(e.sp), qh = R.pre ? (R.t < R.pre ? 0 : Math.min(1, (R.t - R.pre) / (R.dur - R.pre))) : q; k = gs === 'defensa' ? 'c_hdefensa' : qh < .28 ? VF3(5, 'c_hcarga') : qh > .9 ? 'c_quieta0' : 'c_h' + gs; }
@@ -2084,9 +2099,9 @@ ${[['#FFCB3D', 'Tu luciérnaga pelea sola', 'Tú eliges el rival y miras. Se ace
     if (e && e.a === id && e.k === 'apoyo' && R.t >= 0) return e.t === 'escudo' ? (hay('escudo') ? 'escudo' : hay('defiende') ? 'defiende' : 'prepara') : e.t === 'cura' ? (hay('cura') ? 'cura' : 'prepara') : q < .25 ? 'prepara' : hay('especial') ? 'especial' : hay('lanza') ? 'lanza' : 'ataca';   /* g41 */
     if (e && e.a === id && e.k === 'escudo') return hay('escudo') ? 'escudo' : hay('defiende') ? 'defiende' : 'prepara';
     if (e && e.a === id && e.k === 'cura' && R.t >= 0) return hay('cura') ? 'cura' : 'prepara';
-    if (e && e.a === id && (e.k === 'pica' || e.k === 'golpe') && R.t >= 0 && (e.roca || e.rayo || e.arco || e.veneno)) return q < .2 ? 'prepara' : q < .6 ? ((e.roca || e.rayo) && hay('lanza') ? 'lanza' : (e.arco || e.veneno) && hay('especial') ? 'especial' : 'ataca') : 'quieta' + alt;
+    if (e && e.a === id && (e.k === 'pica' || e.k === 'golpe') && R.t >= 0 && (e.roca || e.rayo || e.arco || e.veneno)) return q < .2 ? 'prepara' : q < .6 ? ((e.roca || e.rayo) && hay('lanza') ? 'lanza' : (e.arco || e.veneno) && hay('especial') ? 'especial' : 'ataca') : 'quieta0';
     if (e && e.a === id && (e.k === 'pica' || e.k === 'golpe') && R.t >= 0) { const q = Math.min(1, R.t / R.dur); return q < .2 ? 'prepara' : q < .55 ? 'ataca' : 'paso' + (Math.floor(t / .12) % 2); }
-    return 'quieta' + alt;
+    return 'quieta0';
   }
   /* desplazamiento de cada uno según lo que está haciendo */
   /* g41 · las ayudas del cielo, dibujadas */
@@ -2389,10 +2404,10 @@ ${[['#FFCB3D', 'Tu luciérnaga pelea sola', 'Tú eliges el rival y miras. Se ace
       if (e.a === id && e.k === 'quieta') o.x += Math.sin(t * 40) * 3;
     }
     /* g46 · respiración natural (luciérnagas y compañeros) y vuelo con aleteo cuando pelea en el aire */
-    { const br = Math.sin(t * (R.res.U[id].main ? 2.3 : 2.9) + id.length * 1.7 + (id[0] === 'A' ? 0 : 2)); o.sy *= 1 + br * .03; o.sx *= 1 - br * .012; if (R.res.U[id].main && (l.alt || 0) > 4) { o.y += Math.sin(t * 3.1 + (id[0] === 'A' ? 0 : 1.6)) * 7; o.tilt += Math.sin(t * 2.4) * .05; } }
+    { const ph0 = t * (R.res.U[id].main ? 1.9 : 2.3) + id.length * 1.7 + (id[0] === 'A' ? 0 : 2), br = Math.sin(ph0) * .75 + Math.sin(ph0 * 2 - .6) * .25; o.sy *= 1 + br * .022; o.sx *= 1 - br * .009;   /* g60 · respira lento y suave (como El Bruto) */ if (R.res.U[id].main && (l.alt || 0) > 4) { o.y += Math.sin(t * 3.1 + (id[0] === 'A' ? 0 : 1.6)) * 7; o.tilt += Math.sin(t * 2.4) * .05; } }
     const an = R.anim[id];
     if (an && an.k === 'tiro') { const a = Math.max(0, 1 - an.t / .14); o.x -= l.dir * 8 * a; o.sx *= 1 + .05 * a; o.tilt -= l.dir * .08 * a; }   /* g52 · retroceso */
-    if (an && an.k === 'hit') { const a = 1 - an.t / .5, ds = Math.exp(-an.t * 7) * Math.cos(an.t * 10); o.x -= l.dir * 26 * ds; o.tilt -= l.dir * .3 * a; o.lean = (o.lean || 0) - l.dir * .14 * ds; o.hit = .6 * a; o.cara = 'hit'; o.sx *= 1 - .08 * a; }   /* g59 · retrocede, pierde el equilibrio y vuelve */
+    if (an && an.k === 'hit') { const D = an.d || .5, a = 1 - an.t / D, ds = Math.exp(-an.t * (an.d ? 4 : 7)) * Math.cos(an.t * (an.d ? 6 : 10)) * (an.d ? 1.8 : 1); o.x -= l.dir * 26 * ds; if (an.d) o.y += Math.sin(Math.min(1, an.t / D) * Math.PI) * 6; o.tilt -= l.dir * .3 * a; o.lean = (o.lean || 0) - l.dir * .14 * ds; o.hit = .6 * a; o.cara = 'hit'; o.sx *= 1 - .08 * a; }   /* g59 · retrocede, pierde el equilibrio y vuelve */
     if (an && an.k === 'esq') { const q = Math.min(1, an.t / .5), a = Math.sin(q * Math.PI), hhh = HL(), v = an.v || 0;   /* g57g · cinco esquives distintos */
       if (v === 1) { o.x -= l.dir * hhh * .55 * a; o.y -= hhh * .55 * a; o.rot = typeof VFX !== 'undefined' && VFX.okSQ && VFX.okSQ('cvuelo2') ? -l.dir * q * 3.14 : -l.dir * q * 6.283; }                       /* voltereta hacia atrás */
       else if (v === 2) { o.x -= l.dir * hhh * .6 * Math.sin(Math.min(1, q * 2) * Math.PI * .5) * (1 - Math.max(0, q - .5) * 2); o.rot = -l.dir * .25 * a; o.sombra = 1; }   /* esquive de costado, rapidísimo */
@@ -2447,7 +2462,7 @@ ${[['#FFCB3D', 'Tu luciérnaga pelea sola', 'Tú eliges el rival y miras. Se ace
           for (let q = 0; q < 4; q++) { const p2 = HT[HT.length - 4 - q * 3]; if (!p2 || Math.abs(p2[0] - o.x) < 8) continue; g.save(); try { g.filter = 'sepia(1) saturate(4) brightness(1.6)'; } catch (er) {} g.globalCompositeOperation = 'lighter';
             const hc = hh * .45, rr = o.rot || 0, fy2 = l.y + 55 * (l.s / .361) + (p2[1] - l.y); if (c.k[0] === 'p' && c.k[1] === ':') { g.restore(); continue; } if ((c.k[0] === 'v' || c.k[0] === 'w' || c.k[0] === 'x') && c.k[1] === ':') { VFX.piezaSQ(c.k[0] === 'x' ? 'cvuelo3' : c.k[0] === 'w' ? 'cvuelo2' : 'cvuelo', +c.k.slice(2), p2[0], fy2 - hc, hh * (c.k[0] === 'x' ? KHV3 : c.k[0] === 'w' ? KHV2 : KHV), { ctx: g, esp: l.dir < 0, rot: rr, a: .3 - q * .065 }); g.restore(); continue; } PELEA.pies(g, c.k, p2[0] - Math.sin(rr) * hc, fy2 - hc + Math.cos(rr) * hc, hh, { flip: l.dir < 0, a: .3 - q * .065, sx: o.sx, sy: o.sy, rot: rr }); g.restore(); } }
         /* g57j · fundido corto (0,1 s) entre un cuadro y el siguiente: no cambia de golpe como un sticker */
-        R.kx = R.kx || {}; const kx = R.kx[id], nowK = performance.now(); if (!kx || kx.k !== c.k) { R.kx[id] = { k: c.k, t0: nowK, prev: kx ? kx.k : null }; }
+        R.kx = R.kx || {}; const kx = R.kx[id], nowK = performance.now(); if (!kx || kx.k !== c.k) { const famK = k => String(k).replace(/\d+$/, ''), corto = kx && (nowK - kx.t0 < 150 || famK(kx.k) === famK(c.k)); R.kx[id] = { k: c.k, t0: nowK, prev: kx && !corto ? kx.k : null }; }   /* g60 · sin fundido en ciclos rápidos */
         g.save(); if (o.lean) { const cy = fy - hh * .45; g.translate(o.x, cy); g.rotate(o.lean); g.translate(-o.x, -cy); }   /* g59 · inclinación (todo junto: cuerpo, alas, arma, luz) */
         if (c.k === 'c_cae') PELEA.pies(g, c.k, o.x + l.dir * 20, l.y + 55 * (l.s / .361) + 6, hh, { flip: l.dir < 0, a: o.a });
         else if (c.k[1] === ':' && 'xwvp'.indexOf(c.k[0]) >= 0) dibFrame(c.k, o.x, fy, hh, l, o, 1, t, id);   /* g57j · g59: todas las poses pintadas pasan por dibFrame (tamaño corregido) */   /* g57g · pose de vuelo pintada, girada sobre el centro del cuerpo */
@@ -2760,6 +2775,6 @@ ${[['#FFCB3D', 'Tu luciérnaga pelea sola', 'Tú eliges el rival y miras. Se ace
     for (const id of ['sTzRiv', 'sTzLib', 'sTzComo']) if ($(id).classList.contains('on')) { mostrar('sTorneo'); pintar(); return true; }
     return false;
   }
-  return { abrir, atras, simular, pintar, activo: () => on, _R: () => R, _ESC: ESC, _texto: e => texto(e),   /* g57c · _texto: para las pruebas (buscar textos con «undefined») */
+  return { abrir, atras, simular, pintar, activo: () => on, _R: () => R, _ESC: ESC, _texto: e => texto(e), _cofre: (p, t) => mostrarCofre(p, t),   /* g57c · _texto: para las pruebas (buscar textos con «undefined») */
     ARMAS, MASC, TAL };
 })();
