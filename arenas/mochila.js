@@ -18,6 +18,15 @@
 #phone .mo .vil{position:absolute;top:8px;width:34px;height:150px;pointer-events:none;z-index:4}
 #phone .mo .vil.l{left:-9px}#phone .mo .vil.r{right:-9px;transform:scaleX(-1)}
 #phone .mo .mo-t{position:relative;z-index:5;display:flex;justify-content:center;margin:-8px 0 8px}
+#phone .mo .mo-tg{width:100%;flex-direction:column;align-items:center;gap:3px;border:0;background:none;cursor:pointer;padding:0;font:inherit}
+#phone .mo .mo-res{display:none;font:700 12.5px 'Bricolage Grotesque';font-style:normal;color:#FFE9B8;opacity:.9}
+#phone .mo .mo-fl{display:inline-block;width:9px;height:9px;border-right:3px solid #FFE9B8;border-bottom:3px solid #FFE9B8;transform:rotate(45deg);transition:transform .2s;margin:0 4px}
+#phone .mo .mo-tg .mo-fl{position:absolute;right:14px;top:12px}
+#phone .mo.cerr .mo-tg .mo-fl,#phone .mo .mo-s.cerr .mo-fl{transform:rotate(-45deg)}
+#phone .mo.cerr .mo-in{display:none}#phone .mo.cerr .mo-res{display:block}#phone .mo.cerr .mo-tg{margin-bottom:0}
+#phone .mo .mo-hb{width:calc(100% - 6px);border:0;background:none;cursor:pointer;padding:4px 0;font:inherit;text-align:left;align-items:center}
+#phone .mo .mo-hb:hover b{color:#FFF6DA}#phone .mo .mo-hb small{margin-left:auto}
+#phone .mo .mo-s.cerr .mg{display:none}
 #phone .mo .mo-t span{padding:5px 18px 6px;border-radius:10px;font:800 15px 'Bricolage Grotesque';letter-spacing:.06em;text-transform:uppercase;color:#FFE9B8;
   background:linear-gradient(180deg,#5E3415,#4A2810);border:2px solid #2E1606;box-shadow:inset 0 1px 0 rgba(255,220,160,.35),0 3px 0 #2A1404;text-shadow:0 2px 0 #1E0E02}
 #phone .mo .mo-s{margin:0;padding:0;border:0;background:none;box-shadow:none}#phone .mo .mo-s+.mo-s{margin-top:10px}
@@ -112,11 +121,12 @@
     const nH = ids.filter(i => tengo.has(i)).length, sd = (t.lv || 1) * 7 + (t.copas || 0);
     box.innerHTML = `<div class="mo">${guirnalda(sd)}<span class="vil l">${colgante(sd + 3)}</span><span class="vil r">${colgante(sd + 11)}</span>
       <i class="clv" style="left:8px;bottom:8px"></i><i class="clv" style="right:8px;bottom:8px"></i>
-      <div class="mo-t"><span>Tu mochila</span></div>
-      <div class="mo-s"><div class="mo-h"><b>Armas</b><small>${t.arm.length} de ${arm.length}</small></div><div class="gmv mg" data-k="arma"></div></div>
-      <div class="mo-s"><div class="mo-h"><b>Hechizos de la Copa</b><small>${nH} de ${ids.length}</small></div><div class="gmv mg" data-k="hech"></div></div>
-      <div class="mo-s"><div class="mo-h"><b>Compañeros</b><small>${t.pet.length} de ${pet.length}</small></div><div class="gmv mg mp" data-k="masc"></div></div>
-      <p class="mo-p">${matchMedia('(hover:hover)').matches ? 'Pasa el mouse' : 'Toca'} sobre cada uno para ver qué hace. Lo que está en sombra se gana subiendo de nivel. Los hechizos de la Copa salen solos entre golpe y golpe.</p></div>`;
+      <button type="button" class="mo-t mo-tg" aria-expanded="true"><span>Tu mochila</span><em class="mo-res">${nH} hechizos · ${t.pet.length} compañero${t.pet.length === 1 ? '' : 's'}</em><i class="mo-fl" aria-hidden="true"></i></button>
+      <div class="mo-in">
+      ${arm.length ? `<div class="mo-s"><div class="mo-h"><b>Armas</b><small>${t.arm.length} de ${arm.length}</small></div><div class="gmv mg" data-k="arma"></div></div>` : ''}
+      <div class="mo-s" data-s="hech"><button type="button" class="mo-h mo-hb"><b>Hechizos de la Copa</b><small>${nH} de ${ids.length}</small><i class="mo-fl" aria-hidden="true"></i></button><div class="gmv mg" data-k="hech"></div></div>
+      <div class="mo-s" data-s="masc"><button type="button" class="mo-h mo-hb"><b>Compañeros</b><small>${t.pet.length} de ${pet.length}</small><i class="mo-fl" aria-hidden="true"></i></button><div class="gmv mg mp" data-k="masc"></div></div>
+      <p class="mo-p">${matchMedia('(hover:hover)').matches ? 'Pasa el mouse' : 'Toca'} sobre cada uno para ver qué hace. Lo que está en sombra se gana subiendo de nivel. Los hechizos de la Copa salen solos entre golpe y golpe.</p></div></div>`;
     const gA = box.querySelector('[data-k="arma"]'), gH = box.querySelector('[data-k="hech"]'), gP = box.querySelector('[data-k="masc"]');
     const DAT = new Map();
     const casilla = (g, id, x, on, kind) => {
@@ -128,7 +138,7 @@
       b.setAttribute('aria-label', nom + (on ? '' : ', todavía no la tienes')); b.setAttribute('aria-describedby', 'mochTip');
       DAT.set(b, { id, x, on, kind }); g.appendChild(b);
     };
-    arm.forEach(id => casilla(gA, id, ARMAS[id], t.arm.includes(id), 'arma'));
+    if (gA) arm.forEach(id => casilla(gA, id, ARMAS[id], t.arm.includes(id), 'arma'));
     ids.forEach(id => casilla(gH, id, SP[id] || ULT[id], tengo.has(id), 'hech'));
     pet.forEach(id => casilla(gP, id, MASC[id], t.pet.includes(id), 'masc'));
     const html = (b, d) => {
@@ -144,6 +154,11 @@
     };
     const ver = (b, tocar) => { const d = DAT.get(b); if (!d) return; if (fijo && fijo !== b) fijo.classList.remove('sel'); if (tocar) { fijo = b; b.classList.add('sel'); } mostrar(b, html(b, d), RCOL[d.x.q], !d.on && d.kind !== 'hech', tocar); };
     const raiz = box.querySelector('.mo');
+    /* g81 · plegar la mochila entera o cada sección; se recuerda en este aparato */
+    const KP = 'a1:moch:pleg', lee = () => { try { return JSON.parse(localStorage.getItem(KP)) || {}; } catch (e) { return {}; } }, PL = lee();
+    const aplica = () => { raiz.classList.toggle('cerr', !!PL.todo); raiz.querySelector('.mo-tg').setAttribute('aria-expanded', PL.todo ? 'false' : 'true'); raiz.querySelectorAll('.mo-s[data-s]').forEach(x => { const c = !!PL[x.dataset.s]; x.classList.toggle('cerr', c); x.querySelector('.mo-hb').setAttribute('aria-expanded', c ? 'false' : 'true'); }); };
+    if (PL.todo === undefined) PL.todo = true; aplica();
+    raiz.addEventListener('click', e => { const tg = e.target.closest('.mo-tg, .mo-hb'); if (!tg) return; e.stopPropagation(); ocultar(true); if (tg.classList.contains('mo-tg')) PL.todo = !PL.todo; else { const sx = tg.closest('.mo-s').dataset.s; PL[sx] = !PL[sx]; } aplica(); try { localStorage.setItem(KP, JSON.stringify(PL)); } catch (e2) {} }, true);
     raiz.addEventListener('pointerover', e => { if (e.pointerType !== 'mouse') return; const b = e.target.closest('.gm'); if (b && !fijo) ver(b, false); });
     raiz.addEventListener('pointerout', e => { if (e.pointerType !== 'mouse') return; const b = e.target.closest('.gm'); if (b && !b.contains(e.relatedTarget)) ocultar(false); });
     raiz.addEventListener('click', e => { const b = e.target.closest('.gm'); if (!b) return; if (fijo === b) { ocultar(true); return; } ver(b, true); });
