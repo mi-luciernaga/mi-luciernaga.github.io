@@ -92,6 +92,7 @@ const VFX = (() => {
     odin_boom: { c: 2, r: 1, n: 2, w: 460, h: 267, ax: 0.5, ay: 0.988, lazy: 1 },
     odin_lanza: { c: 2, r: 1, n: 2, w: 537, h: 250, ax: 0.88, ay: 0.5, lazy: 1 },
     odin_luz: { c: 1, r: 1, n: 1, w: 560, h: 267, ax: 0.5, ay: 0.9, lazy: 1 },
+    clat: { c: 5, r: 2, n: 9, w: 300, h: 250, ax: 0.36, ay: 0.56, lazy: 1 },
     ccel: { c: 4, r: 2, n: 7, w: 422, h: 357, ax: 0.512, ay: 0.546, lazy: 1 },
     cel_boom: { c: 2, r: 1, n: 2, w: 480, h: 375, ax: 0.5, ay: 0.99, lazy: 1 },
     cel_lanza: { c: 1, r: 1, n: 1, w: 537, h: 219, ax: 0.88, ay: 0.5, lazy: 1 }   /* g57 · rayo del cielo y burbuja · g57c: tajo de luz · g57g/h/j: la luciérnaga de la Copa en movimiento */

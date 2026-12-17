@@ -75,7 +75,7 @@
   function dia(o) { var d = hoy(); if (o.d !== d) { o.d = d; if ('n' in o) o.n = 0; if ('m' in o) o.m = {}; } return o; }
   /* que ninguna build use hechizos que no tiene */
   function sanear() {
-    var REN = { campana: 'martillo', chispa: 'fantasma', iman: 'celestial' };   /* g58 · poderes reemplazados: quien los tenía se queda con el nuevo */
+    var REN = { campana: 'martillo', chispa: 'fantasma', iman: 'celestial', girasol: 'latigo' };   /* g58 · poderes reemplazados: quien los tenía se queda con el nuevo */
     Object.keys(REN).forEach(function (k) { if (st.h && st.h[k]) { st.h[REN[k]] = st.h[k]; delete st.h[k]; } (Array.isArray(st.b) ? st.b : []).forEach(function (b) { if (b && Array.isArray(b.s)) b.s = b.s.map(function (x) { return REN[x] || x; }); }); });
     var tiene = st.h, hs = Object.keys(tiene).filter(function (k) { var x = hx(k); return x && !x.def; }), us = Object.keys(tiene).filter(function (k) { var x = hx(k); return x && x.def; });
     if (!us.length) { st.h.cometa = 1; us = ['cometa']; }

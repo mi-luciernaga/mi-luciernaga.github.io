@@ -20,7 +20,7 @@ const VFXR = (() => {
     chasquido: 'chasquido', esponja: 'esponja', pasoluz: 'pasoluz', atrapadora: 'atrapadora', urraca: 'urraca',
     /* g46 · poderes nuevos */
     flechas: 'flechas', abanico: 'abanico',   /* g51 */
-    martillo: 'roca', fantasma: 'iman', sagrado: 'lluviaMeteoro', odin: 'supernova', celestial: 'supernova',   /* g58 · en el Duelo, con efectos que ya existen (en la Copa van pintados, arenas/vfx/ultis.js) */
+    martillo: 'roca', fantasma: 'iman', sagrado: 'lluviaMeteoro', odin: 'supernova', celestial: 'supernova', latigo: 'canon', nova: 'supernova',   /* g58 · en el Duelo, con efectos que ya existen (en la Copa van pintados, arenas/vfx/ultis.js) */
     tormenta: 'tormenta', canon: 'canon', roca: 'roca', muro: 'muro', planta: 'planta', torreta: 'torreta', supernova: 'supernova', vortice: 'vortice', reloj: 'reloj', caldero: 'caldero', prision: 'prision', hojas: 'hojasE', pluma: 'pluma'
   };
   /* los que viajan por el aire y pueden chocar con otro */
@@ -37,7 +37,7 @@ const VFXR = (() => {
   /* hechizos que se tira a sí misma (en la Copa salen sin viaje) */
   const PROPIO = { burbuja: 1, abrazo: 1, farol: 1, hada: 1, rocio: 1, aire: 1, clones: 1, sombra: 1, espejo: 1, prisma: 1, musgo: 1, esponja: 1, pasoluz: 1, muro: 1, planta: 1, torreta: 1, hojas: 1 };
   /* tiempos de llegada en la Copa (desde que se suelta; el golpe de la Copa cae a los 0,56 s) */
-  function tiemposCopa(id) { const t = TIPO[id] || ''; if (t === 'flechas') return [.38, .46, .54, .62, .7, .78]; if (t === 'abanico') return [.4, .44, .48, .52, .56]; if (t === 'tormenta' || t === 'canon') return [.4, .5, .6, .7, .8]; if (t === 'vortice') return [.5, .75, 1]; if (t === 'lluviaMeteoro') return [.44, .56, .68]; if (t.indexOf('lluvia') === 0) return [.5, .56, .62]; if (t === 'avispas') return [.42, .49, .56]; if (t === 'fenix' || t === 'aurora') return [.22, .56]; return [.56]; }
+  function tiemposCopa(id) { if (id === 'latigo') return [.15, .42, .69, .96, 1.3]; const t = TIPO[id] || '';   /* g59 · los 5 latigazos (mismo ritmo que ULTIS) */ if (t === 'flechas') return [.38, .46, .54, .62, .7, .78]; if (t === 'abanico') return [.4, .44, .48, .52, .56]; if (t === 'tormenta' || t === 'canon') return [.4, .5, .6, .7, .8]; if (t === 'vortice') return [.5, .75, 1]; if (t === 'lluviaMeteoro') return [.44, .56, .68]; if (t.indexOf('lluvia') === 0) return [.5, .56, .62]; if (t === 'avispas') return [.42, .49, .56]; if (t === 'fenix' || t === 'aurora') return [.22, .56]; return [.56]; }
   /* g54 · rayos que bajan de la nube de tormenta pintada (color de sus rayos) */
   const NUBE = { relampago: '#B9A4FF', trueno: '#C2AEFF', tormenta: '#B9A4FF' };
   const CURA = { abrazo: '#FF85B4', farol: '#FFCB3D', hada: '#FFC2F0', rocio: '#8FD4FF', aire: '#7BE3A6' };

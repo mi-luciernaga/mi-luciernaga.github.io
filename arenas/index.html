@@ -1286,7 +1286,7 @@ const NUEVOS = {
   telarana: { n: 'Tela de araña', q: 5, cd: 40, c: '#E6E6F0', ic: 'telarana', d: '6 y lo deja pegado 3 s.', fx: { k: 'proy', n: 10, d: 6, m: 'frozen', ms: 3 } },
   prisma: { n: 'Prisma', q: 5, cd: 20, c: '#DCC8FF', ic: 'cristal', d: 'Devuelve el próximo hechizo y te cubre 12.', fx: { k: 'yo', mir: 1, sh: 12 } },
   trueno: { n: 'Trueno', q: 6, cd: 20, c: '#FFE14D', ic: 'rayo', d: '24 y queda cargado 5 s.', fx: { k: 'rayo', d: 24, m: 'charged', ms: 5 } },
-  girasol: { n: 'Girasol solar', q: 6, cd: 20, c: '#FFCB3D', ic: 'sol', d: '20 y te carga el Definitivo.', fx: { k: 'chorro', d: 20, carga: .2 } },
+  latigo: { n: 'Latigazo infernal', q: 6, cd: 30, c: '#FF7A1A', ic: 'hoja', d: 'Una enredadera ancestral en llamas: 5 latigazos, cada uno más fuerte (5 × 5), y la deja ardiendo 10 s.', fx: { k: 'multi', n: 5, d: 5, gap: 270, t0: 520, m: 'burn', ms: 10, crece: 1 } },   /* g59 · reemplaza a Girasol solar */
   sombra: { n: 'Paso de sombra', q: 6, cd: 20, c: '#9A8ACB', ic: 'clones', d: 'Tres sombras tuyas se comen 3 golpes.', fx: { k: 'yo', cl: 3 } },
   hada: { n: 'Polvo de hada', q: 6, cd: 40, c: '#FFC2F0', ic: 'estrellas', d: 'Te curas 20 y te sacas todas las marcas.', fx: { k: 'yo', heal: 20, limpia: 9 } },
   arcoiris: { n: 'Arcoíris', q: 7, cd: 40, c: '#FF85B4', ic: 'arcoiris', d: '30 y lo deja ciego 3 s.', fx: { k: 'chorro', d: 30, m: 'blind', ms: 3 } },
@@ -1363,16 +1363,18 @@ const PODERES51 = {
   /* g58 · Árbol sagrado (arte de GPT): crece un árbol bajo sus pies, absorbe su luz, explota y cae sobre la rival */
   sagrado: { n: 'Árbol sagrado', q: 7, cd: 40, c: '#B8F06A', d: 'Crece un árbol de luz, explota y cae sobre la rival: 26, salpica a sus compañeros y le rompe la defensa 4 s.', fx: { k: 'proy', d: 26, vul: 4 } },
   /* g58 · Lanza de Odín (arte de GPT): flota 4 s cargando una lanza enorme de rayos y la tira a toda velocidad */
-  odin: { n: 'Lanza de Odín', q: 7, cd: 40, c: '#FFE14D', d: 'Carga una lanza enorme de rayos y la tira a toda velocidad: 30. No se puede esquivar.', fx: { k: 'odin', d: 30, imp: 1 } }
+  odin: { n: 'Lanza de Odín', q: 7, cd: 40, c: '#FFE14D', d: 'Carga una lanza enorme de rayos y la tira a toda velocidad: 30. No se puede esquivar.', fx: { k: 'odin', d: 30, imp: 1 } },
+  /* g59 · Nova celestial: un pequeño sol que nace en sus manos, se comprime y estalla como una estrella */
+  nova: { n: 'Nova celestial', q: 6, cd: 40, c: '#FFE9A0', d: 'Invoca un pequeño sol, lo comprime y lo lanza: estalla como una estrella. 26 y salpica a sus compañeros.', fx: { k: 'nova', d: 26 } }
 };
 for (const [k, v] of Object.entries(PODERES51)) SP[k] = v;
 ST.poison = ['Envenenada', '#9BE05A']; ST.stun = ['Aturdida', '#FFCB3D']; ST.bleed = ['Sangrando', '#FF4D6A'];   /* g58 */ ST.slow = ['Lenta', '#FFD27A']; ST.vul = ['Defensa rota', '#E0C49A'];
 CB.push(['tormenta', 'wet', '¡Tormenta eléctrica!', 'Tormenta sobre mojada: daño ×1,6'], ['caldero', 'burn', '¡Caldo hirviendo!', 'Caldero sobre quemada: daño ×1,6'], ['roca', 'frozen', '¡Rompehielos!', 'Roca sobre congelada: daño ×1,6'], ['canon', 'blind', '¡A ciegas!', 'Cañón sobre ciega: daño ×1,6']);
 /* g46 · íconos pintados (ChatGPT) para cada hechizo: van dentro de un <svg> para que todo lo de antes (tamaños, brillo, siluetas) siga igual */
-const ICIMG = {}; 'confeti abrazo rayo burbuja hongo hielo fuego avispitas estrellas tornado risa siesta clones espejo sapo petalos rocio polen semilla zarza viento brasas granizo enjambre relampago niebla raices ola musgo farol meteoros vendaval ortigas telarana prisma trueno girasol sombra hada arcoiris cristal chasquido esponja pasoluz atrapadora urraca cometa luna fenix dragon aurora arbol'.split(' ').forEach(k => ICIMG[k] = k);
+const ICIMG = {}; 'confeti abrazo rayo burbuja hongo hielo fuego avispitas estrellas tornado risa siesta clones espejo sapo petalos rocio polen semilla zarza viento brasas granizo enjambre relampago niebla raices ola musgo farol meteoros vendaval ortigas telarana prisma trueno sombra hada arcoiris cristal chasquido esponja pasoluz atrapadora urraca cometa luna fenix dragon aurora arbol'.split(' ').forEach(k => ICIMG[k] = k);
 Object.assign(ICIMG, { supernova: 'xdestello', vortice: 'xvortice', reloj: 'xreloj', caldero: 'xcaldero', prision: 'xcristal', hojas: 'xhojas', pluma: 'xpluma' });   /* g46 */
 ICIMG.flechas = 'flechas'; ICIMG.abanico = 'abanico';   /* g51 */
-ICIMG.martillo = 'martillo'; ICIMG.fantasma = 'fantasma'; ICIMG.sagrado = 'sagrado'; ICIMG.odin = 'odin'; ICIMG.celestial = 'celestial';   /* g58 · íconos sacados de las hojas de GPT */
+ICIMG.martillo = 'martillo'; ICIMG.fantasma = 'fantasma'; ICIMG.sagrado = 'sagrado'; ICIMG.odin = 'odin'; ICIMG.celestial = 'celestial'; ICIMG.latigo = 'latigo'; ICIMG.nova = 'nova';   /* g58 · íconos sacados de las hojas de GPT */
 const ico = (id, c) => ICIMG[id] ? `<svg viewBox="0 0 24 24" aria-hidden="true"><image href="../img/hechizos/ic/${ICIMG[id]}.webp?v=g46" x="-2.5" y="-2.5" width="29" height="29"/></svg>` : (SIC[id] || SIC.estrellas)(c || (SP[id] || ULT[id] || {}).c || '#fff');
 
 
@@ -2486,13 +2488,13 @@ $('salirApp').addEventListener('click', () => { try { parent.postMessage('nw-are
 <script src="arte/piezas.js?v=g25"></script>
 <script src="arte/clips.js?v=g25"></script>
 <script src="arte/rig.js?v=g25"></script>
-<script src="vfx/motor.js?v=g58"></script>
-<script src="vfx/recetas.js?v=g58"></script>
+<script src="vfx/motor.js?v=g59"></script>
+<script src="vfx/recetas.js?v=g59"></script>
 <script src="efectos.js?v=g29"></script>
 <script src="vfx/copa.js?v=g56c"></script>
 <script src="mochila.js?v=g57"></script>
-<script src="vfx/ultis.js?v=g58"></script>
-<script src="torneo.js?v=g58"></script>
+<script src="vfx/ultis.js?v=g59"></script>
+<script src="torneo.js?v=g59"></script>
 <script src="tienda.js?v=g50"></script>
 </body>
 </html>
