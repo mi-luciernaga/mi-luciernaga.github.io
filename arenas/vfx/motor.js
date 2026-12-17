@@ -82,6 +82,7 @@ const VFX = (() => {
     /* g64 · 32 poses nuevas de la luciérnaga de la Copa (4 hojas de GPT, fondo blanco limpiado): andar, ataques, defensas, esquivas, golpes recibidos, vuelo */
     cpose: { c: 5, r: 7, n: 32, w: 377, h: 400, ax: 0.546, ay: 0.512, lazy: 1 },
     /* g65 · arte de GPT recortado (abejas, colmena, torreta, muro, meteoros, fuego, espada): la base de cada poder; los efectos encima van en código */
+    raices_gpt: { c: 1, r: 1, n: 1, w: 420, h: 372, ax: .5, ay: .97, lazy: 1 },   /* g66 */
     abejas: { c: 5, r: 1, n: 5, w: 206, h: 158, ax: .5, ay: .5, lazy: 1 }, panal: { c: 1, r: 1, n: 1, w: 315, h: 275, ax: .5, ay: .5, lazy: 1 },
     torreta_gpt: { c: 1, r: 1, n: 1, w: 177, h: 279, ax: .5, ay: 1, lazy: 1 }, muro_gpt: { c: 1, r: 1, n: 1, w: 369, h: 266, ax: .5, ay: 1, lazy: 1 },
     meteoro1: { c: 1, r: 1, n: 1, w: 150, h: 165, ax: .4, ay: .66, lazy: 1 }, meteoro_roca: { c: 1, r: 1, n: 1, w: 211, h: 228, ax: .5, ay: .5, lazy: 1 }, fuego_suelo: { c: 1, r: 1, n: 1, w: 772, h: 365, ax: .5, ay: .9, lazy: 1 },
@@ -103,7 +104,7 @@ const VFX = (() => {
     ccel: { c: 4, r: 2, n: 7, w: 422, h: 357, ax: 0.512, ay: 0.546, lazy: 1 },
     cel_boom: { c: 2, r: 1, n: 2, w: 480, h: 375, ax: 0.5, ay: 0.99, lazy: 1 },
     cel_lanza: { c: 1, r: 1, n: 1, w: 537, h: 219, ax: 0.88, ay: 0.5, lazy: 1 }   /* g57 · rayo del cielo y burbuja · g57c: tajo de luz · g57g/h/j: la luciérnaga de la Copa en movimiento */
-  }, SQV = '?v=g65';
+  }, SQV = '?v=g66';
   function precargar() { if (pedidas) return; pedidas = true; for (const n in SQ) { if (SQ[n].lazy) continue; const i = new Image(); i.decoding = 'async'; i.src = RUTA + 'seq/' + n + '.webp' + SQV; I['seq/' + n] = i; } for (const n of N) { const i = new Image(); i.decoding = 'async'; i.src = RUTA + n + '.webp' + V; I[n] = i; } }
   const ok0 = n => { const i = I[n]; return i && i.complete && i.naturalWidth > 0; };
   const ok = n => ok0(n.indexOf('@') > 0 ? n.slice(0, n.indexOf('@')) : n);

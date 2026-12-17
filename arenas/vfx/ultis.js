@@ -48,6 +48,8 @@
     /* g65 · Lluvia de meteoros · Cataclismo ígneo · Espada sagrada (arte de GPT + efectos en código) */
     meteoros: { c: '#FF7A2A', c2: '#FFE2A0', ray: '#FFB060', ojo: '#FFB060', pz: 'cpose', kh: 1.328, pre: [.2, .9, .3], P: 3.6, gk: .55 / 3.6, off: [0, .42, .8, 1.15, 1.48, 2.35], V: 0, LD: 0, sube: 0, oscuro: '#120400', espiral: 0, motas: .3, F: {}, arma: { tipo: 'meteoros' }, boom: { w: 1 }, sello: 0, piezas: ['cpose', 'meteoro1', 'meteoro_roca', 'fuego_suelo', 'meteoB'] },
     espada: { c: '#FFE9A0', c2: '#FFFBE8', ray: '#BFE6FF', ojo: '#FFF6C0', pz: 'cpose', kh: 1.328, pre: [.25, 1.05, .35], P: 2.3, gk: .2, V: .12, LD: .14, sube: 0, oscuro: '#04050C', espiral: 1, motas: .6, F: {}, arma: { tipo: 'espada' }, boom: { w: 1 }, sello: 0, piezas: ['cpose', 'esp_carga', 'esp_corte', 'esp_boom'] },
+    /* g66 · Raíces · Abrazo de la naturaleza (raíces de GPT + efectos en código) */
+    raices: { c: '#9BF05A', c2: '#E8FFB0', ray: '#C8FF8A', ojo: '#C8FF8A', pz: 'cpose', kh: 1.328, pre: [.2, .6, .25], P: 3.4, gk: .22, V: .38, LD: .1, sube: 0, oscuro: '#040A02', espiral: 0, motas: .4, F: {}, arma: { tipo: 'raices' }, boom: { w: 1 }, sello: 0, piezas: ['cpose', 'raices_gpt'] },
     espejo: { c: '#DDE6F0', c2: '#FFFFFF', ray: '#BFE6FF', pz: 'cespejo', kh: 1.575, pre: [0, .45, 0], P: 2.0, V: .4, LD: .1, sube: 0, F: {}, arma: { tipo: 'espejo' }, boom: { w: 1.8 }, sello: 0,
       piezas: ['cespejo'] }
   };
@@ -55,6 +57,7 @@
   const listo = L => typeof VFX !== 'undefined' && VFX.okSQ && L.every(n => VFX.okSQ(n));
   function confDe(e) { if (!e || e.k !== 'hech' || e.apagado) return null; if (e.espejo) return CONF.espejo; return CONF[e.sp] || null; }
   function tiene(e) { const c = confDe(e); return !!(c && listo(c.piezas)); }
+  const PIDE = {}; function falta(e) { const c = confDe(e); if (!c || listo(c.piezas)) return false; const k = c.piezas.join(','), now = performance.now(); if (!PIDE[k]) PIDE[k] = now; if (now - PIDE[k] > 8000) return false; if (typeof VFX !== 'undefined' && VFX.pedirSQ) VFX.pedirSQ(c.piezas); return true; }   /* g66 · si no baja en 8 s (sin red), sigue igual */
   function precarga(ids) { if (typeof VFX === 'undefined' || !VFX.pedirSQ) return; const L = [], EXTRA = { torreta: ['torreta_gpt'], muro: ['muro_gpt'] }; for (const id of ids || []) { if (CONF[id]) L.push(...CONF[id].piezas); if (EXTRA[id]) L.push(...EXTRA[id]); }   /* g65 */ if ((ids || []).indexOf('espejo') >= 0) L.push(...CONF.espejo.piezas); if (L.length) VFX.pedirSQ([...new Set(L)]); }
   /* empieza un poder: devuelve cuánto dura la carga (pre) y el resto (post) */
   function empieza(e, api) {
@@ -900,6 +903,69 @@
     if (e.k === 'lava') { for (let i = 0; i < 20; i++) add({ x: B.x + rnd(-.4, .4) * hh, y: B.pie - 2, vx: rnd(-40, 40), vy: -rnd(150, 400), vida: rnd(.4, .8), s: rnd(4, 8), c: ['#FFE2A0', '#FF9A2A', '#FF5A12'][i % 3], llama: 1, add: 1 }); RESTOS.push({ k: 'pilar', x: B.x, y: B.pie, w: hh * .5, h: hh * 2.4, c: '#FF7A2A', t: 0, d: .6 }); }
     if (e.k === 'corte') { RESTOS.push({ k: 'corteGPT', x: B.x, y: B.y - hh * .1, w: hh * 1.6, dir: 1, t: 0, d: .45 }); RESTOS.push({ k: 'rayitos', x: B.x, y: B.y, r: hh * .8, c: '#FFF0A8', t: 0, d: .4 }); }
   }
+  /* ---------- g66 · Raíces · Abrazo de la naturaleza: corren bajo tierra (ancladas al escenario, nunca siguen a la luciérnaga), persiguen a la rival y la atrapan ---------- */
+  function vinea(g, x0, y0, x1, y1, w, t, s, k) {   /* una raíz viva: curva, marrón, con vetas verdes que brillan */
+    const mx = (x0 + x1) / 2 + Math.sin(s) * w * 6, my = (y0 + y1) / 2 - Math.cos(s * 1.3) * w * 4;
+    g.lineCap = 'round'; g.strokeStyle = '#3A2614'; g.lineWidth = w * 1.25; g.beginPath(); g.moveTo(x0, y0); g.quadraticCurveTo(mx, my, x0 + (x1 - x0) * k, y0 + (y1 - y0) * k); g.stroke();
+    g.strokeStyle = '#6E4A2A'; g.lineWidth = w * .8; g.stroke(); g.save(); g.globalCompositeOperation = 'lighter'; g.strokeStyle = '#9BF05A'; g.lineWidth = Math.max(1, w * .22); g.globalAlpha = .55 + .35 * Math.sin(t * 6 + s); g.setLineDash([w * 1.2, w * 1.8]); g.lineDashOffset = -t * 40; g.stroke(); g.restore();
+  }
+  HK.raices = {
+    cuadro(t, ps) { if (ps === 'prep') return 'y:8'; if (ps === 'carga') return 'y:15'; if (ps === 'cast' || ps === 'apunta') return 'y:9'; if (ps === 'lanza' || ps === 'viaje') return 'y:4'; const q = qDe(t, S.I, S.pre + S.P); return q < .7 ? 'y:9' : null; },
+    paso(dt, t, ps, hh) {
+      const c = S.c, A = cuerpo(S.a);
+      if (!S.rz && t >= S.L) { const T = cuerpo(S.b); S.rz = { x0: A.x + A.dir * hh * .45, x1: T.x, y0: A.pie, y1: T.pie, t0: t }; RESTOS.push({ k: 'raizCamino', x0: S.rz.x0, y0: S.rz.y0, x1: S.rz.x1, y1: S.rz.y1, dur: S.I - t, t: 0, d: S.I - t + 1.8, s: Math.random() * 6 });   /* fijo en el suelo */
+        for (let i = 0; i < 16; i++) add({ x: S.rz.x0 + rnd(-.3, .3) * hh, y: S.rz.y0 - 4, vx: rnd(-120, 120), vy: -rnd(150, 400), g: 1100, vida: rnd(.6, 1), s: rnd(3, 6), c: ['#6A4A2A', '#8A6A44'][i % 2], roca: 1, r: rnd(0, 6), rot: rnd(-10, 10) }); }
+      if (S.rz && t < S.I) { const q = qDe(t, S.rz.t0, S.I), x = S.rz.x0 + (S.rz.x1 - S.rz.x0) * q, y = S.rz.y0 + (S.rz.y1 - S.rz.y0) * q;   /* polvo, piedras y hojas por donde pasa */
+        for (let i = 0; i < 2; i++) add({ x: x + rnd(-10, 10), y: y - 2, vx: rnd(-60, 60), vy: -rnd(80, 260), g: 900, vida: rnd(.4, .8), s: rnd(2.5, 5), c: ['#6A4A2A', '#8A6A44', '#5A4A3C'][i % 3], roca: 1, r: rnd(0, 6), rot: rnd(-10, 10) });
+        if (Math.random() < .5) add({ x, y: y - 4, vx: rnd(-40, 40), vy: -rnd(60, 180), g: 300, vida: rnd(.6, 1), s: rnd(4, 6), c: '#7BC84A', hoja: 1, r: rnd(0, 6), rot: rnd(-10, 10) });
+        if (Math.random() < .4) add({ x, y: y - 6, vx: rnd(-20, 20), vy: -rnd(10, 30), vida: rnd(.8, 1.4), s: hh * rnd(.1, .18), c: '#8A7660', a: .3, humo: 1 }); }
+    },
+    impacto() {
+      const hh = tam(), T = cuerpo(S.b), chico = S.falla, x = S.rz ? S.rz.x1 : T.x, piso = S.rz ? S.rz.y1 : T.pie;
+      if (!chico && API.vuela && API.vuela(S.b)) { API.baja(S.b); API.num(S.b, '¡La bajan al suelo!', '#9BF05A', 0); }   /* si vuela, la arrastran al suelo */
+      API.shake(chico ? 8 : 20); API.cam(0, chico ? 6 : 14, .3); API.vib(chico ? [20] : [40, 30, 60]); if (API.stop && !chico) API.stop(.08);
+      RESTOS.push({ k: 'raizG', x, y: piso, id: S.b, a: S.a, t: 0, d: chico ? 1.4 : 3.4, ok: !chico, s: Math.random() * 6 });   /* clavadas donde aparecieron */
+      RESTOS.push({ k: 'onda', x, y: piso, r: hh * 2, c: '#9BF05A', t: 0, d: .6 }); RESTOS.push({ k: 'grietas', x, y: piso, n: 8, L: hh * 1.2, c: '#9BF05A', t: 0, d: 3, s: Math.random() * 6 }); RESTOS.push({ k: 'polvo', x, y: piso, r: hh * 1.1, c: '#8A7660', t: 0, d: 1 });
+      for (let i = 0; i < 40; i++) add({ x: x + rnd(-.6, .6) * hh, y: piso - 4, vx: rnd(-260, 260), vy: -rnd(250, 700), g: 1300, vida: rnd(.6, 1.2), s: rnd(3, 8), c: ['#6A4A2A', '#8A6A44', '#5A4A3C'][i % 3], roca: 1, r: rnd(0, 6), rot: rnd(-14, 14) });
+      for (let i = 0; i < 18; i++) add({ x: x + rnd(-.5, .5) * hh, y: piso - 6, vx: rnd(-200, 200), vy: -rnd(200, 500), g: 600, vida: rnd(.8, 1.4), s: rnd(4, 7), c: i % 2 ? '#7BC84A' : '#9BF05A', hoja: 1, r: rnd(0, 6), rot: rnd(-12, 12) });
+      if (!chico && S.e.veneno) RESTOS.push({ k: 'venB', id: S.b, t: 0, d: 9 });
+    },
+    dib(g, t, ps, hh) {
+      if (ps === 'carga' || ps === 'cast' || ps === 'apunta') { const A = cuerpo(S.a), q = ps === 'carga' ? qDe(t, S.c.pre[0], S.c.pre[0] + S.c.pre[1]) : 1; g.globalCompositeOperation = 'lighter'; glow(g, A.x + A.dir * hh * .4, A.pie, hh * (.5 + q * .6), '#9BF05A', .45 * q);
+        g.strokeStyle = '#C8FF8A'; g.lineWidth = 2; for (let i = 0; i < 3; i++) { g.globalAlpha = .5 * q; g.beginPath(); g.ellipse(A.x + A.dir * hh * .4, A.pie, hh * (.4 + i * .25) * q, hh * .08 * q, 0, 0, PI2); g.stroke(); } g.globalAlpha = 1; }
+    }
+  };
+  function dibRaizCamino(g, r, hh) {   /* la raíz corre bajo tierra: surco que se abre y puntas que asoman */
+    const pr = Math.min(1, r.t / r.dur), a = r.t > r.d - .6 ? (r.d - r.t) / .6 : 1, n = 14, xe = r.x0 + (r.x1 - r.x0) * pr; g.globalAlpha = a;
+    g.strokeStyle = 'rgba(40,26,14,.9)'; g.lineWidth = 5; g.lineCap = 'round'; g.beginPath(); g.moveTo(r.x0, r.y0); for (let i = 1; i <= n; i++) { const u = i / n * pr; g.lineTo(r.x0 + (r.x1 - r.x0) * u, r.y0 + (r.y1 - r.y0) * u + Math.sin(u * 20 + r.s) * 3); } g.stroke();
+    g.save(); g.globalCompositeOperation = 'lighter'; g.strokeStyle = '#9BF05A'; g.lineWidth = 2; g.globalAlpha = a * .7; g.stroke(); g.restore();
+    for (let i = 0; i < 7; i++) { const u = (i + .5) / 7; if (u > pr) break; const x = r.x0 + (r.x1 - r.x0) * u, y = r.y0 + (r.y1 - r.y0) * u, h = hh * (.18 + .12 * Math.sin(i * 2.7 + r.s)) * Math.min(1, (pr - u) * 6); vinea(g, x, y + 2, x + Math.sin(i + r.s) * hh * .12, y - h, hh * .05, r.t, i + r.s, 1); }
+    glow(g, xe, r.y0 + (r.y1 - r.y0) * pr, hh * .3, '#9BF05A', .5 * a * (pr < 1 ? 1 : 0));
+  }
+  function dibRaizG(g, r, hh) {   /* las raíces de GPT salen de la tierra, se enroscan en la rival, le chupan la vida y al final se meten de nuevo */
+    if (!API) return; const q = r.t, sube = ease(Math.min(1, q / .35)), baja = r.t > r.d - .7 ? ease((r.t - (r.d - .7)) / .7) : 0, alto = sube * (1 - baja), B = cuerpo(r.id);
+    g.save(); g.beginPath(); g.rect(r.x - hh * 3, r.y - hh * 4, hh * 6, hh * 4 + hh * .04); g.clip();
+    const sw = Math.sin(r.t * 2.6 + r.s) * .04; g.translate(r.x, r.y + hh * 1.6 * (1 - alto)); g.rotate(sw); g.translate(-r.x, -r.y);
+    spr(g, 'raices_gpt', 0, r.x, r.y + hh * .05, hh * 1.6 * (r.ok ? 1 : .7), { a: Math.min(1, alto * 1.3) });
+    g.globalCompositeOperation = 'lighter'; spr(g, 'raices_gpt', 0, r.x, r.y + hh * .05, hh * 1.6 * (r.ok ? 1 : .7), { a: alto * (.12 + .1 * Math.sin(r.t * 5)), add: 1 }); g.restore();
+    if (r.ok && alto > .2) {   /* se enroscan en las piernas y el cuerpo */
+      const top = B.y - hh * .1, k = Math.min(1, (q - .2) / .6) * (1 - baja); g.save();
+      for (let i = 0; i < 3; i++) { const ph = i * 2.1, y0 = r.y, h = (r.y - top) * k; g.beginPath(); g.lineCap = 'round';
+        for (let j = 0; j <= 24; j++) { const u = j / 24, yy = y0 - h * u, xx = B.x + Math.sin(u * 9 + ph + r.t * 1.5) * hh * (.24 - u * .06); j ? g.lineTo(xx, yy) : g.moveTo(xx, yy); }
+        g.strokeStyle = '#3A2614'; g.lineWidth = hh * .075; g.stroke(); g.strokeStyle = '#7A5230'; g.lineWidth = hh * .045; g.stroke(); g.globalCompositeOperation = 'lighter'; g.strokeStyle = '#9BF05A'; g.lineWidth = 1.5; g.globalAlpha = .7; g.stroke(); g.globalCompositeOperation = 'source-over'; g.globalAlpha = 1; }
+      g.restore();
+      if (q > .5 && q < r.d - .8) { const A = cuerpo(r.a); g.save(); g.globalCompositeOperation = 'lighter'; g.globalAlpha = .4; g.strokeStyle = '#9BF05A'; g.lineWidth = 5; g.beginPath(); g.moveTo(B.x, B.y); g.quadraticCurveTo((B.x + A.x) / 2, Math.min(B.y, A.y) - hh * .9, A.x, A.y); g.stroke(); g.restore();   /* la vida que se va hacia ella */
+        if (Math.random() < .6) { const u = Math.random(); add({ x: B.x + (A.x - B.x) * u, y: B.y + (A.y - B.y) * u - Math.sin(u * Math.PI) * hh * .9 * .5, vx: (A.x - B.x) * .8, vy: rnd(-30, 30), vida: rnd(.3, .6), s: rnd(2, 3.5), c: Math.random() < .5 ? '#9BF05A' : '#E8FFB0', add: 1 }); } }
+    }
+    if (baja > 0 && Math.random() < .6) add({ x: r.x + rnd(-.6, .6) * hh, y: r.y - rnd(0, .4) * hh, vx: rnd(-30, 30), vy: -rnd(30, 90), vida: rnd(.5, 1), s: rnd(1.5, 3), c: '#9BF05A', add: 1 });   /* se van dejando partículas verdes */
+  }
+  function dibVenB(g, r, hh) {   /* calavera verde: envenenada */
+    if (!API) return; const B = cuerpo(r.id), x = B.x - hh * .5, y = B.y - hh * 1.05, a = Math.min(1, r.t / .2) * (r.t > r.d - .5 ? (r.d - r.t) / .5 : 1), p = 1 + .06 * Math.sin(r.t * 6);
+    g.translate(x, y); g.scale(p, p); g.globalAlpha = a; g.globalCompositeOperation = 'lighter'; glow(g, 0, 0, hh * .22, '#9BF05A', .5); g.globalCompositeOperation = 'source-over';
+    g.fillStyle = '#B8F05A'; g.beginPath(); g.arc(0, -hh * .02, hh * .085, 0, PI2); g.fill(); g.fillRect(-hh * .05, hh * .03, hh * .1, hh * .05);
+    g.fillStyle = '#1A2A0A'; g.beginPath(); g.arc(-hh * .032, -hh * .02, hh * .022, 0, PI2); g.arc(hh * .032, -hh * .02, hh * .022, 0, PI2); g.fill();
+    g.font = 'bold ' + Math.round(hh * .12) + 'px system-ui, sans-serif'; g.textAlign = 'left'; g.textBaseline = 'middle'; g.lineWidth = 3; g.strokeStyle = 'rgba(0,0,0,.7)'; g.strokeText('Envenenada', hh * .12, 0); g.fillStyle = '#B8F05A'; g.fillText('Envenenada', hh * .12, 0);
+  }
   /* ---------- g62 · Sombras vivientes ---------- */
   function sombraPos(i, t) {   /* dónde va la sombra i (null si todavía no salió o ya pegó) */
     const L = S.Lz[i], T0 = S.T[i]; if (t < L || t > T0) return null;
@@ -1073,6 +1139,7 @@
         if (col > .6 && col < 1) { g.save(); g.globalCompositeOperation = 'lighter'; glow(g, x, y, hh2 * .2 * (1 - col), '#E9DAFF', 1); g.restore(); } } break;
       case 'marcaL': dibMarca(g, r, hh); break;   /* g64 */
       case 'lavaS': dibLava(g, r, hh); break;   /* g65 */
+      case 'raizCamino': dibRaizCamino(g, r, hh); break; case 'raizG': dibRaizG(g, r, hh); break; case 'venB': dibVenB(g, r, hh); break;   /* g66 */
       case 'corteGPT': { const a = q < .15 ? q / .15 : 1 - (q - .15) / .85; g.globalCompositeOperation = 'lighter'; spr(g, 'esp_corte', 0, r.x, r.y, r.w * (1 + q * .15), { add: 1, a: a, esp: r.dir < 0 }); break; }
       case 'ondaP': { const rr = r.r * ease(q); g.globalCompositeOperation = 'lighter'; g.strokeStyle = r.c; for (const [lw, al] of [[14, .18], [5, .5], [2, .95]]) { g.globalAlpha = (1 - q) * al; g.lineWidth = lw * (1 - q * .5); g.beginPath(); g.ellipse(r.x, r.y, rr, rr * .09, 0, 0, PI2); g.stroke(); } break; }   /* onda de choque pegada al piso */
       case 'defB': if (API) { const B = cuerpo(r.id), x = B.x, y = B.y - hh * 1.02, pop = 1 + .35 * Math.max(0, 1 - (r.pop = (r.pop || 0) + .016) / .25), a = Math.min(1, r.t / .2) * (r.d < 100 && q > .85 ? (1 - q) / .15 : 1);   /* escudo con flecha abajo: defensa que baja */
@@ -1087,6 +1154,6 @@
     }
     g.restore();
   }
-  window.ULTIS = { tick, dibMuro, muroNace, muroGolpe, explotaMarca, dibTorre, pulso, limpia, tiene, empieza, fin, cuadro, mueve, paso, fondo, frente, precarga, conf: CONF, activo: () => !!S, quien: () => S && S.quien, golpeK: () => S ? (S.c.gk == null ? .6 : S.c.gk) : .6,
+  window.ULTIS = { falta, tick, dibMuro, muroNace, muroGolpe, explotaMarca, dibTorre, pulso, limpia, tiene, empieza, fin, cuadro, mueve, paso, fondo, frente, precarga, conf: CONF, activo: () => !!S, quien: () => S && S.quien, golpeK: () => S ? (S.c.gk == null ? .6 : S.c.gk) : .6,
     color: c => { if (S) S.col = c; } };
 })();

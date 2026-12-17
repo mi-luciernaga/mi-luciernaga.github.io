@@ -113,7 +113,7 @@ const Torneo = (() => {
     const o = { d: (fx.d || 0) * n, heal: fx.heal, sh: fx.sh, cl: fx.cl, m: M[fx.m] || M[fx.m2] || '' };   /* g33: m2 (Niebla ciega) */
     /* g46 · poderes nuevos */
     if (fx.k === 'multi') { o.multi = fx.n; o.d = fx.d * fx.n; o.roba = fx.roba || 0; }
-    if (fx.crece) o.crece = 1; if (fx.enj) o.enj = 1; if (fx.chq) o.chq = 1; if (fx.marca) o.marca = fx.marca; if (fx.met) o.met = 1; if (fx.espada) o.espada = 1;   /* g65 */   /* g64 · Enjambre real · Triple juicio · Haz de los Eones */
+    if (fx.crece) o.crece = 1; if (fx.enj) o.enj = 1; if (fx.chq) o.chq = 1; if (fx.marca) o.marca = fx.marca; if (fx.met) o.met = 1; if (fx.espada) o.espada = 1; if (fx.raiz) o.raiz = 1;   /* g65 */   /* g64 · Enjambre real · Triple juicio · Haz de los Eones */
     if (fx.k === 'invoca') { o.inv = fx.tipo; o.d = 0; if (fx.pulso) o.pulso = 1; }
     if (fx.muro) o.muro = 1; if (fx.vul) o.vul = 1; if (fx.vulT) o.vulT = fx.vulT; if (fx.esq) o.esqY = 1;
     if (fx.drena) { o.drena = fx.drena; o.sangra = 1; } if (fx.k === 'martillo') o.robaT = 1; if (fx.imp) o.imp = 1;   /* g58 */
@@ -376,6 +376,7 @@ const Torneo = (() => {
             if (fx.drena && b.hp > 0) { const x = Math.max(1, Math.round(b.hp * fx.drena)); b.hp -= x; DMG[a.side] += x; const cu = Math.round(Math.min(a.max - a.hp, x)); a.hp += cu; e.drena = x; e.cura = cu; if (b.main) { b.sang = BAL.sangN; e.sangra = 1; } }   /* g58 · Lanza fantasma */
             if (fx.robaT && b.main && b.hp > 0) { a.t -= 10 / vel(a) * .7; e.robaT = 1; }   /* g58 · Martillo alado: la aturde y le roba el turno */
             if (fx.m === 'veneno') { b.ven = 4; b.venD = Math.max(b.venD || 1, 2); } if (fx.m === 'lento' && b.main) { b.t += 10 / vel(b) * 1.1; b.cdS += 1; e.lento = 1; } if (fx.vul && b.main) { b.vul = fx.vulT || 2; e.vul = 1; }   /* g46 */
+            if (fx.raiz && e.d > 0) { const cu = Math.round(Math.min(a.max - a.hp, e.d * .6)); a.hp += cu; e.cura = cu; e.raiz = 1; if (b.main && b.hp > 0) { b.ven = 4; b.venD = Math.max(b.venD || 1, 2); e.veneno = 1; } }   /* g66 · Raíces: chupa vida (te cura) y envenena */
             if (fx.espada && b.main && b.hp > 0 && e.d > 0) { b.corte = 2; b.corteD = Math.max(2, Math.round(e.d * .16)); b.corteDe = a.id; e.corte = 1; }   /* g65 */
             if (fx.marca && b.main && b.hp > 0 && e.d > 0) { b.marca = { d: dmgH(a, BAL.hMin * .25 + fx.marca * BAL.hMult * .85) * rarX(id) * .7, a: a.id, n: 0 }; e.marca = 1; }   /* g64 · Haz de los Eones: le queda la marca de luz en el pecho */
             if (AREA[id]) { e.area = []; for (const o of vivos(b.side)) if (o !== b) { const d2 = herir(a, o, d * .45); e.area.push([o.id, d2]); } }   /* g40 · lluvias: también caen sobre los compañeros */ } }
@@ -1705,6 +1706,7 @@ ${[['#FFCB3D', 'Tu luciérnaga pelea sola', 'Tú eliges el rival y miras. Se ace
         const SN = x => esc((SP[x] || {}).n || x);
         if (e.espejo) return `${B(e.a)} tira <b>${esc(s ? s.n : e.sp)}</b> · <b style="color:#DDE6F0">¡${B(e.b)} lo devuelve con el Espejo de luna!</b> · ${e.refH} a ${B(e.a)}`;   /* g58 */
         if (e.corte && !e.esq) return `${B(e.a)} lanza el corte de la <b style="color:#FFE9A0">Espada sagrada</b> · ${e.d}${e.crit ? ' <b style="color:#FFE14D">¡crítico!</b>' : ''} · el corte sigue quemando`;   /* g65 */
+        if (e.raiz && !e.esq) return `${B(e.a)} invoca las <b style="color:#8FCB4A">Raíces</b> · ${e.d} · la atrapan${e.cura ? ', le chupan ' + e.cura + ' de vida' : ''} y queda envenenada`;   /* g66 */
         if (e.marca) return `${B(e.a)} dispara el <b style="color:#FFE58A">Haz de los Eones</b> · ${e.d} · le deja una marca de luz en el pecho`;   /* g64 */
         if (e.drena && !e.esq) return `${B(e.a)} lanza la <b style="color:#FF4D6A">Lanza fantasma</b> · ${e.d} · le chupa ${e.drena} de vida${e.cura ? ' (se cura ' + e.cura + ')' : ''} · queda sangrando`;
         if (e.robaT && !e.esq) return `${B(e.a)} parte la tierra con el <b style="color:#FFCB3D">Martillo alado</b> · ${e.d} · ${B(e.b)} queda aturdida y pierde el turno`;
@@ -2003,7 +2005,8 @@ ${[['#FFCB3D', 'Tu luciérnaga pelea sola', 'Tú eliges el rival y miras. Se ace
     else if (e.k === 'fin') { R.ko = e.gana === 'A' ? 'B0' : 'A0'; if (e.gana === 'A') for (let i = 0; i < 70; i++) P.add({ x: W / 2 + rnd(-40, 40), y: H * .3, vx: rnd(-260, 260), vy: rnd(-380, -80), g: 480, life: rnd(1, 1.8), size: rnd(4, 7), color: ['#FFCB3D', '#FF85B4', '#6FE3C1', '#4FB3FF'][i % 4], drag: .6 }); }
   }
   function paso(dt) {
-    if (!R.e) siguiente(); if (!R.e) return;
+    if (!R.e) { const nx = R.res && R.res.ev[R.i + 1]; if (nx && FX3 && typeof ULTIS !== 'undefined' && ULTIS.falta && ULTIS.falta(nx)) { R.espW = (R.espW || 0) + dt; if (R.espW < 5) return; } R.espW = 0; siguiente(); }   /* g66 · si el dibujo del poder todavía no bajó, espera (hasta 5 s) en vez de tirarlo sin verse */
+    if (!R.e) return;
     if (R.stop > 0) { R.stop -= dt; dt *= .12; }
     if (R.kof) dt *= .5;   /* g47 · el golpe final va en cámara lenta */   /* un instante de cámara lenta en el impacto */
     R.t += dt * R.vel; if (typeof ULTIS !== 'undefined') ULTIS.paso(dt * R.vel, R.t); const e = R.e, k0 = R.t / R.dur, k = R.pre ? (R.t < R.pre ? 0 : (R.t - R.pre) / (R.dur - R.pre)) : k0;   /* g46: k sin la carga previa */
@@ -2219,7 +2222,7 @@ ${[['#FFCB3D', 'Tu luciérnaga pelea sola', 'Tú eliges el rival y miras. Se ace
   const camKick = () => { const c = R.camK; if (!c) return [0, 0]; const q = (performance.now() - c.t0) / 1000 / (c.d || .32); if (q >= 1) { R.camK = null; return [0, 0]; } const f = Math.sin(Math.min(1, q * 3) * Math.PI * .5) * (1 - q) * (1 - q); return [c.dx * f, c.dy * f]; };
   const golpeCam = (dx, dy, d) => { R.camK = { t0: performance.now(), dx, dy, d: d || .32 }; };
   /* g58 · lo que necesita ULTIS (arenas/vfx/ultis.js) de la repetición */
-  const ULAPI = { muro: id => muroPunto(id), HL: () => HL(), lugar: id => lugar(id), pose: id => pose(id, R.tt || 0), shake: v => { R.shake = Math.max(R.shake || 0, v); }, cam: (dx, dy, d) => golpeCam(dx, dy, d), vib: p => { try { vib(p); } catch (e) {} },
+  const ULAPI = { baja: id => { if (R.air) R.air[id] = 0; }, vuela: id => !!(R.air && R.air[id]), muro: id => muroPunto(id), HL: () => HL(), lugar: id => lugar(id), pose: id => pose(id, R.tt || 0), shake: v => { R.shake = Math.max(R.shake || 0, v); }, cam: (dx, dy, d) => golpeCam(dx, dy, d), vib: p => { try { vib(p); } catch (e) {} },
     num: (id, v, c, big) => { const l = lugar(id); R.nums.push({ x: l.x, y: l.y - 185, v, c, t: 0, big: !!big }); },
     stop: v => { R.stop = Math.max(R.stop || 0, v); },
     ref: e => { const l = lugar(e.a); R.anim[e.a] = { k: 'hit', t: 0 }; R.nums.push({ x: l.x, y: l.y - 110, v: '−' + e.refH, c: '#DDE6F0', t: 0, big: true }); R.nums.push({ x: l.x, y: l.y - 160, v: '¡Reflejado!', c: '#BFE6FF', t: 0, big: true }); } };

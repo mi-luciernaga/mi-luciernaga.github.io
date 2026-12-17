@@ -1276,7 +1276,7 @@ const NUEVOS = {
   martillo: { n: 'Martillo alado', q: 6, cd: 30, c: '#FFCB3D', ic: 'roca', d: 'Un martillo de luz parte la tierra: 16 y la deja aturdida 2 s (no puede lanzar ni golpear).', fx: { k: 'martillo', d: 16, m: 'stun', ms: 2 } },
   relampago: { n: 'Relámpago encadenado', q: 4, cd: 20, c: '#FFE14D', ic: 'rayo', d: 'Dos relámpagos: 2 × 10 y queda cargado 4 s.', fx: { k: 'rayo', n: 2, d: 10, m: 'charged', ms: 4 } },
   niebla: { n: 'Niebla del lago', q: 4, cd: 20, c: '#CFE3FF', ic: 'nube', d: 'Lo deja mojado y ciego 4 s.', fx: { k: 'marca', m: 'wet', m2: 'blind', ms: 4 } },
-  raices: { n: 'Raíces', q: 4, cd: 20, c: '#8FCB4A', ic: 'raiz', d: '8 y lo atrapa 2 s.', fx: { k: 'chorro', d: 8, m: 'frozen', ms: 2 } },
+  raices: { n: 'Raíces · Abrazo de la naturaleza', q: 5, cd: 25, c: '#8FCB4A', ic: 'raiz', d: 'Raíces que corren bajo tierra, la persiguen y la atrapan (aunque esté volando la bajan al suelo): 14 y queda quieta 2 s. Le chupan vida que te cura y la dejan envenenada.', fx: { k: 'chorro', d: 14, m: 'frozen', ms: 2, raiz: 1 } },   /* g66 */
   ola: { n: 'Ola del lago', q: 4, cd: 20, c: '#4FB3FF', ic: 'agua', d: '14 y queda mojado 6 s.', fx: { k: 'chorro', d: 14, m: 'wet', ms: 6 } },
   musgo: { n: 'Manto de musgo', q: 4, cd: 20, c: '#6FBF5A', ic: 'escudo', d: 'Un manto que frena 30 de daño.', fx: { k: 'yo', sh: 30 } },
   farol: { n: 'Farol de cura', q: 4, cd: 20, c: '#FFCB3D', ic: 'sol', d: 'Te curas 26.', fx: { k: 'yo', heal: 26 } },
@@ -2489,13 +2489,13 @@ $('salirApp').addEventListener('click', () => { try { parent.postMessage('nw-are
 <script src="arte/piezas.js?v=g25"></script>
 <script src="arte/clips.js?v=g25"></script>
 <script src="arte/rig.js?v=g25"></script>
-<script src="vfx/motor.js?v=g65"></script>
+<script src="vfx/motor.js?v=g66"></script>
 <script src="vfx/recetas.js?v=g65"></script>
 <script src="efectos.js?v=g29"></script>
 <script src="vfx/copa.js?v=g56c"></script>
 <script src="mochila.js?v=g57"></script>
-<script src="vfx/ultis.js?v=g65"></script>
-<script src="torneo.js?v=g65"></script>
+<script src="vfx/ultis.js?v=g66"></script>
+<script src="torneo.js?v=g66"></script>
 <script src="tienda.js?v=g50"></script>
 </body>
 </html>
