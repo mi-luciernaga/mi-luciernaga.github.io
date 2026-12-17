@@ -49,6 +49,8 @@
     meteoros: { c: '#FF7A2A', c2: '#FFE2A0', ray: '#FFB060', ojo: '#FFB060', pz: 'cpose', kh: 1.328, pre: [.2, .9, .3], P: 3.6, gk: .55 / 3.6, off: [0, .42, .8, 1.15, 1.48, 2.35], V: 0, LD: 0, sube: 0, oscuro: '#120400', espiral: 0, motas: .3, F: {}, arma: { tipo: 'meteoros' }, boom: { w: 1 }, sello: 0, piezas: ['cpose', 'meteoro1', 'meteoro_roca', 'fuego_suelo', 'meteoB2'] },
     /* g69 · Lluvia de estrellas · Danza celestial (Trascendental): se eleva, abre el círculo celeste y el cielo se vuelve cósmico */
     estrellas: { c: '#7FE8FF', c2: '#FFF1B8', ray: '#C9A8FF', ojo: '#FFF6C0', pz: 'cpose', kh: 1.328, pre: [.35, 1.8, .6], P: 1.5, gk: .3, V: 0, LD: 0, sube: 0, oscuro: '#030414', osc: .5, rayos: 0, aura: .35, espiral: 0, motas: .5, F: {}, arma: { tipo: 'estrellas' }, boom: { w: 1 }, sello: 0, piezas: ['cpose', 'est_circulo', 'est_fugaz', 'est_nova', 'est_cae', 'est_piso', 'est_piso2', 'est_fondo'] },
+    /* g76 · Bombas saltarinas de luz: carga dorada en las dos manos, 10 bombas azules que rebotan, titilan 3 s y explotan */
+    bombas: { c: '#6CC8FF', c2: '#FFE9A0', ray: '#BFE6FF', ojo: '#FFE9A0', pz: 'cpose', kh: 1.328, pre: [.1, .5, .2], P: 5.7, gk: .97, V: 0, LD: 0, sube: 0, oscuro: '#020610', osc: .15, rayos: 0, aura: .25, sinBoom: 1, sinLanza: 1, espiral: 0, motas: .2, F: {}, arma: { tipo: 'bombas' }, boom: { w: 1 }, sello: 0, piezas: ['cpose', 'bom_carga', 'bom_orbe', 'bom_boom', 'bom_suelo'] },
     /* g75 · Ola devastadora: invoca agua delante suyo y una ola gigante (de GPT) cruza TODA la arena; golpea a la rival y a sus mascotas cuando las alcanza */
     oleada: { c: '#4FB3FF', c2: '#CFEFFF', ray: '#8FD4FF', ojo: '#CFEFFF', pz: 'cpose', kh: 1.328, pre: [.15, .6, .35], P: 2.1, gk: .75, V: 0, LD: 0, sube: 0, oscuro: '#020814', osc: .18, rayos: 0, aura: .3, sinBoom: 1, sinLanza: 1, espiral: 0, motas: .2, F: {}, arma: { tipo: 'ola' }, boom: { w: 1 }, sello: 0, piezas: ['cpose', 'ola_gpt', 'ola_inv', 'ola_spl'] },
     /* g74 · Entrada al infierno (Trascendental): portal de fuego y dimensión volcánica (mismo motor que la Danza celestial) */
@@ -1190,6 +1192,46 @@
       if (ps === 'carga') q = .6 * ease(qDe(t, c.pre[0], c.pre[0] + c.pre[1])); else if (ps === 'cast' || ps === 'apunta') q = .6 + .4 * ease(qDe(t, c.pre[0] + c.pre[1], S.pre)); else if (ps === 'final') q = 1 - qDe(t, S.I, S.pre + S.P); if (q <= 0) return;
       g.save(); g.globalCompositeOperation = 'lighter'; glow(g, px, py, hh * 1.2 * q, '#FF5A14', .5 * q); spr(g, 'inf_portal', 0, px, py, hh * 1.6 * q * (1 + .04 * Math.sin(t * 14)), { add: 1, a: Math.min(1, q * 1.5), sy: 1 + .05 * Math.sin(t * 9) }); g.restore(); }   /* el desgarro de fuego */
   };
+  /* ---------- g76 · BOMBAS SALTARINAS DE LUZ: 10 proyectiles independientes con su propia física (arco, 2 rebotes, titileo, explosión) ---------- */
+  function bomPlan(e) {   /* dónde cae cada bomba y cuándo explota: si alcanza a alguien, cae cerca de ella; si no, en un lugar libre del lado rival */
+    if (e._plan) return e._plan; const c = CONF.bombas, pre = c.pre[0] + c.pre[1] + c.pre[2], hh = tam(), A = cuerpo(e.a), d = A.dir, ids = Object.create(null);
+    for (const h of e.bombH || []) (ids[h[0]] = ids[h[0]] || []).push(h[1]);
+    const lejos = [cuerpo(e.b)].concat(((e.bombH || []).map(h => h[1])).map(id => cuerpo(id)));
+    const plan = []; for (let i = 0; i < 10; i++) { const L = ids[i] || [], t0 = pre + i * .15, sz = rnd(.85, 1.2); let x;
+      if (L.length) { const T = cuerpo(L.find(id => API.esMain && API.esMain(id)) || L[0]); x = T.x + rnd(-.35, .35) * hh; }
+      else { let k = 0; do { x = A.x + d * rnd(.35, .98) * Math.abs((d > 0 ? VW : 0) - A.x); k++; } while (k < 12 && lejos.some(T => Math.abs(T.x - x) < hh * 1.25)); }
+      x = cl(x, hh * .4, VW - hh * .4); plan.push({ i, t0, x, sz, tl: t0 + .88, tE: t0 + .88 + 3 + (i % 3) * .05, ids: L }); }
+    return (e._plan = plan); }
+  function bombasTiempos(api, e) { API = api; if (!API) return null; const P = bomPlan(e); return (e.bombH || []).map(h => ({ at: P[h[0]].tE + .03, id: h[1], d: h[2], cr: h[3], r: '' })); }
+  function bomPos(b, t, M0, piso, hh, d) {   /* arco desde la mano, rebote, rebote, quieta */
+    const c0 = b.x - d * hh * 1.05, c1 = b.x - d * hh * .32, segs = [[M0.x, M0.y, c0, b.t0, b.t0 + .42, hh * 1.1], [c0, piso, c1, b.t0 + .42, b.t0 + .7, hh * .55], [c1, piso, b.x, b.t0 + .7, b.t0 + .88, hh * .22]];
+    for (const [x0, y0, x1, ta, tb, alto] of segs) if (t < tb) { const q = cl((t - ta) / (tb - ta), 0, 1); return { x: x0 + (x1 - x0) * q, y: y0 + (piso - y0) * q - Math.sin(q * Math.PI) * alto, vuela: 1 }; }
+    return { x: b.x, y: piso, vuela: 0 }; }
+  HK.bombas = {
+    cuadro(t, ps) { if (ps === 'prep') return 'y:6'; if (ps === 'carga' || ps === 'cast') return 'y:15'; const u = t - S.pre; if (u < 1.5) return Math.floor(u / .15) % 2 ? 'y:10' : 'y:9'; return u < 1.8 ? 'y:11' : null; },
+    mueve(o, t, ps, l, hh) { o.tilt *= .3; const u = t - S.pre; if (u > 0 && u < 1.5) o.x -= l.dir * hh * .02 * Math.abs(Math.sin(u / .15 * Math.PI)); },   /* retroceso en cada disparo */
+    paso(dt, t, ps, hh) { const B = cuerpo(S.a), d = B.dir, piso = B.pie, P = bomPlan(S.e), M = mano(S.a);
+      if (ps === 'carga' || ps === 'cast') { for (const sd of [-1, 1]) if (Math.random() < dt * 30) { const hx = B.x + sd * hh * .22, hy = B.y - hh * .62, a = rnd(0, PI2), r = hh * rnd(.3, .6); add({ x: hx + Math.cos(a) * r, y: hy + Math.sin(a) * r, vx: -Math.cos(a) * r * 3, vy: -Math.sin(a) * r * 3, vida: .3, s: rnd(1, 2.2), c: Math.random() < .5 ? '#FFE9A0' : '#FFD45A', add: 1 }); } return; }
+      S.bom = S.bom || {}; S.bomM = S.bomM || {};
+      for (const b of P) { const st = S.bom[b.i] = S.bom[b.i] || {};
+        if (!st.sal && t >= b.t0) { st.sal = 1; S.bomM[b.i] = { x: M.x, y: M.y }; RESTOS.push({ k: 'estFlash', x: M.x, y: M.y, r: hh * .1, c: '#BFE6FF', t: 0, d: .15, a: .8 }); }   /* sale de la mano */
+        if (st.sal && t < b.tl && Math.random() < .7) { const p = bomPos(b, t, S.bomM[b.i], piso, hh, d); add({ x: p.x + rnd(-3, 3), y: p.y - hh * .14 * b.sz + rnd(-3, 3), vx: -d * rnd(20, 80), vy: rnd(-20, 20), vida: rnd(.18, .35), s: rnd(1.2, 2.6), c: Math.random() < .6 ? '#8FD4FF' : '#FFFFFF', add: 1, dr: .9 }); }   /* estela */
+        for (const [k, tc, x] of [['c0', b.t0 + .42, b.x - d * hh * 1.05], ['c1', b.t0 + .7, b.x - d * hh * .32], ['c2', b.t0 + .88, b.x]]) if (!st[k] && t >= tc) { st[k] = 1; RESTOS.push({ k: 'onda', x, y: piso, r: hh * (k === 'c2' ? .55 : .75), c: '#6CC8FF', t: 0, d: .35 }); for (let i = 0; i < 6; i++) add({ x, y: piso - 3, vx: rnd(-120, 120), vy: -rnd(80, 260), g: 900, vida: rnd(.25, .45), s: rnd(1.2, 2.2), c: i % 2 ? '#FFE9A0' : '#BFE6FF', add: 1 }); }   /* ondas en cada contacto */
+        if (st.c2 && !st.boom && t < b.tE && Math.random() < dt * 14) { const a = rnd(0, PI2), r = hh * .3 * b.sz; add({ x: b.x + Math.cos(a) * r, y: piso - hh * .14 + Math.sin(a) * r * .6, vx: -Math.cos(a) * r * 2.5, vy: -Math.sin(a) * r * 1.5, vida: .3, s: rnd(1, 1.8), c: '#BFE6FF', add: 1 }); }   /* la energía se acumula */
+        if (!st.boom && t >= b.tE) { st.boom = 1; const k = b.sz; API.shake(b.ids.length ? 10 : 5); if (b.ids.length) API.vib([16]);   /* explota */
+          RESTOS.push({ k: 'pieza', pz: 'bom_boom', n: 1, x: b.x, y: piso + hh * .04, w: hh * 1.6 * k, t: 0, d: .5, add: 1, a: .7 }); RESTOS.push({ k: 'pieza', pz: 'bom_suelo', n: 1, x: b.x, y: piso, w: hh * 1.5 * k, t: 0, d: .6, add: 1, a: .5 });
+          RESTOS.push({ k: 'onda', x: b.x, y: piso, r: hh * 1.4 * k, c: '#BFE6FF', t: 0, d: .45 }); if (typeof SENSA !== 'undefined') SENSA.golpe(b.x, piso - hh * .2, 'rayo', .55 * k, Math.random() < .5 ? 1 : -1, { piso }); } }
+    },
+    impacto() {},
+    dib(g, t, ps, hh) { const B = cuerpo(S.a), d = B.dir, piso = B.pie;
+      if (ps === 'carga' || ps === 'cast') { const q = qDe(t, S.c.pre[0], S.pre); for (const sd of [-1, 1]) { const hx = B.x + sd * hh * .22, hy = B.y - hh * .62; spr(g, 'bom_carga', 0, hx, hy, hh * (.4 + .5 * q) * (1 + .06 * Math.sin(t * 20 + sd)), { add: 1, a: Math.min(1, q * 1.5), rot: t * 2 * sd }); } return; }   /* dos esferas doradas que crecen en las manos */
+      const P = bomPlan(S.e); if (!S.bomM) return; g.save(); g.globalCompositeOperation = 'lighter';
+      for (const b of P) { if (t < b.t0 || (S.bom[b.i] && S.bom[b.i].boom)) continue; const M0 = S.bomM[b.i]; if (!M0) continue; const p = bomPos(b, t, M0, piso, hh, d), r = hh * .14 * b.sz, y = p.y - r;
+        let blink = 1, col = '#6CC8FF'; if (!p.vuela) { const f = 4 + 14 * cl((t - b.tl) / 3, 0, 1); blink = Math.sin(t * f * Math.PI + b.i) > 0 ? 1 : 0; col = blink ? '#FFFFFF' : '#6CC8FF'; }   /* titila azul y blanco, cada vez más rápido */
+        glow(g, p.x, y, r * (p.vuela ? 2.6 : 2.2), p.vuela ? '#6CC8FF' : '#3A8AFF', p.vuela ? .45 : .3 + .15 * blink); spr(g, 'bom_orbe', 0, p.x, y, r * 3.6, { add: 1, rot: t * 6 + b.i, a: p.vuela ? 1 : .75 + .25 * blink }); if (!p.vuela && blink) glow(g, p.x, y, r * .9, '#FFFFFF', .7);
+        if (!p.vuela) { g.globalAlpha = .5; g.strokeStyle = '#BFE6FF'; g.lineWidth = 1.4; g.beginPath(); g.ellipse(p.x, piso, r * (1.6 + .4 * Math.sin(t * 8 + b.i)), r * .35, 0, 0, PI2); g.stroke(); g.globalAlpha = 1; } }   /* aro de energía en el piso */
+      g.restore(); }
+  };
   /* ---------- g75 · OLA DEVASTADORA ---------- */
   const OLA_T = 1.7;
   function olaGeo(aId, hh) { const A = cuerpo(aId), d = A.dir, ww = hh * 5.2, xs = A.x + d * hh * .45, xe = d > 0 ? VW + ww : -ww; return { A, d, ww, wh: ww * 603 / 1100, xs, xe, pie: A.pie }; }
@@ -1695,6 +1737,6 @@
     }
     g.restore();
   }
-  window.ULTIS = { _restos: () => RESTOS.map(r => r.k + (r.k === 'raizG' ? '@' + Math.round(r.x) + ',' + Math.round(r.y) + ' t' + r.t.toFixed(2) : '')).join(' '), falta, tick, cielo, olaTiempos, dibMuro, muroNace, muroGolpe, explotaMarca, dibTorre, pulso, limpia, tiene, empieza, fin, cuadro, mueve, paso, fondo, frente, precarga, conf: CONF, activo: () => !!S, quien: () => S && S.quien, golpeK: () => S ? (S.c.gk == null ? .6 : S.c.gk) : .6, sinBoom: () => !!(S && S.c.sinBoom),
+  window.ULTIS = { _restos: () => RESTOS.map(r => r.k + (r.k === 'raizG' ? '@' + Math.round(r.x) + ',' + Math.round(r.y) + ' t' + r.t.toFixed(2) : '')).join(' '), falta, tick, cielo, olaTiempos, bombasTiempos, dibMuro, muroNace, muroGolpe, explotaMarca, dibTorre, pulso, limpia, tiene, empieza, fin, cuadro, mueve, paso, fondo, frente, precarga, conf: CONF, activo: () => !!S, quien: () => S && S.quien, golpeK: () => S ? (S.c.gk == null ? .6 : S.c.gk) : .6, sinBoom: () => !!(S && S.c.sinBoom),
     color: c => { if (S) S.col = c; } };
 })();

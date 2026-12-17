@@ -26,7 +26,7 @@
   var HB = ['confeti', 'abrazo', 'rayo', 'oleada', 'hongo', 'hielo', 'fuego', 'avispitas', 'celestial', 'estrellas', 'tornado', 'risa', 'siesta', 'clones', 'espejo', 'sapo',
     'cometa', 'luna', 'fenix', 'dragon', 'fantasma', 'petalos', 'rocio', 'polen', 'semilla', 'zarza', 'viento', 'brasas', 'granizo', 'enjambre', 'martillo', 'relampago', 'niebla',
     'raices', 'ola', 'musgo', 'agujero', 'meteoros', 'vendaval', 'ortigas', 'telarana', 'prisma', 'trueno', 'latigo', 'sombra', 'hada', 'arcoiris', 'cristal', 'aurora', 'arbol',
-    'chasquido', 'esponja', 'espada', 'atrapadora', 'urraca',   /* g65 · Espada sagrada ocupa el lugar de Paso de luciérnaga */
+    'chasquido', 'esponja', 'espada', 'atrapadora', 'bombas',   /* g65 · Espada sagrada ocupa el lugar de Paso de luciérnaga */
     'tormenta', 'canon', 'roca', 'muro', 'planta', 'torreta', 'supernova', 'vortice', 'reloj', 'caldero', 'prision', 'solar', 'pluma', 'flechas', 'abanico', 'sagrado', 'odin', 'nova', 'rodamiento', 'infierno'];   /* g59 · Nova celestial (al final) · Latigazo infernal ocupa el lugar de Girasol */   /* g58 · Árbol sagrado (al final) · Martillo alado y Lanza fantasma ocupan el lugar de Campana y Chispa */   /* g51 · flechas (70 bits = 12 letras) */   /* g46 · poderes nuevos (al final: 68 bits = 12 letras) */   /* g45 · habilidades especiales (al final: 55 bits = 10 letras) */
   var B64 = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_';
   function bitsDe(ids) { var on = {}; (ids || []).forEach(function (k) { on[k] = 1; }); var s = ''; for (var i = 0; i < HB.length; i += 6) { var v = 0; for (var j = 0; j < 6; j++) if (on[HB[i + j]]) v |= 1 << j; s += B64[v]; } return s.replace(/A+$/, ''); }
@@ -77,7 +77,7 @@
   var QH = { confeti: 2, abrazo: 2, rayo: 3, oleada: 2, hongo: 4, hielo: 4, fuego: 4, avispitas: 7, celestial: 7, estrellas: 8, tornado: 5, risa: 3, siesta: 5, clones: 5, espejo: 4, sapo: 6,
     fantasma: 5, petalos: 2, rocio: 1, polen: 2, semilla: 2, zarza: 3, viento: 3, brasas: 3, granizo: 4, enjambre: 3, martillo: 6, relampago: 4, niebla: 4, raices: 4, ola: 4, musgo: 4,
     agujero: 4, rodamiento: 3, infierno: 8, meteoros: 6, vendaval: 5, ortigas: 5, telarana: 5, prisma: 6, trueno: 6, latigo: 6, sombra: 6, hada: 5, arcoiris: 7, cristal: 7,
-    chasquido: 6, esponja: 4, espada: 7, atrapadora: 5, urraca: 4,
+    chasquido: 6, esponja: 4, espada: 7, atrapadora: 5, bombas: 4,
     tormenta: 6, canon: 6, roca: 5, muro: 5, planta: 5, torreta: 6, supernova: 7, vortice: 6, reloj: 6, caldero: 4, prision: 6, solar: 4, pluma: 7, flechas: 6, abanico: 5, sagrado: 7, odin: 7, nova: 6 };   /* g46 */   /* g45 */
   function qh(id) { try { var A = window.NW_ARENA; if (A && A.estado) { var h = (A.estado().hech || []).filter(function (x) { return x.id === id; })[0]; if (h) return int(h.q, 1, 7); } } catch (e) {} return QH[id] || 3; }
   function hechCopa() { return HB.filter(function (k) { return !NO_COPA[k]; }); }
@@ -92,6 +92,7 @@
     if (yo && h.indexOf('agujero') < 0) h.push('agujero');   /* g70 */
     if (yo && h.indexOf('rodamiento') < 0) h.push('rodamiento');   /* g71 */
     if (yo && h.indexOf('oleada') < 0) h.push('oleada');   /* g75 */
+    if (yo && h.indexOf('bombas') < 0) h.push('bombas');   /* g76 */
     [[7, MIT64], [6, LEG64]].forEach(function (x) { var q = x[0], L = x[1].filter(function (k) { return h.indexOf(k) < 0 && HB.indexOf(k) >= 0 && !NO_COPA[k]; });
       var n = h.filter(function (k) { return (QH[k] || 3) === q; }).length;
       while (n < 2 && L.length) { h.push(L.splice(Math.floor(r() * L.length), 1)[0]); n++; } });
@@ -106,7 +107,7 @@
     if (x && typeof x === 'object' && x.v !== V_COPA) { b.dia = x.dia || b.dia; b.riv = x.riv || b.riv; b.reset = 1; x = null; }   /* g39 · reseteo (una vez) */
     st = x && typeof x === 'object' ? x : b;
     if (!Array.isArray(st.hs)) st.hs = [];
-    st.hs = st.hs.map(function (k) { return k === 'burbuja' ? 'oleada' : k === 'farol' ? 'agujero' : k === 'hojas' ? 'solar' : k === 'pasoluz' ? 'espada' : k === 'campana' ? 'martillo' : k === 'chispa' ? 'fantasma' : k === 'iman' ? 'celestial' : k === 'girasol' ? 'latigo' : k; });   /* Imán → Lanza celestial */   /* g58 · Campana → Martillo alado · Chispa → Lanza fantasma */
+    st.hs = st.hs.map(function (k) { return k === 'urraca' ? 'bombas' : k === 'burbuja' ? 'oleada' : k === 'farol' ? 'agujero' : k === 'hojas' ? 'solar' : k === 'pasoluz' ? 'espada' : k === 'campana' ? 'martillo' : k === 'chispa' ? 'fantasma' : k === 'iman' ? 'celestial' : k === 'girasol' ? 'latigo' : k; });   /* Imán → Lanza celestial */   /* g58 · Campana → Martillo alado · Chispa → Lanza fantasma */
     st.hs = st.hs.filter(function (k) { return HB.indexOf(k) >= 0 && !NO_COPA[k]; });
     /* g40 · se empieza con 3 hechizos al azar (y quien tenía menos, se completa hasta 3) */
     if (st.hs.length < 3) { var HC = hechCopa().filter(function (k) { return qh(k) <= 4 && st.hs.indexOf(k) < 0; }); while (st.hs.length < 3 && HC.length) st.hs.push(HC.splice(Math.floor(Math.random() * HC.length), 1)[0]); try { localStorage.setItem(K, JSON.stringify(st)); } catch (e) {} }
