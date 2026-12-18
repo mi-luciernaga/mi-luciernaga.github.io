@@ -16,6 +16,7 @@ const Tienda = (() => {
 <div id="tiList" style="display:flex;flex-direction:column;gap:12px"></div>`;
   PH.appendChild(scr);
   { const st2 = document.createElement('style'); st2.textContent = `.ti-b.off,.ti-b:disabled{background:#4A4238!important;color:#CDBFA6!important;box-shadow:none!important;cursor:default;font-size:12px}.ti-b.seg{background:linear-gradient(180deg,#FFE27A,#F2B630)!important;color:#4A2A00!important}
+.ti-ves{display:flex;align-items:center;gap:12px;width:100%;padding:12px 14px;border:0;border-radius:18px;background:linear-gradient(120deg,#3B2A6E,#6E3FA8 60%,#B48BFF);color:#fff;text-align:left;cursor:pointer;box-shadow:0 5px 0 #2A1A50,0 0 18px rgba(180,139,255,.35);margin-bottom:6px}.tv-im{display:flex;flex:none}.tv-im img{width:54px;height:54px;object-fit:contain;filter:drop-shadow(0 3px 4px rgba(0,0,0,.4))}.tv-im img+img{margin-left:-14px;width:44px}.tv-tx{flex:1;display:flex;flex-direction:column;gap:2px}.tv-tx b{font:900 16px 'Bricolage Grotesque'}.tv-tx small{font:600 12px/1.25 'Bricolage Grotesque';color:#EADCFF}.ti-ves em{font:900 14px 'Bricolage Grotesque';font-style:normal;background:#FFD45A;color:#4A2A00;padding:6px 12px;border-radius:999px}
 .ti-st{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;margin-top:6px}.ti-st .ti-b{font-size:12.5px;padding:7px 6px;width:100%}
 .ti-cos{display:flex;flex-direction:column;gap:3px;padding:10px 12px;border-radius:16px;background:rgba(255,255,255,.06);border:2px solid rgba(255,255,255,.1)}.ti-cos>b{font:800 15px 'Bricolage Grotesque';color:#FFF3DC}.ti-cos>small{color:#CFE3D2;font-size:12px}
 .ti-cg{display:grid;grid-template-columns:repeat(auto-fill,minmax(132px,1fr));gap:8px;margin-top:6px}.ti-c{display:flex;flex-direction:column;align-items:center;gap:5px;padding:9px 6px;border-radius:14px;background:rgba(0,0,0,.18);border:2px solid rgba(255,255,255,.1);text-align:center}.ti-c.on{border-color:var(--cc);box-shadow:0 0 12px var(--cc)}
@@ -60,13 +61,8 @@ const Tienda = (() => {
       L.push(`<div class="ti-it${ya ? ' apag' : ''}"><span class="gm on q5" style="--rc:${RCOL[5]};--ec:#FF9A5A" aria-hidden="true"><img src="../img/ui/pesa.webp" alt="" style="width:80%;height:80%;object-fit:contain;position:relative;z-index:1"><i class="rq"></i></span><span class="ti-tx"><b>Entrenamiento extra</b><small>+1 al atributo que elijas, para siempre. Uno por día; cada vez cuesta un poco más.</small><em>${ya ? 'Ya entrenaste hoy' : nf ? 'Te faltan ' + (t.stP - saldo) + ' puntos' : 'Elige qué entrenar'}</em>
         <span class="ti-st">${[['fu', 'Fuerza'], ['ag', 'Agilidad'], ['ra', 'Rapidez'], ['vi', 'Vida']].map(([k, n]) => `<button type="button" data-k="stat:${k}" data-p="${t.stP}" ${ya || nf ? 'disabled' : ''} class="ti-b${ya || nf ? ' off' : ''}">${n} ${window.PBI} ${t.stP}</button>`).join('')}</span></span></div>`);
     }
-    if (t && t.cos) {   /* g81 · cosméticos: solo se ven, no cambian la pelea */
-      const G = [['m', 'Marcos de retrato', 'Rodean tu retrato en tu tarjeta y en tu perfil. Todas lo ven.'], ['p', 'Portadas de perfil', 'El fondo de la banda de arriba de tu perfil.'], ['e', 'Estandartes', 'Cuelgan en tu perfil junto a tu nombre.'], ['a', 'Auras en combate', 'Un halo de tu color alrededor de tu luciérnaga mientras pelea.'], ['t', 'Títulos', 'Aparecen debajo de tu nombre para que todas lo vean.']];
-      L.push(sec('Para lucirte'));
-      const GI = { a: 'aura', m: 'marco', t: 'titulo', p: 'torneo', e: 'titulo' };
-      G.forEach(([g, n, d]) => { L.push(`<div class="ti-cos"><b><img src="../img/ui/${GI[g]}.webp" alt="" style="width:30px;height:30px;vertical-align:middle;margin-right:6px">${n}</b><small>${d}</small><div class="ti-cg">${t.cos.cat[g].map(x => {
-        const b = x.puesto ? `<button type="button" class="ti-b alt" data-k="pon:${g}:${x.k}">Quitar</button>` : x.tiene ? `<button type="button" class="ti-b alt" data-k="pon:${g}:${x.k}">Usar</button>` : x.copas ? `<button type="button" class="ti-b off" disabled>🏆 ${x.copas} copas</button>` : x.p > saldo ? `<button type="button" class="ti-b off" disabled>Te faltan ${window.PBI} ${x.p - saldo}</button>` : `<button type="button" class="ti-b" data-k="cos:${g}:${x.k}" data-p="${x.p}">${window.PBI} ${x.p}</button>`;
-        return `<div class="ti-c${x.puesto ? ' on' : ''} g${g}" style="--cc:${x.c || '#C59BFF'}">${'mpe'.includes(g) ? `<img class="swi ${g}" src="../img/perfil/${g}_${x.k}.webp?v=g93" alt="" loading="lazy">` : `<i class="sw ${g}"></i>`}<span>${esc(x.n)}</span>${b}</div>`; }).join('')}</div></div>`); });
+    if (t && t.cos) {   /* g95 · todo lo que se luce está en un solo lugar: el vestidor del perfil */
+      L.unshift(`<button type="button" class="ti-ves" data-k="vestidor"><span class="tv-im"><img src="../img/perfil/m_rey.webp" alt=""><img src="../img/perfil/e_copa.webp" alt=""></span><span class="tv-tx"><b>Vestidor: para lucirte</b><small>Marcos, portadas, estandartes, auras para la pelea y títulos. Se ven en tu perfil y todas los ven.</small></span><em>Abrir ›</em></button>`);
     }
     L.push(sec('Para el Duelo'));
     if (c) L.push(item({ k: 'pocion', ic: 'pocion', q: 3, ec: '#7BE3A6', n: 'Poción de luz', d: 'Te cura 35 de vida en medio de un duelo (hasta 2 por duelo).', est: 'Tienes ' + c.poc, p: c.pocP, no: c.pocP > saldo ? 'Te faltan § ' + (c.pocP - saldo) : '' }));
@@ -77,6 +73,7 @@ const Tienda = (() => {
   }
   async function comprar(k, b) {
     if (k === 'grim') { $('goGrim').click(); return; }
+    if (k === 'vestidor') { if (window.TZPERFIL) window.TZPERFIL(null, 'ves'); return; }
     if (k.startsWith('pon:')) { const [, g, x] = k.split(':'); const r0 = await api('torneo', 'cosPoner', g, x).catch(() => null); if (r0 && r0.ok) { vib(15); await refrescar(); pintar(); } return; }
     if (ocupado) return;
     /* primer toque: pide confirmar */

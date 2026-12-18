@@ -121,7 +121,7 @@
     const nH = ids.filter(i => tengo.has(i)).length, sd = (t.lv || 1) * 7 + (t.copas || 0);
     box.innerHTML = `<div class="mo">${guirnalda(sd)}<span class="vil l">${colgante(sd + 3)}</span><span class="vil r">${colgante(sd + 11)}</span>
       <i class="clv" style="left:8px;bottom:8px"></i><i class="clv" style="right:8px;bottom:8px"></i>
-      <button type="button" class="mo-t mo-tg" aria-expanded="true"><span>Tu mochila</span><em class="mo-res">${nH} hechizos · ${t.arm.length} arma${t.arm.length === 1 ? '' : 's'} · ${t.pet.length} compañero${t.pet.length === 1 ? '' : 's'}</em><i class="mo-fl" aria-hidden="true"></i></button>
+      <button type="button" class="mo-t mo-tg" aria-expanded="true"><span>Tu mochila</span><em class="mo-res">${nH} hechizos · ${arm.length ? t.arm.length + ' arma' + (t.arm.length === 1 ? '' : 's') + ' · ' : ''}${t.pet.length} compañero${t.pet.length === 1 ? '' : 's'}</em><i class="mo-fl" aria-hidden="true"></i></button>
       <div class="mo-in">
       ${arm.length ? `<div class="mo-s" data-s="arma"><button type="button" class="mo-h mo-hb"><b>Armas espirituales</b><small>${t.arm.length} de ${arm.length}</small><i class="mo-fl" aria-hidden="true"></i></button><div class="gmv mg" data-k="arma"></div></div>` : ''}
       <div class="mo-s" data-s="hech"><button type="button" class="mo-h mo-hb"><b>Hechizos de la Copa</b><small>${nH} de ${ids.length}</small><i class="mo-fl" aria-hidden="true"></i></button><div class="gmv mg" data-k="hech"></div></div>

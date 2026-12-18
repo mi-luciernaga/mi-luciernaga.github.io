@@ -1175,6 +1175,20 @@ canvas.dzc{position:static!important;inset:auto!important;transform:none!importa
 @media(max-width:600px){#tzCof:has(.pf){justify-content:flex-end;padding:0}.pf{width:100%;max-height:94vh;border-radius:24px 24px 0 0;animation:pfUp .28s ease-out}@keyframes pfUp{from{transform:translateY(40px);opacity:.4}}
   .pf-ban{min-height:140px;padding:18px 14px}.pf-pw,.pf-pw .pf-por{width:92px;height:92px}.pf-id h2{font-size:22px}.pf-est{height:104px;right:8px}.pf-id{padding-right:56px}.pf-ts{gap:6px;padding:10px 10px 2px}.pf-t b{font-size:15px}.pf-t em{display:none}.pf-tabs{margin:10px 10px 0}.tzcof .pf .pf-tabs button{font-size:12.5px}.pf .pf-body{padding:10px 10px 16px}}
 .tznav{flex-wrap:nowrap}@media(min-width:900px){.tznav{flex-wrap:wrap;justify-content:center;overflow:visible}}
+.czp{padding:0!important;overflow:hidden;gap:0!important}.czb{position:relative;display:flex;align-items:center;gap:14px;padding:30px 16px 16px;min-height:170px;background:linear-gradient(90deg,rgba(8,12,10,.85),rgba(8,12,10,.45) 60%,rgba(8,12,10,.12)),var(--pi) center/cover;color:#fff}
+.czb-k{position:absolute;top:9px;left:16px;font:900 11px 'Bricolage Grotesque';letter-spacing:.1em;text-transform:uppercase;color:#FFE9B8;text-shadow:0 1px 3px #000}
+.czb .porw{width:110px;height:110px;margin:6px}.czb .por{width:110px!important;height:110px!important;border-radius:18px!important;border:3px solid rgba(255,233,160,.9)!important;box-shadow:0 8px 18px rgba(0,0,0,.45)}.czb .porw:has(.por-mk) .por{border-color:transparent!important;box-shadow:none}
+.czb-id{flex:1;min-width:0;position:relative;z-index:1;padding-right:64px}.czb-id h3{margin:0;font:900 26px/1.05 'Bricolage Grotesque';color:#fff;text-shadow:0 2px 6px rgba(0,0,0,.6);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.czb-t{display:block;margin-top:2px;font:800 13px 'Bricolage Grotesque';color:#E6CCFF;text-shadow:0 1px 3px #000}.czb-id p{display:flex;gap:5px;flex-wrap:wrap;margin:7px 0 0}.czb-id p span{padding:3px 9px;border-radius:999px;font:800 12px 'Bricolage Grotesque'}
+.czb-bt{display:flex;gap:6px;margin-top:10px;flex-wrap:wrap}.czb-bt button{display:inline-flex;align-items:center;gap:5px;border:0;border-radius:999px;padding:7px 13px;background:rgba(255,255,255,.92);color:#3E2510;font:800 13px 'Bricolage Grotesque';cursor:pointer;box-shadow:0 3px 0 rgba(0,0,0,.3)}.czb-bt button+button{background:linear-gradient(180deg,#C9A0FF,#8E5CE0);color:#fff}
+.czb-e{position:absolute;right:12px;top:-4px;height:120px;filter:drop-shadow(0 6px 8px rgba(0,0,0,.55));animation:pfEst 4s ease-in-out infinite;transform-origin:50% 0}
+.czb-ts{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;padding:12px 14px 6px}.czt{display:flex;flex-direction:column;align-items:center;gap:1px;padding:8px 2px;border-radius:14px;background:#fff;box-shadow:0 0 0 2px var(--tc),0 3px 0 var(--tc);text-align:center;min-width:0}
+.czt img{width:30px;height:30px;object-fit:contain}.czt b{font:900 16px 'Bricolage Grotesque';max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.czt small{font:700 10.5px 'Bricolage Grotesque';color:#8A6A44;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}.czh{font-size:24px;line-height:30px;color:#E5533D}
+.czb-xp{padding:4px 16px 14px;display:flex;flex-direction:column;gap:4px}.czp~.cz-cta,.czp .cz-cta{padding:0 14px 14px}
+.czp>*:not(.czb):not(.czb-ts):not(.czb-xp):not(.cz-cta){margin-left:14px;margin-right:14px}.czp>*:last-child{margin-bottom:14px}
+.cpv.cp5{animation:cpLeg 2.4s ease-in-out infinite}@keyframes cpLeg{50%{transform:scale(1.08)}}
+.tzcof .pf .vs-tie{align-self:stretch;display:flex;align-items:center;justify-content:center;gap:6px;padding:11px;border-radius:14px;background:linear-gradient(180deg,#FFE27A,#F2B630);color:#4A2A00;font:800 13.5px 'Bricolage Grotesque';box-shadow:0 3px 0 #A86A10}
+@media(max-width:600px){.czb{min-height:150px;padding:28px 12px 12px;gap:10px}.czb .porw,.czb .por{width:86px!important;height:86px!important}.czb-id h3{font-size:21px}.czb-e{height:96px;right:6px}.czb-id{padding-right:48px}.czb-ts{gap:5px;padding:10px 10px 4px}.czt b{font-size:14px}}
 .eb-m{margin:0;text-align:center;color:#CFE3D2;font-size:13px}
 .bk-ban{display:flex;align-items:center;gap:12px;padding:10px 14px;border-radius:18px;border:3px solid;box-shadow:0 5px 0 rgba(0,0,0,.25)}.bk-ban b{font:800 17px 'Bricolage Grotesque';display:block}.bk-ban small{font-size:12.5px;opacity:.95}
 .bk-ban.ok{background:linear-gradient(180deg,#FFE58A,#F2B630);border-color:#FFF3B8;color:#4A2A00}.bk-ban.x{background:linear-gradient(180deg,#7A2E2E,#4E1A1F);border-color:#C55A5A;color:#FFE9E0}.bk-ban.go{background:linear-gradient(180deg,#2F5A3A,#1C3A26);border-color:#7BC86A;color:#EFFFE6}
@@ -1273,13 +1287,19 @@ ${[['#FFCB3D', 'Tu luciérnaga pelea sola', 'Tú eliges el rival y miras. Se ace
   </nav>
   <div class="cz">
   <div style="display:flex;flex-direction:column;gap:14px">
-    <div class="pap"><div class="cz-bt"><b>Mi luciérnaga de batalla</b>${CREADOR ? '<button type="button" id="tzRedis">🎲 Rediseñar</button>' : ''}</div><div class="cz-yo"><span class="porw"><span class="por" id="tzPor"></span>${t.cos && t.cos.m ? `<img class="por-mk" src="${IPF('m', t.cos.m)}" alt="">` : ''}</span><div class="tx">
-      <span class="cz-n">${esc(nombreYo())}</span>${t.cos && cosTit(t.cos.t) ? `<span class="cz-tit">${esc(cosTit(t.cos.t))}</span>` : ''}
-      <span class="cz-lv"><b>Nivel ${t.lv}</b> ${t.w} victorias · ${t.copas} copa${t.copas === 1 ? '' : 's'}</span>
-      <span class="cz-hp"><i>♥</i> ${vida(t)} puntos de vida</span>
-      <div class="cz-xp" role="img" aria-label="${t.xp} de ${t.need} ${t.vic ? 'victorias' : 'de experiencia'}"><i style="width:${Math.min(100, t.xp / t.need * 100)}%"></i></div>
-      <span class="cz-xps">${t.vic ? `Gana ${t.need - t.xp} pelea${t.need - t.xp === 1 ? '' : 's'} más para el nivel ${t.lv + 1}` : `${t.xp} de ${t.need} de experiencia para el nivel ${t.lv + 1}`}</span>
-    </div></div>
+    <div class="pap czp">${(() => { const D = decoDe(null), C = copaNivel(t.copas), ty = t.ty && TIPOS[t.ty] ? TIPOS[t.ty] : null, tt = cosTit(D.t); return `
+      <div class="czb" style="--pi:url(${IPF('p', D.p || 'bosque')})">
+        <span class="czb-k">Mi luciérnaga de batalla</span>
+        <span class="porw"><span class="por" id="tzPor"></span>${D.m ? `<img class="por-mk" src="${IPF('m', D.m)}" alt="">` : ''}</span>
+        <div class="czb-id"><h3>${esc(nombreYo())}</h3>${tt ? `<span class="czb-t">${esc(tt)}</span>` : ''}<p><span class="pf-nv">Nivel ${t.lv}</span>${ty ? `<span class="pf-ty" style="--yc:${ty.c}">${ty.ico || ''} ${esc(ty.n)}</span>` : ''}</p>
+          <div class="czb-bt"><button type="button" id="tzVerPf">${uii('perfil', 20)} Mi perfil</button><button type="button" id="tzVest">${uii('marco', 20)} Vestidor</button></div></div>
+        ${D.e ? `<img class="czb-e" src="${IPF('e', D.e)}" alt="">` : ''}</div>
+      <div class="czb-ts">
+        <div class="czt" style="--tc:${C.c}">${copaImg(t.copas, 30)}<b>${t.copas}</b><small>${C.n}</small></div>
+        <div class="czt" style="--tc:${t.liga ? t.liga.c : '#4FA83A'}"><img src="${LGI(t.liga ? t.liga.i : 0)}" alt=""><b>${t.liga ? esc(t.liga.n) + (t.liga.divN ? ' ' + t.liga.divN : '') : '—'}</b><small>Liga</small></div>
+        <div class="czt" style="--tc:#E5533D">${uii('espadas', 30)}<b>${t.w}</b><small>Victorias</small></div>
+        <div class="czt" style="--tc:#E5533D"><span class="czh">♥</span><b>${vida(t)}</b><small>De vida</small></div></div>
+      <div class="czb-xp"><div class="cz-xp" role="img" aria-label="${t.xp} de ${t.need}"><i style="width:${Math.min(100, t.xp / t.need * 100)}%"></i></div><span class="cz-xps">${t.vic ? `Gana ${t.need - t.xp} pelea${t.need - t.xp === 1 ? '' : 's'} más para el nivel ${t.lv + 1}` : `${t.xp} de ${t.need} de experiencia para el nivel ${t.lv + 1}`}</span></div>`; })()}
     <div class="cz-cta"><button type="button" class="cz-go${quedan ? '' : ' gris'}" id="tzPelear">¡A la Arena!<small>${farolTxt(t)}</small></button>${farolRow(t)}
     ${!quedan && t.tienda && t.tienda.peleas.hoy < t.tienda.peleas.de ? `<button type="button" class="cz-buy" id="tzBuy">Comprar ${t.tienda.peleas.n} peleas más <b>${window.PBI} ${t.tienda.peleas.p}</b></button>` : ''}
     ${!est ? `<p class="cz-nota">Estudia 10 minutos y ganas ${t.hoy.extra} farolitos más hoy.</p>` : ''}</div>
@@ -1306,6 +1326,7 @@ ${[['#FFCB3D', 'Tu luciérnaga pelea sola', 'Tú eliges el rival y miras. Se ace
     if (T.dz && HAYLU()) $('tzPor').appendChild(dzMini(T.dz, 112)); else if (FF.yo) $('tzPor').appendChild(retrato('yo', 112, 112));
     if ($('tzRedis')) $('tzRedis').onclick = () => creaUI();   /* g83 */
     if ($('tzPor')) { $('tzPor').style.cursor = 'pointer'; $('tzPor').title = 'Ver mi perfil'; $('tzPor').onclick = () => perfilUI(null); }   /* g90 */
+    if ($('tzVerPf')) $('tzVerPf').onclick = () => perfilUI(null); if ($('tzVest')) $('tzVest').onclick = () => perfilUI(null, 'ves');   /* g95 */
     /* g39 · aviso, una sola vez: la Copa empezó de nuevo */
     if (t.reset) { const box = document.createElement('div'); box.className = 'pap'; box.style.cssText = 'border:2px solid #FFCB3D';
       box.innerHTML = `<b style="font:800 15px 'Bricolage Grotesque';color:#5A2E10">¡La Copa del Tocón empieza de nuevo!</b><p style="margin:6px 0 10px;font-size:13.5px;color:#5A3A18;line-height:1.45">Todas vuelven al nivel 1. Ahora la Copa tiene <b>sus propios hechizos</b>: empiezas con 1 y se ganan subiendo de nivel (a nivel 5, mínimo 4). Al llegar al <b>nivel 2</b> abres un cofre con tu primer compañero. Tu Grimorio, tus trofeos y tus puntos no cambian.</p><button type="button" class="cz-buy" style="margin:0">¡Vamos!</button>`;
@@ -1506,7 +1527,7 @@ ${[['#FFCB3D', 'Tu luciérnaga pelea sola', 'Tú eliges el rival y miras. Se ace
         <div class="pf-id"><h2>${esc(nom)}</h2>${tit ? `<span class="pf-tit">${esc(tit)}</span>` : ''}
           <p class="pf-chips"><span class="pf-nv">Nivel ${f.lv | 0}</span>${ty ? `<span class="pf-ty" style="--yc:${ty.c || '#9A5BD6'}">${ty.ico || ''} ${esc(ty.n)}</span>` : ''}<span class="pf-re">${yo ? 'Tu luciérnaga' : x.real ? '● Jugadora' : 'Práctica'}</span></p></div>
         ${DC.e ? `<img class="pf-est" src="${IPF('e', DC.e)}" alt="">` : ''}</div>
-      <div class="pf-ts">${tile(uii('copa'), cps, 'Copas', 'del día', '#F2B630')}${lg ? `<div class="pf-t" style="--tc:${lg.c}"><img class="pf-ti" src="${LGI(lg.i)}" alt=""><b>${esc(lg.n)}${lg.divN ? ' ' + lg.divN : ''}</b><small>Liga</small><em>${lg.h} hojas</em></div>` : ''}${tile(uii('espadas'), vic, 'Victorias', 'en la arena', '#E5533D')}${tile(uii('libro'), hs.length, 'Hechizos', 'de la copa', '#9A5BD6')}</div>
+      <div class="pf-ts">${(C => tile(copaImg(cps, 34), cps, C.n, C.sig ? `${C.falta} más: ${C.sigN.toLowerCase()}` : 'la más alta', C.c))(copaNivel(cps))}${lg ? `<div class="pf-t" style="--tc:${lg.c}"><img class="pf-ti" src="${LGI(lg.i)}" alt=""><b>${esc(lg.n)}${lg.divN ? ' ' + lg.divN : ''}</b><small>Liga</small><em>${lg.h} hojas</em></div>` : ''}${tile(uii('espadas'), vic, 'Victorias', 'en la arena', '#E5533D')}${tile(uii('libro'), hs.length, 'Hechizos', 'de la copa', '#9A5BD6')}</div>
       <nav class="pf-tabs">${TABS.map(([k, n]) => `<button type="button" data-tab="${k}" class="${PF.tab === k ? 'on' : ''}">${n}</button>`).join('')}</nav>
       <div class="pf-body">${cuerpo}</div></div>`;
     o.classList.add('on');
@@ -1521,6 +1542,11 @@ ${[['#FFCB3D', 'Tu luciérnaga pelea sola', 'Tú eliges el rival y miras. Se ace
         const r1 = await TZ('cosComprar', g, k).catch(() => null); PF.conf = ''; if (r1 && r1.ok) { T = r1.estado; vib([20, 40, 80]); toast('¡Es tuyo y ya lo tienes puesto!'); } else toast(r1 && r1.falta ? 'Te faltan ' + r1.falta + ' puntos de batalla' : 'No se pudo comprar'); perfilUI(undefined, 'ves'); }
     };
   }
+  /* g95 · LA COPA EVOLUCIONA con los torneos ganados: bronce → plata → oro → cristal → legendaria */
+  const COPN = [[0, 'Sin copa todavía', 'grayscale(1) opacity(.45)', '#B9A57E'], [1, 'Copa de bronce', 'sepia(.6) saturate(.8) hue-rotate(-15deg)', '#C98A4A'], [5, 'Copa de plata', 'grayscale(1) brightness(1.18)', '#AAB6C6'], [10, 'Copa de oro', 'none', '#F2B630'], [25, 'Copa de cristal', 'hue-rotate(170deg) saturate(1.3)', '#7FD8FF'], [50, 'Copa legendaria', 'hue-rotate(255deg) saturate(1.7) brightness(1.1)', '#C59BFF']];
+  function copaNivel(n) { n = n | 0; let i = 0; COPN.forEach((c, k) => { if (n >= c[0]) i = k; }); const c = COPN[i], sig = COPN[i + 1]; return { i, n: c[1], f: c[2], c: c[3], sig: sig ? sig[0] : 0, sigN: sig ? sig[1] : '', falta: sig ? sig[0] - n : 0 }; }
+  const copaImg = (n, px) => { const C = copaNivel(n); return `<img class="cpv cp${C.i}" src="${UI('copa')}" alt="" style="width:${px}px;height:${px}px;filter:${C.f}${C.i >= 3 ? ` drop-shadow(0 0 ${C.i * 2}px ${C.c})` : ''}">`; };
+  window.TZPERFIL = (x, tab) => perfilUI(x, tab);
   const vtHtml = v => `<div class="vt${v.ok ? '' : ' no'}" style="--vc:${v.c}" title="${esc(v.d)}"><span class="vt-i">${v.ic}</span><b>${esc(v.n)}</b><small>${esc(v.ok ? v.s : v.d)}</small></div>`;
   /* el vestidor: lo tuyo para equipar y lo que falta para comprar, sin salir del perfil */
   let VG = 'm';
@@ -1534,9 +1560,10 @@ ${[['#FFCB3D', 'Tu luciérnaga pelea sola', 'Tú eliges el rival y miras. Se ace
     return `<div class="pf-sec ves"><div class="vs-top"><h3>Vestidor</h3><span class="vs-saldo">${window.PBI} ${saldo} puntos de batalla</span></div>
       <div class="vs-g">${G.map(([k, n]) => `<button type="button" data-vg="${k}" class="${VG === k ? 'on' : ''}">${n}</button>`).join('')}</div>
       <div class="vs-l">${L.map(x => `<div class="vs-i${x.puesto ? ' on' : ''}${x.tiene ? ' ya' : ''} g${VG}">${vista(x)}<b>${esc(x.n)}</b>${accion(x)}</div>`).join('')}</div>
-      <p class="pf-v" style="text-align:center">Lo que te pones lo ven todas en tu perfil, en el cuadro y en el ranking.</p></div>`;
+      <p class="pf-v" style="text-align:center">${VG === 'a' ? 'El aura se ve en la pelea: un halo de luz alrededor de tu luciérnaga.' : 'Lo que te pones lo ven todas en tu perfil, en el cuadro y en el ranking.'}</p>
+      <button type="button" class="vs-tie" data-vtie="1">${uii('tienda', 22)} Ir a la tienda: peleas extra, entrenamiento y más ›</button></div>`;
   }
-  document.addEventListener('click', ev => { const b = ev.target.closest && ev.target.closest('[data-vg]'); if (!b) return; ev.stopPropagation(); VG = b.dataset.vg; PF.conf = ''; perfilUI(undefined, 'ves'); }, true);
+  document.addEventListener('click', ev => { const t2 = ev.target.closest && ev.target.closest('[data-vtie]'); if (t2) { ev.stopPropagation(); ovCof().classList.remove('on'); if (typeof Tienda !== 'undefined') Tienda.abrir('sTorneo'); return; } const b = ev.target.closest && ev.target.closest('[data-vg]'); if (!b) return; ev.stopPropagation(); VG = b.dataset.vg; PF.conf = ''; perfilUI(undefined, 'ves'); }, true);
 
   /* g92 · VITRINA DE TROFEOS: copas, peleas ganadas, la mejor liga y el nivel (en el perfil propio se ven los que faltan) */
   function vitrina(yo, cps, vic, hMax, lv) {
