@@ -59,7 +59,7 @@ const VFXR = (() => {
   const pega = (a, hits, c, f, resto, pasa) => hits.forEach((ti, i) => VFX.en(ti, () => { if (pasa && pasa()) return; const B = VFX.an(a); VFX.golpe(a, B.pecho, c, (f || 1) * (i ? .55 : 1), resto); }));
   /* g56b · cuánto antes arranca cada poder pintado en la Copa (durante la carga), para que se vea toda su transición y el golpe caiga en el mismo momento */
   const ADEL = { rayo: .35, burbuja: .25, petalos: .45, confeti: .45, polen: .45, trueno: .4, caldero: .45, hongo: .45, semilla: .3, cristal: .3, roca: .3, risa: .3, meteoros: .2, brasas: .2, tornado: .3 };
-  const adelanto = id => ADEL[id] && listo(id) ? ADEL[id] : 0;
+  const adelanto = id => id === 'cometa' ? (typeof COMETA !== 'undefined' && COMETA && COMETA.listo() ? .45 : 0) : ADEL[id] && listo(id) ? ADEL[id] : 0;   /* g97 · el Cometa empieza antes: se abre el cielo y cae */
   const rep = (n, v) => { const a = []; for (let i = 0; i < n; i++) a.push(v); return a; };
   const gotas = (B, x, y, w, col, n, sube) => { for (let j = 0; j < n; j++) VFX.chispas(x + (Math.random() - .5) * w * .5, sube ? y - B.h * .2 : y - B.h * (1.1 + Math.random() * .4), col, 1, sube ? 120 : 60, 1.4); };
   const PINTADO = {
@@ -205,6 +205,7 @@ const VFXR = (() => {
       case 'hojasE': { const A = VFX.an(de); VFX.objeto({ im: 'o_xhojas', en: () => VFX.an(de).pecho, d: 1.7, alto: 140, gira: .6, alpha: .85, brillo: c }); VFX.cura(de, c, 1.2); break; }
       case 'pluma': VFX.salida(de, c); out.push(VFX.proyectil({ de: VFX.an(de).alaD, a: () => VFX.an(a).pecho, dur: t, look: 'plumaO', curva: .3, lado, alLlegar: p => { if (pasa()) return; VFX.chispazo(p.x, p.y, c, 1); VFX.impacto('viento', p.x, p.y, .8); } })); break;
       case 'cometa': {
+        if (typeof COMETA !== 'undefined' && COMETA && COMETA.lanzar(de, a, t, pasa)) break;   /* g97 · Cometa nuevo con la hoja de GPT (vfx/cometa.js) */
         if (VFX.okSQ && VFX.okSQ('meteoro1')) { VFX.meteoroSQ(a, t, { n: 'meteoro1', esc: 2.1, caida: Math.min(t, .6), de }); VFX.en(t, () => { const B = VFX.an(a); VFX.quemadura(a); VFX.onda(B.x, B.pie.y, B.h * 1.6, '#FFD27A', .3, .7); VFX.explosion(B.pecho.x, B.pecho.y, '#FFB13D', 6); }); break; }   /* g54 · el Cometa es un meteorito gigante pintado */
         const B = VFX.an(a), arr = { x: B.x - B.h * 2.2, y: B.pecho.y - B.h * 3.2 };
         out.push(VFX.proyectil({ de: arr, a: () => VFX.an(a).pecho, dur: t, look: 'fuego', curva: .05, lado: 1, estilo: { s: 190, ancho: 130, halo: 170 },

@@ -11,7 +11,7 @@
 (function () {
   if (typeof FXH === 'undefined' || typeof VFX === 'undefined' || typeof VFXR === 'undefined') return;
   const O = { nuevo: FXH.nuevo, fin: FXH.fin, paso: FXH.paso, fondo: FXH.fondo, frente: FXH.frente, impacto: FXH.impacto };
-  let mio = false;
+  let mio = false, spAct = '';   /* g97 · el Cometa golpea más fuerte (temblor y parada) */
   /* azar de los choques (las pruebas pueden fijarlo con window.__nwChqCopa = [números]) */
   const azar = () => (window.__nwChqCopa && window.__nwChqCopa.length ? window.__nwChqCopa.shift() : Math.random());
   let ultimo = -9, reloj = 0;
@@ -38,7 +38,7 @@
   }
   FXH.nuevo = function (e, inf) {
     if (!inf || !VFXR.tiene(inf.sp)) { mio = false; return O.nuevo(e, inf); }
-    mio = true; O.fin(); VFX.conectar(host(inf));
+    mio = true; O.fin(); VFX.conectar(host(inf)); spAct = inf.sp;
     const sp = inf.sp, lado = (inf.dir || 1) > 0 ? -1 : 1;
     if (VFXR.PROPIO[sp]) { VFX.en(sp === 'aire' ? .25 : .45, () => VFXR.lanzar(sp, { de: 'yo', a: 'el', hits: [.5], lado, info: e, copa: 1, dur: sp === 'esponja' ? 1.3 : 1.2 })); if (sp !== 'aire') VFXR.carga(sp, 'yo', .45); return; }
     VFXR.carga(sp, 'yo', .45);
@@ -50,7 +50,7 @@
   const CT = { kaboom: ['¡Kaboom!', '#FFCB3D'], cruzan: ['¡Se cruzaron!', '#FFE9A0'], anulan: ['¡Se anularon!', '#FFE9A0'], parcial: ['¡Choque!', '#FFE9A0'], rebote: ['¡Rebotó!', '#FFE9A0'] };
   FXH.choque = function (e, inf) {
     if (!VFXR.tiene(e.sp) || !VFXR.tiene(e.sp2)) { mio = false; return O.nuevo({ k: 'hech', sp: e.sp }, inf); }
-    mio = true; O.fin(); VFX.conectar(host(inf));
+    mio = true; O.fin(); VFX.conectar(host(inf)); spAct = '';
     const lado = (inf.dir || 1) > 0 ? -1 : 1;
     VFXR.carga(e.sp, 'yo', .45); VFXR.carga(e.sp2, 'el', .45);
     const h1 = VFXR.tiemposCopa(e.sp), h2 = VFXR.tiemposCopa(e.sp2), t = h1[0], fM = .55, tm = t * fM;
@@ -77,7 +77,7 @@
   /* aletazo con las alas (lo llama torneo.js si existe): sale a los 0,2 s y pega a los 0,425 s como siempre */
   FXH.aletazo = function (e, inf) {
     if (!inf || !VFXR.aletazoTiene || !VFXR.aletazoTiene(e.el)) return false;
-    mio = true; O.fin(); VFX.conectar(host(inf));
+    mio = true; O.fin(); VFX.conectar(host(inf)); spAct = '';
     const falla = !!(e.esq || e.clon || e.falla);
     const C2 = { viento: '#B8FFD0', fuego: '#FFB13D', rayo: '#FFF6B0', hielo: '#DFF6FF' }[e.el] || '#FFE9A0';   /* g46 · media luna de viento que corta */
     VFX.en(.2, () => { if (VFX.cuchilla) VFX.cuchilla('yo', 'el', .225, C2, () => falla); else VFXR.aletazo(e.el, 'yo', 'el', .225, () => falla); });
@@ -95,6 +95,6 @@
   FXH.paso = function (dt, k) { reloj += dt; VFX.paso(dt); if (!mio) O.paso(dt, k); };
   FXH.fondo = function (g, k) { VFX.dibujar(g, 'piso'); if (!mio) O.fondo(g, k); };
   FXH.frente = function (g, k) { VFX.dibujar(g, 'frente'); if (!mio) O.frente(g, k); };
-  FXH.impacto = function () { return mio ? { shake: 8, stop: .06 } : O.impacto(); };
+  FXH.impacto = function () { return mio ? (spAct === 'cometa' ? { shake: 24, stop: .16 } : { shake: 8, stop: .06 }) : O.impacto(); };
   FXH.fin = function () { if (!mio) O.fin(); };
 })();

@@ -1558,7 +1558,7 @@ ${[['#FFCB3D', 'Tu luciérnaga pelea sola', 'Tú eliges el rival y miras. Se ace
     const L = (C.cat[VG] || []).slice().sort((a, b) => (b.tiene - a.tiene) || (a.copas - b.copas) || (a.p - b.p));
     const vista = x => 'mpe'.includes(VG) ? `<img class="vs-v ${VG}" src="${IPF(VG, x.k)}" alt="" loading="lazy">` : VG === 'a' ? `<span class="vs-v a" style="--cc:${x.c}"></span>` : `<span class="vs-v t">${esc(x.n)}</span>`;
     const accion = x => x.puesto ? `<button type="button" class="vs-b q" data-cos="usa:${VG}:${x.k}">Quitar</button>` : x.tiene ? `<button type="button" class="vs-b u" data-cos="usa:${VG}:${x.k}">Usar</button>`
-      : x.copas ? `<span class="vs-b l">${uii('copa', 16)} ${x.copas} copas</span>` : x.p > saldo ? `<span class="vs-b l">Faltan ${x.p - saldo}</span>`
+      : x.copas ? `<span class="vs-b l" title="No se gasta: se desbloquea gratis al llegar a ${x.copas} copas">${uii('copa', 16)} Gratis con ${x.copas} copas</span>` : x.p > saldo ? `<span class="vs-b l">Faltan ${x.p - saldo}</span>`
       : `<button type="button" class="vs-b c${PF.conf === VG + ':' + x.k ? ' seg' : ''}" data-cos="compra:${VG}:${x.k}">${PF.conf === VG + ':' + x.k ? '¿Comprar? Toca de nuevo' : window.PBI + ' ' + x.p}</button>`;
     return `<div class="pf-sec ves"><div class="vs-top"><h3>Vestidor</h3><span class="vs-saldo">${window.PBI} ${saldo} puntos de batalla</span></div>
       <div class="vs-g">${G.map(([k, n]) => `<button type="button" data-vg="${k}" class="${VG === k ? 'on' : ''}">${n}</button>`).join('')}</div>
