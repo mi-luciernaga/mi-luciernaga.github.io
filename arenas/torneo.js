@@ -1185,6 +1185,8 @@ canvas.dzc{position:static!important;inset:auto!important;transform:none!importa
 .czb-ts{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;padding:12px 14px 6px}.czt{display:flex;flex-direction:column;align-items:center;gap:1px;padding:8px 2px;border-radius:14px;background:#fff;box-shadow:0 0 0 2px var(--tc),0 3px 0 var(--tc);text-align:center;min-width:0}
 .czt img{width:30px;height:30px;object-fit:contain}.czt b{font:900 16px 'Bricolage Grotesque';max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.czt small{font:700 10.5px 'Bricolage Grotesque';color:#8A6A44;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}.czh{font-size:24px;line-height:30px;color:#E5533D}
 .czb-xp{padding:4px 16px 14px;display:flex;flex-direction:column;gap:4px}.czp~.cz-cta,.czp .cz-cta{padding:0 14px 14px}
+.cz-vida{display:flex;align-items:center;gap:6px;margin-top:4px;padding:8px 12px;border-radius:12px;background:#FDECEA;color:#7A2A20;font:700 14px 'Bricolage Grotesque'}.cz-vida span{font-size:18px;color:#E5533D}.cz-vida b{font:900 17px 'Bricolage Grotesque'}.cz-vida small{color:#A0675E;font-weight:600}
+@media(min-width:900px){.tznav{position:static}}
 .czp>*:not(.czb):not(.czb-ts):not(.czb-xp):not(.cz-cta){margin-left:14px;margin-right:14px}.czp>*:last-child{margin-bottom:14px}
 .cpv.cp5{animation:cpLeg 2.4s ease-in-out infinite}@keyframes cpLeg{50%{transform:scale(1.08)}}
 .tzcof .pf .vs-tie{align-self:stretch;display:flex;align-items:center;justify-content:center;gap:6px;padding:11px;border-radius:14px;background:linear-gradient(180deg,#FFE27A,#F2B630);color:#4A2A00;font:800 13.5px 'Bricolage Grotesque';box-shadow:0 3px 0 #A86A10}
@@ -1298,12 +1300,13 @@ ${[['#FFCB3D', 'Tu luciérnaga pelea sola', 'Tú eliges el rival y miras. Se ace
         <div class="czt" style="--tc:${C.c}">${copaImg(t.copas, 30)}<b>${t.copas}</b><small>${C.n}</small></div>
         <div class="czt" style="--tc:${t.liga ? t.liga.c : '#4FA83A'}"><img src="${LGI(t.liga ? t.liga.i : 0)}" alt=""><b>${t.liga ? esc(t.liga.n) + (t.liga.divN ? ' ' + t.liga.divN : '') : '—'}</b><small>Liga</small></div>
         <div class="czt" style="--tc:#E5533D">${uii('espadas', 30)}<b>${t.w}</b><small>Victorias</small></div>
-        <div class="czt" style="--tc:#E5533D"><span class="czh">♥</span><b>${vida(t)}</b><small>De vida</small></div></div>
+        <div class="czt" style="--tc:#9A5BD6">${uii('libro', 30)}<b>${(t.hs || []).length}</b><small>Hechizos</small></div></div>
       <div class="czb-xp"><div class="cz-xp" role="img" aria-label="${t.xp} de ${t.need}"><i style="width:${Math.min(100, t.xp / t.need * 100)}%"></i></div><span class="cz-xps">${t.vic ? `Gana ${t.need - t.xp} pelea${t.need - t.xp === 1 ? '' : 's'} más para el nivel ${t.lv + 1}` : `${t.xp} de ${t.need} de experiencia para el nivel ${t.lv + 1}`}</span></div>`; })()}
     <div class="cz-cta"><button type="button" class="cz-go${quedan ? '' : ' gris'}" id="tzPelear">¡A la Arena!<small>${farolTxt(t)}</small></button>${farolRow(t)}
     ${!quedan && t.tienda && t.tienda.peleas.hoy < t.tienda.peleas.de ? `<button type="button" class="cz-buy" id="tzBuy">Comprar ${t.tienda.peleas.n} peleas más <b>${window.PBI} ${t.tienda.peleas.p}</b></button>` : ''}
     ${!est ? `<p class="cz-nota">Estudia 10 minutos y ganas ${t.hoy.extra} farolitos más hoy.</p>` : ''}</div>
     ${ligaCard(t)}
+    <div class="cz-vida"><span>♥</span><b>${vida(t)}</b> puntos de vida <small>· suben con Vida y con el nivel</small></div>
     <div class="cz-st">${['fu', 'ag', 'ra', 'vi'].map(k => { const ex = t.ty && TIPOS[t.ty] && TIPOS[t.ty].at === k ? TIPOS[t.ty].mas : 0, eb = t.ent ? t.ent.b[k] : 0; return `<div style="--sc:${SC[k]}"><span>${STN[k][0]}</span>${SEGS2(t[k] + ex, eb)}<b>${t[k] + ex + eb}${ex ? `<i class="tyx">+${ex}</i>` : ''}${eb ? `<i class="enx">+${eb}</i>` : ''}</b></div>`; }).join('')}</div>
     ${t.ent ? `<button type="button" class="entb" id="tzEnt">${ICE}<span class="tx"><b>Entrenamiento${t.ent.nuevo ? ' <span class="chip n">¡Nuevo!</span>' : ''}</b><small>${t.ent.quedan ? 'Te quedan ' + t.ent.quedan + ' puntos por repartir' : t.ent.tot + ' de ' + t.ent.tot + ' puntos repartidos · cámbialos cuando quieras'}</small></span><span class="fl">›</span></button>` : ''}
     ${t.ty && TIPOS[t.ty] ? `<button type="button" class="tybox" id="tzTyBox" style="--tc:${TIPOS[t.ty].c}"><span class="tyi">${emblema(t.ty, 54)}</span><span class="tyt"><b>Luciérnaga ${TIPOS[t.ty].n}</b><small>${TIPOS[t.ty].tl.map(x => `<span class="${t.lv >= x[0] ? 'on' : ''}">${t.lv >= x[0] ? '★' : '🔒'} ${esc(x[1])}${t.lv >= x[0] ? '' : ' · nv ' + x[0]}</span>`).join('')}</small></span><span class="tyv">Ver ›</span></button>` : ''}
