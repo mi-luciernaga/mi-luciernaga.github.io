@@ -1107,6 +1107,17 @@ canvas.dzc{position:static!important;inset:auto!important;transform:none!importa
 .ab-ped{width:64px;height:30px;margin-top:2px;border-radius:4px 4px 2px 2px;background:linear-gradient(180deg,#F2EBDD,#C9BFAE);box-shadow:inset 0 -6px 0 #AFA392,0 3px 0 #8A7F6E;clip-path:polygon(8% 0,92% 0,100% 100%,0 100%)}
 .ab-rn{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) minmax(0,1.6fr) minmax(0,1fr) minmax(0,1fr);gap:6px;margin-top:6px;text-align:center;font:800 10.5px 'Bricolage Grotesque';color:#8A6A44;text-transform:uppercase}
 @media(min-width:700px){.ab-h,.ab-h .bk-p{width:40px!important;height:40px!important}.ab-h.vac{line-height:40px}.ab-m.big .ab-h,.ab-m.big .ab-h .bk-p{width:54px!important;height:54px!important}.ab-g{min-height:380px}}
+.ab-q{display:flex;flex-direction:column;align-items:center;gap:1px;border:0;background:none;padding:0;cursor:pointer;min-width:0;max-width:100%;font:inherit}.ab-q:hover .ab-h{transform:scale(1.08)}.ab-q .ab-h{transition:transform .12s}
+.ab-q small{font:800 10.5px 'Bricolage Grotesque';color:#4A2A10;max-width:64px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.ab-q em{font:700 9px 'Bricolage Grotesque';font-style:normal;color:#8A6A44}.ab-q.l small{color:#9A8A70;text-decoration:line-through}
+.ab-q.cp b{font:900 13px 'Bricolage Grotesque';color:#4A2A10}.ab-tip{margin:6px 0 0;text-align:center;font:700 12px 'Bricolage Grotesque';color:#7A5A30}
+.pf{display:flex;flex-direction:column;gap:12px;width:min(440px,100%);text-align:left;background:#FFF8E8;color:#4A2A10;border-radius:22px;padding:16px;border:3px solid #C9A86A;box-shadow:0 8px 0 #7A4E22;max-height:86vh;overflow:auto}
+.pf-cab{display:flex;gap:12px;align-items:center}.pf-por{width:96px;height:96px;flex:none;border-radius:18px;background:radial-gradient(circle,#FFF6D8,#EBD7A6);border:3px solid #FFC93D;overflow:hidden;display:flex;align-items:center;justify-content:center}.pf-por canvas{position:static!important}
+.pf h2{margin:0;font:900 22px 'Bricolage Grotesque'}.pf h2 small{font-size:13px;color:#8A6A44}.pf p{margin:3px 0 0}.pf-nv{display:inline-block;background:#7A4A26;color:#fff;border-radius:8px;padding:2px 9px;font:800 13px 'Bricolage Grotesque'}.pf-ty{font:800 13px 'Bricolage Grotesque'}.pf-cp{font:700 12.5px 'Bricolage Grotesque';color:#8A6A44}
+.pf-sec{display:flex;flex-direction:column;gap:6px;padding:10px;border-radius:14px;background:#F3E6C4}.pf-sec>b{font:900 13px 'Bricolage Grotesque';text-transform:uppercase;letter-spacing:.05em;color:#7A4A26}
+.pf-at{display:grid;grid-template-columns:70px 1fr 28px;align-items:center;gap:8px;font:700 13px 'Bricolage Grotesque'}.pf-at i{height:12px;border-radius:999px;background:#E2CFA0;overflow:hidden}.pf-at em{display:block;height:100%;border-radius:999px}.pf-at b{text-align:right}
+.pf-ic{display:grid;grid-template-columns:repeat(auto-fill,minmax(70px,1fr));gap:6px}.pf-i{display:flex;flex-direction:column;align-items:center;gap:2px;padding:6px 2px;border-radius:12px;background:#FFFDF4;text-align:center}.pf-i svg,.pf-i img,.pf-i canvas{width:40px!important;height:40px!important}
+.pf-i small{font:700 10.5px/1.15 'Bricolage Grotesque';color:#5A3A18}.pf-v{grid-column:1/-1;margin:0;font-size:13px;color:#8A6A44}.pf .cer{align-self:center;border:0;border-radius:14px;padding:10px 26px;background:#7A4A26;color:#fff;font:800 15px 'Bricolage Grotesque';cursor:pointer}
+.ab-c>.ab-m:not(.big){gap:2px}
 .eb-m{margin:0;text-align:center;color:#CFE3D2;font-size:13px}
 .bk-ban{display:flex;align-items:center;gap:12px;padding:10px 14px;border-radius:18px;border:3px solid;box-shadow:0 5px 0 rgba(0,0,0,.25)}.bk-ban b{font:800 17px 'Bricolage Grotesque';display:block}.bk-ban small{font-size:12.5px;opacity:.95}
 .bk-ban.ok{background:linear-gradient(180deg,#FFE58A,#F2B630);border-color:#FFF3B8;color:#4A2A00}.bk-ban.x{background:linear-gradient(180deg,#7A2E2E,#4E1A1F);border-color:#C55A5A;color:#FFE9E0}.bk-ban.go{background:linear-gradient(180deg,#2F5A3A,#1C3A26);border-color:#7BC86A;color:#EFFFE6}
@@ -1370,17 +1381,18 @@ ${[['#FFCB3D', 'Tu luciérnaga pelea sola', 'Tú eliges el rival y miras. Se ace
     const podio = fin >= 3 ? `<div class="eb-pod"><div class="pd p2"><span class="bk-p g" data-p="${sub}"></span><b>${esc(nm(sub))}</b><i>2</i></div><div class="pd p1"><span class="pd-cp">🏆</span><span class="bk-p g" data-p="${fw}"></span><b>${esc(nm(fw))}</b><i>1</i></div><div class="pd p3"><div class="pd-2">${ter.map(x => `<span class="bk-p" data-p="${x}"></span>`).join('')}</div><b>${ter.map(x => esc(nm(x))).join(' · ')}</b><i>3</i></div></div>`
       : `<div class="eb-pod vacio"><span class="pd-cp g">🏆</span><b>¿Quién sube al escalón más alto hoy?</b></div>`;
     /* g88 · el árbol de El Bruto: dos mitades que se juntan en el centro, cada cruce es una tarjeta «A VS B», la campeona en su pedestal */
-    const cab = (id, k, i) => { if (id === null) return `<span class="ab-h vac">?</span>`; const l = pierde(k, i); return `<span class="ab-h${l ? ' l' : ''}${id === 'yo' ? ' yo' : ''}" title="${esc(nm(id))} · Nv ${lv(id)}"><span class="bk-p" data-p="${id}"></span>${l ? '<i>✕</i>' : ''}</span>`; };
+    const cab = (id, k, i) => { if (id === null) return `<span class="ab-q"><span class="ab-h vac">?</span><small>¿?</small></span>`; const l = pierde(k, i); return `<button type="button" class="ab-q${l ? ' l' : ''}" data-pf="${id}" title="Ver el perfil de ${esc(nm(id))}"><span class="ab-h${l ? ' l' : ''}${id === 'yo' ? ' yo' : ''}"><span class="bk-p" data-p="${id}"></span>${l ? '<i>✕</i>' : ''}</span><small>${esc(id === 'yo' ? 'Tú' : nm(id))}</small><em>Nv ${lv(id)}</em></button>`; };
     const cruce = (k, i, big) => `<div class="ab-m${big ? ' big' : ''}${!gano && !out && r === k && (C[k][2 * i] === 'yo' || C[k][2 * i + 1] === 'yo') ? ' act' : ''}" data-m="${k}-${i}">${cab(C[k][2 * i], k, 2 * i)}<b class="ab-vs">VS</b>${cab(C[k][2 * i + 1], k, 2 * i + 1)}</div>`;
     const arbol = () => `<div class="ab" id="tzAb"><p class="ab-t">${gano ? '¡El torneo terminó! Felicitaciones a <b>' + esc(yo) + '</b>, que se lleva la copa.' : fin >= 3 ? 'El torneo terminó. Felicitaciones a <b>' + esc(nm(fw)) + '</b>, campeona del día.' : 'Cuartos · Semifinal · <b>Gran final</b> · ¡la campeona sube al pedestal!'}</p>
       <svg class="ab-l" aria-hidden="true"></svg>
       <div class="ab-g">
         <div class="ab-c">${cruce(0, 0)}${cruce(0, 1)}</div>
         <div class="ab-c">${cruce(1, 0)}</div>
-        <div class="ab-c ab-cen">${cruce(2, 0, 1)}<div class="ab-camp">${fin >= 3 ? `<span class="ab-cp">🏆</span><span class="bk-p g" data-p="${fw}"></span><b>${esc(nm(fw))}</b>` : '<span class="ab-cp g">🏆</span><b>¿Campeona?</b>'}<div class="ab-ped"></div></div></div>
+        <div class="ab-c ab-cen">${cruce(2, 0, 1)}<div class="ab-camp">${fin >= 3 ? `<span class="ab-cp">🏆</span><button type="button" class="ab-q cp" data-pf="${fw}"><span class="bk-p g" data-p="${fw}"></span><b>${esc(nm(fw))}</b></button>` : '<span class="ab-cp g">🏆</span><b>¿Campeona?</b>'}<div class="ab-ped"></div></div></div>
         <div class="ab-c">${cruce(1, 1)}</div>
         <div class="ab-c">${cruce(0, 2)}${cruce(0, 3)}</div>
       </div>
+      <p class="ab-tip">👆 Toca cualquier luciérnaga para ver su perfil</p>
       <div class="ab-rn"><span>Cuartos</span><span>Semifinal</span><span>Final</span><span>Semifinal</span><span>Cuartos</span></div></div>
       <div class="bk-pr"><span><img src="${UI('cofre_madera')}" alt="">Semifinal: caja de madera</span><span><img src="${UI('cofre_plata')}" alt="">Final: caja de plata</span><span><img src="${UI('cofre_oro')}" alt="">Campeona: copa, caja de oro y 30 puntos</span></div>`;
     const hist = []; for (let k = 0; k < Math.min(3, fin); k++) { const rv = [0, 1, 2][k]; if (C[k].indexOf('yo') < 0) break; if (pierde(k, C[k].indexOf('yo'))) hist.push(`<li class="m">💥 ${esc(yo)} fue aplastada por <b>${esc(nm(rv))}</b> · ${ESC[k][1].toLowerCase()}</li>`); else hist.push(`<li class="b">✌️ ${esc(yo)} sobrevivió a <b>${esc(nm(rv))}</b> · ${ESC[k][1].toLowerCase()}</li>`); }
@@ -1390,6 +1402,7 @@ ${[['#FFCB3D', 'Tu luciérnaga pelea sola', 'Tú eliges el rival y miras. Se ace
       ${hist.length ? `<ul class="eb-h">${hist.join('')}</ul>` : ''}
       ${!gano && !out ? `<button type="button" class="tzgo" id="tzCdrGo">${c.on ? 'Pelear ' + RL[r] : 'Entrar a la copa'}</button>` : '<p class="eb-m">Mañana hay otra copa. ¡Cada copa ganada te sube en el ranking!</p>'}</div>`;
     if ($('tzCdrRk')) $('tzCdrRk').onclick = () => posUI('copas');
+    B.querySelectorAll('[data-pf]').forEach(b => b.onclick = () => perfilUI(b.dataset.pf === 'yo' ? null : L[+b.dataset.pf]));
     const lineasAb = () => { const ab = $('tzAb'); if (!ab) return; const sv = ab.querySelector('.ab-l'), R0 = ab.getBoundingClientRect(); sv.setAttribute('width', R0.width); sv.setAttribute('height', R0.height); let h = '';
       const M = id => { const e = ab.querySelector(`[data-m="${id}"]`); return e && e.getBoundingClientRect(); }, ln = (a, b, izq, on) => { if (!a || !b) return; const x1 = (izq ? a.right : a.left) - R0.left, y1 = a.top + a.height / 2 - R0.top, x2 = (izq ? b.left : b.right) - R0.left, y2 = b.top + b.height / 2 - R0.top, xm = (x1 + x2) / 2; h += `<path d="M${x1} ${y1}H${xm}V${y2}H${x2}" class="${on ? 'on' : ''}"/>`; };
       const ok = (k, i) => fin > k && C[k + 1][i] !== null;
@@ -1402,6 +1415,22 @@ ${[['#FFCB3D', 'Tu luciérnaga pelea sola', 'Tú eliges el rival y miras. Se ace
       const x = L[+id]; if (!x) return; const key = 't:' + x.key; if (HAYLU()) { sp.appendChild(dzMini(dzL(x.f && x.f.dz, x.key), z, true)); return; }
       if (FF[key] && FF[key]._av === x.av) sp.appendChild(retrato(key, z, z)); else registrar(key, x.av).then(() => { if (FF[key]) { FF[key]._av = x.av; sp.appendChild(retrato(key, z, z)); } }).catch(() => {}); });
 
+  }
+  /* g89 · PERFIL de una luciérnaga (como la celda de El Bruto): retrato, nivel, atributos, hechizos y compañeros */
+  function perfilUI(x) {
+    const yo = !x, f = yo ? T : (x.f || {}), o = ovCof(), nom = yo ? nombreYo() : x.ln, ty = f.ty && TIPOS[f.ty] ? TIPOS[f.ty] : null;
+    const hs = (yo ? T.hs : (f.hs && f.hs.length ? f.hs : f.h && f.h.length ? f.h : f.b || [])) || [], pets = (yo ? T.pet : f.pet) || [], mx = Math.max(10, ...['fu', 'ag', 'ra', 'vi'].map(k => f[k] | 0));
+    const AT = [['fu', 'Fuerza', '#E5533D'], ['ag', 'Agilidad', '#3D8FE5'], ['ra', 'Rapidez', '#E5B03D'], ['vi', 'Vida', '#4FA83A']];
+    o.innerHTML = `<div class="pf"><div class="pf-cab"><span class="pf-por" id="tzPfPor"></span><div><h2>${esc(nom)}${yo ? ' <small>(tú)</small>' : ''}</h2>
+        <p><span class="pf-nv">Nivel ${f.lv | 0}</span>${ty ? ` <span class="pf-ty" style="color:${ty.c || '#9A5BD6'}">${esc(ty.n)}</span>` : ''}</p>${yo ? `<p class="pf-cp">🏆 ${T.copas | 0} copas · ${T.w | 0} victorias</p>` : x.real ? '<p class="pf-cp">Jugadora de verdad</p>' : '<p class="pf-cp">Luciérnaga de práctica</p>'}</div></div>
+      <div class="pf-sec"><b>Atributos</b>${AT.map(([k, n, c]) => `<div class="pf-at"><span>${n}</span><i><em style="width:${Math.round((f[k] | 0) / mx * 100)}%;background:${c}"></em></i><b>${f[k] | 0}</b></div>`).join('')}</div>
+      <div class="pf-sec"><b>Hechizos (${hs.length})</b><div class="pf-ic">${hs.length ? hs.filter(id => SP[id] || ULT[id]).map(id => { const s2 = SP[id] || ULT[id]; return `<span class="pf-i q${s2.q}" title="${esc(s2.n)}: ${esc(s2.d || '')}">${ico(id, s2.c)}<small>${esc(s2.n)}</small></span>`; }).join('') : '<p class="pf-v">Todavía no tiene hechizos.</p>'}</div></div>
+      <div class="pf-sec"><b>Compañeros (${pets.length})</b><div class="pf-ic" id="tzPfPet">${pets.length ? '' : '<p class="pf-v">Pelea sola, sin compañeros.</p>'}</div></div>
+      <button type="button" class="cer">Cerrar</button></div>`;
+    o.classList.add('on'); o.scrollTop = 0;
+    const pp = $('tzPfPet'); pets.filter(id => MASC[id]).forEach(id => { const sp = document.createElement('span'); sp.className = 'pf-i'; sp.title = MASC[id].n; sp.appendChild(mini('masc', id, 44)); const sm = document.createElement('small'); sm.textContent = MASC[id].n; sp.appendChild(sm); pp.appendChild(sp); });
+    const por = $('tzPfPor'); if (yo) { if (FF.yo) por.appendChild(retrato('yo', 96, 96)); } else { const key = 't:' + x.key; if (FF[key] && FF[key]._av === x.av) por.appendChild(retrato(key, 96, 96)); else registrar(key, x.av).then(() => { if (FF[key]) { FF[key]._av = x.av; por.appendChild(retrato(key, 96, 96)); } }).catch(() => {}); }
+    o.onclick = ev => { if (ev.target === o || ev.target.closest('.cer')) { o.classList.remove('on'); o.onclick = null; } };
   }
   /* g49 · farolitos y misiones */
   const mins = ms => { const m = Math.ceil(ms / 60000); return m >= 60 ? Math.floor(m / 60) + ' h ' + (m % 60 ? (m % 60) + ' min' : '') : m + ' min'; };
