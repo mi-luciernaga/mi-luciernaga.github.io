@@ -1134,7 +1134,17 @@ canvas.dzc{position:static!important;inset:auto!important;transform:none!importa
 .pf-ic{display:grid;grid-template-columns:repeat(auto-fill,minmax(70px,1fr));gap:6px}.pf-i{display:flex;flex-direction:column;align-items:center;gap:2px;padding:6px 2px;border-radius:12px;background:#FFFDF4;text-align:center}.pf-i svg,.pf-i img,.pf-i canvas{width:40px!important;height:40px!important}
 .pf-i small{font:700 10.5px/1.15 'Bricolage Grotesque';color:#5A3A18}.pf-v{grid-column:1/-1;margin:0;font-size:13px;color:#8A6A44}.pf .cer{align-self:center;border:0;border-radius:14px;padding:10px 26px;background:#7A4A26;color:#fff;font:800 15px 'Bricolage Grotesque';cursor:pointer}
 .ab-c>.ab-m:not(.big){gap:2px}
-.uii{width:20px;height:20px;object-fit:contain;vertical-align:middle;flex:none}.tznav .uii{width:24px;height:24px;margin:-4px 0}.pf-ti .uii{width:30px;height:30px}.eb-rk .uii{margin:-4px 0}
+.uii{width:20px;height:20px;object-fit:contain;vertical-align:middle;flex:none}.tznav .uii{width:24px;height:24px;margin:-4px 0}
+/* g99 · menú más grande y cómodo (pedido de Pablo): íconos grandes con el nombre abajo, todo a la vista sin deslizar.
+   Celular: ¡Pelear! y Tienda anchos arriba, el resto en 4 columnas · PC: una fila de 9 */
+.tznav{position:static!important;display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;overflow:visible!important;padding:10px 8px 12px;margin:-4px -6px 12px;border-radius:0 0 20px 20px}
+.tznav button{flex-direction:column;justify-content:center;gap:4px;padding:10px 4px 9px;border-radius:16px;min-height:76px;font-size:13px;line-height:1.1;text-align:center;min-width:0}
+.tznav button b{white-space:normal;max-width:100%;overflow-wrap:anywhere}
+.tznav .uii{width:36px!important;height:36px!important;margin:0!important}
+.tznav .pel,.tznav .tie{grid-column:span 2;flex-direction:row;min-height:58px;font-size:17px;gap:8px}
+.tznav .pel .uii,.tznav .tie .uii{width:34px!important;height:34px!important}
+.tznav button.pt::after{top:6px;right:8px}
+@media(min-width:760px){.tznav{grid-template-columns:repeat(9,minmax(0,1fr));padding:12px 10px 14px}.tznav .pel,.tznav .tie{grid-column:auto;flex-direction:column;min-height:92px;font-size:15px}.tznav button{min-height:92px;font-size:14px}.tznav .uii,.tznav .pel .uii,.tznav .tie .uii{width:42px!important;height:42px!important}}.pf-ti .uii{width:30px;height:30px}.eb-rk .uii{margin:-4px 0}
 .ab-vs{position:relative;display:inline-flex;align-items:center;justify-content:center;width:26px;height:26px;background:none!important;padding:0!important;transform:none!important}.ab-vs img{position:absolute;inset:0;width:100%;height:100%}.ab-vs span{position:relative;font:900 9px 'Bricolage Grotesque';color:#fff;text-shadow:0 1px 2px #000}
 .ab-pedi{width:72px;height:72px;object-fit:contain;margin-top:-6px}.ab-cp .uii{filter:drop-shadow(0 0 8px #FFD45A)}.ab-cp.g .uii{opacity:.55}
 .pf{position:relative;display:flex;flex-direction:column;width:min(560px,100%);max-height:92vh;text-align:left;background:#FBF4E4;color:#3E2510;border-radius:24px;padding:0;border:0;box-shadow:0 24px 60px rgba(0,0,0,.55),0 0 0 3px #C9A86A;overflow:hidden;gap:0}
@@ -1154,7 +1164,11 @@ canvas.dzc{position:static!important;inset:auto!important;transform:none!importa
 .pf-t{display:flex;flex-direction:column;align-items:center;gap:0;padding:8px 2px 7px;border-radius:16px;background:#fff;border:0;box-shadow:0 0 0 2px var(--tc),0 4px 0 var(--tc);text-align:center;min-width:0}
 .pf-t .pf-ti{width:34px;height:34px;margin-bottom:2px}.pf-t img.pf-ti{object-fit:contain}.pf-t .pf-ti .uii{width:34px;height:34px}.pf-t b{font:900 17px/1.1 'Bricolage Grotesque';max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .pf-t small{font:800 11px 'Bricolage Grotesque';color:#5A3A18}.pf-t em{font:600 10px 'Bricolage Grotesque';font-style:normal;color:#9A7A54}
-.pf-tabs{display:flex;gap:4px;margin:10px 14px 0;padding:4px;border-radius:14px;background:#EADBB8}.tzcof .pf .pf-tabs button{flex:1;border:0;border-radius:10px;padding:9px 4px;background:none;font:800 13.5px 'Bricolage Grotesque';color:#7A5A30;cursor:pointer;white-space:nowrap}
+.pf-tabs{display:flex;gap:4px;margin:10px 14px 0;padding:4px;border-radius:14px;background:#EADBB8}
+/* g99 · perfil más cómodo: todo el perfil se desplaza junto (no una ventanita chica abajo) y las pestañas quedan fijas arriba al bajar; en PC es más ancho y más alto */
+.pf{overflow-y:auto!important;overscroll-behavior:contain}.pf .pf-body{flex:none!important;overflow:visible!important}
+.pf-tabs{position:sticky;top:0;z-index:4;box-shadow:0 0 0 6px #FBF4E4,0 8px 12px -6px rgba(60,30,10,.25)}
+@media(min-width:760px){.pf{width:min(820px,94vw)!important;max-height:94vh!important}.pf-ban{min-height:150px}.pf-tabs button{font-size:16px!important;padding:10px 8px!important}.vs-l{grid-template-columns:repeat(auto-fill,minmax(150px,1fr))!important}.vs-i.gp{grid-column:span 2}.pf-ic{grid-template-columns:repeat(auto-fill,minmax(96px,1fr))!important}}.tzcof .pf .pf-tabs button{flex:1;border:0;border-radius:10px;padding:9px 4px;background:none;font:800 13.5px 'Bricolage Grotesque';color:#7A5A30;cursor:pointer;white-space:nowrap}
 .pf-tabs button i{font-style:normal;font-size:11px;padding:1px 6px;border-radius:999px;background:rgba(0,0,0,.08);margin-left:2px}.tzcof .pf .pf-tabs button.on{background:#fff;color:#3E2510;box-shadow:0 2px 6px rgba(0,0,0,.12)}
 .pf-sec{display:flex;flex-direction:column;gap:8px;padding:12px;border-radius:18px;background:#fff;box-shadow:0 1px 0 #E6D3A8}.pf-sec h3{margin:0;font:900 13px 'Bricolage Grotesque';text-transform:uppercase;letter-spacing:.06em;color:#7A4A26;display:flex;align-items:center;gap:6px}.pf-sec h3 i{font-style:normal;font-size:11px;color:#9A7A54;letter-spacing:0;text-transform:none}
 .pf-at{grid-template-columns:76px 1fr 30px}.pf-at i{height:14px;background:#F0E4C8}
@@ -3190,6 +3204,7 @@ ${[['#FFCB3D', 'Tu luciérnaga pelea sola', 'Tú eliges el rival y miras. Se ace
     const gano = R.enCopa ? (R.res.ganaT || R.res.gana) === 'A' : R.res.gana === 'A', dm = R.res.dmg || [0, 0];
     setTimeout(async () => {
       const r = await TZ('resultado', { gano, empate, ln: R.rival.ln, copa: R.enCopa, jefe: R.jefe ? (R.rival.dif || 'normal') : '', st: statsPelea() }).catch(() => null);
+      try { if (window.TZFIN) TZFIN.limpiar(); } catch (x) {}   /* g99 */
       $('tzFt').textContent = R.enCopa ? 'COPA DEL DÍA' : 'COPA DEL TOCÓN'; $('tzFt').style.color = empate ? '#FFE9A0' : gano ? '#FFCB3D' : '#FF85B4';
       $('tzFh').textContent = empate ? '¡Empate!' : porDano ? (gano ? '¡Ganaste por daño!' : 'Perdiste por daño') : gano ? '¡Victoria!' : 'Esta vez no';
       const st = r && r.estado ? r.estado : T; T = st;
@@ -3211,8 +3226,29 @@ ${[['#FFCB3D', 'Tu luciérnaga pelea sola', 'Tú eliges el rival y miras. Se ace
       else if (R.enCopa && r && r.copa) btn('Ver el cuadro', 'btn', () => { $('tzFin').classList.remove('on'); salir(); cuadroUI(); });   /* g81 · quién siguió y quién ganó */
       else btn('Otra pelea', 'btn', () => { $('tzFin').classList.remove('on'); salir(true); });
       btn('Volver', 'btn alt', () => salir());
+      try { if (window.TZFIN) finPremium(r, st, gano, empate); } catch (x) {}   /* g99 · escenario de victoria, premios y barras */
       $('tzFin').classList.add('on');
     }, R.koT != null ? 1900 : 900);
+  }
+  /* g99 · datos para la pantalla de fin premium (arenas/fin.js) */
+  function finPremium(r, st, gano, empate) {
+    const U = R.res.U, P = [], NB = { madera: 'madera', plata: 'plata', oro: 'oro', leyenda: 'leyenda' };
+    if (r) {
+      if (r.copa && r.copa.gano) P.push({ img: UI('copa'), txt: '+1', t: 'Copa', c: '#FFD45A', big: 1 });
+      if (r.caja) P.push({ img: UI('cofre_' + r.caja), txt: '+1', t: 'Caja de ' + (NB[r.caja] || r.caja), c: '#FFD45A', big: 1 });
+      if (r.diam) P.push({ html: `<span style="font-size:32px;line-height:38px">${window.PBI || '🛡'}</span>`, v: r.diam, pre: '+', t: 'Puntos', c: '#FFD45A' });
+      if (r.vic && gano) P.push({ img: UI('espadas'), txt: '+1', t: 'Victoria', c: '#FFE38A' }); else if (r.xp) P.push({ img: UI('estrella'), v: r.xp, pre: '+', t: 'Experiencia', c: '#FFE38A' });
+      if (r.hojas) { const d = r.hojas.d | 0; P.push(d ? { img: UI('hojas'), v: d, pre: '+', t: 'Hojas', c: d > 0 ? '#9BE07A' : '#FF9A7A' } : { img: UI('hojas'), txt: '±0', t: 'Hojas', c: '#CFE3D2' }); }
+      if (r.llave) P.push({ img: UI('llave'), txt: '+1', t: 'Llave', c: '#FFD45A' });
+    }
+    let S = null, jug = null; try { const z = resumen(); S = z.S; jug = z.jug; } catch (x) {}
+    const dm = R.res.dmg, stats = S ? [['Daño', dm ? dm[0] : S.A.d, dm ? dm[1] : S.B.d], ['Hechizos', S.A.hech, S.B.hech], ['Combos', S.A.combo, S.B.combo], ['Esquivas', S.A.esq, S.B.esq], ['Críticos', S.A.crit, S.B.crit]] : [];
+    const jx = jug && jug.x ? String(jug.x).split(' · ') : [];
+    const kr = 't:' + (R.rival && R.rival.key), lvR = R.rival && R.rival.f && R.rival.f.lv;
+    TZFIN.pintar({ tipo: empate ? 'empate' : gano ? 'gana' : 'pierde', tag: R.jefe ? 'Jefe del Tocón' : R.enCopa ? 'Copa del día' : 'Copa del Tocón',
+      yo: { n: U.A0.n, s: 'Nivel ' + st.lv, por: z => (T.dz && HAYLU()) ? dzMini(T.dz, z) : retrato('yo', z, z), mk: T.cos && T.cos.m ? IPF('m', T.cos.m) : '' },
+      riv: { n: U.B0.n, s: lvR ? 'Nivel ' + lvR : '', por: z => retrato(kr, z, z) },
+      premios: P, stats, jug: jug && jug.d ? { d: jug.d, quien: jx[0] || '', n: jx.slice(1).join(' · ') } : null });
   }
   function salir(otra) { if ($('tzPop')) $('tzPop').classList.remove('on'); if (window.MOCH) MOCH.cerrar(); on = false; cancelAnimationFrame(raf); full(false); $('tzFin').classList.remove('on'); $('tzNiv').classList.remove('on'); if (otra) elegirRival(); else { mostrar('sTorneo'); pintar(); } }
 
