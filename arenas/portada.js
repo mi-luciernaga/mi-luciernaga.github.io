@@ -38,10 +38,10 @@ window.PORTADA = (() => {
       const a = Math.min(1, p.f / .6, (p.v - p.f) / 1) * (p.k === 'l' ? .5 + .5 * Math.sin(p.f * 5 + i) : 1); glow(g, p.x, p.y, p.s * 5, p.c, a * .7); g.save(); g.globalCompositeOperation = 'lighter'; g.globalAlpha = a; g.fillStyle = '#fff'; g.beginPath(); g.arc(p.x, p.y, p.s * .55, 0, TAU); g.fill(); g.restore(); }
     if (P.length > 90) P.splice(0, P.length - 90);
     /* tu luciérnaga de batalla, parada en el centro del tocón, mirando hacia el texto */
-    const hh = Math.min(H * .54, 168), fy = T.y + hh * .02 + Math.sin(t * 1.15) * hh * .008;
-    g.save(); g.globalAlpha = .45; g.fillStyle = '#1A0E06'; g.beginPath(); g.ellipse(T.x, T.y + hh * .03, hh * .3 * (1 - .02 * Math.sin(t * 1.15)), hh * .06, 0, 0, TAU); g.fill(); g.restore();   /* sombra en el tocón */
+    const hh = Math.min(H * .54, 168), fy = T.y + hh * .02;
+    g.save(); g.globalAlpha = .45; g.fillStyle = '#1A0E06'; g.beginPath(); g.ellipse(T.x, T.y + hh * .03, hh * .3 * (1 - .025 * Math.sin(t * 1.25)), hh * .06, 0, 0, TAU); g.fill(); g.restore();   /* sombra en el tocón */
     luci(g, T.x, fy, hh, t, true);
-    glow(g, T.x - hh * .124, fy - hh * .252, hh * (.17 + .03 * Math.sin(t * 1.15)), 'rgba(255,220,110,.85)', .55);   /* la luz de la panza */
+    glow(g, T.x - hh * .124, fy - hh * .252, hh * (.17 + .03 * Math.sin(t * 1.25)), 'rgba(255,220,110,.85)', .55);   /* la luz de la panza */
     return true;
   }
   /* g101 · tu luciérnaga de batalla viva: UNA sola pose (sin saltar de dibujo en dibujo), respira despacio
@@ -49,11 +49,11 @@ window.PORTADA = (() => {
   const ALAP = [.539, .548];
   function luci(g, x, y, hh, t, flip) {
     const k = 'c_quieta0', S = PELEA.S; if (S && S[k] && !S[k + '_alas']) { S[k + '_alas'] = S[k]; S[k + '_cuerpo'] = S[k]; }
-    const resp = Math.sin(t * 1.15), sy = 1 + .014 * resp, sx = 1 - .006 * resp, sg = flip ? -1 : 1;
+    const ph0 = t * 1.25, resp = Math.sin(ph0) * .85 + Math.sin(ph0 * 2 - .7) * .15, sy = 1 + .026 * resp, sx = 1 - .012 * resp, sg = flip ? -1 : 1;   /* inspira (se estira) y exhala (se aplasta apenas), suave como El Bruto */
     if (PELEA.im(k + '_alas') && PELEA.im(k + '_cuerpo')) {
       const S0 = S[k], f = hh / 330, px = (ALAP[0] - .5) * S0[0] * f * sg, py = -(1 - ALAP[1]) * S0[1] * f * sy;
-      const ph = t * 1.15 - .6, th = (Math.sin(ph) * .07 + Math.sin(t * .37) * .02) * sg;   /* lento: un respiro cada ~5 s */
-      g.save(); g.translate(x + px, y + py); g.rotate(th); g.scale(1, 1 - .035 * (.5 + .5 * Math.sin(ph))); g.translate(-(x + px), -(y + py));
+      const ph = ph0 - .5, th = (Math.sin(ph) * .1 + Math.sin(t * .41) * .025) * sg;   /* lento: un respiro cada ~5 s */
+      g.save(); g.translate(x + px, y + py); g.rotate(th); g.scale(1 - .03 * (.5 + .5 * Math.sin(ph)), 1 - .04 * (.5 + .5 * Math.sin(ph))); g.translate(-(x + px), -(y + py));
       PELEA.pies(g, k + '_alas', x, y, hh, { flip, sx, sy }); g.restore();
       PELEA.pies(g, k + '_cuerpo', x, y, hh, { flip, sx, sy }); return; }
     PELEA.pies(g, k, x, y, hh, { flip, sx, sy });
