@@ -20,6 +20,7 @@ const Tienda = (() => {
 .ti-cos{display:flex;flex-direction:column;gap:3px;padding:10px 12px;border-radius:16px;background:rgba(255,255,255,.06);border:2px solid rgba(255,255,255,.1)}.ti-cos>b{font:800 15px 'Bricolage Grotesque';color:#FFF3DC}.ti-cos>small{color:#CFE3D2;font-size:12px}
 .ti-cg{display:grid;grid-template-columns:repeat(auto-fill,minmax(132px,1fr));gap:8px;margin-top:6px}.ti-c{display:flex;flex-direction:column;align-items:center;gap:5px;padding:9px 6px;border-radius:14px;background:rgba(0,0,0,.18);border:2px solid rgba(255,255,255,.1);text-align:center}.ti-c.on{border-color:var(--cc);box-shadow:0 0 12px var(--cc)}
 .ti-c span{font:700 12.5px 'Bricolage Grotesque';color:#FFF3DC;min-height:30px;display:flex;align-items:center}.ti-c .ti-b{width:100%;font-size:12.5px;padding:6px}
+.ti-c .swi{display:block;object-fit:contain}.ti-c .swi.m{width:72px;height:72px}.ti-c .swi.e{width:60px;height:78px}.ti-c .swi.p{width:100%;height:44px;object-fit:cover;border-radius:8px}.ti-c.gp{grid-column:span 2}.ti-c.on{--cc:#FFD45A}
 .ti-c .sw{width:42px;height:42px;border-radius:50%;display:block}.ti-c .sw.a{background:radial-gradient(circle,#fff 0 18%,var(--cc) 40%,transparent 72%);box-shadow:0 0 16px var(--cc)}.ti-c .sw.m{border-radius:12px;border:4px solid var(--cc);background:radial-gradient(circle,#1C2F37,#0E1A1F);box-shadow:inset 0 0 8px var(--cc)}.ti-c .sw.t{border-radius:8px;height:22px;width:64px;background:linear-gradient(90deg,#9A5BD6,#C59BFF);margin:10px 0}`; document.head.appendChild(st2); }
 
   /* íconos */
@@ -60,12 +61,12 @@ const Tienda = (() => {
         <span class="ti-st">${[['fu', 'Fuerza'], ['ag', 'Agilidad'], ['ra', 'Rapidez'], ['vi', 'Vida']].map(([k, n]) => `<button type="button" data-k="stat:${k}" data-p="${t.stP}" ${ya || nf ? 'disabled' : ''} class="ti-b${ya || nf ? ' off' : ''}">${n} ${window.PBI} ${t.stP}</button>`).join('')}</span></span></div>`);
     }
     if (t && t.cos) {   /* g81 · cosméticos: solo se ven, no cambian la pelea */
-      const G = [['a', 'Auras en combate', 'Un halo de tu color alrededor de tu luciérnaga mientras pelea.'], ['m', 'Marcos para tu retrato', 'Se ven en tu tarjeta, en el cuadro de la copa y en las posiciones.'], ['t', 'Títulos', 'Aparecen debajo de tu nombre para que todas lo vean.']];
+      const G = [['m', 'Marcos de retrato', 'Rodean tu retrato en tu tarjeta y en tu perfil. Todas lo ven.'], ['p', 'Portadas de perfil', 'El fondo de la banda de arriba de tu perfil.'], ['e', 'Estandartes', 'Cuelgan en tu perfil junto a tu nombre.'], ['a', 'Auras en combate', 'Un halo de tu color alrededor de tu luciérnaga mientras pelea.'], ['t', 'Títulos', 'Aparecen debajo de tu nombre para que todas lo vean.']];
       L.push(sec('Para lucirte'));
-      const GI = { a: 'aura', m: 'marco', t: 'titulo' };
+      const GI = { a: 'aura', m: 'marco', t: 'titulo', p: 'torneo', e: 'titulo' };
       G.forEach(([g, n, d]) => { L.push(`<div class="ti-cos"><b><img src="../img/ui/${GI[g]}.webp" alt="" style="width:30px;height:30px;vertical-align:middle;margin-right:6px">${n}</b><small>${d}</small><div class="ti-cg">${t.cos.cat[g].map(x => {
         const b = x.puesto ? `<button type="button" class="ti-b alt" data-k="pon:${g}:${x.k}">Quitar</button>` : x.tiene ? `<button type="button" class="ti-b alt" data-k="pon:${g}:${x.k}">Usar</button>` : x.copas ? `<button type="button" class="ti-b off" disabled>🏆 ${x.copas} copas</button>` : x.p > saldo ? `<button type="button" class="ti-b off" disabled>Te faltan ${window.PBI} ${x.p - saldo}</button>` : `<button type="button" class="ti-b" data-k="cos:${g}:${x.k}" data-p="${x.p}">${window.PBI} ${x.p}</button>`;
-        return `<div class="ti-c${x.puesto ? ' on' : ''}" style="--cc:${x.c || '#C59BFF'}"><i class="sw ${g}"></i><span>${esc(x.n)}</span>${b}</div>`; }).join('')}</div></div>`); });
+        return `<div class="ti-c${x.puesto ? ' on' : ''} g${g}" style="--cc:${x.c || '#C59BFF'}">${'mpe'.includes(g) ? `<img class="swi ${g}" src="../img/perfil/${g}_${x.k}.webp?v=g93" alt="" loading="lazy">` : `<i class="sw ${g}"></i>`}<span>${esc(x.n)}</span>${b}</div>`; }).join('')}</div></div>`); });
     }
     L.push(sec('Para el Duelo'));
     if (c) L.push(item({ k: 'pocion', ic: 'pocion', q: 3, ec: '#7BE3A6', n: 'Poción de luz', d: 'Te cura 35 de vida en medio de un duelo (hasta 2 por duelo).', est: 'Tienes ' + c.poc, p: c.pocP, no: c.pocP > saldo ? 'Te faltan § ' + (c.pocP - saldo) : '' }));

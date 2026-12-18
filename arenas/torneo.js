@@ -918,6 +918,7 @@ const Torneo = (() => {
 .wood h3{margin:0 0 10px;font:800 14px 'Bricolage Grotesque';letter-spacing:.05em;color:#FFE7B0;text-shadow:0 2px 0 #4E2B10;text-transform:uppercase}
 .cz-yo{display:flex;gap:14px;align-items:flex-start}
 .cz-yo .por canvas{position:static!important;inset:auto!important;transform:none!important;width:100%!important;height:100%!important}
+.porw{position:relative;flex:none;width:118px;height:118px;margin:4px}.por-mk{position:absolute;inset:-14%;width:128%;height:128%;pointer-events:none;z-index:2;filter:drop-shadow(0 3px 4px rgba(0,0,0,.35))}
 .cz-yo .por{position:relative;flex:none;width:118px;height:118px;border-radius:12px;background:radial-gradient(circle at 50% 40%,#FFFBEA,#EED9A6);border:2px solid #C9A66B;display:grid;place-items:center;overflow:hidden}
 .cz-yo .tx{flex:1;min-width:0;display:flex;flex-direction:column;gap:5px}
 .cz-n{font:800 24px 'Bricolage Grotesque';color:#5A2E10;line-height:1}
@@ -1112,9 +1113,14 @@ canvas.dzc{position:static!important;inset:auto!important;transform:none!importa
 .ab-q small{font:800 10.5px 'Bricolage Grotesque';color:#4A2A10;max-width:64px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.ab-q em{font:700 9px 'Bricolage Grotesque';font-style:normal;color:#8A6A44}.ab-q.l small{color:#9A8A70;text-decoration:line-through}
 .ab-q.cp b{font:900 13px 'Bricolage Grotesque';color:#4A2A10}.ab-tip{margin:6px 0 0;text-align:center;font:700 12px 'Bricolage Grotesque';color:#7A5A30}
 .pf{display:flex;flex-direction:column;gap:12px;width:min(440px,100%);text-align:left;background:#FFF8E8;color:#4A2A10;border-radius:22px;padding:0 14px 16px;border:3px solid #C9A86A;box-shadow:0 8px 0 #7A4E22;max-height:86vh;overflow:auto}
-.pf-ban{position:sticky;top:0;z-index:2;display:flex;gap:12px;align-items:center;margin:0 -14px;padding:14px;border-radius:19px 19px 0 0;background:linear-gradient(135deg,var(--lc),#2A3F2E 85%);color:#fff;box-shadow:0 4px 0 rgba(0,0,0,.12)}
+.pf-ban{position:sticky;top:0;z-index:2;display:flex;gap:14px;align-items:center;margin:0 -14px;padding:18px 14px;border-radius:19px 19px 0 0;background:linear-gradient(135deg,var(--lc),#2A3F2E 85%);overflow:hidden;color:#fff;box-shadow:0 4px 0 rgba(0,0,0,.12)}
 .pf-ban h2{color:#fff;text-shadow:0 2px 0 rgba(0,0,0,.3)}.pf-ban h2 small{color:#FFE9B8;font-size:12px;vertical-align:middle;background:rgba(0,0,0,.25);padding:1px 7px;border-radius:999px}.pf-id{min-width:0}
 .pf-tit{display:block;font:800 12.5px 'Bricolage Grotesque';color:#E8D2FF}.pf-ty{display:inline-block;margin-left:4px;padding:2px 8px;border-radius:8px;background:rgba(255,255,255,.9);color:var(--yc);font:800 12.5px 'Bricolage Grotesque'}.pf-re{display:inline-block;margin-left:4px;font:700 11.5px 'Bricolage Grotesque';color:#C9FFB0}
+.pf>*{flex-shrink:0}
+.pf-ban.con{background:linear-gradient(90deg,rgba(10,16,12,.78) 0%,rgba(10,16,12,.35) 60%,rgba(10,16,12,.1)),var(--pi) center/cover}.pf-ban>*{position:relative;z-index:1}
+.pf-pw{position:relative;flex:none;width:96px;height:96px}.pf-pw .pf-por{width:96px;height:96px}.pf-mk{position:absolute;inset:-17%;width:134%;height:134%;pointer-events:none;filter:drop-shadow(0 3px 4px rgba(0,0,0,.45))}
+.pf-pw:has(.pf-mk) .pf-por{border-color:transparent;border-radius:10px}.pf-est{position:absolute!important;right:10px;top:-6px;height:112px;width:auto;filter:drop-shadow(0 4px 6px rgba(0,0,0,.5));z-index:0!important;opacity:.95}
+.pf-ban .pf-id{padding-right:64px}
 .pf-por.mc{box-shadow:0 0 0 4px var(--mc),0 0 16px var(--mc)}
 .pf-ts{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}.pf-t{display:flex;flex-direction:column;align-items:center;gap:1px;padding:8px 2px;border-radius:14px;background:#FFFDF4;border:2px solid var(--tc);box-shadow:0 3px 0 var(--tc);text-align:center;min-width:0}
 .pf-t .pf-ti{font-size:22px;line-height:1;width:28px;height:28px;display:flex;align-items:center;justify-content:center}.pf-t img.pf-ti{object-fit:contain}.pf-t b{font:900 15px 'Bricolage Grotesque';max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.pf-t small{font:700 10.5px 'Bricolage Grotesque';color:#8A6A44}
@@ -1229,7 +1235,7 @@ ${[['#FFCB3D', 'Tu luciérnaga pelea sola', 'Tú eliges el rival y miras. Se ace
   </nav>
   <div class="cz">
   <div style="display:flex;flex-direction:column;gap:14px">
-    <div class="pap"><div class="cz-bt"><b>Mi luciérnaga de batalla</b>${CREADOR ? '<button type="button" id="tzRedis">🎲 Rediseñar</button>' : ''}</div><div class="cz-yo"><span class="por${t.cos && t.cos.m ? ' mc' : ''}" id="tzPor" style="--mc:${t.cos ? cosCol('m', t.cos.m) : ''}"></span><div class="tx">
+    <div class="pap"><div class="cz-bt"><b>Mi luciérnaga de batalla</b>${CREADOR ? '<button type="button" id="tzRedis">🎲 Rediseñar</button>' : ''}</div><div class="cz-yo"><span class="porw"><span class="por" id="tzPor"></span>${t.cos && t.cos.m ? `<img class="por-mk" src="${IPF('m', t.cos.m)}" alt="">` : ''}</span><div class="tx">
       <span class="cz-n">${esc(nombreYo())}</span>${t.cos && cosTit(t.cos.t) ? `<span class="cz-tit">${esc(cosTit(t.cos.t))}</span>` : ''}
       <span class="cz-lv"><b>Nivel ${t.lv}</b> ${t.w} victorias · ${t.copas} copa${t.copas === 1 ? '' : 's'}</span>
       <span class="cz-hp"><i>♥</i> ${vida(t)} puntos de vida</span>
@@ -1356,6 +1362,8 @@ ${[['#FFCB3D', 'Tu luciérnaga pelea sola', 'Tú eliges el rival y miras. Se ace
   let POS = 'liga';
   /* g81 · cosméticos: color del marco y nombre del título (vienen en el estado de la Copa) */
   const cosDe = (g, k) => (k && T && T.cos && T.cos.cat[g] || []).find(x => x.k === k) || null;
+  const IPF = (g, k) => '../img/perfil/' + g + '_' + k + '.webp?v=g93';   /* g93 · marcos, portadas y estandartes pintados */
+  const decoDe = x => { if (!x) { const c = (T && T.cos) || {}; return { m: c.m || '', p: c.p || '', e: c.e || '', t: c.t || '' }; } const f = x.f || {}; return { m: f.cm || x.cm || '', p: f.cpo || '', e: f.ces || '', t: f.ct || x.ct || '' }; };
   const cosTit = k => { const x = cosDe('t', k); return x ? x.n : ''; };
   const cosCol = (g, k) => { const x = cosDe(g, k); return x ? x.c : ''; };
   async function posUI(que) {
@@ -1439,9 +1447,9 @@ ${[['#FFCB3D', 'Tu luciérnaga pelea sola', 'Tú eliges el rival y miras. Se ace
     const yo = !x, f = yo ? T : (x.f || {}), o = ovCof(), nom = yo ? nombreYo() : x.ln, ty = f.ty && TIPOS[f.ty] ? TIPOS[f.ty] : null;
     const hs = (yo ? T.hs : (f.hs && f.hs.length ? f.hs : f.h && f.h.length ? f.h : f.b || [])) || [], pets = (yo ? T.pet : f.pet) || [], mx = Math.max(10, ...['fu', 'ag', 'ra', 'vi'].map(k => f[k] | 0));
     const AT = [['fu', 'Fuerza', '#E5533D'], ['ag', 'Agilidad', '#3D8FE5'], ['ra', 'Rapidez', '#E5B03D'], ['vi', 'Vida', '#4FA83A']];
-    const lg = yo ? T.liga : x.liga, cps = yo ? T.copas | 0 : x.cp | 0, vic = yo ? T.w | 0 : x.w | 0, mc = yo && T.cos && T.cos.m ? cosCol('m', T.cos.m) : '', tit = yo && T.cos ? cosTit(T.cos.t) : '';
+    const lg = yo ? T.liga : x.liga, cps = yo ? T.copas | 0 : x.cp | 0, vic = yo ? T.w | 0 : x.w | 0, DC = decoDe(x), mc = '', tit = cosTit(DC.t);
     const tile = (ic, v, n, c) => `<div class="pf-t" style="--tc:${c}"><span class="pf-ti">${ic}</span><b>${v}</b><small>${n}</small></div>`;
-    o.innerHTML = `<div class="pf"><div class="pf-ban" style="--lc:${lg ? lg.c : '#8CCB6E'}"><span class="pf-por${mc ? ' mc' : ''}" id="tzPfPor" style="--mc:${mc}"></span><div class="pf-id"><h2>${esc(nom)}${yo ? ' <small>tú</small>' : ''}</h2>${tit ? `<span class="pf-tit">${esc(tit)}</span>` : ''}
+    o.innerHTML = `<div class="pf"><div class="pf-ban${DC.p ? ' con' : ''}" style="--lc:${lg ? lg.c : '#8CCB6E'}${DC.p ? `;--pi:url(${IPF('p', DC.p)})` : ''}">${DC.e ? `<img class="pf-est" src="${IPF('e', DC.e)}" alt="">` : ''}<span class="pf-pw"><span class="pf-por" id="tzPfPor"></span>${DC.m ? `<img class="pf-mk" src="${IPF('m', DC.m)}" alt="">` : ''}</span><div class="pf-id"><h2>${esc(nom)}${yo ? ' <small>tú</small>' : ''}</h2>${tit ? `<span class="pf-tit">${esc(tit)}</span>` : ''}
         <p><span class="pf-nv">Nv ${f.lv | 0}</span>${ty ? ` <span class="pf-ty" style="--yc:${ty.c || '#9A5BD6'}">${ty.ico || ''} ${esc(ty.n)}</span>` : ''}${!yo ? `<span class="pf-re">${x.real ? '● Jugadora' : 'Práctica'}</span>` : ''}</p></div></div>
       <div class="pf-ts">${tile(uii('copa'), cps, 'Copas', '#F2B630')}${lg ? `<div class="pf-t" style="--tc:${lg.c}"><img class="pf-ti" src="${LGI(lg.i)}" alt=""><b>${esc(lg.n)}${lg.divN ? ' ' + lg.divN : ''}</b><small>${lg.h} hojas</small></div>` : ''}${tile(uii('espadas'), vic, 'Peleas ganadas', '#E5533D')}${tile(uii('libro'), hs.length, 'Hechizos', '#9A5BD6')}</div>
       <div class="pf-sec"><b>Vitrina de trofeos</b><div class="pf-vt">${vitrina(yo, cps, vic, yo ? (T.mejorH || (lg && lg.h) || 0) : (lg ? lg.h : 0), f.lv | 0).map(v => `<div class="vt${v.ok ? '' : ' no'}" style="--vc:${v.c}" title="${esc(v.d)}"><span class="vt-i">${v.ic}</span><b>${esc(v.n)}</b><small>${esc(v.ok ? v.s : v.d)}</small></div>`).join('')}</div></div>

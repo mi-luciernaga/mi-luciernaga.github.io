@@ -184,15 +184,17 @@
   function fundir(k) { cargar(); var c = cajas(), i = CAJ.indexOf(k); if (i < 0 || i > 2 || (c[k] | 0) < 3) return { ok: false, no: 'nada' }; c[k] -= 3; c[CAJ[i + 1]]++; guardar(); return { ok: true, a: CAJ[i + 1], estado: estado() }; }
   /* g81 · cosméticos de la Copa (se compran con puntos de batalla; solo se ven, no cambian la pelea) */
   var COS = {
-    m: { hoja: { n: 'Marco de hojas', p: 30, c: '#6FBF4A' }, oro: { n: 'Marco dorado', p: 80, c: '#FFC93D' }, cristal: { n: 'Marco de cristal', p: 120, c: '#7FD8FF' }, brasa: { n: 'Marco de brasas', p: 170, c: '#FF7A3D' }, estelar: { n: 'Marco estelar', p: 250, c: '#C59BFF' }, rey: { n: 'Marco del Tocón', p: 0, c: '#FFE38A', copas: 5 } },
+    m: { hoja: { n: 'Hojas y flores', p: 30 }, corteza: { n: 'Corteza y musgo', p: 50 }, oro: { n: 'Oro y esmeralda', p: 80 }, raices: { n: 'Raíces de luz', p: 100 }, cristal: { n: 'Cristal azul', p: 120 }, brasa: { n: 'Brasas', p: 150 }, hielo: { n: 'Escarcha', p: 150 }, estelar: { n: 'Nebulosa', p: 220 }, rey: { n: 'Marco de campeona', p: 0, copas: 5 } },
+    p: { bosque: { n: 'Bosque de luciérnagas', p: 60 }, pantano: { n: 'Pantano de nenúfares', p: 60 }, otono: { n: 'Otoño dorado', p: 90 }, aurora: { n: 'Aurora boreal', p: 120 }, volcan: { n: 'Volcán', p: 150 }, cueva: { n: 'Cueva de cristales', p: 150 }, tormenta: { n: 'Tormenta eléctrica', p: 180 }, tocon: { n: 'El Tocón dorado', p: 0, copas: 10 } },
+    e: { hoja: { n: 'Estandarte de la hoja', p: 25 }, gota: { n: 'Estandarte de la gota', p: 50 }, luna: { n: 'Estandarte de la luna', p: 50 }, sol: { n: 'Estandarte del sol', p: 50 }, rayo: { n: 'Estandarte del rayo', p: 80 }, llama: { n: 'Estandarte de la llama', p: 80 }, estrella: { n: 'Estandarte de la estrella', p: 120 }, escarabajo: { n: 'Estandarte del escarabajo', p: 150 }, copa: { n: 'Estandarte de campeona', p: 0, copas: 3 } },
     t: { chispa: { n: 'Chispita valiente', p: 20 }, pantano: { n: 'Terror del Pantano', p: 50 }, sombra: { n: 'Sombra veloz', p: 50 }, faro: { n: 'Faro del bosque', p: 70 }, tormenta: { n: 'Hija de la tormenta', p: 100 }, leyenda: { n: 'Leyenda de las ramas', p: 200 }, reina: { n: 'Reina del Tocón', p: 0, copas: 10 } },
     a: { verde: { n: 'Aura de musgo', p: 60, c: '#7BE36A' }, azul: { n: 'Aura de rocío', p: 60, c: '#6FC8FF' }, fuego: { n: 'Aura de brasas', p: 110, c: '#FF8A3D' }, violeta: { n: 'Aura de nebulosa', p: 150, c: '#B98BFF' }, dorada: { n: 'Aura dorada', p: 220, c: '#FFD84D' }, campeon: { n: 'Aura de campeona', p: 0, c: '#FFF2A8', copas: 3 } }
   };
-  function cos() { if (!st.cos || typeof st.cos !== 'object') st.cos = { m: '', t: '', a: '', ya: [] }; if (!Array.isArray(st.cos.ya)) st.cos.ya = []; return st.cos; }
+  function cos() { if (!st.cos || typeof st.cos !== 'object') st.cos = { m: '', t: '', a: '', p: '', e: '', ya: [] }; ['m', 't', 'a', 'p', 'e'].forEach(function (g) { if (typeof st.cos[g] !== 'string' || (st.cos[g] && !(COS[g] && COS[g][st.cos[g]]))) st.cos[g] = ''; }); if (!Array.isArray(st.cos.ya)) st.cos.ya = []; return st.cos; }
   function cosTiene(g, k) { var x = COS[g] && COS[g][k]; if (!x) return false; return x.copas ? (st.copas | 0) >= x.copas : cos().ya.indexOf(g + ':' + k) >= 0; }
   function cosComprar(g, k) { cargar(); var x = COS[g] && COS[g][k]; if (!x) return { ok: false, no: 'nada' }; if (cosTiene(g, k)) return { ok: false, no: 'ya' }; if (x.copas) return { ok: false, no: 'copas' }; var r = cobrar(x.p); if (!r.ok) return r; cos().ya.push(g + ':' + k); cos()[g] = k; guardar(); publicar(); return Object.assign(r, { estado: estado() }); }
   function cosPoner(g, k) { cargar(); if (!COS[g]) return { ok: false }; if (k && !cosTiene(g, k)) return { ok: false, no: 'falta' }; var c = cos(); c[g] = c[g] === k ? '' : k; guardar(); publicar(); return { ok: true, estado: estado() }; }
-  function cosEstado() { var c = cos(), o = { m: c.m, t: c.t, a: c.a, cat: {} }; Object.keys(COS).forEach(function (g) { o.cat[g] = Object.keys(COS[g]).map(function (k) { var x = COS[g][k]; return { k: k, n: x.n, p: x.p, c: x.c || '', copas: x.copas || 0, tiene: cosTiene(g, k), puesto: c[g] === k }; }); }); return o; }
+  function cosEstado() { var c = cos(), o = { m: c.m, t: c.t, a: c.a, p: c.p, e: c.e, cat: {} }; Object.keys(COS).forEach(function (g) { o.cat[g] = Object.keys(COS[g]).map(function (k) { var x = COS[g][k]; return { k: k, n: x.n, p: x.p, c: x.c || '', copas: x.copas || 0, tiene: cosTiene(g, k), puesto: c[g] === k }; }); }); return o; }
   /* g81 · entrenamiento pagado: +1 atributo, 1 por día, cada compra sube el precio */
   function statPrecio() { return 40 + 20 * Math.min(20, st.stC | 0); }
   function comprarStat(k) { cargar(); if (STATS.indexOf(k) < 0) return { ok: false, no: 'nada' }; var d = dia(st.dia); if (d.st) return { ok: false, no: 'hoy' }; var r = cobrar(statPrecio()); if (!r.ok) return r; d.st = 1; st.stC = (st.stC | 0) + 1; st[k] = int(st[k] + 1, 1, 99); guardar(); publicar(); return Object.assign(r, { estado: estado() }); }
@@ -239,8 +241,9 @@
   var iARM = inv(ARMAS), iMASC = inv(MASC), iTAL = inv(TAL);
   function codigo() {
     cargar();
-    return [st.lv, efec('fu'), efec('ag'), efec('ra'), efec('vi')].join('.') + '|' + st.arm.map(function (k) { return ARMAS[k]; }).join(',') + '|' + st.pet.map(function (k) { return MASC[k]; }).join(',') + '|' + st.tal.map(function (k) { return TAL[k]; }).join(',') + '|' + bitsDe(st.hs) + '|' + (TY[st.ty] || '') + '|' + (st.copas | 0) + '|' + ((st.cos && st.cos.m) || '') + '.' + ((st.cos && st.cos.t) || '') + '|' + st.ae.map(function (k) { return AE[k]; }).join(',') + '|' + (st.dz || '') + '|' + limpiaN(st.nom || '') + '|' + (st.w | 0);   /* g90 · victorias para el perfil */   /* g83 · diseño y nombre de la luciérnaga de batalla */   /* g39: los hechizos de la Copa · g81: copas y cosméticos */
+    return [st.lv, efec('fu'), efec('ag'), efec('ra'), efec('vi')].join('.') + '|' + st.arm.map(function (k) { return ARMAS[k]; }).join(',') + '|' + st.pet.map(function (k) { return MASC[k]; }).join(',') + '|' + st.tal.map(function (k) { return TAL[k]; }).join(',') + '|' + bitsDe(st.hs) + '|' + (TY[st.ty] || '') + '|' + (st.copas | 0) + '|' + ((st.cos && st.cos.m) || '') + '.' + ((st.cos && st.cos.t) || '') + '.' + ((st.cos && st.cos.p) || '') + '.' + ((st.cos && st.cos.e) || '') + '|' + st.ae.map(function (k) { return AE[k]; }).join(',') + '|' + (st.dz || '') + '|' + limpiaN(st.nom || '') + '|' + (st.w | 0);   /* g90 · victorias para el perfil */   /* g83 · diseño y nombre de la luciérnaga de batalla */   /* g39: los hechizos de la Copa · g81: copas y cosméticos */
   }
+  function decoBot(t, h) { var rr = azar(h), pk = function (g, q) { var K = Object.keys(COS[g]).filter(function (k) { return !COS[g][k].copas; }); return rr() < q ? K[Math.floor(rr() * K.length)] : ''; }; t.cm = t.cm || pk('m', .6); t.cpo = t.cpo || pk('p', .55); t.ces = t.ces || pk('e', .45); t.ct = t.ct || pk('t', .35); return t; }
   function limpiaN(n) { return String(n || '').replace(/[|.,<>"'`\\]/g, '').replace(/\s+/g, ' ').trim().slice(0, 16); }
   /* g83 · crear la luciérnaga de batalla (como El Bruto): diseño al azar + nombre */
   function crear(dz, nom) { cargar(); if (!/^[0-9a-z]{4,16}$/.test(dz || '')) return { ok: false, no: 'dz' }; var n = limpiaN(nom); if (n.length < 2) return { ok: false, no: 'nombre' }; st.dz = dz; st.nom = n; guardar(); publicar(); return { ok: true, estado: estado() }; }
@@ -249,7 +252,7 @@
     var p = tz.split('|'), n = (p[0] || '').split('.').map(Number);
     if (n.length !== 5 || n.some(function (v) { return !isFinite(v); })) return null;
     var dec = function (s, m) { return (s || '').split(',').map(function (c) { return m[c]; }).filter(Boolean); };
-    return { lv: int(n[0], 1, 50), fu: int(n[1], 1, 99), ag: int(n[2], 1, 99), ra: int(n[3], 1, 99), vi: int(n[4], 1, 99), arm: dec(p[1], iARM), pet: dec(p[2], iMASC), tal: dec(p[3], iTAL), h: p.length > 4 ? deBits(p[4]) : null, ty: iTY[p[5]] || '', cp: int(p[6] || 0, 0, 9999), cm: String((p[7] || '').split('.')[0] || '').slice(0, 12), ct: String((p[7] || '').split('.')[1] || '').slice(0, 12), ae: dec(p[8], iAE), dz: /^[0-9a-z]{4,16}$/.test(p[9] || '') ? p[9] : '', nm: limpiaN(p[10] || ''), w: int(p[11] || 0, 0, 99999) };
+    return { lv: int(n[0], 1, 50), fu: int(n[1], 1, 99), ag: int(n[2], 1, 99), ra: int(n[3], 1, 99), vi: int(n[4], 1, 99), arm: dec(p[1], iARM), pet: dec(p[2], iMASC), tal: dec(p[3], iTAL), h: p.length > 4 ? deBits(p[4]) : null, ty: iTY[p[5]] || '', cp: int(p[6] || 0, 0, 9999), cm: String((p[7] || '').split('.')[0] || '').slice(0, 12), ct: String((p[7] || '').split('.')[1] || '').slice(0, 12), cpo: String((p[7] || '').split('.')[2] || '').slice(0, 12), ces: String((p[7] || '').split('.')[3] || '').slice(0, 12), ae: dec(p[8], iAE), dz: /^[0-9a-z]{4,16}$/.test(p[9] || '') ? p[9] : '', nm: limpiaN(p[10] || ''), w: int(p[11] || 0, 0, 99999) };
   }
   /* luciérnagas que todavía no jugaron el Torneo: se arman solas (siempre igual para la misma) con tu nivel ±1 */
   function armar(seed, lv) {
@@ -289,6 +292,7 @@
         var t = x.uid && tzDe[x.uid] ? leer(tzDe[x.uid]) : null;
         if (!t) { var hs = hash(x.key + ':tz'); t = armar(hs, clamp(st.lv + (hs % 3) - 1, 1, 50)); }
         if (t.lv >= 5 && t.h && t.h.length) t.h = prueba64(t.h, azar(hash(x.key + ':p64')));   /* g64 · nivel 5 o más */
+        if (!(x.uid && tzDe[x.uid])) decoBot(t, hash(x.key + ':deco'));   /* g93 · las de práctica también se decoran */
         var real = !!(x.uid && tzDe[x.uid]), hh = hash(x.key + ':perfil'), th = x.th != null ? Math.max(0, x.th | 0) : Math.max(0, ((st.lg && st.lg.h) || 0) + (hh % 240) - 120);   /* g90 · datos del perfil */
         return { key: x.key, ln: x.ln, p: x.p, av: x.av, b: x.b, u: x.u, hs: t.h && t.h.length ? t.h : null, tipo: x.tipo, f: t, real: real, liga: ligaDe(th), cp: real ? (t.cp | 0) : Math.floor((hh % 9) * t.lv / 12), w: real ? (t.w | 0) : t.lv * 4 + hh % 25 };
       });
@@ -405,7 +409,7 @@
       var falta = Math.max(0, (ley ? 10 : 14) - rows.length), d = new Date().getDate();
       for (var j = 0; j < NB.length && falta > 0; j++) { var hs = hash(NB[j] + ':' + mes() + ':' + i), span = i === 9 ? 1400 : LIGA_P - 1;
         if (!ley && hs % 5 === 0) continue; var rr = azar(hs), hh = min + Math.min(span, Math.floor(rr() * span * .9 + (d / 31) * span * .1 * rr()));
-        var lvB = clamp(st.lv + (hs % 5) - 2 + (ley ? 18 : 0), 1, 50), fB = armar(hs, lvB); fB.ty = TYS[hs % 6]; rows.push({ key: 'bot:' + NB[j], f: fB, w: lvB * 4 + hs % 25, ln: NB[j], av: '', lv: lvB, ty: TYS[hs % 6], h: hh, cp: Math.floor((hs % 7) * (.4 + d / 40) + i * .6), bot: 1 }); falta--; }
+        var lvB = clamp(st.lv + (hs % 5) - 2 + (ley ? 18 : 0), 1, 50), fB = decoBot(armar(hs, lvB), hs); fB.ty = TYS[hs % 6]; rows.push({ key: 'bot:' + NB[j], f: fB, w: lvB * 4 + hs % 25, ln: NB[j], av: '', lv: lvB, ty: TYS[hs % 6], h: hh, cp: Math.floor((hs % 7) * (.4 + d / 40) + i * .6), bot: 1 }); falta--; }
       if (!ley || L.i === 9) rows.push({ ln: '', yo: 1, lv: st.lv, ty: st.ty || '', h: lg.h, cp: st.copas | 0, cm: cos().m, ct: cos().t });
       var pc = que === 'copas'; rows.sort(function (a, b) { return pc ? (b.cp - a.cp) || (b.h - a.h) : b.h - a.h; }); rows.forEach(function (r, k) { r.pos = k + 1; r.liga = ligaDe(r.h); });
       return { ok: l !== null, reales: (l || []).length, liga: ligaDe(min), rows: rows, yoPos: (rows.filter(function (r) { return r.yo; })[0] || {}).pos || 0, total: rows.length };
