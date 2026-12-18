@@ -289,7 +289,7 @@
         var t = x.uid && tzDe[x.uid] ? leer(tzDe[x.uid]) : null;
         if (!t) { var hs = hash(x.key + ':tz'); t = armar(hs, clamp(st.lv + (hs % 3) - 1, 1, 50)); }
         if (t.lv >= 5 && t.h && t.h.length) t.h = prueba64(t.h, azar(hash(x.key + ':p64')));   /* g64 · nivel 5 o más */
-        return { key: x.key, ln: (t && t.nm) || x.ln, p: x.p, av: x.av, b: x.b, u: x.u, hs: t.h && t.h.length ? t.h : null, tipo: x.tipo, f: t, real: !!(x.uid && tzDe[x.uid]) };
+        return { key: x.key, ln: x.ln, p: x.p, av: x.av, b: x.b, u: x.u, hs: t.h && t.h.length ? t.h : null, tipo: x.tipo, f: t, real: !!(x.uid && tzDe[x.uid]) };
       });
     });
   }

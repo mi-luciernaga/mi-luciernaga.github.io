@@ -19,6 +19,7 @@ const Torneo = (() => {
   /* ícono de un arma espiritual: su cuadro de la tira, sobre un fondo oscuro (el arte es luz sobre negro) */
   function aeIco(id, px, sil) { const W = AE[id], f = typeof AESP !== 'undefined' && AESP.F[id]; const sp = document.createElement('span'); if (!W || !f) return sp; const S = { ae_espada: 5, ae_guadana: 5 }[f.s] || 9, i = f.w;
     sp.className = 'aeic' + (sil ? ' sil' : ''); sp.style.cssText = `width:${px}px;height:${px}px;--c:${W.c};background-image:url(../img/vfx/seq/${f.s}.webp?v=g82),radial-gradient(circle,#1E2436,#0B0E18);background-size:${S * 130}% 130%,100% 100%;background-position:${((i + .5) * 1.3 - .5) / (S * 1.3 - 1) * 100}% 50%,center;background-repeat:no-repeat`; return sp; }
+  const CREADOR = false;   /* g86 · a Pablo no le gustó el creador al azar: vuelve la luciérnaga de siempre (el código queda guardado) */
   window.SIN_ARMAS = true; window.SIN_AE = true;   /* g83 · armas espirituales apagadas (pedido de Pablo) */   /* g81 · Pablo: fuera mazos, espadas y demás; vendrán armas espirituales. Los datos (st.arm) no se borran */
   const ARMAS = {
     espina: { n: 'Lanza', d: 'Rápida y filosa: pica de lejos.', c: '#FF85B4', q: 3, dmg: 4, sp: 1.2 },
@@ -1134,10 +1135,10 @@ ${[['#FFCB3D', 'Tu luciérnaga pelea sola', 'Tú eliges el rival y miras. Se ace
   /* ---------- estado ---------- */
   let T = null, RIV = [], COPA = null;
   async function cargar() { T = await TZ('estado'); return T; }
-  function nombreYo() { return (T && T.nom) || (YO && YO.yo && YO.yo.ln) || 'Tu luciérnaga'; }
+  function nombreYo() { return (CREADOR && T && T.nom) || (YO && YO.yo && YO.yo.ln) || 'Tu luciérnaga'; }
   /* g83 · diseño de cada luciérnaga de la Copa (arenas/diseno.js) */
   const HAYDZ = () => typeof DISENO !== 'undefined';
-  const HAYLU = () => typeof LUCI !== 'undefined';   /* g85 · la luciérnaga por piezas */
+  const HAYLU = () => CREADOR && typeof LUCI !== 'undefined';   /* g85 · la luciérnaga por piezas */
   const dzL = (dz, semilla) => /^l[0-9a-z]{11}$/.test(dz || '') ? dz : LUCI.de(dz || semilla || 'x');
   function rigDe(id) { if (!HAYLU() || !R || !R.res || !R.res.U[id] || !R.res.U[id].main || (id === 'B0' && R.jefe)) return null; if (id === 'A0') return LUCI.leer(dzL(T && T.dz, 'yo:' + nombreYo())); const rv = R.rival || {}; return LUCI.leer(dzL(rv.f && rv.f.dz, rv.key || rv.ln || 'rival')); }
   function dzDe(id) { return null;   /* g85 · el recoloreo quedó apagado: ahora manda la marioneta */ if (!HAYDZ() || !R || !R.res || !R.res.U[id] || !R.res.U[id].main) return null; if (id === 'A0') return T && T.dz ? DISENO.leer(T.dz) : null; const rv = R.rival || {}; return DISENO.leer((rv.f && rv.f.dz) || DISENO.de(rv.key || rv.ln || 'rival')); }
@@ -1166,7 +1167,7 @@ ${[['#FFCB3D', 'Tu luciérnaga pelea sola', 'Tú eliges el rival y miras. Se ace
   </nav>
   <div class="cz">
   <div style="display:flex;flex-direction:column;gap:14px">
-    <div class="pap"><div class="cz-bt"><b>Mi luciérnaga de batalla</b><button type="button" id="tzRedis">🎲 Rediseñar</button></div><div class="cz-yo"><span class="por${t.cos && t.cos.m ? ' mc' : ''}" id="tzPor" style="--mc:${t.cos ? cosCol('m', t.cos.m) : ''}"></span><div class="tx">
+    <div class="pap"><div class="cz-bt"><b>Mi luciérnaga de batalla</b>${CREADOR ? '<button type="button" id="tzRedis">🎲 Rediseñar</button>' : ''}</div><div class="cz-yo"><span class="por${t.cos && t.cos.m ? ' mc' : ''}" id="tzPor" style="--mc:${t.cos ? cosCol('m', t.cos.m) : ''}"></span><div class="tx">
       <span class="cz-n">${esc(nombreYo())}</span>${t.cos && cosTit(t.cos.t) ? `<span class="cz-tit">${esc(cosTit(t.cos.t))}</span>` : ''}
       <span class="cz-lv"><b>Nivel ${t.lv}</b> ${t.w} victorias · ${t.copas} copa${t.copas === 1 ? '' : 's'}</span>
       <span class="cz-hp"><i>♥</i> ${vida(t)} puntos de vida</span>
