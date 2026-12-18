@@ -239,7 +239,7 @@
   var iARM = inv(ARMAS), iMASC = inv(MASC), iTAL = inv(TAL);
   function codigo() {
     cargar();
-    return [st.lv, efec('fu'), efec('ag'), efec('ra'), efec('vi')].join('.') + '|' + st.arm.map(function (k) { return ARMAS[k]; }).join(',') + '|' + st.pet.map(function (k) { return MASC[k]; }).join(',') + '|' + st.tal.map(function (k) { return TAL[k]; }).join(',') + '|' + bitsDe(st.hs) + '|' + (TY[st.ty] || '') + '|' + (st.copas | 0) + '|' + ((st.cos && st.cos.m) || '') + '.' + ((st.cos && st.cos.t) || '') + '|' + st.ae.map(function (k) { return AE[k]; }).join(',') + '|' + (st.dz || '') + '|' + limpiaN(st.nom || '');   /* g83 · diseño y nombre de la luciérnaga de batalla */   /* g39: los hechizos de la Copa · g81: copas y cosméticos */
+    return [st.lv, efec('fu'), efec('ag'), efec('ra'), efec('vi')].join('.') + '|' + st.arm.map(function (k) { return ARMAS[k]; }).join(',') + '|' + st.pet.map(function (k) { return MASC[k]; }).join(',') + '|' + st.tal.map(function (k) { return TAL[k]; }).join(',') + '|' + bitsDe(st.hs) + '|' + (TY[st.ty] || '') + '|' + (st.copas | 0) + '|' + ((st.cos && st.cos.m) || '') + '.' + ((st.cos && st.cos.t) || '') + '|' + st.ae.map(function (k) { return AE[k]; }).join(',') + '|' + (st.dz || '') + '|' + limpiaN(st.nom || '') + '|' + (st.w | 0);   /* g90 · victorias para el perfil */   /* g83 · diseño y nombre de la luciérnaga de batalla */   /* g39: los hechizos de la Copa · g81: copas y cosméticos */
   }
   function limpiaN(n) { return String(n || '').replace(/[|.,<>"'`\\]/g, '').replace(/\s+/g, ' ').trim().slice(0, 16); }
   /* g83 · crear la luciérnaga de batalla (como El Bruto): diseño al azar + nombre */
@@ -249,7 +249,7 @@
     var p = tz.split('|'), n = (p[0] || '').split('.').map(Number);
     if (n.length !== 5 || n.some(function (v) { return !isFinite(v); })) return null;
     var dec = function (s, m) { return (s || '').split(',').map(function (c) { return m[c]; }).filter(Boolean); };
-    return { lv: int(n[0], 1, 50), fu: int(n[1], 1, 99), ag: int(n[2], 1, 99), ra: int(n[3], 1, 99), vi: int(n[4], 1, 99), arm: dec(p[1], iARM), pet: dec(p[2], iMASC), tal: dec(p[3], iTAL), h: p.length > 4 ? deBits(p[4]) : null, ty: iTY[p[5]] || '', cp: int(p[6] || 0, 0, 9999), cm: String((p[7] || '').split('.')[0] || '').slice(0, 12), ct: String((p[7] || '').split('.')[1] || '').slice(0, 12), ae: dec(p[8], iAE), dz: /^[0-9a-z]{4,16}$/.test(p[9] || '') ? p[9] : '', nm: limpiaN(p[10] || '') };
+    return { lv: int(n[0], 1, 50), fu: int(n[1], 1, 99), ag: int(n[2], 1, 99), ra: int(n[3], 1, 99), vi: int(n[4], 1, 99), arm: dec(p[1], iARM), pet: dec(p[2], iMASC), tal: dec(p[3], iTAL), h: p.length > 4 ? deBits(p[4]) : null, ty: iTY[p[5]] || '', cp: int(p[6] || 0, 0, 9999), cm: String((p[7] || '').split('.')[0] || '').slice(0, 12), ct: String((p[7] || '').split('.')[1] || '').slice(0, 12), ae: dec(p[8], iAE), dz: /^[0-9a-z]{4,16}$/.test(p[9] || '') ? p[9] : '', nm: limpiaN(p[10] || ''), w: int(p[11] || 0, 0, 99999) };
   }
   /* luciérnagas que todavía no jugaron el Torneo: se arman solas (siempre igual para la misma) con tu nivel ±1 */
   function armar(seed, lv) {
@@ -289,7 +289,8 @@
         var t = x.uid && tzDe[x.uid] ? leer(tzDe[x.uid]) : null;
         if (!t) { var hs = hash(x.key + ':tz'); t = armar(hs, clamp(st.lv + (hs % 3) - 1, 1, 50)); }
         if (t.lv >= 5 && t.h && t.h.length) t.h = prueba64(t.h, azar(hash(x.key + ':p64')));   /* g64 · nivel 5 o más */
-        return { key: x.key, ln: x.ln, p: x.p, av: x.av, b: x.b, u: x.u, hs: t.h && t.h.length ? t.h : null, tipo: x.tipo, f: t, real: !!(x.uid && tzDe[x.uid]) };
+        var real = !!(x.uid && tzDe[x.uid]), hh = hash(x.key + ':perfil'), th = x.th != null ? Math.max(0, x.th | 0) : Math.max(0, ((st.lg && st.lg.h) || 0) + (hh % 240) - 120);   /* g90 · datos del perfil */
+        return { key: x.key, ln: x.ln, p: x.p, av: x.av, b: x.b, u: x.u, hs: t.h && t.h.length ? t.h : null, tipo: x.tipo, f: t, real: real, liga: ligaDe(th), cp: real ? (t.cp | 0) : Math.floor((hh % 9) * t.lv / 12), w: real ? (t.w | 0) : t.lv * 4 + hh % 25 };
       });
     });
   }
