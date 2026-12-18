@@ -1137,6 +1137,44 @@ canvas.dzc{position:static!important;inset:auto!important;transform:none!importa
 .uii{width:20px;height:20px;object-fit:contain;vertical-align:middle;flex:none}.tznav .uii{width:24px;height:24px;margin:-4px 0}.pf-ti .uii{width:30px;height:30px}.eb-rk .uii{margin:-4px 0}
 .ab-vs{position:relative;display:inline-flex;align-items:center;justify-content:center;width:26px;height:26px;background:none!important;padding:0!important;transform:none!important}.ab-vs img{position:absolute;inset:0;width:100%;height:100%}.ab-vs span{position:relative;font:900 9px 'Bricolage Grotesque';color:#fff;text-shadow:0 1px 2px #000}
 .ab-pedi{width:72px;height:72px;object-fit:contain;margin-top:-6px}.ab-cp .uii{filter:drop-shadow(0 0 8px #FFD45A)}.ab-cp.g .uii{opacity:.55}
+.pf{position:relative;display:flex;flex-direction:column;width:min(560px,100%);max-height:92vh;text-align:left;background:#FBF4E4;color:#3E2510;border-radius:24px;padding:0;border:0;box-shadow:0 24px 60px rgba(0,0,0,.55),0 0 0 3px #C9A86A;overflow:hidden;gap:0}
+.tzcof .pf button{min-width:0;min-height:0;box-shadow:none;background:none;font:inherit;color:inherit;border-radius:12px}
+.pf>*{flex-shrink:0}.pf .pf-body{flex:1 1 auto;flex-shrink:1;overflow:auto;padding:12px 14px 18px;display:flex;flex-direction:column;gap:12px;overscroll-behavior:contain}
+.pf-ban{position:relative;display:flex;gap:14px;align-items:center;margin:0;padding:22px 18px 20px;min-height:160px;border-radius:0;background:linear-gradient(90deg,rgba(8,12,10,.82) 0%,rgba(8,12,10,.45) 55%,rgba(8,12,10,.15)),var(--pi) center/cover;color:#fff;overflow:hidden;box-shadow:inset 0 -40px 40px -20px rgba(0,0,0,.35)}
+.pf-ban.con{background:linear-gradient(90deg,rgba(8,12,10,.82) 0%,rgba(8,12,10,.45) 55%,rgba(8,12,10,.15)),var(--pi) center/cover}
+.tzcof .pf .pf-x{position:absolute!important;top:10px;right:10px;z-index:5!important;width:34px;height:34px;border-radius:50%;border:0;background:rgba(0,0,0,.45);color:#fff;font:900 16px sans-serif;cursor:pointer;backdrop-filter:blur(4px)}
+.pf-pw{position:relative;flex:none;width:112px;height:112px}.pf-pw .pf-por{width:112px;height:112px;border-radius:20px;border:3px solid rgba(255,233,160,.9);background:radial-gradient(circle at 50% 40%,#FFFBEA,#E9D29C);box-shadow:0 8px 20px rgba(0,0,0,.4);overflow:hidden;display:flex;align-items:center;justify-content:center}
+.pf-pw .pf-por canvas{position:static!important;width:100%!important;height:100%!important}.pf-mk{position:absolute;inset:-18%;width:136%;height:136%;pointer-events:none;filter:drop-shadow(0 4px 6px rgba(0,0,0,.5))}.pf-pw:has(.pf-mk) .pf-por{border-color:transparent;box-shadow:none}
+.pf-id{min-width:0;flex:1;padding-right:70px}.pf-id h2{margin:0;font:900 26px/1.05 'Bricolage Grotesque';color:#fff;text-shadow:0 2px 6px rgba(0,0,0,.6);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pf-tit{display:block;margin-top:3px;font:800 13px 'Bricolage Grotesque';color:#E6CCFF;text-shadow:0 1px 3px rgba(0,0,0,.6)}
+.pf-chips{display:flex;flex-wrap:wrap;gap:5px;margin:8px 0 0!important}.pf-chips>span{display:inline-flex;align-items:center;gap:3px;padding:3px 9px;border-radius:999px;font:800 12px 'Bricolage Grotesque'}
+.pf-nv{background:#FFD45A;color:#4A2A00}.pf-ty{background:rgba(255,255,255,.92);color:var(--yc)}.pf-re{background:rgba(0,0,0,.45);color:#D9FFC8}
+.pf-est{position:absolute!important;right:14px;top:-4px;height:128px;width:auto;z-index:1!important;filter:drop-shadow(0 6px 8px rgba(0,0,0,.55));animation:pfEst 4s ease-in-out infinite;transform-origin:50% 0}@keyframes pfEst{50%{transform:rotate(1.6deg)}}
+.pf-ts{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;padding:12px 14px 4px;margin-top:-6px;position:relative;z-index:2}
+.pf-t{display:flex;flex-direction:column;align-items:center;gap:0;padding:8px 2px 7px;border-radius:16px;background:#fff;border:0;box-shadow:0 0 0 2px var(--tc),0 4px 0 var(--tc);text-align:center;min-width:0}
+.pf-t .pf-ti{width:34px;height:34px;margin-bottom:2px}.pf-t img.pf-ti{object-fit:contain}.pf-t .pf-ti .uii{width:34px;height:34px}.pf-t b{font:900 17px/1.1 'Bricolage Grotesque';max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pf-t small{font:800 11px 'Bricolage Grotesque';color:#5A3A18}.pf-t em{font:600 10px 'Bricolage Grotesque';font-style:normal;color:#9A7A54}
+.pf-tabs{display:flex;gap:4px;margin:10px 14px 0;padding:4px;border-radius:14px;background:#EADBB8}.tzcof .pf .pf-tabs button{flex:1;border:0;border-radius:10px;padding:9px 4px;background:none;font:800 13.5px 'Bricolage Grotesque';color:#7A5A30;cursor:pointer;white-space:nowrap}
+.pf-tabs button i{font-style:normal;font-size:11px;padding:1px 6px;border-radius:999px;background:rgba(0,0,0,.08);margin-left:2px}.tzcof .pf .pf-tabs button.on{background:#fff;color:#3E2510;box-shadow:0 2px 6px rgba(0,0,0,.12)}
+.pf-sec{display:flex;flex-direction:column;gap:8px;padding:12px;border-radius:18px;background:#fff;box-shadow:0 1px 0 #E6D3A8}.pf-sec h3{margin:0;font:900 13px 'Bricolage Grotesque';text-transform:uppercase;letter-spacing:.06em;color:#7A4A26;display:flex;align-items:center;gap:6px}.pf-sec h3 i{font-style:normal;font-size:11px;color:#9A7A54;letter-spacing:0;text-transform:none}
+.pf-at{grid-template-columns:76px 1fr 30px}.pf-at i{height:14px;background:#F0E4C8}
+.pf-gr{display:grid;gap:8px}.pf-gr.hec{grid-template-columns:repeat(auto-fill,minmax(96px,1fr))}.pf-gr.pets{grid-template-columns:repeat(auto-fill,minmax(84px,1fr))}
+.pf-h{display:flex;flex-direction:column;align-items:center;gap:3px;padding:10px 4px 8px;border-radius:16px;background:radial-gradient(circle at 50% 30%,#fff,#F7EDD6);box-shadow:inset 0 0 0 2px var(--rc);text-align:center}
+.pf-hi{width:56px;height:56px;display:flex}.pf-hi svg{width:56px!important;height:56px!important}.pf-h b{font:800 12px/1.15 'Bricolage Grotesque';color:#3E2510}.pf-h small{font:800 9.5px 'Bricolage Grotesque';text-transform:uppercase;letter-spacing:.05em;color:var(--rc)}
+.pf-p{display:flex;flex-direction:column;align-items:center;gap:2px;padding:8px 4px;border-radius:16px;background:#F7EDD6;text-align:center}.pf-p b{font:800 11.5px 'Bricolage Grotesque'}
+.tzcof .pf .pf-mas{align-self:center;border:0;background:none;color:#7A4A26;font:800 13px 'Bricolage Grotesque';text-decoration:underline;cursor:pointer}
+.pf-vt{grid-template-columns:repeat(auto-fill,minmax(100px,1fr));gap:8px}.vt{padding:10px 4px 8px;border-radius:16px;background:radial-gradient(circle at 50% 30%,#fff,#F7EDD6);border:0;box-shadow:inset 0 0 0 2px var(--vc)}.vt-i,.vt-i img{width:48px!important;height:48px!important}.vt.no{box-shadow:inset 0 0 0 2px #E2D5B5}
+.ves .vs-top{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}.vs-saldo{padding:4px 10px;border-radius:999px;background:#FFF0C2;font:800 12.5px 'Bricolage Grotesque';color:#6A4300}
+.vs-g{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;padding-bottom:2px}.tzcof .pf .vs-g button{flex:none;border:2px solid #E2CFA0;border-radius:999px;padding:7px 14px;background:#fff;font:800 13px 'Bricolage Grotesque';color:#7A5A30;cursor:pointer}.tzcof .pf .vs-g button.on{background:#7A4A26;border-color:#7A4A26;color:#fff}
+.vs-l{display:grid;grid-template-columns:repeat(auto-fill,minmax(118px,1fr));gap:8px}.vs-i{display:flex;flex-direction:column;align-items:center;gap:6px;padding:10px 8px;border-radius:16px;background:#F7EDD6;text-align:center}.vs-i.ya{background:#EFF8E6}.vs-i.on{background:#FFF6D2;box-shadow:inset 0 0 0 3px #F2B630}
+.vs-i.gp{grid-column:span 2}.vs-i b{font:800 12.5px/1.15 'Bricolage Grotesque';min-height:28px;display:flex;align-items:center}
+.vs-v.m{width:80px;height:80px;object-fit:contain}.vs-v.e{width:62px;height:80px;object-fit:contain}.vs-v.p{width:100%;height:56px;object-fit:cover;border-radius:10px}.vs-v.a{width:56px;height:56px;border-radius:50%;background:radial-gradient(circle,#fff 0 16%,var(--cc) 40%,transparent 72%);box-shadow:0 0 16px var(--cc)}
+.vs-v.t{padding:8px 10px;border-radius:10px;background:linear-gradient(90deg,#7E55D6,#B48BFF);color:#fff;font:800 12px 'Bricolage Grotesque'}.vs-i.gt b{display:none}
+.tzcof .pf .vs-b{width:100%;border:0;border-radius:12px;padding:8px 6px;font:800 13px 'Bricolage Grotesque';cursor:pointer;display:flex;align-items:center;justify-content:center;gap:4px}.tzcof .pf .vs-b.u{background:#4FA83A;color:#fff;box-shadow:0 3px 0 #2E6A22}.tzcof .pf .vs-b.q{background:#fff;color:#7A4A26;box-shadow:inset 0 0 0 2px #C9A86A}
+.tzcof .pf .vs-b.c{background:linear-gradient(180deg,#8FE06A,#4FA83A);color:#10300A;box-shadow:0 3px 0 #2E6A22}.tzcof .pf .vs-b.c.seg{background:linear-gradient(180deg,#FFE27A,#F2B630);color:#4A2A00;box-shadow:0 3px 0 #A86A10}.tzcof .pf .vs-b.l{background:#E6DCC6;color:#8A7A5A;cursor:default;font-size:12px}
+@media(max-width:600px){#tzCof:has(.pf){justify-content:flex-end;padding:0}.pf{width:100%;max-height:94vh;border-radius:24px 24px 0 0;animation:pfUp .28s ease-out}@keyframes pfUp{from{transform:translateY(40px);opacity:.4}}
+  .pf-ban{min-height:140px;padding:18px 14px}.pf-pw,.pf-pw .pf-por{width:92px;height:92px}.pf-id h2{font-size:22px}.pf-est{height:104px;right:8px}.pf-id{padding-right:56px}.pf-ts{gap:6px;padding:10px 10px 2px}.pf-t b{font-size:15px}.pf-t em{display:none}.pf-tabs{margin:10px 10px 0}.tzcof .pf .pf-tabs button{font-size:12.5px}.pf .pf-body{padding:10px 10px 16px}}
+.tznav{flex-wrap:nowrap}@media(min-width:900px){.tznav{flex-wrap:wrap;justify-content:center;overflow:visible}}
 .eb-m{margin:0;text-align:center;color:#CFE3D2;font-size:13px}
 .bk-ban{display:flex;align-items:center;gap:12px;padding:10px 14px;border-radius:18px;border:3px solid;box-shadow:0 5px 0 rgba(0,0,0,.25)}.bk-ban b{font:800 17px 'Bricolage Grotesque';display:block}.bk-ban small{font-size:12.5px;opacity:.95}
 .bk-ban.ok{background:linear-gradient(180deg,#FFE58A,#F2B630);border-color:#FFF3B8;color:#4A2A00}.bk-ban.x{background:linear-gradient(180deg,#7A2E2E,#4E1A1F);border-color:#C55A5A;color:#FFE9E0}.bk-ban.go{background:linear-gradient(180deg,#2F5A3A,#1C3A26);border-color:#7BC86A;color:#EFFFE6}
@@ -1442,26 +1480,64 @@ ${[['#FFCB3D', 'Tu luciérnaga pelea sola', 'Tú eliges el rival y miras. Se ace
       if (FF[key] && FF[key]._av === x.av) sp.appendChild(retrato(key, z, z)); else registrar(key, x.av).then(() => { if (FF[key]) { FF[key]._av = x.av; sp.appendChild(retrato(key, z, z)); } }).catch(() => {}); });
 
   }
-  /* g89 · PERFIL de una luciérnaga (como la celda de El Bruto): retrato, nivel, atributos, hechizos y compañeros */
-  function perfilUI(x) {
-    const yo = !x, f = yo ? T : (x.f || {}), o = ovCof(), nom = yo ? nombreYo() : x.ln, ty = f.ty && TIPOS[f.ty] ? TIPOS[f.ty] : null;
-    const hs = (yo ? T.hs : (f.hs && f.hs.length ? f.hs : f.h && f.h.length ? f.h : f.b || [])) || [], pets = (yo ? T.pet : f.pet) || [], mx = Math.max(10, ...['fu', 'ag', 'ra', 'vi'].map(k => f[k] | 0));
-    const AT = [['fu', 'Fuerza', '#E5533D'], ['ag', 'Agilidad', '#3D8FE5'], ['ra', 'Rapidez', '#E5B03D'], ['vi', 'Vida', '#4FA83A']];
-    const lg = yo ? T.liga : x.liga, cps = yo ? T.copas | 0 : x.cp | 0, vic = yo ? T.w | 0 : x.w | 0, DC = decoDe(x), mc = '', tit = cosTit(DC.t);
-    const tile = (ic, v, n, c) => `<div class="pf-t" style="--tc:${c}"><span class="pf-ti">${ic}</span><b>${v}</b><small>${n}</small></div>`;
-    o.innerHTML = `<div class="pf"><div class="pf-ban${DC.p ? ' con' : ''}" style="--lc:${lg ? lg.c : '#8CCB6E'}${DC.p ? `;--pi:url(${IPF('p', DC.p)})` : ''}">${DC.e ? `<img class="pf-est" src="${IPF('e', DC.e)}" alt="">` : ''}<span class="pf-pw"><span class="pf-por" id="tzPfPor"></span>${DC.m ? `<img class="pf-mk" src="${IPF('m', DC.m)}" alt="">` : ''}</span><div class="pf-id"><h2>${esc(nom)}${yo ? ' <small>tú</small>' : ''}</h2>${tit ? `<span class="pf-tit">${esc(tit)}</span>` : ''}
-        <p><span class="pf-nv">Nv ${f.lv | 0}</span>${ty ? ` <span class="pf-ty" style="--yc:${ty.c || '#9A5BD6'}">${ty.ico || ''} ${esc(ty.n)}</span>` : ''}${!yo ? `<span class="pf-re">${x.real ? '● Jugadora' : 'Práctica'}</span>` : ''}</p></div></div>
-      <div class="pf-ts">${tile(uii('copa'), cps, 'Copas', '#F2B630')}${lg ? `<div class="pf-t" style="--tc:${lg.c}"><img class="pf-ti" src="${LGI(lg.i)}" alt=""><b>${esc(lg.n)}${lg.divN ? ' ' + lg.divN : ''}</b><small>${lg.h} hojas</small></div>` : ''}${tile(uii('espadas'), vic, 'Peleas ganadas', '#E5533D')}${tile(uii('libro'), hs.length, 'Hechizos', '#9A5BD6')}</div>
-      <div class="pf-sec"><b>Vitrina de trofeos</b><div class="pf-vt">${vitrina(yo, cps, vic, yo ? (T.mejorH || (lg && lg.h) || 0) : (lg ? lg.h : 0), f.lv | 0).map(v => `<div class="vt${v.ok ? '' : ' no'}" style="--vc:${v.c}" title="${esc(v.d)}"><span class="vt-i">${v.ic}</span><b>${esc(v.n)}</b><small>${esc(v.ok ? v.s : v.d)}</small></div>`).join('')}</div></div>
-      <div class="pf-sec"><b>Atributos</b>${AT.map(([k, n, c]) => `<div class="pf-at"><span>${n}</span><i><em style="width:${Math.round((f[k] | 0) / mx * 100)}%;background:${c}"></em></i><b>${f[k] | 0}</b></div>`).join('')}</div>
-      <div class="pf-sec"><b>Hechizos (${hs.length})</b><div class="pf-ic">${hs.length ? hs.filter(id => SP[id] || ULT[id]).map(id => { const s2 = SP[id] || ULT[id]; return `<span class="pf-i q${s2.q}" title="${esc(s2.n)}: ${esc(s2.d || '')}">${ico(id, s2.c)}<small>${esc(s2.n)}</small></span>`; }).join('') : '<p class="pf-v">Todavía no tiene hechizos.</p>'}</div></div>
-      <div class="pf-sec"><b>Compañeros (${pets.length})</b><div class="pf-ic" id="tzPfPet">${pets.length ? '' : '<p class="pf-v">Pelea sola, sin compañeros.</p>'}</div></div>
-      <button type="button" class="cer">Cerrar</button></div>`;
-    o.classList.add('on'); o.scrollTop = 0;
-    const pp = $('tzPfPet'); pets.filter(id => MASC[id]).forEach(id => { const sp = document.createElement('span'); sp.className = 'pf-i'; sp.title = MASC[id].n; sp.appendChild(mini('masc', id, 44)); const sm = document.createElement('small'); sm.textContent = MASC[id].n; sp.appendChild(sm); pp.appendChild(sp); });
-    const por = $('tzPfPor'); if (yo) { if (FF.yo) por.appendChild(retrato('yo', 96, 96)); } else { const key = 't:' + x.key; if (FF[key] && FF[key]._av === x.av) por.appendChild(retrato(key, 96, 96)); else registrar(key, x.av).then(() => { if (FF[key]) { FF[key]._av = x.av; por.appendChild(retrato(key, 96, 96)); } }).catch(() => {}); }
-    o.onclick = ev => { if (ev.target === o || ev.target.closest('.cer')) { o.classList.remove('on'); o.onclick = null; } };
+  /* g94 · PERFIL PREMIUM: portada + marco + estandarte arriba, fichas, y pestañas (Resumen · Hechizos · Trofeos · Vestidor) */
+  let PF = { x: null, tab: 'res', conf: '' };
+  function perfilUI(x, tab) {
+    if (x !== undefined) PF = { x, tab: tab || 'res', conf: '' }; else if (tab) PF.tab = tab;
+    x = PF.x; const yo = !x, f = yo ? T : (x.f || {}), o = ovCof(), nom = yo ? nombreYo() : x.ln, ty = f.ty && TIPOS[f.ty] ? TIPOS[f.ty] : null;
+    const hs = ((yo ? T.hs : (f.hs && f.hs.length ? f.hs : f.h && f.h.length ? f.h : f.b || [])) || []).filter(id => SP[id] || ULT[id]), pets = ((yo ? T.pet : f.pet) || []).filter(id => MASC[id]);
+    const mx = Math.max(10, ...['fu', 'ag', 'ra', 'vi'].map(k => f[k] | 0)), AT = [['fu', 'Fuerza', '#E5533D'], ['ag', 'Agilidad', '#3D8FE5'], ['ra', 'Rapidez', '#E5B03D'], ['vi', 'Vida', '#4FA83A']];
+    const lg = yo ? T.liga : x.liga, cps = yo ? T.copas | 0 : x.cp | 0, vic = yo ? T.w | 0 : x.w | 0, DC = decoDe(x), tit = cosTit(DC.t), por = DC.p || 'bosque';
+    const vit = vitrina(yo, cps, vic, yo ? (T.mejorH || (lg && lg.h) || 0) : (lg ? lg.h : 0), f.lv | 0), ganados = vit.filter(v => v.ok).length;
+    const tile = (ic, v, n, s2, c) => `<div class="pf-t" style="--tc:${c}"><span class="pf-ti">${ic}</span><b>${v}</b><small>${n}</small>${s2 ? `<em>${s2}</em>` : ''}</div>`;
+    const TABS = [['res', 'Resumen'], ['hec', `Hechizos <i>${hs.length}</i>`], ['tro', `Trofeos <i>${ganados}</i>`]].concat(yo ? [['ves', 'Vestidor']] : []);
+    let cuerpo = '';
+    if (PF.tab === 'res') cuerpo = `
+      <div class="pf-sec"><h3>Atributos</h3>${AT.map(([k, n, c]) => `<div class="pf-at"><span>${n}</span><i><em style="width:${Math.round((f[k] | 0) / mx * 100)}%;background:${c}"></em></i><b>${f[k] | 0}</b></div>`).join('')}</div>
+      <div class="pf-sec"><h3>Compañeros <i>${pets.length}</i></h3><div class="pf-gr pets" id="tzPfPet">${pets.length ? '' : '<p class="pf-v">Pelea sola, sin compañeros.</p>'}</div></div>
+      <div class="pf-sec"><h3>Últimos trofeos</h3><div class="pf-vt">${vit.filter(v => v.ok).slice(-4).map(vtHtml).join('') || '<p class="pf-v">Todavía sin trofeos.</p>'}</div>${vit.length > 4 ? `<button type="button" class="pf-mas" data-tab="tro">Ver la vitrina completa ›</button>` : ''}</div>`;
+    else if (PF.tab === 'hec') cuerpo = `<div class="pf-sec"><h3>Hechizos de la Copa <i>${hs.length}</i></h3><div class="pf-gr hec">${hs.length ? hs.map(id => { const s2 = SP[id] || ULT[id]; return `<div class="pf-h q${s2.q}" style="--rc:${RCOL[s2.q] || '#C9A86A'}" title="${esc(s2.d || '')}"><span class="pf-hi">${ico(id, s2.c)}</span><b>${esc(s2.n)}</b><small>${esc(RNOM[s2.q] || '')}</small></div>`; }).join('') : '<p class="pf-v">Todavía no tiene hechizos.</p>'}</div></div>`;
+    else if (PF.tab === 'tro') cuerpo = `<div class="pf-sec"><h3>Vitrina de trofeos <i>${ganados} de ${vit.length}</i></h3><div class="pf-vt">${vit.map(vtHtml).join('')}</div></div>`;
+    else if (PF.tab === 'ves') cuerpo = vestidor();
+    o.innerHTML = `<div class="pf" role="dialog" aria-label="Perfil de ${esc(nom)}">
+      <div class="pf-ban" style="--pi:url(${IPF('p', por)})">
+        <button type="button" class="pf-x cer" aria-label="Cerrar">✕</button>
+        <span class="pf-pw"><span class="pf-por" id="tzPfPor"></span>${DC.m ? `<img class="pf-mk" src="${IPF('m', DC.m)}" alt="">` : ''}</span>
+        <div class="pf-id"><h2>${esc(nom)}</h2>${tit ? `<span class="pf-tit">${esc(tit)}</span>` : ''}
+          <p class="pf-chips"><span class="pf-nv">Nivel ${f.lv | 0}</span>${ty ? `<span class="pf-ty" style="--yc:${ty.c || '#9A5BD6'}">${ty.ico || ''} ${esc(ty.n)}</span>` : ''}<span class="pf-re">${yo ? 'Tu luciérnaga' : x.real ? '● Jugadora' : 'Práctica'}</span></p></div>
+        ${DC.e ? `<img class="pf-est" src="${IPF('e', DC.e)}" alt="">` : ''}</div>
+      <div class="pf-ts">${tile(uii('copa'), cps, 'Copas', 'del día', '#F2B630')}${lg ? `<div class="pf-t" style="--tc:${lg.c}"><img class="pf-ti" src="${LGI(lg.i)}" alt=""><b>${esc(lg.n)}${lg.divN ? ' ' + lg.divN : ''}</b><small>Liga</small><em>${lg.h} hojas</em></div>` : ''}${tile(uii('espadas'), vic, 'Victorias', 'en la arena', '#E5533D')}${tile(uii('libro'), hs.length, 'Hechizos', 'de la copa', '#9A5BD6')}</div>
+      <nav class="pf-tabs">${TABS.map(([k, n]) => `<button type="button" data-tab="${k}" class="${PF.tab === k ? 'on' : ''}">${n}</button>`).join('')}</nav>
+      <div class="pf-body">${cuerpo}</div></div>`;
+    o.classList.add('on');
+    const pp = $('tzPfPet'); if (pp) pets.forEach(id => { const sp = document.createElement('span'); sp.className = 'pf-p'; sp.title = MASC[id].n; sp.appendChild(mini('masc', id, 56)); const sm = document.createElement('b'); sm.textContent = MASC[id].n; sp.appendChild(sm); pp.appendChild(sp); });
+    const pr = $('tzPfPor'); if (yo) { if (FF.yo) pr.appendChild(retrato('yo', 112, 112)); } else { const key = 't:' + x.key; if (FF[key] && FF[key]._av === x.av) pr.appendChild(retrato(key, 112, 112)); else registrar(key, x.av).then(() => { if (FF[key]) { FF[key]._av = x.av; pr.appendChild(retrato(key, 112, 112)); } }).catch(() => {}); }
+    o.onclick = async ev => {
+      if (ev.target === o || ev.target.closest('.cer')) { o.classList.remove('on'); o.onclick = null; if (yo && $('sTorneo').classList.contains('on')) pintar(); return; }
+      const tb = ev.target.closest('[data-tab]'); if (tb) { perfilUI(undefined, tb.dataset.tab); o.querySelector('.pf-body').scrollTop = 0; return; }
+      const bt = ev.target.closest('[data-cos]'); if (!bt || bt.disabled) return; const [acc, g, k] = bt.dataset.cos.split(':');
+      if (acc === 'usa') { const r0 = await TZ('cosPoner', g, k).catch(() => null); if (r0 && r0.ok) { T = r0.estado; vib(12); perfilUI(undefined, 'ves'); } return; }
+      if (acc === 'compra') { if (PF.conf !== g + ':' + k) { PF.conf = g + ':' + k; perfilUI(undefined, 'ves'); return; }
+        const r1 = await TZ('cosComprar', g, k).catch(() => null); PF.conf = ''; if (r1 && r1.ok) { T = r1.estado; vib([20, 40, 80]); toast('¡Es tuyo y ya lo tienes puesto!'); } else toast(r1 && r1.falta ? 'Te faltan ' + r1.falta + ' puntos de batalla' : 'No se pudo comprar'); perfilUI(undefined, 'ves'); }
+    };
   }
+  const vtHtml = v => `<div class="vt${v.ok ? '' : ' no'}" style="--vc:${v.c}" title="${esc(v.d)}"><span class="vt-i">${v.ic}</span><b>${esc(v.n)}</b><small>${esc(v.ok ? v.s : v.d)}</small></div>`;
+  /* el vestidor: lo tuyo para equipar y lo que falta para comprar, sin salir del perfil */
+  let VG = 'm';
+  function vestidor() {
+    const C = T.cos || { cat: {} }, saldo = (T.tienda && T.tienda.saldo) | 0, G = [['m', 'Marcos'], ['p', 'Portadas'], ['e', 'Estandartes'], ['t', 'Títulos'], ['a', 'Auras']];
+    const L = (C.cat[VG] || []).slice().sort((a, b) => (b.tiene - a.tiene) || (a.copas - b.copas) || (a.p - b.p));
+    const vista = x => 'mpe'.includes(VG) ? `<img class="vs-v ${VG}" src="${IPF(VG, x.k)}" alt="" loading="lazy">` : VG === 'a' ? `<span class="vs-v a" style="--cc:${x.c}"></span>` : `<span class="vs-v t">${esc(x.n)}</span>`;
+    const accion = x => x.puesto ? `<button type="button" class="vs-b q" data-cos="usa:${VG}:${x.k}">Quitar</button>` : x.tiene ? `<button type="button" class="vs-b u" data-cos="usa:${VG}:${x.k}">Usar</button>`
+      : x.copas ? `<span class="vs-b l">${uii('copa', 16)} ${x.copas} copas</span>` : x.p > saldo ? `<span class="vs-b l">Faltan ${x.p - saldo}</span>`
+      : `<button type="button" class="vs-b c${PF.conf === VG + ':' + x.k ? ' seg' : ''}" data-cos="compra:${VG}:${x.k}">${PF.conf === VG + ':' + x.k ? '¿Comprar? Toca de nuevo' : window.PBI + ' ' + x.p}</button>`;
+    return `<div class="pf-sec ves"><div class="vs-top"><h3>Vestidor</h3><span class="vs-saldo">${window.PBI} ${saldo} puntos de batalla</span></div>
+      <div class="vs-g">${G.map(([k, n]) => `<button type="button" data-vg="${k}" class="${VG === k ? 'on' : ''}">${n}</button>`).join('')}</div>
+      <div class="vs-l">${L.map(x => `<div class="vs-i${x.puesto ? ' on' : ''}${x.tiene ? ' ya' : ''} g${VG}">${vista(x)}<b>${esc(x.n)}</b>${accion(x)}</div>`).join('')}</div>
+      <p class="pf-v" style="text-align:center">Lo que te pones lo ven todas en tu perfil, en el cuadro y en el ranking.</p></div>`;
+  }
+  document.addEventListener('click', ev => { const b = ev.target.closest && ev.target.closest('[data-vg]'); if (!b) return; ev.stopPropagation(); VG = b.dataset.vg; PF.conf = ''; perfilUI(undefined, 'ves'); }, true);
+
   /* g92 · VITRINA DE TROFEOS: copas, peleas ganadas, la mejor liga y el nivel (en el perfil propio se ven los que faltan) */
   function vitrina(yo, cps, vic, hMax, lv) {
     const V = [], lgM = Math.min(9, Math.floor(Math.max(0, hMax) / 300)), LN = ['Brote', 'Musgo', 'Helecho', 'Rama', 'Nogal', 'Roble', 'Tormenta', 'Relámpago', 'Titán', 'Leyenda'];
