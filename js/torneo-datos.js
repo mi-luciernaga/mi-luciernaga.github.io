@@ -23,7 +23,7 @@
     contra: 4, corteza: 3, aire: 6, furia: 4, hechicera: 5, lince: 4, desarme: 4, manada: 6, parpadeo: 4, manos: 5 };
   var PESO = { 1: 10, 2: 8, 3: 6, 4: 4, 5: 2.2, 6: 1, 7: .45 };
   /* tienda de la Arena (todo con puntos de batalla desde la etapa 3) */
-  var TIENDA = { peleas: { p: 10, n: 5, dia: 99 },   /* g61 · MODO PRUEBA (pedido de Pablo 16/12): peleas baratas y sin tope diario para subir de nivel; antes { p: 25, n: 3, dia: 2 } */
+  var TIENDA = { peleas: { p: 25, n: 3, dia: 2 },   /* g98 · lanzamiento: vuelve a los valores de siempre · g61 · MODO PRUEBA (pedido de Pablo 16/12): peleas baratas y sin tope diario para subir de nivel; antes { p: 25, n: 3, dia: 2 } */
     revancha: { p: 40, dia: 1 }, otros: { p: 30 } };
   /* H1 · en la Copa los hechizos no se equipan: salen solos, al azar entre TODOS los que tiene la luciérnaga.
      Para que la rival los use, viajan en el código público como 50 bits (9 letras). ORDEN FIJO: no cambiarlo;
@@ -88,7 +88,7 @@
   function hechCopa() { return HB.filter(function (k) { return !NO_COPA[k]; }); }
   /* g64 · MODO PRUEBA (pedido de Pablo 17/12, «necesito probar los poderes nuevos, después balanceamos»): las de práctica y toda luciérnaga de nivel 5 o más
      tienen al menos 2 hechizos míticos y 2 legendarios (primero los nuevos). Para sacarlo: PRUEBA64 = false. */
-  var PRUEBA64 = true, MIT64 = ['espada', 'pluma', 'avispitas', 'odin', 'sagrado', 'celestial'], LEG64 = ['meteoros', 'chasquido', 'torreta', 'vortice', 'sombra', 'latigo', 'martillo', 'nova'];
+  var PRUEBA64 = false,   /* g98 · lanzamiento: modo prueba apagado */ MIT64 = ['espada', 'pluma', 'avispitas', 'odin', 'sagrado', 'celestial'], LEG64 = ['meteoros', 'chasquido', 'torreta', 'vortice', 'sombra', 'latigo', 'martillo', 'nova'];
   function prueba64(h, r, yo) {
     if (!PRUEBA64) return h; h = (h || []).slice();
     if (h.indexOf('estrellas') < 0 && (yo || r() < .3)) h.push('estrellas');
