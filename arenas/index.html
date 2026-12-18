@@ -23,7 +23,7 @@ canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
 .hd{display:flex;align-items:center;gap:10px}.hd h1{flex:1;margin:0;font:800 30px 'Bricolage Grotesque'}
 .trof{display:inline-flex;align-items:center;gap:6px;padding:8px 12px;border-radius:999px;font:800 15px 'Bricolage Grotesque';color:var(--luz)}
 .trof svg{width:18px;height:18px}
-#hero{position:relative;height:250px;flex:none;border-radius:28px;overflow:hidden;border:1px solid var(--line)}
+#hero{position:relative;height:clamp(250px,34vw,320px);flex:none;border-radius:28px;overflow:hidden;border:1px solid var(--line)}
 #hero canvas{position:absolute;inset:0}
 #hero .cap{position:absolute;left:14px;right:14px;bottom:12px;display:flex;align-items:flex-end;justify-content:space-between;gap:10px}
 #hero .cap b{display:block;font:800 22px 'Bricolage Grotesque'}#hero .cap small{color:var(--ink2);font-size:13px}
@@ -2454,13 +2454,14 @@ const Hero = (() => {
   function loop(now) {
     if (!on) return; raf = requestAnimationFrame(loop); const dt = Math.min(.05, (now - last) / 1000); last = now; acc += dt;
     if (acc < 1 / 30) return; const d = acc; acc = 0; t += d;   /* la portada es decorativa: 30 cuadros por segundo alcanzan */
+    if (window.PORTADA) { try { if (PORTADA.dibujar(g, W, H, t, d)) return; } catch (x) {} }   /* g100 · el Tocón pintado con tu luciérnaga de batalla */
     if (!BG) BG = fondo(); g.drawImage(BG, 0, 0, W, H);
     if (Math.random() < .5) P.add({ x: rnd(0, W), y: H + 4, vx: rnd(-8, 8), vy: rnd(-40, -20), life: rnd(3, 6), size: rnd(3, 6), color: '#FFE9A0', drag: 0 });
     P.step(d, 0); P.draw(g);
     drawFF(g, 'yo', W / 2, H * .46 + Math.sin(t * 1.8) * 8, .3, t, { flap: 2.4, amp: .26 });
   }
   return {
-    on() { if (on || !FF.yo || document.hidden) return; on = true; ({ g, w: W, h: H } = setupCanvas(cv)); BG = fondo(); last = performance.now(); raf = requestAnimationFrame(loop); },
+    on() { if (on || (!FF.yo && !window.PORTADA) || document.hidden) return; on = true; ({ g, w: W, h: H } = setupCanvas(cv)); BG = fondo(); last = performance.now(); raf = requestAnimationFrame(loop); },
     off() { on = false; cancelAnimationFrame(raf); }
   };
 })();
@@ -2524,6 +2525,7 @@ $('salirApp').addEventListener('click', () => { try { parent.postMessage('nw-are
 <script src="vfx/sensacion.js?v=g78"></script>
 <script src="diseno.js?v=g84"></script>
 <script src="luci.js?v=g85"></script>
+<script src="portada.js?v=g100"></script>
 <script src="fin.js?v=g99"></script>
 <script src="torneo.js?v=g99"></script>
 <script src="tienda.js?v=g99"></script>
