@@ -1383,6 +1383,7 @@ CB.push(['tormenta', 'wet', '¡Tormenta eléctrica!', 'Tormenta sobre mojada: da
 const ICIMG = {}; 'confeti abrazo rayo burbuja hongo hielo fuego avispitas estrellas tornado risa siesta clones espejo sapo petalos rocio polen semilla zarza viento brasas granizo enjambre relampago niebla raices ola musgo farol meteoros vendaval ortigas telarana prisma trueno sombra hada arcoiris cristal chasquido esponja pasoluz atrapadora urraca cometa luna fenix dragon aurora arbol'.split(' ').forEach(k => ICIMG[k] = k);
 Object.assign(ICIMG, { supernova: 'xdestello', vortice: 'xvortice', reloj: 'xreloj', caldero: 'xcaldero', prision: 'xcristal', hojas: 'xhojas', pluma: 'xpluma' });   /* g46 */
 ICIMG.flechas = 'flechas'; ICIMG.abanico = 'abanico';   /* g51 */
+'oleada infierno rodamiento agujero espada bombas tormenta canon roca muro planta torreta solar'.split(' ').forEach(k => ICIMG[k] = k);   /* g91 · íconos pintados que faltaban */
 ICIMG.martillo = 'martillo'; ICIMG.fantasma = 'fantasma'; ICIMG.sagrado = 'sagrado'; ICIMG.odin = 'odin'; ICIMG.celestial = 'celestial'; ICIMG.latigo = 'latigo'; ICIMG.nova = 'nova';   /* g58 · íconos sacados de las hojas de GPT */
 const ico = (id, c) => ICIMG[id] ? `<svg viewBox="0 0 24 24" aria-hidden="true"><image href="../img/hechizos/ic/${ICIMG[id]}.webp?v=g46" x="-2.5" y="-2.5" width="29" height="29"/></svg>` : (SIC[id] || SIC.estrellas)(c || (SP[id] || ULT[id] || {}).c || '#fff');
 
@@ -2521,7 +2522,7 @@ $('salirApp').addEventListener('click', () => { try { parent.postMessage('nw-are
 <script src="vfx/sensacion.js?v=g78"></script>
 <script src="diseno.js?v=g84"></script>
 <script src="luci.js?v=g85"></script>
-<script src="torneo.js?v=g90"></script>
-<script src="tienda.js?v=g82"></script>
+<script src="torneo.js?v=g91"></script>
+<script src="tienda.js?v=g91"></script>
 </body>
 </html>

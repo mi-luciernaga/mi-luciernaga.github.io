@@ -56,13 +56,14 @@ const Tienda = (() => {
     }
     if (t && t.stP) {   /* g81 · entrenamiento extra: +1 atributo para siempre */
       const ya = t.stHoy, nf = t.stP > saldo;
-      L.push(`<div class="ti-it${ya ? ' apag' : ''}"><span class="gm on q5" style="--rc:${RCOL[5]};--ec:#FF9A5A" aria-hidden="true">${IC.peleas}<i class="rq"></i></span><span class="ti-tx"><b>Entrenamiento extra</b><small>+1 al atributo que elijas, para siempre. Uno por día; cada vez cuesta un poco más.</small><em>${ya ? 'Ya entrenaste hoy' : nf ? 'Te faltan ' + (t.stP - saldo) + ' puntos' : 'Elige qué entrenar'}</em>
+      L.push(`<div class="ti-it${ya ? ' apag' : ''}"><span class="gm on q5" style="--rc:${RCOL[5]};--ec:#FF9A5A" aria-hidden="true"><img src="../img/ui/pesa.webp" alt="" style="width:80%;height:80%;object-fit:contain;position:relative;z-index:1"><i class="rq"></i></span><span class="ti-tx"><b>Entrenamiento extra</b><small>+1 al atributo que elijas, para siempre. Uno por día; cada vez cuesta un poco más.</small><em>${ya ? 'Ya entrenaste hoy' : nf ? 'Te faltan ' + (t.stP - saldo) + ' puntos' : 'Elige qué entrenar'}</em>
         <span class="ti-st">${[['fu', 'Fuerza'], ['ag', 'Agilidad'], ['ra', 'Rapidez'], ['vi', 'Vida']].map(([k, n]) => `<button type="button" data-k="stat:${k}" data-p="${t.stP}" ${ya || nf ? 'disabled' : ''} class="ti-b${ya || nf ? ' off' : ''}">${n} ${window.PBI} ${t.stP}</button>`).join('')}</span></span></div>`);
     }
     if (t && t.cos) {   /* g81 · cosméticos: solo se ven, no cambian la pelea */
       const G = [['a', 'Auras en combate', 'Un halo de tu color alrededor de tu luciérnaga mientras pelea.'], ['m', 'Marcos para tu retrato', 'Se ven en tu tarjeta, en el cuadro de la copa y en las posiciones.'], ['t', 'Títulos', 'Aparecen debajo de tu nombre para que todas lo vean.']];
       L.push(sec('Para lucirte'));
-      G.forEach(([g, n, d]) => { L.push(`<div class="ti-cos"><b>${n}</b><small>${d}</small><div class="ti-cg">${t.cos.cat[g].map(x => {
+      const GI = { a: 'aura', m: 'marco', t: 'titulo' };
+      G.forEach(([g, n, d]) => { L.push(`<div class="ti-cos"><b><img src="../img/ui/${GI[g]}.webp" alt="" style="width:30px;height:30px;vertical-align:middle;margin-right:6px">${n}</b><small>${d}</small><div class="ti-cg">${t.cos.cat[g].map(x => {
         const b = x.puesto ? `<button type="button" class="ti-b alt" data-k="pon:${g}:${x.k}">Quitar</button>` : x.tiene ? `<button type="button" class="ti-b alt" data-k="pon:${g}:${x.k}">Usar</button>` : x.copas ? `<button type="button" class="ti-b off" disabled>🏆 ${x.copas} copas</button>` : x.p > saldo ? `<button type="button" class="ti-b off" disabled>Te faltan ${window.PBI} ${x.p - saldo}</button>` : `<button type="button" class="ti-b" data-k="cos:${g}:${x.k}" data-p="${x.p}">${window.PBI} ${x.p}</button>`;
         return `<div class="ti-c${x.puesto ? ' on' : ''}" style="--cc:${x.c || '#C59BFF'}"><i class="sw ${g}"></i><span>${esc(x.n)}</span>${b}</div>`; }).join('')}</div></div>`); });
     }
