@@ -1073,6 +1073,27 @@ canvas.dzc{position:static!important;inset:auto!important;transform:none!importa
 .crea-l{align-self:stretch;max-width:420px;width:100%;margin:0 auto -6px;color:#FFE9B8;font:800 13px 'Bricolage Grotesque';text-transform:uppercase;letter-spacing:.06em}
 .crea-nom{display:flex;gap:6px;width:min(100%,420px)}.crea-nom input{flex:1;min-width:0;border:3px solid #B98A4A;border-radius:14px;padding:11px 14px;background:#FFF8E8;color:#4A2A10;font:800 18px 'Bricolage Grotesque'}.crea-nom button{border:0;border-radius:14px;width:52px;background:linear-gradient(180deg,#FFE27A,#F2B630);font-size:22px;cursor:pointer}
 .crea .tzgo{width:min(100%,420px)}.crea-no{border:0;background:none;color:#CFE3D2;text-decoration:underline;font:700 13px 'Bricolage Grotesque';cursor:pointer}
+.eb{display:flex;flex-direction:column;gap:12px}.eb-top{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;color:#FFE9B8;font:800 14px 'Bricolage Grotesque'}
+.eb-rk{border:0;border-radius:999px;padding:7px 14px;background:linear-gradient(180deg,#FFE27A,#F2B630);color:#4A2A00;font:800 13px 'Bricolage Grotesque';box-shadow:0 3px 0 #A86A10;cursor:pointer}
+.eb-pod{display:grid;grid-template-columns:1fr 1.15fr 1fr;align-items:end;gap:6px;padding:14px 10px 0;border-radius:20px;background:radial-gradient(ellipse at 50% 100%,rgba(255,215,110,.35),transparent 60%),linear-gradient(180deg,#22402F,#142619);border:3px solid #B98A4A}
+.eb-pod.vacio{display:flex;flex-direction:column;align-items:center;gap:4px;padding:14px;color:#FFE9B8!important;background:linear-gradient(180deg,#22402F,#142619)!important;border-style:solid!important;font:800 14px 'Bricolage Grotesque'}
+.pd{display:flex;flex-direction:column;align-items:center;gap:4px;min-width:0}.pd b{font:800 12.5px 'Bricolage Grotesque';color:#FFF3DC;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;text-align:center}
+.pd i{display:block;width:100%;font:900 22px 'Bricolage Grotesque';font-style:normal;text-align:center;color:#4A2A00;border-radius:10px 10px 0 0;box-shadow:inset 0 3px 0 rgba(255,255,255,.4)}
+.p1 i{height:70px;line-height:62px;background:linear-gradient(180deg,#FFE27A,#E8A21A)}.p2 i{height:48px;line-height:44px;background:linear-gradient(180deg,#E8EEF6,#AAB6C6)}.p3 i{height:32px;line-height:30px;background:linear-gradient(180deg,#E8B07A,#B9773E)}
+.pd-cp{font-size:30px;filter:drop-shadow(0 0 8px #FFD45A);animation:pdC 2s ease-in-out infinite}.pd-cp.g{font-size:44px}@keyframes pdC{50%{transform:translateY(-4px) scale(1.06)}}.pd-2{display:flex;gap:3px}
+.eb-esc{display:flex;flex-direction:column;gap:10px}
+.eb-r{margin-left:calc((2 - var(--esc)) * 0px);padding:10px;border-radius:18px;background:#FFF8E8;border:3px solid #D9BC85;box-shadow:0 5px 0 #A77B45}
+.eb-r.act{border-color:#4FA83A;box-shadow:0 5px 0 #2E6A22,0 0 16px rgba(120,220,90,.5)}.eb-r header{display:flex;align-items:center;gap:8px;margin-bottom:8px}
+.eb-r header b{font:900 16px 'Bricolage Grotesque';color:#4A2A10}.eb-r header img{width:28px;height:28px}.eb-r header em{margin-left:auto;font:800 11.5px 'Bricolage Grotesque';font-style:normal;padding:3px 9px;border-radius:999px;background:#4FA83A;color:#fff}
+.eb-r header em.ok{background:#C9A86A}.eb-r header em.pr{background:#B9B2A2}.eb-n{font:900 11px 'Bricolage Grotesque';letter-spacing:.06em;text-transform:uppercase;color:#fff;background:#7A4A26;padding:3px 8px;border-radius:8px}
+.eb-vs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.eb-vs.fin{grid-template-columns:1fr}
+.vs{display:flex;align-items:center;gap:4px;padding:6px;border-radius:14px;background:#F2E2BE}.vs-t{flex:none;font:900 15px 'Bricolage Grotesque';color:#C0392B;text-shadow:0 2px 0 #fff}
+.vs-f{position:relative;flex:1;min-width:0;display:flex;flex-direction:column;align-items:center;gap:2px;padding:4px 2px;border-radius:10px}.vs-f b{font:800 12px 'Bricolage Grotesque';color:#4A2A10;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.vs-f small{font-size:10.5px;color:#8A6A44}
+.vs-f.w{background:linear-gradient(180deg,#FFF3C4,#FFE08A)}.vs-f.yo b{color:#1E7A2E}.vs-f.l{filter:grayscale(.9);opacity:.55}.vs-f.vac b{color:#B9A57E}
+.vs-x{position:absolute;top:6px;left:50%;transform:translateX(-50%);font:900 34px/1 sans-serif;color:#D2283C;font-style:normal;text-shadow:0 2px 0 #fff}.vs-cp{position:absolute;top:-6px;right:2px;font-style:normal;font-size:18px}
+.eb-vs.fin .bk-p{width:56px;height:56px}
+.eb-h{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px}.eb-h li{padding:8px 12px;border-radius:12px;font:700 13px 'Bricolage Grotesque';color:#fff}.eb-h li.b{background:#3F8A35}.eb-h li.m{background:#B5333F}.eb-h li.c{background:#C98A10}
+.eb-m{margin:0;text-align:center;color:#CFE3D2;font-size:13px}
 .bk-ban{display:flex;align-items:center;gap:12px;padding:10px 14px;border-radius:18px;border:3px solid;box-shadow:0 5px 0 rgba(0,0,0,.25)}.bk-ban b{font:800 17px 'Bricolage Grotesque';display:block}.bk-ban small{font-size:12.5px;opacity:.95}
 .bk-ban.ok{background:linear-gradient(180deg,#FFE58A,#F2B630);border-color:#FFF3B8;color:#4A2A00}.bk-ban.x{background:linear-gradient(180deg,#7A2E2E,#4E1A1F);border-color:#C55A5A;color:#FFE9E0}.bk-ban.go{background:linear-gradient(180deg,#2F5A3A,#1C3A26);border-color:#7BC86A;color:#EFFFE6}
 .bk{position:relative;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;padding:12px 8px;border-radius:20px;background:radial-gradient(ellipse at 50% 0,#F7E6BE,#E8CF98);border:3px solid #B98A4A;box-shadow:inset 0 0 0 2px #FFF2D0,0 6px 0 #7A4E22}
@@ -1307,7 +1328,8 @@ ${[['#FFCB3D', 'Tu luciérnaga pelea sola', 'Tú eliges el rival y miras. Se ace
   }
   async function cuadroUI() {   /* g81 · cuadro estilo El Bruto: retratos, líneas, quién te eliminó y quién sigue */
     if (!T) await cargar(); mostrar('sTzCdr'); const B = $('tzCdrB'); B.innerHTML = '<div class="pap"><p class="g8s">Armando el cuadro…</p></div>';
-    const c = await TZ('copa', false).catch(() => null); if (!c || !c.riv || c.riv.length < 7) { B.innerHTML = '<div class="pap"><p class="g8s">Entra a la Copa del día para ver el cuadro.</p></div>'; return; }
+    let c = await TZ('copa', false).catch(() => null); if (c && (!c.riv || c.riv.length < 7) && !c.out && !c.gano) c = await TZ('copa', true).catch(() => null);   /* g87 · inscripción automática (es gratis) */
+    if (!c || !c.riv || c.riv.length < 7) { B.innerHTML = '<div class="pap"><p class="g8s">Entra a la Copa del día para ver el cuadro.</p></div>'; return; }
     const L = await TZ('porKey', c.riv).catch(() => []), yo = nombreYo(), r = c.r, out = !!c.out, gano = !!c.gano;
     const dS = new Date().toDateString(), vence = (i, j) => { try { const a = L[i], b = L[j]; if (!a || !b) return i; return (x => (x.ganaT || x.gana) === 'A')(simular(a, b, hs(c.riv[i] + c.riv[j] + dS))) ? i : j; } catch (e) { return i; } };
     const nm = id => id === 'yo' ? yo : (L[id] && L[id].ln) || '—', lv = id => id === 'yo' ? T.lv : (L[id] && L[id].f && L[id].f.lv) || '';
@@ -1322,23 +1344,32 @@ ${[['#FFCB3D', 'Tu luciérnaga pelea sola', 'Tú eliges el rival y miras. Se ace
     const baner = gano ? `<div class="bk-ban ok"><span class="bk-p g" data-p="yo"></span><div><b>¡Ganaste la Copa del Tocón!</b><small>+1 copa · caja de oro · 30 puntos de batalla</small></div></div>`
       : out ? `<div class="bk-ban x"><span class="bk-p g" data-p="${riv}"></span><div><b>Te eliminó ${esc(nm(riv))}</b><small>en ${RL[r]}${r >= 1 ? ' · te llevas una caja de ' + (r >= 2 ? 'plata' : 'madera') : ''} · la copa se la llevó <b>${esc(nm(fw))}</b></small></div></div>`
       : `<div class="bk-ban go"><span class="bk-p g" data-p="${riv}"></span><div><b>${c.on ? 'Te toca pelear ' + RL[r] : 'La copa de hoy te espera'}</b><small>${c.on ? 'contra ' + esc(nm(riv)) + ' · ' : ''}siguen en carrera: ${C[Math.min(fin, 3)].filter(x => x !== null).map(x => esc(nm(x))).join(', ')}</small></div></div>`;
-    B.innerHTML = `${baner}
-      <div class="bk" id="tzBk"><svg class="bk-l" aria-hidden="true"></svg>${C.map((col, k) => `<div class="bk-c"><em class="bk-h${!gano && !out && r === k && k < 3 ? ' y' : ''}">${RN[k]}</em><div class="bk-cs">${col.map((_, i) => slot(k, i)).join('')}</div></div>`).join('')}</div>
-      <div class="bk-pr"><span><img src="${UI('cofre_madera')}" alt="">Semifinal: caja de madera</span><span><img src="${UI('cofre_plata')}" alt="">Final: caja de plata</span><span><img src="${UI('cofre_oro')}" alt="">Campeona: copa, caja de oro y 30 puntos</span></div>
-      ${!gano && !out ? `<button type="button" class="tzgo" id="tzCdrGo">${c.on ? 'Pelear ' + RL[r] : 'Entrar a la copa'}</button>` : ''}`;
+    /* g87 · como en El Bruto: escalones (cuartos → semifinal → final), tarjetas VS, podio con copas e historial */
+    const MES = ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre'], hoyD = new Date();
+    const ESC = [['Escalón 1', 'Cuartos de final', 'cofre_madera', 'llegar a semifinal: caja de madera'], ['Escalón 2', 'Semifinal', 'cofre_plata', 'llegar a la final: caja de plata'], ['Escalón 3', 'Gran final', 'cofre_oro', 'campeona: copa + caja de oro + 30 puntos']];
+    const ficha = (id, k, i) => { if (id === null) return `<div class="vs-f vac"><span class="bk-p"></span><b>¿?</b></div>`; const l = pierde(k, i), w = fin > k && !l, y = id === 'yo';
+      return `<div class="vs-f${l ? ' l' : ''}${w ? ' w' : ''}${y ? ' yo' : ''}"><span class="bk-p" data-p="${id}"></span><b>${esc(nm(id))}</b><small>Nv ${lv(id)}</small>${l ? '<i class="vs-x">✕</i>' : ''}${w && k === 2 ? '<i class="vs-cp">🏆</i>' : ''}</div>`; };
+    const ronda = k => { const col = C[k], n = col.length / 2, actual = !gano && !out && r === k;
+      return `<section class="eb-r${actual ? ' act' : ''}${fin > k ? ' hecha' : ''}" style="--esc:${k}"><header><span class="eb-n">${ESC[k][0]}</span><b>${ESC[k][1]}</b><img src="${UI(ESC[k][2])}" alt="" title="${ESC[k][3]}">${actual ? '<em>¡Te toca!</em>' : fin > k ? '<em class="ok">Jugada</em>' : '<em class="pr">Por jugar</em>'}</header>
+        <div class="eb-vs${k === 2 ? ' fin' : ''}">${Array.from({ length: n }, (_, i) => `<div class="vs">${ficha(col[2 * i], k, 2 * i)}<span class="vs-t">VS</span>${ficha(col[2 * i + 1], k, 2 * i + 1)}</div>`).join('')}</div></section>`; };
+    const sub = fin >= 3 ? (C[2][0] === fw ? C[2][1] : C[2][0]) : null, ter = fin >= 2 ? C[1].filter((x, i) => C[2][i >> 1] !== x) : [];
+    const podio = fin >= 3 ? `<div class="eb-pod"><div class="pd p2"><span class="bk-p g" data-p="${sub}"></span><b>${esc(nm(sub))}</b><i>2</i></div><div class="pd p1"><span class="pd-cp">🏆</span><span class="bk-p g" data-p="${fw}"></span><b>${esc(nm(fw))}</b><i>1</i></div><div class="pd p3"><div class="pd-2">${ter.map(x => `<span class="bk-p" data-p="${x}"></span>`).join('')}</div><b>${ter.map(x => esc(nm(x))).join(' · ')}</b><i>3</i></div></div>`
+      : `<div class="eb-pod vacio"><span class="pd-cp g">🏆</span><b>¿Quién sube al escalón más alto hoy?</b></div>`;
+    const hist = []; for (let k = 0; k < Math.min(3, fin); k++) { const rv = [0, 1, 2][k]; if (C[k].indexOf('yo') < 0) break; if (pierde(k, C[k].indexOf('yo'))) hist.push(`<li class="m">💥 ${esc(yo)} fue aplastada por <b>${esc(nm(rv))}</b> · ${ESC[k][1].toLowerCase()}</li>`); else hist.push(`<li class="b">✌️ ${esc(yo)} sobrevivió a <b>${esc(nm(rv))}</b> · ${ESC[k][1].toLowerCase()}</li>`); }
+    if (gano) hist.push(`<li class="c">🏆 ¡${esc(yo)} ganó la Copa del Tocón! +1 copa</li>`);
+    B.innerHTML = `<div class="eb"><div class="eb-top"><span>Torneo del ${hoyD.getDate()} de ${MES[hoyD.getMonth()]}</span><button type="button" class="eb-rk" id="tzCdrRk">🏆 ${T.copas | 0} copa${(T.copas | 0) === 1 ? '' : 's'} · Ranking de copas</button></div>
+      ${baner}${podio}
+      <div class="eb-esc">${[2, 1, 0].map(ronda).join('')}</div>
+      ${hist.length ? `<ul class="eb-h">${hist.join('')}</ul>` : ''}
+      ${!gano && !out ? `<button type="button" class="tzgo" id="tzCdrGo">${c.on ? 'Pelear ' + RL[r] : 'Entrar a la copa'}</button>` : '<p class="eb-m">Mañana hay otra copa. ¡Cada copa ganada te sube en el ranking!</p>'}</div>`;
+    if ($('tzCdrRk')) $('tzCdrRk').onclick = () => posUI('copas');
     if ($('tzCdrGo')) $('tzCdrGo').onclick = () => copa();
     /* retratos */
     B.querySelectorAll('[data-p]').forEach(sp => { const id = sp.dataset.p, z = sp.classList.contains('g') ? 52 : 36;
       if (id === 'yo') { if (T.cos && T.cos.m) { sp.classList.add('mc'); sp.style.setProperty('--mc', cosCol('m', T.cos.m)); } if (T.dz && HAYLU()) sp.appendChild(dzMini(T.dz, z)); else if (FF.yo) sp.appendChild(retrato('yo', z, z)); return; }
       const x = L[+id]; if (!x) return; const key = 't:' + x.key; if (HAYLU()) { sp.appendChild(dzMini(dzL(x.f && x.f.dz, x.key), z, true)); return; }
       if (FF[key] && FF[key]._av === x.av) sp.appendChild(retrato(key, z, z)); else registrar(key, x.av).then(() => { if (FF[key]) { FF[key]._av = x.av; sp.appendChild(retrato(key, z, z)); } }).catch(() => {}); });
-    /* líneas del cuadro (dorada: camino de la ganadora) */
-    const lineas = () => { const bk = $('tzBk'); if (!bk) return; const sv = bk.querySelector('.bk-l'), R0 = bk.getBoundingClientRect(); sv.setAttribute('width', R0.width); sv.setAttribute('height', R0.height); let h = '';
-      const cs = [...bk.querySelectorAll('.bk-cs')].map(x => [...x.children].map(e => e.getBoundingClientRect()));
-      for (let k = 0; k < 3; k++) cs[k].forEach((a, i) => { const b = cs[k + 1][i >> 1]; if (!a || !b) return; const x1 = a.right - R0.left, y1 = a.top + a.height / 2 - R0.top, x2 = b.left - R0.left, y2 = b.top + b.height / 2 - R0.top, xm = (x1 + x2) / 2;
-        const on = fin > k && !pierde(k, i) && C[k][i] !== null; h += `<path d="M${x1} ${y1}H${xm}V${y2}H${x2}" class="${on ? 'on' : ''}"/>`; });
-      sv.innerHTML = h; };
-    requestAnimationFrame(lineas); clearTimeout(cuadroUI._t); cuadroUI._t = setTimeout(lineas, 400); window.addEventListener('resize', lineas, { once: true });
+
   }
   /* g49 · farolitos y misiones */
   const mins = ms => { const m = Math.ceil(ms / 60000); return m >= 60 ? Math.floor(m / 60) + ' h ' + (m % 60 ? (m % 60) + ' min' : '') : m + ' min'; };
