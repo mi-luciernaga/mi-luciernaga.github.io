@@ -1,0 +1,136 @@
+# CLAUDE.md · Mi Luciérnaga (lo lee primero cualquier Claude que trabaje en este repo)
+
+> **REGLA DE ORO: con cada commit que subas, actualizá este archivo** (la versión actual, el historial y los pendientes).
+> El 20/12/2026 se perdió el hilo porque un Claude subió de g54 a g102 sin dejar notas: que no vuelva a pasar.
+> Documentos largos en `docs/`: `MAPA_PROYECTO.md` (detalle hasta g53, sección 70 en adelante), `PROMPT_PARA_CLAUDE.md` (historia de cada entrega) y `reglas-firestore-g48.txt` (últimas reglas conocidas).
+> Las herramientas de prueba (`herramientas_g53.zip`) no están en el repo: pedíselas a Pablo si las tiene; si no, armá pruebas nuevas con Playwright.
+
+## Para Claude: quién es Pablo y qué es esto
+- Pablo (Río Cuarto, Argentina) arma **Mi Luciérnaga**: una app web para aprender jugando (empezó con alemán A1, *Nicos Weg* de la DW), con una luciérnaga como mascota y un mundo de **Arenas** para pelear.
+- Habla en español rioplatense, pero **todo el texto de la app va en español neutro con «tú»**.
+- Le gusta que Claude tome decisiones y pula por su cuenta: «te doy libertad de mejorar»; «que todo se vea lindo y las batallas se disfruten»; «adictivo, atrapante, intuitivo y que se entienda». Manda arte hecho con GPT (hojas de sprites, íconos, escenarios) para que Claude lo recorte, lo use y lo mejore.
+- Los efectos de los hechizos y los «ultis» los quiere vistosos (estilo anime / El Bruto / Harry Potter). Los disparos básicos tienen que ser **rayitos finos, rápidos y de colores**, que salgan **de la mano** (también volando), nunca estelas gordas.
+
+## Dónde vive
+- Repo público: `https://github.com/mi-luciernaga/mi-luciernaga.github.io` (rama `main`). Se publica solo en GitHub Pages: `https://mi-luciernaga.github.io/`.
+- Sitio estático + Firebase plan **Spark** (gratis): cuidar las lecturas y escrituras de Firestore.
+- Claude sube cada entrega directo a `main`. Si el push da 503: `git -c push.negotiate=true push origin main` y reintentar a los 20 s.
+- Estado al 20/12: último commit `4b7ca75` (g102). Para ver qué cambió: `git log --oneline`.
+
+## Reglas de trabajo (siguen vigentes)
+1. Trabajar por etapas. Cada entrega va con capturas de celular (390 px de ancho) y de PC, los resultados de las pruebas y una **lista honesta de lo que NO se probó**.
+2. No romper ni recortar código que ya existe.
+3. Probar con Playwright + Chrome contra un servidor http local (`python3 -m http.server`), no abriendo el archivo suelto.
+4. Nunca decir que algo anda con el Firebase real si solo se probó simulado.
+5. Si cambian las reglas de Firestore: entregar las reglas **completas** y recordarle a Pablo que las publique.
+6. Privacidad: la comunidad nunca ve los errores de nadie.
+7. Subir la versión (`?v=gNN`) en las etiquetas `<script>` de lo que se toque, para que los celulares no usen lo viejo.
+8. Después de cada entrega, actualizar **este `CLAUDE.md`** (versión, historial y pendientes) en el mismo commit, y el MAPA si el cambio es grande.
+
+## Lecciones técnicas (aprendidas a los golpes)
+- `node --check` NO detecta errores de orden de carga (por ejemplo, usar una `const` antes de declararla). Siempre probar en el navegador.
+- Las clases CSS genéricas chocan con las globales de `arenas/index.html` (`.top` ya existe). Usar nombres propios (`.jug`, `.cab`, ...).
+- Para ubicar los efectos usar `manoDe(id)` / `cuerpoDe(id)` en `torneo.js`, no `lugar().y` con números fijos (si no, se rompen cuando la luciérnaga vuela).
+- En las pruebas de la app completa (`index.html?arenas`) hay que cerrar el cartel de bienvenida: botón «¡A pelear!» dentro de `.pb-bono` y `NW_ARENA.bonoVisto()`.
+- Equilibrio: medir con el núcleo de Node (en `herramientas_g53.zip`, fuera del repo: `t/hacer_nucleo51.py` arma `nucleo.js` desde `torneo.js`; `medir3.js` y `tipos.js` miden duración, peleas parejas y % de victorias por tipo). **Ojo: desde g54 `torneo.js` cambió mucho; el script que arma el núcleo puede necesitar ajustes.**
+
+## Mapa rápido del código (g102)
+**App principal**
+- `index.html` (~12 200 líneas): la app de estudio, la luciérnaga, la cuenta y Firebase (`API.*`, `NWACC.*`).
+- `js/`: `catalogo.js` (hechizos), `torneo-datos.js` (todo lo guardado del Tocón: niveles, entrenamiento, ligas por hojas, farolitos, misiones, llaves y cofres, calendario, jefe del día, camino de temporada, **empate**), `arenas-datos.js` (publica `arena/{uid}` con `th` = hojas), `arenas-entrada.js` (carga las Arenas en un iframe y el ícono del menú), y los módulos de estudio (`cuadernos*`, `cursos*`, `camino.js`, `materias.js`, ...).
+
+**Arenas** (iframe `arenas/index.html`, ~2 500 líneas)
+- `arenas/torneo.js` (~3 400 líneas): **Copa del Tocón** (pelea automática estilo El Bruto). `simular(A,B,seed)` genera los eventos `ev`, después la repetición dibuja en canvas. Pantallas: menú del Tocón, entrenamiento, ligas, posiciones, cuadro de la Copa, jefe, camino, perfil.
+- `arenas/fin.js` (g99): pantalla premium de fin de pelea (`TZFIN.pintar`).
+- `arenas/portada.js` (g100): portada nocturna del Tocón con tu luciérnaga de batalla.
+- `arenas/mochila.js` (g57): mochila de madera con hechizos, compañeros y demás.
+- `arenas/diseno.js` (g83) y `arenas/luci.js` (g85): luciérnaga de batalla por piezas (marioneta estilo El Bruto). **En g86 se volvió a la luciérnaga de siempre** (creador al azar apagado), y en g84 se apagó el recoloreo: revisar antes de reactivar.
+- `arenas/tienda.js`: tienda y vestidor (unidos en g95).
+- `arenas/vfx/`: `motor.js` (VFX), `recetas.js` (VFXR), `copa.js` (FXH), `ultis.js` (g58, ultis pintados con guion de 7 partes), `sensacion.js` (g70, partículas de golpe por elemento), `cometa.js` (g97), `armas-esp.js` (g82, armas espirituales de GPT; en g83 quedaron apagadas). Leer también `arenas/vfx/leeme.txt`.
+- **Desde g81 no hay armas físicas.** La lógica vieja de agarres (`PELEA.arma`) ya no corre.
+- **Empate (g57c):** si la que cae se lleva a la otra con el «golpe final» → doble K.O. = `gana: 'E'`. En la Copa del día no hay empate: pasa la que hizo más daño (`ganaT`). En `torneo-datos.js` un empate no suma ni resta hojas y la racha sigue.
+
+## Firestore
+- Las últimas reglas que conozco son las de `reglas-firestore-g48.txt` (permiten `th` en `arena/{uid}`). Pablo las publicó el 14/12.
+- No sé si entre g54 y g102 hizo falta cambiarlas. **Lo primero:** pedirle a Pablo las reglas que tiene publicadas hoy y compararlas con lo que escribe el código (buscar `permission-denied` en `js/`).
+
+## Historial · qué se hizo de g54 a g102 (64 commits, del más viejo al más nuevo)
+- 3e58abd 2026-12-16 · g54 · Tocón: efectos pintados (GIF de GPT) para Granizo (tormenta de hielo detrás de la rival), Tormenta de rayos, Trueno y Relámpago (nube de tormenta que suelta los rayos y explosión en el suelo), Lluvia de meteoros y Cometa (meteoritos de lava que caen girando y explotan); rayos y meteoritos caen al costado si la rival esquiva; los hechizos siguen a la rival cuando sube o baja del aire
+- 98c37bc 2026-12-16 · g55 · Polvo de risa con la flor pintada de GPT: se forma en un círculo mágico frente a la mano, vuela hacia la rival (girada hacia ella y espejada si va a la izquierda) y estalla con su cara; el humo queda detrás de la rival. Molde general «se forma · vuela · explota» (lanzaSQ) para los próximos poderes que se lanzan
+- 5b926f0 2026-12-16 · g55 · Tocón en el celu: luciérnagas más chicas y separadas (25 % / 75 %), compañeros en los bordes y lienzo de la pelea casi cuadrado (se ve casi el doble de escenario y el registro tiene más lugar). En PC no cambia
+- 775ced2 2026-12-16 · g56 · Tocón: hojas pintadas de GPT para 15 poderes (Lluvia de pétalos, Confeti, Nube de polen, Trueno, Caldero, Hongo gigante, Lluvia de meteoros, Brasas, Semilla saltarina, Lanza de cristal, Roca gigante, Clones de luz, Prisión de cristal, Arcoíris mítico con carga multicolor y chorro ondulante, Planta carnívora animada que aparece, muerde y se marchita); golpe premium en cada impacto; las hojas se bajan solo si el poder está en la pelea
+- 1c6cf9d 2026-12-16 · g56b · los poderes pintados se ven completos: cada cuadro con su tiempo (caldero ~2 s: aparece, se inclina, vuelca, salpica, nube de calaveras), la parte del golpe va adelante de la luciérnaga, arrancan durante la carga para que el golpe coincida con el daño, gotas/burbujas/confeti/esporas extra, estallidos más lentos, y en la Copa el efecto nunca queda cortado en el borde de la pantalla
+- b2223c7 2026-12-16 · g56c: tornado de alas y supernova pintados (carga 4 s), meteoros y brasas con hojas nuevas, planta en el suelo que dispara ~30 s, escudo azul en la barra, curas y buffs con energía por código, sin contornos cuadrados, hechizos pegan más según la rareza
+- cbf7569 2026-12-16 · g57: mochila del Tocón estilo El Bruto (tabla de madera con enredaderas, casilleros chicos de armas, hechizos y compañeros, sombra en lo que falta, tarjetita al pasar el mouse o tocar con qué hace y su rareza)
+- 25348d3 2026-12-16 · g57b: Rayo del cielo pintado (2 hojas que se alternan: nube, rayo, estallido de cristales), lo que queda del rayo en Chispa, Relámpago, Trueno y Tormenta, y Burbuja con bola de agua que se arma, vuela y salpica
+- 08a0942 2026-12-16 · g57d: Tajo de luz (golpe especial pintado, 3 por pelea en el 90 %), choque de tajos con onda de tierra, rayos por todo el tocón y temblor, empates (doble K.O.) y en la Copa del día gana la que hizo más daño; arreglo del texto «undefined» cuando un compañero le pega a un clon
+- adf07f7 2026-12-16 · g57e: súper básicos de dos tipos (Tajo de luz: embestida volando con copias de luz, viento y líneas de velocidad; Onda de luz: carga con chispazos y onda dorada estilo Ezreal), choques contra otro súper básico o contra un hechizo con onda expansiva de viento, golpe de cámara; bumerán que pega a la ida y a la vuelta, bellota y cerbatana que se lanzan
+- 95acb45 2026-12-16 · g57f: arreglo urgente: los disparos del tiroteo vuelven a verse en el aire (una función nueva de g57e pisaba manoDe)
+- 5345d09 2026-12-16 · g57g: el Tajo de luz vuela empinado (sube en arco y se tira en picada, girada) con las poses de vuelo pintadas de GPT; Onda de luz con poses de carga y lanzamiento; 5 esquives distintos (voltereta, de costado, salto alto, vuelo hacia atrás, clásico); poses de dolor y festejo nuevas
+- 4864262 2026-12-16 · g57h: 12 poses nuevas pintadas (patada, giro, volteretas, escudo de alas, caída y levantarse, picada, despegue, agachada, grito); viento en esquives y básicos que vuelan; electricidad en la rival con cada crítico; frenesí de básicos una vez por pelea; buffs de clase (cuerpo eléctrico +críticos, viento protector +defensa); disparos y hechizos salen de la mano
+- 061d464 2026-12-16 · g57i: pantalla de carga: la foto de la luciérnaga ya no corta las alas premium en un rectángulo (cada capa se dibuja con espacio extra y el encuadre usa el dibujo real); se rehace la foto guardada
+- 2b6169d 2026-12-16 · g57j: alas que aletean, crossfade de poses, flotación, cargas de costado (cvuelo3)
+- 1b9fd2e 2026-12-16 · g58: poderes Ultimate pintados en la Copa (ultis.js), Martillo alado, Lanza fantasma, Lanza celestial, Árbol sagrado, Lanza de Odín, Espejo automático
+- 58ed55b 2026-12-16 · g59: Latigazo infernal, Nova celestial, Lanza fantasma rehecha, tamaño de poses corregido y pulido del combate
+- d671eca 2026-12-16 · g60: sin titileo (pose quieta única y respiración suave), golpe de hechizo que se siente, celular más ancho y nítido, cofres nuevos
+- f76ca8f 2026-12-16 · g60b: versión nueva de las imágenes de los cofres (que el navegador no muestre las viejas)
+- dfde244 2026-12-16 · g61: modo prueba de la Copa (peleas baratas sin tope diario) y 10 rivales para elegir
+- d8430a4 2026-12-17 · g62: Sombras vivientes reemplaza a Paso de sombra (3 disparos distintos, maldición)
+- 613aa53 2026-12-17 · g63: nuevo Vórtice del vacío (disco de vacío pegado al pecho, defensa rota 3 turnos), mismo ícono
+- 041d901 2026-12-17 · g64: 32 poses nuevas de la luciérnaga, IA usa todos sus hechizos, modo prueba (2 míticos + 2 legendarios), Haz de los Eones, Enjambre real, Chasquido triple juicio, Torreta pulso de la vida, Muro de piedra anclado
+- 9b9dda1 2026-12-17 · g65: arte de GPT como base (abejas, colmena, torreta, muro, meteoros, fuego, espada), Espada sagrada (reemplaza Paso de luciérnaga), Lluvia de meteoros · Cataclismo ígneo
+- 24b7127 2026-12-17 · g66: Raíces · Abrazo de la naturaleza (raíces de GPT, ancladas, bajan a la que vuela, chupan vida y envenenan); los poderes pintados esperan a que baje su dibujo
+- e5aa166 2026-12-17 · g66b: torreta de cristal recortada entera (las dos alas, sin el pilar de luz cortado)
+- 14ddbd1 2026-12-17 · g67: números de daño premium (sin pisarse), explosión de meteoros naranja, poderes pintados contra mascotas en su lugar real (las Raíces no se veían)
+- 8f6a003 2026-12-17 · g68: Enjambre real más rápido (~4 s) y cada abeja explota con un escudo que se rompe (−DEF)
+- ecdc1b1 2026-12-17 · g69: Danza celestial (Trascendental), Semilla solar, ritmo de hechizos y fuego del piso natural
+- 0cfef86 2026-12-17 · g70: SENSA, partículas de golpe por elemento (chispas, brasas, humo, esquirlas, hojas, arcos), estela en los disparos, fuerza según el daño
+- d2a2bd8 2026-12-17 · g70: Agujero negro (reemplaza Farol de cura): arrastra, levanta y estrella a la rival; ULTIS mueve a la rival
+- 550774d 2026-12-17 · g71: Rodamiento espinoso, escenario estelar con arte de GPT, tiroteos de 3 a 10 tiros con choques en el aire
+- 53d348c 2026-12-17 · g72: Latigazo infernal con el fuego de GPT (se despliega desde la mano) y cielo estelar nítido con piezas de GPT
+- de98363 2026-12-17 · g73: Danza celestial con el escenario estelar de GPT (se abre como portal, con vida en código)
+- 0fe9998 2026-12-17 · g74: Entrada al infierno (Trascendental): portal de fuego, dimensión volcánica, meteoritos y erupción; una sola dimensión a la vez
+- 6ed33c2 2026-12-17 · g75: Ola devastadora (reemplaza Burbuja), Dragón de papel con el arte de GPT, tiroteos rápidos con rebotes, reflejos y choque de hechizos
+- 509a991 2026-12-17 · g76: Bombas saltarinas de luz (reemplaza Urraca de luz): 10 bombas que rebotan, titilan y explotan
+- f8cbfed 2026-12-17 · g77: Ortigas explosivas (5 bombas vegetales que se pegan, brillan 5 s y ella las detona con la mano)
+- 659993c 2026-12-17 · g78: los efectos de luz se moderan en escenarios claros (no se queman a blanco)
+- 4fa51e0 2026-12-17 · g79: disparos básicos con piezas pintadas según el elemento
+- e6f296a 2026-12-17 · g80: menú del Tocón con barra rápida y botón de pelear arriba
+- 6f9f39f 2026-12-17 · g81: sin armas físicas, cuadro estilo El Bruto, cajas y fusión, ranking de copas, tienda con entrenamiento y cosméticos, mochila plegable
+- 3d940d4 2026-12-17 · g82: armas espirituales con arte de GPT, menos hechizos y más golpes, tienda arreglada y botón Tienda
+- daa3e44 2026-12-17 · g83: Mi luciérnaga de batalla con creador al azar (estilo El Bruto) y nombre; armas espirituales apagadas
+- a960546 2026-12-17 · g84: recoloreo de la luciérnaga apagado (queda nombre y color de luz)
+- df61dd1 2026-12-17 · g85: luciérnaga por piezas (marioneta estilo El Bruto) con pelo, casco, antenas, alas, armadura y luz al azar
+- 8d10c17 2026-12-17 · g86: vuelve la luciérnaga de siempre (creador al azar apagado)
+- dda5b54 2026-12-17 · g87: cuadro de la Copa estilo El Bruto (escalones, VS, podio, historial, ranking de copas)
+- c1250d9 2026-12-17 · g88: cuadro del torneo en espejo como El Bruto, con pedestal de la campeona
+- c458167 2026-12-17 · g89: nombres en el cuadro y perfil de cada luciérnaga al tocarla
+- c11f72b 2026-12-17 · g90: perfil estilo juegos actuales (copas, liga, victorias), accesos a Copa, Ranking y Mi perfil
+- 15f0586 2026-12-17 · g90b: 'Peleas ganadas' en el perfil
+- 60fc7a5 2026-12-17 · g91: íconos pintados para 13 hechizos y para el menú, perfil, cuadro y tienda
+- 93c14a6 2026-12-17 · g92: vitrina de trofeos, perfil desde el ranking y retrato centrado
+- 3d648fd 2026-12-17 · g93: marcos, portadas y estandartes pintados para el perfil y la tienda
+- 10e207c 2026-12-17 · g94: perfil premium con pestañas y vestidor, barra del Tocón en dos filas en PC
+- 276f668 2026-12-17 · g95: perfil en el inicio del Tocón, copa que evoluciona, tienda y vestidor unidos
+- 63d4ff7 2026-12-17 · g96: la vida pasa a las estadísticas; barra del Tocón fija solo en celular
+- abb1498 2026-12-17 · g97: Cometa nuevo con arte de GPT (portal, caída con fuego y brasas, cámara lenta, estallido, cráter ardiendo); copas del vestidor se ganan, no se gastan
+- 87d7c62 2026-12-17 · g98: lanzamiento — modo prueba apagado (hechizos regalados, peleas baratas sin tope), cajas en el celular, pestañas de Posiciones, ficha de copas, ícono de Arenas
+- bb35287 2026-12-18 · g99: fin de pelea premium (escenario de victoria, premios que cuentan, barras), menú del Tocón grande sin deslizar, perfil que se desplaza entero y más grande en PC, entrenamiento extra con precio claro
+- 1b94f2d 2026-12-18 · g100: portada de Arenas con el Tocón pintado y la luciérnaga de batalla (luz, farolitos, brasas y luciérnagas por código)
+- 6e24b3b 2026-12-18 · g101: íconos de perfil por rareza (16 emblemas) en vestidor, ranking, cuadro, perfil y tarjeta; retratos con la luciérnaga de batalla; respira y mueve las alas despacio (sin cambiar de dibujo)
+- 4b7ca75 2026-12-18 · g102: respiración más amplia y suave (un solo dibujo, se estira desde los pies, alas lentas)
+
+## Pendientes e ideas que quedaron sueltas
+- El **Duelo 1v1** (modo aparte del Tocón) quedó para después desde g46.
+- Vigilar el equilibrio de tipos en niveles altos (a g53 andaba en: Sanadora 62 %, Guardiana 42 %, Fuerte 44 %). Volver a medir después de todos los cambios hasta g102.
+- Ideas que salieron: pulso de hechizos, títulos y rachas, archienemiga.
+- Lo que no se puede probar acá: el Firebase real, un iPhone de verdad y la cuota Spark con muchos usuarios.
+
+## Cómo arrancar (para Claude)
+1. `git clone https://github.com/mi-luciernaga/mi-luciernaga.github.io` y `git log --oneline | head -20`.
+2. Leer esta guía; después las secciones de `docs/MAPA_PROYECTO.md` que hagan falta (el MAPA llega con detalle hasta g53, sección 69).
+3. Servir con `python3 -m http.server` y abrir `index.html?arenas` con Playwright (celular 390 px y PC) para ver el estado actual **antes** de cambiar nada.
+4. Hacer lo que pida Pablo, probar, subir (gNN+1) **actualizando este archivo en el mismo commit**, y entregar con capturas + lista honesta de lo no probado.
+
+## Historial desde g103 (agregar una línea por cada commit)
+- (vacío todavía)
