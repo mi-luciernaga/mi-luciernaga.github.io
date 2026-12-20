@@ -44,9 +44,11 @@ window.CAMP = (() => {
   /* la mano que lanza, medida en la pose «lanza»: de ahí salen los disparos y los hechizos (fracción del alto) */
   const mano = ty => { const c = C[de(ty)]; return [c.mano[0] * c.alto, c.mano[1] * c.alto]; };
   /* retrato: entero, centrado en el cuadro de px × px */
-  function retrato(g, ty, px, flip, t) { const i = im(ty); if (!i) return false; const c = C[de(ty)], q = c.p.quieta, f = Math.min(px * .88 / q[3], px * .94 / q[2]), h = f * REF / c.alto, dx = (q[2] / 2 - q[4]) * f * (flip ? -1 : 1), r = t == null ? 0 : Math.sin(t * 1.25) * .85 + Math.sin(t * 2.5 - .7) * .15;
+  /* g108 · retrato liviano (solo la pose quieta, ~20 KB): se ve enseguida mientras baja la lámina entera (antes, si tardaba, salía la luciérnaga) */
+  const RI = {}; function rim(ty) { const k = de(ty); let i = RI[k]; if (!i) { i = RI[k] = new Image(); i.decoding = 'async'; i.src = '../img/campeones/r_' + k + '.webp?v=g108'; } return i.complete && i.naturalWidth ? i : null; }
+  function retrato(g, ty, px, flip, t) { const i = im(ty); if (!i) { const r0 = rim(ty); if (!r0) return false; const q = C[de(ty)].p.quieta, f = Math.min(px * .88 / q[3], px * .94 / q[2]), w = q[2] * f, h = q[3] * f; g.save(); if (flip) { g.translate(px, 0); g.scale(-1, 1); } g.drawImage(r0, px / 2 - w / 2, px * .965 - h, w, h); g.restore(); return 'r'; } const c = C[de(ty)], q = c.p.quieta, f = Math.min(px * .88 / q[3], px * .94 / q[2]), h = f * REF / c.alto, dx = (q[2] / 2 - q[4]) * f * (flip ? -1 : 1), r = t == null ? 0 : Math.sin(t * 1.25) * .85 + Math.sin(t * 2.5 - .7) * .15;
     return dib(g, ty, 'quieta', px / 2 - dx, px * .965, h, { flip, sx: 1 - .01 * r, sy: 1 + .02 * r }); }
   /* el tipo de la mía, leído de lo guardado del Tocón (para la portada de Arenas) */
   let mT = 0, mV = ''; function mio() { const n = Date.now(); if (n - mT > 1500) { mT = n; try { mV = (JSON.parse(localStorage.getItem('a1:nw:torneo') || '{}') || {}).ty || ''; } catch (e) { mV = ''; } } return mV; }
-  return { figura: null, de, ok, pide: im, clave, dib, mano, retrato, mio, nombre: ty => C[de(ty)].n, rol: ty => C[de(ty)].rol, frase: ty => C[de(ty)].fr, C };
+  return { figura: null, de, ok, rim, pide: im, clave, dib, mano, retrato, mio, nombre: ty => C[de(ty)].n, rol: ty => C[de(ty)].rol, frase: ty => C[de(ty)].fr, C };
 })();
