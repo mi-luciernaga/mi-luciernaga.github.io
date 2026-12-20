@@ -122,7 +122,10 @@
     var o = ov(), f = V[J.v]; if (!f) return cerrar();
     o.setAttribute('aria-label', J.v === 'rit' ? 'Tu ritmo' : J.v === 'fin' ? 'Ronda completa' : (GJ[J.g] || {}).n || 'Juego');
     o.setAttribute('data-g', J.g || J.v || '');
-    o.innerHTML = '<div class="nwj-pn">' + f() + '</div><div class="nwj-live" aria-live="polite">' + esc(J.live || '') + '</div>';
+    /* g110b · misma pantalla del mismo juego (y misma pregunta): se queda donde estabas, no salta arriba */
+    var clave = (J.v || '') + ':' + (J.g || '') + ':' + (J.r ? J.r.i : ''), mismo = o.dataset.k === clave, sc0 = o.querySelector('.nwj-sc'), y0 = sc0 && mismo ? sc0.scrollTop : 0;
+    o.innerHTML = '<div class="nwj-pn">' + f() + '</div><div class="nwj-live" aria-live="polite">' + esc(J.live || '') + '</div>'; o.dataset.k = clave;
+    if (mismo && y0) { var sc1 = o.querySelector('.nwj-sc'); if (sc1) sc1.scrollTop = y0; }
     var fo = o.querySelector('[autofocus]'); if (fo) try { fo.focus({ preventScroll: true }); } catch (e) {}
     if (J.v === 'llu' && J.r && !J.r.fin) caer();
     var xe = EXT[J.v] || EXT[J.g]; if (xe && xe.despues) try { xe.despues(o); } catch (e) {}

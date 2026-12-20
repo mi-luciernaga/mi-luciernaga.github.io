@@ -109,9 +109,10 @@
     var o = ov(), f = VIEWS[ST.v]; if (!f) return cerrar();
     o.className = ST.v === 'sel' || ST.v === 'conf' ? 'nwc-sheet' : 'nwc-full';
     o.setAttribute('aria-label', TIT[ST.v] || 'Tus materias');
-    var sc = o.querySelector('.nwc-sc'), y = sc && ST._keep ? sc.scrollTop : 0;
-    o.innerHTML = '<div class="nwc-bk" data-nwc="close"></div><div class="nwc-pn">' + f() + '</div>';
-    if (ST._keep) { var s2 = o.querySelector('.nwc-sc'); if (s2) s2.scrollTop = y; }
+    /* g110b · si sigues en la misma pantalla (tocaste un botón, una pestaña o un interruptor), no se vuelve arriba */
+    var mismo = ST._keep || o.dataset.v === ST.v, sc = o.querySelector('.nwc-sc'), y = sc && mismo ? sc.scrollTop : 0;
+    o.innerHTML = '<div class="nwc-bk" data-nwc="close"></div><div class="nwc-pn">' + f() + '</div>'; o.dataset.v = ST.v;
+    if (mismo) { var s2 = o.querySelector('.nwc-sc'); if (s2) s2.scrollTop = y; }
     ST._keep = false;
     if (ST.err) { var er = o.querySelector('.nwc-err'), s3 = o.querySelector('.nwc-sc'); if (er && s3) s3.scrollTop = 0; }
     var fo = o.querySelector('[autofocus]'); if (fo) try { fo.focus({ preventScroll: true }); } catch (e) {}

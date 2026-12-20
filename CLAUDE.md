@@ -15,7 +15,7 @@
 - Repo público: `https://github.com/mi-luciernaga/mi-luciernaga.github.io` (rama `main`). Se publica solo en GitHub Pages: `https://mi-luciernaga.github.io/`.
 - Sitio estático + Firebase plan **Spark** (gratis): cuidar las lecturas y escrituras de Firestore.
 - Claude sube cada entrega directo a `main`. Si el push da 503: `git -c push.negotiate=true push origin main` y reintentar a los 20 s.
-- Estado al 20/12: versión **g110** (juegos de estudio arreglados: Lluvia cae, vidas, la IA corrige «Dilo en voz alta», «¿Qué practicas?»; Arenas en pausa al volver a Estudio). Para ver qué cambió: `git log --oneline`.
+- Estado al 20/12: versión **g110b** (tocar algo ya no manda la pantalla arriba) · antes **g110** (juegos de estudio arreglados: Lluvia cae, vidas, la IA corrige «Dilo en voz alta», «¿Qué practicas?»; Arenas en pausa al volver a Estudio). Para ver qué cambió: `git log --oneline`.
 
 ## Reglas de trabajo (siguen vigentes)
 1. Trabajar por etapas. Cada entrega va con capturas de celular (390 px de ancho) y de PC, los resultados de las pruebas y una **lista honesta de lo que NO se probó**.
@@ -188,3 +188,4 @@
 - 2026-12-20 · g108b · Selector: si la lámina de un insecto tardaba más de 12 s, se dibujaba la luciérnaga (pasaba con la Libélula). Ahora hay retratos livianos (`img/campeones/r_*.webp`, `CAMP.rim`) y nunca se cae a otro insecto
 - 2026-12-20 · g109 · Estudio: IA con Gemini (Firebase AI Logic + App Check) que arma tarjetas, preguntas que hacen pensar con explicación, verdadero o falso y pasos, con respaldo por reglas; hasta 10 PDF de una vez (60 páginas c/u) y los escaneos los lee la IA; las fórmulas ya no se cortan en el «=», «Ejemplo:» no es un concepto, listas con su grupo, preguntas según el tipo de tarjeta; los temas de solo pasos ya no se pierden; «Dilo en voz alta» abre con cualquier materia; títulos en mayúsculas pasan a forma normal; fila de temas que se aplastaba en pantallas bajas
 - 2026-12-20 · g110 · Juegos de estudio: Lluvia de cartas vuelve a caer (y el reloj del Duelo) con 3 velocidades; vidas en Cartas misteriosas y Ordena la idea; «Escuchar» y «Escucha tus apuntes» solo en idiomas; la IA corrige lo que explicas en «Dilo en voz alta» y el Modo oral; aviso claro si el navegador no reconoce la voz (Brave); «¿Qué practicas?» (toda la materia, lo que ya viste o un tema) y explicación de cómo se adaptan; las Arenas quedan en pausa al volver a Estudio y los retratos dejan de dibujarse escondidos
+- 2026-12-20 · g110b · Tocar un interruptor, una pestaña o un botón dentro de la misma pantalla ya no la manda arriba (ventanas de materias y juegos guardan el desplazamiento; las pestañas Camino/Estudiar salen de la lista de «cambio de sección» en `navegacion.js`). Prueba: `docs/herramientas/scroll.py`

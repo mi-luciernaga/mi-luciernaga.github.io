@@ -16,7 +16,7 @@
     try { window.scrollTo(0, 0); } catch (e) {}
     [D.querySelector('.v34-center'), D.scrollingElement].forEach(function (el) { try { if (el && el.scrollTop) el.scrollTop = 0; } catch (e) {} });
   }
-  var SECCION = '#v34-nav [data-nav],#nwbnav [data-nav],nav [data-nav],#nwnav,#nwarena,#nwrank,#nwshop,[data-k="progreso"],[data-k="nwshop"],[data-k="nwrank"],[data-k="estudiar"],[data-k="voces"],[data-k="aventuras"],[data-k="desafios"],.nwo-seg button';
+  var SECCION = '#v34-nav [data-nav],#nwbnav [data-nav],nav [data-nav],#nwnav,#nwarena,#nwrank,#nwshop,[data-k="progreso"],[data-k="nwshop"],[data-k="nwrank"],[data-k="estudiar"],[data-k="voces"],[data-k="aventuras"],[data-k="desafios"]';  /* g110b: las pestañas dentro de una pantalla (.nwo-seg) ya no mandan arriba */
   D.addEventListener('click', function (e) {
     var b = e.target.closest && e.target.closest(SECCION); if (!b || b.closest('#nwd4-ov,#nwj-ov,#nwc-ov,#nw-fest')) return;
     /* después de que la app cambie de pantalla (y otra vez cuando terminó de dibujarla) */
