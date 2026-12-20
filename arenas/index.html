@@ -327,6 +327,11 @@ html.emb #salirApp{display:none}
 @media (prefers-reduced-motion:reduce){.pb-bono .pbb-n{animation:none}}
 </style>
 <link rel="stylesheet" href="tema.css?v=g107">
+<script>/* g110 · cuando vuelves a Estudio, las Arenas quedan en pausa: ningún dibujo sigue corriendo escondido (la página se tildaba) */
+(function () { var raf = window.requestAnimationFrame.bind(window), q = []; window.__nwPausa = false;
+  window.requestAnimationFrame = function (f) { if (window.__nwPausa) { q.push(f); return 0; } return raf(f); };
+  window.__nwSigue = function () { if (!window.__nwPausa) return; window.__nwPausa = false; var w = q; q = []; w.forEach(function (f) { raf(f); }); };
+  addEventListener('message', function (e) { var d = e.data; if (!d || e.source !== parent) return; if (d.nwa === 'pausa') window.__nwPausa = true; else if (d.nwa === 'vuelve' || d.nwa === 'sigue') window.__nwSigue(); }); })();</script>
 <script src="tema.js?v=g105"></script>
 <link rel="stylesheet" href="h1.css?v=g105">
 <script src="../js/liviano.js?v=g104"></script>
@@ -1065,7 +1070,7 @@ $('salirApp').addEventListener('click', () => { try { parent.postMessage('nw-are
 <script src="fin.js?v=g103"></script>
 <script src="defensa.js?v=g105"></script>
 <script src="talentos.js?v=g107"></script>
-<script src="torneo.js?v=g108"></script>
+<script src="torneo.js?v=g110"></script>
 <script src="tienda.js?v=g107"></script>
 <link rel="stylesheet" href="mundo.css?v=g106">
 <link rel="stylesheet" href="inicio.css?v=g107">

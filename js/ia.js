@@ -103,14 +103,15 @@
   ].join('\n');
 
   /* ---------- Pedido con reintentos y cambio de modelo ---------- */
-  function pedir(partes) {
+  function pedir(partes, op) {
+    op = op || {};
     return cargar().then(function (x) {
       var I = x.I, lista = (rd('modelo', '') ? [rd('modelo', '')] : []).concat(MODELOS).filter(function (m, i, a) { return a.indexOf(m) === i; });
       var i = 0;
       function probar() {
         var m = lista[i];
-        var mod = I.getGenerativeModel(x.ai, { model: m, systemInstruction: INSTR,
-          generationConfig: { responseMimeType: 'application/json', responseSchema: esquema(I.Schema), temperature: 0.4, maxOutputTokens: 16384 } });
+        var mod = I.getGenerativeModel(x.ai, { model: m, systemInstruction: op.instr || INSTR,
+          generationConfig: { responseMimeType: 'application/json', responseSchema: (op.esquema || esquema)(I.Schema), temperature: op.temp == null ? 0.4 : op.temp, maxOutputTokens: op.max || 16384 } });
         sumar();
         return mod.generateContent(partes).then(function (r) {
           var t = r.response.text(); if (rd('modelo', '') !== m) wr('modelo', m); ST.modelo = m;
@@ -209,8 +210,26 @@
       return pedir([{ inlineData: { mimeType: 'application/pdf', data: b } }, { text: (o.nombre ? 'Materia o archivo: ' + o.nombre + '\n' : '') + 'Los apuntes están en el PDF adjunto (pueden ser fotos o escaneos: lee el texto de las imágenes).' }]);
     }).then(function (j) { var u = convertir(j, o.nombre); if (!u.temas.length) throw new Error('poco resultado'); return u; });
   }
+  /* ---------- Corregir una explicación dicha o escrita («Dilo en voz alta») ---------- */
+  function esqEval(S) {
+    return S.object({ properties: {
+      ok: S.boolean({ description: 'true si la explicación es correcta en lo esencial (puede ser incompleta o con otras palabras).' }),
+      nota: S.integer({ description: 'De 0 a 100: qué tan completa y correcta es.' }),
+      bien: S.string({ description: 'Lo que dijo bien, en una oración corta, hablándole de tú. Vacío si no dijo nada correcto.' }),
+      falta: S.string({ description: 'Lo que faltó o estuvo mal, en una oración corta y amable. Vacío si está completa.' }),
+      modelo: S.string({ description: 'Una forma clara de explicarlo en 1 o 2 oraciones, para que aprenda.' })
+    } });
+  }
+  var INSTR_EVAL = 'Eres un profesor amable que corrige un examen oral. El alumno explicó un concepto con sus palabras (puede venir de un dictado por voz, con errores de transcripción: no los cuentes como errores). Compara con la respuesta de referencia. Acepta sinónimos y otras formas de decirlo. Sé justo: correcto si lo esencial está bien. Responde en español neutro con «tú».';
+  function evaluar(o) {
+    if (!disponible()) return Promise.reject(new Error(ST.motivo || 'no disponible'));
+    var t = 'Concepto: ' + o.concepto + '\nRespuesta de referencia: ' + o.correcta + (o.extra ? '\nDato extra: ' + o.extra : '') + (o.materia ? '\nMateria: ' + o.materia : '') + '\nLo que dijo el alumno: «' + String(o.dicho || '').slice(0, 1500) + '»';
+    return pedir([{ text: t }], { esquema: esqEval, instr: INSTR_EVAL, temp: 0.2, max: 600 }).then(function (j) {
+      return { ok: !!j.ok, nota: Math.max(0, Math.min(100, +j.nota || 0)), bien: txt(j.bien), falta: txt(j.falta), modelo: txt(j.modelo) };
+    });
+  }
   function apagar(on) { wr('off', on ? 0 : 1); }
-  window.NW_IA = { disponible: disponible, armar: armar, armarPdf: armarPdf, apagar: apagar, cargar: cargar,
+  window.NW_IA = { disponible: disponible, armar: armar, armarPdf: armarPdf, evaluar: evaluar, apagar: apagar, cargar: cargar,
     estado: function () { var on = disponible(); return { on: on, motivo: ST.motivo, modelo: ST.modelo || rd('modelo', ''), hoy: usados(), tope: TOPE_DIA }; },
     _convertir: convertir, _trozos: trozos };
 })();

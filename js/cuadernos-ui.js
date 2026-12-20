@@ -33,7 +33,7 @@
   };
   function cargar(id, file) {
     if ($(id)) return Promise.resolve();
-    return new Promise(function (ok, no) { var s = D.createElement('script'); s.id = id; s.src = BASE + file + '?v=g109'; s.onload = ok; s.onerror = no; D.head.appendChild(s); });
+    return new Promise(function (ok, no) { var s = D.createElement('script'); s.id = id; s.src = BASE + file + '?v=g110'; s.onload = ok; s.onerror = no; D.head.appendChild(s); });
   }
   function aviso(t) { var a = $('nwc-msg'); if (!a) { a = D.createElement('div'); a.id = 'nwc-msg'; a.setAttribute('role', 'status'); D.body.appendChild(a); } a.textContent = t; a.classList.add('is-on'); clearTimeout(a._t); a._t = setTimeout(function () { a.classList.remove('is-on'); }, 3200); }
   function hablar(t, lang) { try { var u = new SpeechSynthesisUtterance(t); u.lang = VOZ[lang] || 'es-ES'; u.rate = 0.9; speechSynthesis.cancel(); speechSynthesis.speak(u); } catch (e) {} }
@@ -274,7 +274,7 @@
     var h = top('', '') + '<div class="nwc-sc nwc-c"><div class="nwc-ebar"><div class="nwc-bar"><i style="width:' + Math.round(e.i / e.q.length * 100) + '%"></i></div><span>' + (e.i + 1) + '/' + e.q.length + '</span></div><p class="nwc-cap" style="color:' + esc(c.col) + '">' + esc(c.n) + ' · ' + esc(ST.ln) + '</p>' +
       '<button type="button" class="nwc-flash' + (e.v ? ' is-v' : '') + '" data-nwc="flip" aria-label="' + (e.v ? 'Tarjeta dada vuelta' : 'Toca para ver lo que significa') + '"><b lang="' + lang.f + '">' + esc(k.f) + '</b>' +
       (e.v ? '<span lang="' + lang.b + '">' + esc(k.b) + '</span>' + (k.x ? '<small>' + esc(k.x) + '</small>' : '') : '<small>Toca para ver lo que significa</small>') + '</button>' +
-      '<button type="button" class="nwc-sm nwc-vol" data-nwc="voz" aria-label="Escuchar">' + I.vol + 'Escuchar</button></div>';
+      (lang.f !== lang.b ? '<button type="button" class="nwc-sm nwc-vol" data-nwc="voz" aria-label="Escuchar">' + I.vol + 'Escuchar</button>' : '') + '</div>';
     h += '<div class="nwc-ft">' + (e.v ? '<div class="nwc-two"><button type="button" class="nwc-btn nwc-alt" data-nwc="ans" data-ok="0">Todavía no</button><button type="button" class="nwc-btn nwc-go" data-nwc="ans" data-ok="1">¡La sé!</button></div>' : '<button type="button" class="nwc-btn" data-nwc="flip">Ver lo que significa</button>') + '</div>';
     return h;
   }

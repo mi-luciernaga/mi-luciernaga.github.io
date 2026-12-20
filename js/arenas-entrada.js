@@ -9,7 +9,7 @@
   var D = document, H = D.documentElement, BOX = null, IF = null, CARGA = null, MOV = matchMedia('(max-width:760px)');
   function $(id) { return D.getElementById(id); }
   function nav() { try { return window.v34Nav ? v34Nav() : ''; } catch (e) { return ''; } }
-  var VER = 'g108';  /* subir este número en cada entrega: así el navegador no usa archivos viejos guardados */
+  var VER = 'g110';  /* subir este número en cada entrega: así el navegador no usa archivos viejos guardados */
   function cargar(src) {
     src += (src.indexOf('?') < 0 ? '?' : '&') + 'v=' + VER;
     return new Promise(function (ok, no) { var s = D.createElement('script'); s.src = src; s.onload = ok; s.onerror = function () { no(new Error('carga ' + src)); }; D.head.appendChild(s); });
@@ -55,7 +55,7 @@
     D.body.classList.toggle('nwa-lock', !!on || BOX.classList.contains('full'));
     try { if (on) sessionStorage.setItem(K_M, 'arenas'); else sessionStorage.removeItem(K_M); } catch (e) {}
   }
-  function volver() { full(false); mundo(false); try { v34Go(DESDE); } catch (e) {} try { scrollTo(0, 0); } catch (e) {} }
+  function volver() { full(false); mundo(false); a({ nwa: 'pausa' }); try { v34Go(DESDE); } catch (e) {} try { scrollTo(0, 0); } catch (e) {} }
   function abrir() { seccion(); var n = nav(); if (n && n !== 'arenas') DESDE = n; try { show('arenas'); } catch (e) { entrar(); } }
   function full(on) {
     if (!BOX) return Promise.resolve(false);

@@ -33,7 +33,7 @@
   function cargar(f) {
     if (CARGA[f]) return CARGA[f];
     CARGA[f] = new Promise(function (ok, no) {
-      var sc = D.createElement('script'); sc.src = f + (/\?/.test(f) ? '' : '?v=g109'); sc.async = true;
+      var sc = D.createElement('script'); sc.src = f + (/\?/.test(f) ? '' : '?v=g110'); sc.async = true;
       sc.onload = function () { ok(); }; sc.onerror = function () { delete CARGA[f]; no(new Error('carga')); };
       D.head.appendChild(sc);
     });
@@ -48,7 +48,7 @@
     });
     return CARGA[f];
   }
-  var CSS3 = 'css/cuaderno-juegos3.css';
+  var CSS3 = 'css/cuaderno-juegos3.css?v=g110';
   function ext(k, def) { EXT[k] = def; if (def.v) V[k] = def.v; if (def.vistas) for (var n in def.vistas) V[n] = def.vistas[n]; if (def.meta) Object.assign(GJ[k] = GJ[k] || {}, def.meta); }
   function $(id) { return D.getElementById(id); }
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
@@ -75,9 +75,14 @@
   /* ================= Juegos: la pantalla de siempre, con tu materia arriba ================= */
   function secH(c) {
     var e = R.estado(c.id), h = '<button type="button" class="nwj-chip" data-nwj="sel" style="--cc:' + esc(c.col) + '" aria-label="Jugando con ' + esc(c.n) + '. Cambiar"><i></i>Con ' + esc(c.n) + I.down + '</button>';
-    h += '<button type="button" class="nwj-rcard" data-nwj="rit">' + ff('happy') + '<span><b>Todos estos juegos usan tu materia</b><small>Y se ponen más difíciles a medida que aciertas. Ver tu ritmo →</small></span></button>';
+    var pv = R.practica(c.id), TT = (c.temas || []).filter(function (t) { return (t.cards || []).length; });
+    h += '<div class="nwj-prac"><label for="nwj-prac">¿Qué practicas?</label><select id="nwj-prac" data-nwj-sel="prac"><option value="todo"' + (pv === 'todo' ? ' selected' : '') + '>Toda la materia</option><option value="visto"' + (pv === 'visto' ? ' selected' : '') + '>Lo que ya viste en Aprender</option>' +
+      TT.map(function (t) { return '<option value="' + esc(t.id) + '"' + (pv === t.id ? ' selected' : '') + '>Solo: ' + esc(t.n) + '</option>'; }).join('') + '</select></div>';
+    h += '<button type="button" class="nwj-rcard" data-nwj="rit">' + ff('happy') + '<span><b>Se adaptan solos · ritmo ' + e.lv + ' de 5</b><small>Primero sale lo que te cuesta y lo que hace días no repasas. Si aciertas seguido, el ritmo sube (más opciones, más parecidas, más rápido); si te cuesta, baja. Ver tu ritmo →</small></span></button>';
     GRUPOS.forEach(function (gr) {
-      h += '<h3 class="nwj-gh">' + gr[0] + '</h3><div class="nwj-grid">' + gr[1].map(function (k) { var g = GJ[k]; return '<button type="button" class="nwj-gc" data-nwj="go" data-g="' + k + '"><span class="nwj-tile" style="background:' + g.c + '">' + g.i + '</span><span class="nwj-gt"><b>' + g.n + '</b><small>' + g.d + '</small></span><span class="nwj-gl">' + barras(e.lv) + '<small>' + (e.calm ? 'Tranquilo' : 'Ritmo ' + e.lv) + '</small></span></button>'; }).join('') + '</div>';
+      /* g110 · «Escucha tus apuntes» es para idiomas: en las demás materias no suma nada */
+      var ks = gr[1].filter(function (k) { return k !== 'esc' || R.esIdioma(c); }); if (!ks.length) return;
+      h += '<h3 class="nwj-gh">' + gr[0] + '</h3><div class="nwj-grid">' + ks.map(function (k) { var g = GJ[k]; return '<button type="button" class="nwj-gc" data-nwj="go" data-g="' + k + '"><span class="nwj-tile" style="background:' + g.c + '">' + g.i + '</span><span class="nwj-gt"><b>' + g.n + '</b><small>' + g.d + '</small></span><span class="nwj-gl">' + barras(e.lv) + '<small>' + (e.calm ? 'Tranquilo' : 'Ritmo ' + e.lv) + '</small></span></button>'; }).join('') + '</div>';
     });
     h += '<p class="nwj-more">Vienen más juegos: cada uno nuevo va a funcionar con cualquier materia.</p>';
     h += '<p class="nwj-a1">Los de abajo son solo de <b>Alemán A1</b> (verbos y frases en alemán). Para volver al curso, elige «Alemán A1» arriba.</p>';
@@ -188,7 +193,7 @@
       h += '<button type="button" class="nwj-flash' + (r.vis ? ' is-v' : '') + '" data-nwj="flip" aria-label="' + (r.vis ? 'Tarjeta dada vuelta' : 'Toca para ver lo que significa') + '"><b lang="' + lang.f + '">' + esc(k.f) + '</b>' +
         (r.vis ? '<span lang="' + lang.b + '">' + esc(k.b) + '</span>' + (k.x ? '<small>' + esc(k.x) + '</small>' : '') : '<small>Toca para ver lo que significa</small>') + '</button>';
     }
-    h += '<button type="button" class="nwj-sm" data-nwj="voz">' + I.vol + 'Escuchar</button>' + msgJ() + '</div><div class="nwj-ft">';
+    h += (R.esIdioma(C.get(J.cid)) ? '<button type="button" class="nwj-sm" data-nwj="voz">' + I.vol + 'Escuchar</button>' : '') + msgJ() + '</div><div class="nwj-ft">';
     if (it.esc) h += r.vis ? '<button type="button" class="nwj-btn" data-nwj="sig" autofocus>Seguir</button>' : '<div class="nwj-two"><button type="button" class="nwj-btn nwj-alt" data-nwj="pista"' + (r.pista ? ' disabled' : '') + '>' + I.bulb + 'Pista</button><button type="button" class="nwj-btn" data-nwj="comp">Comprobar</button></div>';
     else h += r.vis ? '<div class="nwj-two"><button type="button" class="nwj-btn nwj-alt" data-nwj="ans" data-ok="0">Todavía no</button><button type="button" class="nwj-btn nwj-go" data-nwj="ans" data-ok="1">¡La sé!</button></div>' : '<button type="button" class="nwj-btn" data-nwj="flip">Ver lo que significa</button>';
     return h + '</div>';
@@ -305,7 +310,8 @@
   function vLlu() {
     var r = J.r, x = r.q[r.i], c = C.get(J.cid), lang = c.lang || { f: 'es', b: 'es' }; if (!x) return '';
     var h = topJ(r.i, r.de) + '<div class="nwj-sc nwj-llsc">' + capJ();
-    if (r.vidas || !J.p.calm) h += '<div class="nwj-lives" aria-label="Te quedan ' + r.vidas + ' vidas">' + [1, 2, 3].map(function (i) { return '<span class="' + (i <= r.vidas ? 'on' : '') + '">' + I.heart + '</span>'; }).join('') + '</div>';
+    if (!J.p.calm) { var vv = llVel(); h += '<div class="nwj-llbar"><div class="nwj-lives" aria-label="Te quedan ' + r.vidas + ' vidas">' + [1, 2, 3].map(function (i) { return '<span class="' + (i <= r.vidas ? 'on' : '') + '">' + I.heart + '</span>'; }).join('') + '</div>' +
+      '<div class="nwj-vel" role="group" aria-label="Velocidad">' + [['lenta', 'Lenta'], ['normal', 'Normal'], ['rapida', 'Rápida']].map(function (v) { return '<button type="button" data-nwj="llvel" data-v="' + v[0] + '" aria-pressed="' + (vv === v[0]) + '">' + v[1] + '</button>'; }).join('') + '</div></div>'; }
     h += '<h2 class="nwj-q nwj-llq" lang="' + lang.f + '">' + esc(x.k.f) + '</h2><div class="nwj-field' + (J.p.calm ? ' is-calm' : '') + '" style="--n:' + (x.op.length === 4 ? 2 : x.op.length) + '">';
     x.op.forEach(function (o, i) { var st = x.hecha && o === x.k.b ? 'is-ok' : x.fuera[i] ? 'is-no' : ''; h += '<button type="button" class="nwj-drop ' + st + '" data-nwj="lo" data-i="' + i + '" style="--i:' + i + '"' + (x.hecha || x.fuera[i] ? ' disabled' : '') + ' lang="' + lang.b + '">' + esc(o) + '</button>'; });
     h += '<i class="nwj-floor"></i></div>' + msgJ() + '</div>';
@@ -314,12 +320,12 @@
   function caer() {
     var x = J.r.q[J.r.i]; if (!x || x.hecha || J.p.calm || !OV) return;
     var f = OV.querySelector('.nwj-field'); if (!f) return;
-    var hgt = f.clientHeight, dur = J.p.ll * 1000;
+    var hgt = f.clientHeight, dur = J.p.ll * 1000 * ({ lenta: 1.6, normal: 1, rapida: .65 }[llVel()] || 1);
     J.anims.forEach(function (a) { try { a.cancel(); } catch (e) {} }); J.anims = [];
     OV.querySelectorAll('.nwj-drop:not([disabled])').forEach(function (b, i) {
       var t0 = x.t0 || 0, desde = 0;
       try {
-        var a = b.anímate([{ transform: 'translateY(' + desde + 'px)' }, { transform: 'translateY(' + Math.max(0, hgt - b.offsetHeight - 8) + 'px)' }], { duration: dur, easing: 'linear', fill: 'forwards' });
+        var a = b.animate([{ transform: 'translateY(' + desde + 'px)' }, { transform: 'translateY(' + Math.max(0, hgt - b.offsetHeight - 8) + 'px)' }], { duration: dur, easing: 'linear', fill: 'forwards' });
         if (t0) a.currentTime = Math.min(dur - 50, t0);
         if (D.hidden) a.pause();
         J.anims.push(a);
@@ -327,6 +333,9 @@
       } catch (e) {}
     });
   }
+  /* g110 · tres velocidades que elige cada uno (se recuerda); el ritmo igual la ajusta un poco */
+  function llVel() { try { return localStorage.getItem('nwj:llvel') || 'normal'; } catch (e) { return 'normal'; } }
+  function llSetVel(v) { try { localStorage.setItem('nwj:llvel', v); } catch (e) {} var x = J.r.q[J.r.i]; if (x) x.t0 = 0; render(); }
   function llTarde(x) {
     x.hecha = 1; J.r.err++; J.r.vidas = Math.max(0, J.r.vidas - 1); responder(x.k, false); decir('¡Se cayó!', 'Era «' + x.k.b + '». La guardo para repasar.', 'frustrated');
     render(); timers.push(setTimeout(llSig, 1300));
@@ -444,6 +453,7 @@
       case 'pcomp': compPre(); return;
       case 'psig': r.i++; if (r.i >= r.de) terminar(); else render(); return;
       case 'lo': llOp(+b.dataset.i); return;
+      case 'llvel': llSetVel(b.dataset.v); return;
       default: var xe = EXT[J.v] || EXT[J.g]; if (xe && xe.clic) xe.clic(a, b, ev);
     }
   }
@@ -473,7 +483,8 @@
     timers.push(t);
   }
   /* pestaña oculta: la lluvia se pausa */
-  D.addEventListener('visibilitychange', function () { if (!J.anims) return; J.anims.forEach(function (a) { try { D.hidden ? a.pause() : a.play(); } catch (e) {} }); });
+  D.addEventListener('visibilitychange', function () { if (!J.anims) return; var x = J.r && J.r.q && J.r.q[J.r.i]; if (!D.hidden && (!x || x.hecha)) return; J.anims.forEach(function (a) { try { D.hidden ? a.pause() : a.play(); } catch (e) {} }); });
+  D.addEventListener('change', function (ev) { var t = ev.target; if (!t || t.getAttribute('data-nwj-sel') !== 'prac') return; var c = actReal() || act(); if (!c) return; R.practica(c.id, t.value); repintar(); });
   /* clics fuera de la ventana: tarjetas de Juegos y botón "Tu ritmo" del camino */
   D.addEventListener('click', function (ev) {
     var b = ev.target.closest && ev.target.closest('[data-nwj]'); if (!b || (OV && OV.contains(b))) return;

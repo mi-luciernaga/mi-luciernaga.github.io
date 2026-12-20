@@ -107,3 +107,12 @@ html.nwj-on #v34-view .v34-gc:is([onclick*="'cartas'"],[onclick*="'puzzle'"],[on
 html.nwj-on #v34-view .v34-cat:has(+ .v34-grid .v34-gc:is([onclick*="'cartas'"],[onclick*="'puzzle'"],[onclick*="'estudiar'"])),
 html.nwj-on #v34-view .v34-grid:has(.v34-gc:is([onclick*="'cartas'"],[onclick*="'puzzle'"],[onclick*="'estudiar'"])){display:none!important}
 .nwj-vozb{margin:0 0 16px;font-family:'Atkinson Hyperlegible Next',system-ui,sans-serif!important}
+/* g110 · Lluvia: vidas y velocidad en una fila */
+.nwj-llbar{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.nwj-vel{display:flex;gap:4px;padding:4px;border-radius:999px;background:var(--nwj-s1,#15242B);border:1px solid var(--nwj-line,#2B434D)}
+.nwj-vel button{min-height:34px;padding:0 12px;border:0;border-radius:999px;background:none;color:inherit;font:700 13px inherit;font-family:inherit;cursor:pointer;opacity:.75}
+.nwj-vel button[aria-pressed="true"]{background:var(--nwj-hoja,#7ED957);color:#0E1A1F;opacity:1}
+/* g110 · ¿Qué practicas? */
+.nwj-prac{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:2px 0}
+.nwj-prac label{font-weight:700;font-size:14px;color:var(--nwj-ink2)}
+.nwj-prac select{flex:1;min-width:200px;max-width:420px;min-height:44px;padding:0 36px 0 14px;border-radius:14px;border:1px solid var(--nwj-line);background:var(--nwj-s1) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23B1C4BC' stroke-width='2.5'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E") no-repeat right 12px center/16px;color:var(--nwj-ink);font:700 15px inherit;font-family:inherit;appearance:none;-webkit-appearance:none;cursor:pointer}

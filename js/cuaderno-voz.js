@@ -110,7 +110,7 @@
 
   /* ---------- vistas ---------- */
   function tabs(r, c) {
-    return '<div class="nwv-tabs" role="tablist" aria-label="Modo">' + [['exp', 'Explicar'], ['pro', 'Pronunciar'], ['oral', 'Modo oral']].map(function (t) {
+    return '<div class="nwv-tabs" role="tablist" aria-label="Modo">' + [['exp', 'Explicar'], ['pro', 'Pronunciar'], ['oral', 'Modo oral']].filter(function (t) { return t[0] !== 'pro' || idioma(c); }).map(function (t) {
       return '<button type="button" role="tab" aria-selected="' + (r.tab === t[0]) + '" class="' + (r.tab === t[0] ? 'on' : '') + '" data-nwj="v-tab" data-t="' + t[0] + '">' + t[1] + '</button>';
     }).join('') + '</div><span class="nwv-cu">Con ' + esc(c.n) + (idioma(c) ? ' (materia de idioma)' : '') + '</span>';
   }
@@ -131,6 +131,14 @@
     if (!x.hecha) {
       if (SR && !r.escribir) h += micBtn(r, 'Grabar tu explicación') + '<p class="nwv-st">' + (r.oyendo ? 'Te escucho… toca de nuevo para terminar' : x.int ? 'Toca para intentar otra vez' : 'Toca y habla') + '</p>' + (r.dicho ? '<p class="nwv-live">«' + esc(r.dicho) + '»</p>' : '') + (r.oyendo ? '' : '<button type="button" class="nwv-lnk" data-nwj="v-esc">' + IC.pen + 'Prefiero escribirlo</button>');
       else h += '<form class="nwj-wr" data-nwj-f="v"><label class="nwj-sr" for="nwj-in">Tu explicación</label><textarea id="nwj-in" class="nwj-in nwv-ta" rows="3" lang="' + l.b + '" placeholder="Escribe con tus palabras qué es" autofocus>' + esc(r.dicho || '') + '</textarea></form>';
+    } else if (x.esperaIA) {
+      h += '<div class="nwv-res nwv-ia"><small>' + (x.escrito ? 'Lo que escribiste:' : 'Lo que entendí:') + '</small><p lang="' + l.b + '">«' + esc(x.dicho) + '»</p><p class="nwv-wait"><span class="nwv-dots"><i></i><i></i><i></i></span>La IA está leyendo tu explicación…</p></div>';
+    } else if (x.ia) {
+      var ia = x.ia;
+      h += '<div class="nwv-res nwv-ia"><small>' + (x.escrito ? 'Lo que escribiste:' : 'Lo que entendí:') + '</small><p lang="' + l.b + '">«' + esc(x.dicho) + '»</p>' +
+        '<div class="nwv-nota ' + (ia.ok ? 'is-ok' : 'is-no') + '"><b>' + ia.nota + '</b><span>' + (ia.ok ? (ia.nota >= 85 ? 'Completa' : 'Correcta') : 'Todavía no') + '</span></div>' +
+        (ia.bien ? '<p class="nwv-fb is-ok"><b>Bien:</b> ' + esc(ia.bien) + '</p>' : '') + (ia.falta ? '<p class="nwv-fb is-no"><b>' + (ia.ok ? 'Para que quede completa:' : 'Te faltó:') + '</b> ' + esc(ia.falta) + '</p>' : '') +
+        (ia.modelo ? '<p class="nwv-card"><b>Una forma de decirlo:</b> ' + esc(ia.modelo) + '</p>' : '') + '<p class="nwv-iac">Corregido por IA (Gemini). Puede equivocarse.</p></div>';
     } else {
       var n = x.cl.filter(function (cl) { return x.ok[cl.r]; }).length;
       h += '<div class="nwv-res"><small>' + (x.escrito ? 'Lo que escribiste:' : 'Lo que entendí:') + '</small><p lang="' + l.b + '">«' + marcar(x.dicho, x.cl) + '»</p><small>Palabras clave de tu tarjeta:</small><div class="nwv-keys">' +
@@ -139,7 +147,8 @@
         (x.ver ? '<p class="nwv-card"><b>Tu tarjeta:</b> ' + esc(x.k.b) + (x.k.x ? ' · ' + esc(x.k.x) : '') + '</p>' : '') + '</div>';
     }
     h += X.msgJ() + '<p class="nwj-mute">Nadie más escucha ni ve lo que dices. El micrófono se usa solo mientras está prendido el botón.</p></div><div class="nwj-ft">';
-    if (x.hecha) h += '<div class="nwj-two"><button type="button" class="nwj-btn nwj-alt" data-nwj="v-otra">Otra vez</button><button type="button" class="nwj-btn" data-nwj="v-sig" autofocus>' + (r.i + 1 >= r.de ? 'Ver cómo me fue' : 'Siguiente') + '</button></div>' + (x.ver ? '' : '<button type="button" class="nwj-btn nwj-alt" data-nwj="v-ver">Ver la tarjeta</button>');
+    if (x.esperaIA) h += '<button type="button" class="nwj-btn" disabled>Corrigiendo…</button>';
+    else if (x.hecha) h += '<div class="nwj-two"><button type="button" class="nwj-btn nwj-alt" data-nwj="v-otra">Otra vez</button><button type="button" class="nwj-btn" data-nwj="v-sig" autofocus>' + (r.i + 1 >= r.de ? 'Ver cómo me fue' : 'Siguiente') + '</button></div>' + (x.ver ? '' : '<button type="button" class="nwj-btn nwj-alt" data-nwj="v-ver">Ver la tarjeta</button>');
     else if (!SR || r.escribir) h += '<button type="button" class="nwj-btn" data-nwj="v-rev">Revisar</button>' + (SR ? '<button type="button" class="nwj-btn nwj-alt" data-nwj="v-voz">Mejor lo digo en voz alta</button>' : '');
     else h += '<button type="button" class="nwj-btn nwj-alt" data-nwj="v-salto">No me la sé: ver la tarjeta</button>';
     return h + '</div>';
@@ -155,7 +164,8 @@
       else h += '<p class="nwj-mute nwv-st">Dilo en voz alta y cuéntame: ¿te salió?</p>';
     } else h += '<p class="nwv-st nwv-fb">' + esc(x.fb) + '</p>' + (x.dicho ? '<p class="nwj-mute nwv-st">Entendí: «' + esc(x.dicho) + '»</p>' : '');
     h += X.msgJ() + '<p class="nwj-mute">La corrección marca qué palabras se entendieron. No es un profesor de pronunciación: si una palabra queda en amarillo, escúchala de nuevo y repítela más despacio.</p></div><div class="nwj-ft">';
-    if (x.hecha) h += '<div class="nwj-two"><button type="button" class="nwj-btn nwj-alt" data-nwj="v-otra">Otra vez</button><button type="button" class="nwj-btn" data-nwj="v-sig" autofocus>' + (r.i + 1 >= r.de ? 'Ver cómo me fue' : 'Siguiente') + '</button></div>';
+    if (x.esperaIA) h += '<button type="button" class="nwj-btn" disabled>Corrigiendo…</button>';
+    else if (x.hecha) h += '<div class="nwj-two"><button type="button" class="nwj-btn nwj-alt" data-nwj="v-otra">Otra vez</button><button type="button" class="nwj-btn" data-nwj="v-sig" autofocus>' + (r.i + 1 >= r.de ? 'Ver cómo me fue' : 'Siguiente') + '</button></div>';
     else if (!SR) h += '<div class="nwj-two"><button type="button" class="nwj-btn nwj-alt" data-nwj="v-auto" data-ok="0">Todavía no</button><button type="button" class="nwj-btn nwj-go" data-nwj="v-auto" data-ok="1">¡Me salió!</button></div>';
     else h += '<button type="button" class="nwj-btn nwj-alt" data-nwj="v-saltp">Saltar esta</button>';
     return h + '</div>';
@@ -171,6 +181,10 @@
     if (GRABA) h += '<button type="button" class="nwv-recb' + (r.grab ? ' is-on' : '') + '" data-nwj="v-grab" aria-pressed="' + !!r.grab + '"><span class="nwv-dot" aria-hidden="true"></span><b class="nwv-rt">' + (r.grab ? 'Grabando ' + fmt((Date.now() - r.grab.t0) / 1000) : 'Empezar a grabar') + '</b></button>' + (r.grab ? '<p class="nwv-st">Toca para terminar. Máximo 5 minutos.</p>' : '');
     else h += '<p class="nwj-hint">' + I.bulb + '<span>Este navegador no deja grabar audio. ' + (SR ? 'Igual puedes contarlo en voz alta: te marco los conceptos que nombras.' : 'Puedes contarlo en voz alta mirando los conceptos.') + '</span></p>' + (SR ? micBtn(r, 'Contar el tema') : '');
     if (r.aviso) h += '<p class="nwj-mute nwv-st">' + esc(r.aviso) + '</p>';
+    var oi = r.oralIA;
+    if (oi && oi.espera) h += '<div class="nwv-res nwv-ia"><p class="nwv-wait"><span class="nwv-dots"><i></i><i></i><i></i></span>La IA está corrigiendo tu oral de «' + esc(oi.tema) + '»…</p></div>';
+    else if (oi) h += '<div class="nwv-res nwv-ia"><small>Tu oral de «' + esc(oi.tema) + '»</small><div class="nwv-nota ' + (oi.ok ? 'is-ok' : 'is-no') + '"><b>' + oi.nota + '</b><span>' + (oi.nota >= 85 ? '¡Excelente!' : oi.ok ? 'Aprobado' : 'Todavía no') + '</span></div>' +
+      (oi.bien ? '<p class="nwv-fb is-ok"><b>Bien:</b> ' + esc(oi.bien) + '</p>' : '') + (oi.falta ? '<p class="nwv-fb is-no"><b>Para la próxima:</b> ' + esc(oi.falta) + '</p>' : '') + '<p class="nwv-iac">Corregido por IA (Gemini) con lo que el navegador entendió de tu voz. Puede equivocarse.</p></div>';
     var L = (r.lista || []);
     h += '<div class="nwv-list"><small>Tus grabaciones (quedan solo en tu teléfono):</small>' + (r.lista === null ? '<p class="nwj-mute">Buscando…</p>' : !L.length ? '<p class="nwj-mute">Todavía no grabaste ninguna.</p>' : L.map(function (g) {
       return '<div class="nwv-g"><button type="button" class="nwv-pl" data-nwj="v-play" data-id="' + g.id + '" aria-label="' + (r.suena === g.id ? 'Pausar' : 'Escuchar') + ' ' + esc(g.n) + '">' + (r.suena === g.id ? IC.pause : IC.play) + '</button><span><b>' + esc(g.n) + ' · ' + cuando(g.t) + '</b><small>' + fmt(g.dur) + (g.de ? ' · nombraste ' + g.nom + ' de ' + g.de + ' conceptos' : '') + '</small></span><button type="button" class="nwv-del" data-nwj="v-del" data-id="' + g.id + '" aria-label="Borrar grabación">' + IC.trash + '</button></div>';
@@ -188,11 +202,29 @@
     x.int++; x.dicho = dicho; x.escrito = !!escrito; x.ok = {};
     x.cl.forEach(function (cl) { if (nombra(dicho, cl)) x.ok[cl.r] = 1; });
     var n = Object.keys(x.ok).length, nec = Math.max(1, Math.ceil(x.cl.length * (NEC[J().p.lv] || .5)));
-    x.bien = n >= nec; x.hecha = 1;
+    x.bien = n >= nec; x.hecha = 1; x.ia = null;
+    /* g110 · con internet, la IA (Gemini) lee tu explicación como un profesor: acepta otras palabras y te dice qué faltó */
+    if (window.NW_IA && NW_IA.disponible()) {
+      var r0 = r, listo = false, c0 = cuad();
+      x.esperaIA = 1; X.decir('Leyendo tu explicación…', 'La IA la compara con tu tarjeta, como un profesor.', 'happy'); render();
+      var fin = function (ia) {
+        if (listo) return; listo = true; x.esperaIA = 0; if (J().r !== r0) return;
+        if (ia) { x.ia = ia; x.bien = !!ia.ok; }
+        X.responder(x.k, x.bien, x.int === 1);
+        if (ia) X.decir(ia.ok ? (ia.nota >= 85 ? '¡Explicación completa!' : '¡Bien explicado!') : 'Vas bien', ia.ok ? (ia.falta ? 'Mira el detalle que te sumo abajo.' : 'Lo dijiste como en un examen.') : 'Mira lo que faltó y prueba otra vez.', ia.ok ? 'cheer' : 'happy');
+        else finClaves(x, n);
+        render();
+      };
+      NW_IA.evaluar({ concepto: x.k.f, correcta: x.k.b, extra: x.k.x, dicho: dicho, materia: c0 && c0.n }).then(fin, function () { fin(null); });
+      setTimeout(function () { fin(null); }, 12000);
+      return;
+    }
     X.responder(x.k, x.bien, x.int === 1);
+    finClaves(x, n); render();
+  }
+  function finClaves(x, n) {
     if (x.bien) X.decir(n === x.cl.length ? '¡Explicación completa!' : '¡Muy bien!', n === x.cl.length ? 'Nombraste todas las palabras clave.' : 'Nombraste lo importante.', 'cheer');
     else X.decir('Vas bien', 'Mira lo que faltó y prueba otra vez.', 'happy');
-    render();
   }
   function micExp() {
     var r = J().r, x = r.q[r.i], c = cuad(); if (!x) return;
@@ -204,9 +236,11 @@
       fin: function (t) { if (J().r !== r || r.q[r.i] !== x) return; r.oyendo = 0; var d = t || r.dicho; r.dicho = ''; if (d) revisar(d, false); else render(); } });
   }
   function errMic(e) {
-    var perm = e === 'not-allowed' || e === 'service-not-allowed';
-    X.decir(perm ? 'No tengo permiso para el micrófono' : e === 'no-speech' ? 'No escuché nada' : 'No te pude escuchar', perm ? 'Puedes darlo en la configuración del navegador. Mientras, escríbelo.' : 'Prueba de nuevo o escríbelo.', 'happy');
-    if (perm) J().r.escribir = 1;
+    var perm = e === 'not-allowed', sinServ = e === 'network' || e === 'service-not-allowed' || e === 'language-not-supported';
+    /* g110 · Brave y algunos navegadores no traen el reconocimiento de voz de Google: se pasa a escribir y se explica por qué */
+    X.decir(perm ? 'No tengo permiso para el micrófono' : sinServ ? 'Este navegador no reconoce la voz' : e === 'no-speech' ? 'No escuché nada' : 'No te pude escuchar',
+      perm ? 'Toca el candado junto a la dirección de la página → Micrófono → Permitir. Mientras, escríbelo.' : sinServ ? 'Pasa en Brave y otros navegadores. En Chrome o Edge sí anda. Mientras, escríbelo y te corrijo igual.' : 'Prueba de nuevo o escríbelo.', 'happy');
+    if (perm || sinServ) J().r.escribir = 1;
     render();
   }
 
@@ -276,6 +310,13 @@
       MR.onstop = function () {
         var dur = (Date.now() - r.grab.t0) / 1000, mime = (MR && MR.mimeType) || tp || 'audio/webm', blob = new Blob(partes, { type: mime });
         if (PISTAS) PISTAS.getTracks().forEach(function (t) { t.stop(); }); PISTAS = null; MR = null;
+        var dicho = r.grab.txt || '', temaN = r.grab.tema, conA = r.grab.con;
+        /* g110 · con internet, la IA corrige el oral entero como un profesor (con lo que el navegador entendió de tu voz) */
+        if (dicho.split(/\s+/).length >= 8 && window.NW_IA && NW_IA.disponible()) {
+          r.oralIA = { espera: 1, tema: temaN };
+          NW_IA.evaluar({ concepto: 'Exposición oral del tema «' + temaN + '»', correcta: conA.map(function (k) { return k.f + ': ' + k.b; }).join('; ').slice(0, 2500), dicho: dicho, materia: c.n })
+            .then(function (ia) { if (J().r === r) { r.oralIA = ia; r.oralIA.tema = temaN; render(); } }, function () { if (J().r === r) { r.oralIA = null; render(); } });
+        } else r.oralIA = null;
         var nom = Object.keys(r.nom || {}).length, g = { id: 'g' + Date.now(), cid: c.id, n: r.grab.tema, t: Date.now(), dur: dur, nom: nom, de: SR ? r.grab.con.length : 0, blob: blob, mime: mime };
         r.grab = null; callar();
         if (dur < 1.5 || !blob.size) { r.aviso = 'La grabación fue muy cortita: no la guardé.'; render(); return; }
@@ -286,7 +327,7 @@
       MR.start(1000);
       X.every(function () { if (!r.grab || J().r !== r) return; var e = X.ov() && X.ov().querySelector('.nwv-rt'); if (e) e.textContent = 'Grabando ' + fmt((Date.now() - r.grab.t0) / 1000); if (Date.now() - r.grab.t0 > 300000) terminarGrab(); }, 1000);
       if (SR) escuchar(lng(c).b, { continuo: true, seguir: function () { return J().r === r && !!r.grab; },
-        texto: function (t) { if (!r.grab) return; r.grab.con.forEach(function (k) { if (!r.nom[k.id] && conceptoDicho(t, k.f)) { r.nom[k.id] = 1; var e = X.ov() && X.ov().querySelector('.nwv-ay [data-k="' + k.id + '"]'); if (e) e.classList.add('is-ok'); } }); },
+        texto: function (t) { if (!r.grab) return; if (t && t.length >= (r.grab.txt || '').length) r.grab.txt = t; r.grab.con.forEach(function (k) { if (!r.nom[k.id] && conceptoDicho(t, k.f)) { r.nom[k.id] = 1; var e = X.ov() && X.ov().querySelector('.nwv-ay [data-k="' + k.id + '"]'); if (e) e.classList.add('is-ok'); } }); },
         error: function (e) { if (r.grab && e !== 'no-speech' && e !== 'aborted') r.aviso = 'Mientras grabas, este navegador no me deja marcar los conceptos. La grabación sigue igual.'; } });
       render();
     }, function (e) {

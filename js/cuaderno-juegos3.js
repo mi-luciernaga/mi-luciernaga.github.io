@@ -85,6 +85,8 @@
      Ritmo: más pares (4→8), menos tiempo para mirar (1,8→0,8 s), textos parecidos y, en ritmo 5, dos cartas que se mezclan.
      Modo tranquilo: las cartas quedan dadas vuelta hasta que tocas otra. Equivocarse de lugar no es un error de estudio. */
   var CAR = { 1: [4, 1800], 2: [6, 1500], 3: [6, 1200], 4: [8, 1000], 5: [8, 800] };
+  /* g110 · corazones de vida, iguales en todos los juegos que los usan */
+  function vidasH(r) { if (!r.vmax) return ''; var h = '<div class="nwj-lives nw3-vidas" aria-label="Te quedan ' + r.vidas + ' vidas">'; for (var i = 1; i <= r.vmax; i++) h += '<span class="' + (i <= r.vidas ? 'on' : '') + '">' + X.I.heart + '</span>'; return h + '</div>'; }
   function iniCar() {
     var c = X.nuevaRonda('car'); if (!c || X.pocas(c, 3)) return;
     var L = lv(), cfg = CAR[L] || CAR[2], todas = R.todas(c), n = Math.min(cfg[0], todas.length);
@@ -94,13 +96,13 @@
     if (L >= 3 && base.length > n) { sel.push(base[0]); var resto = base.slice(1); while (sel.length < n && resto.length) { resto.sort(function (a, b) { return R.parecido(b.b, sel[0].b) - R.parecido(a.b, sel[0].b); }); sel.push(resto.shift()); } }
     else sel = base.slice(0, n);
     var deck = []; sel.forEach(function (k) { deck.push({ k: k, l: 'f' }); deck.push({ k: k, l: 'b' }); });
-    var r = J().r; r.deck = R.mezclar(deck); r.up = []; r.done = {}; r.seen = {}; r.miss = {}; r.vueltas = 0; r.de = sel.length; r.ver = cfg[1]; r.anim = {}; r.cierra = {}; r.mx = {};
+    var r = J().r; r.deck = R.mezclar(deck); r.up = []; r.done = {}; r.seen = {}; r.miss = {}; r.vueltas = 0; r.de = sel.length; r.ver = cfg[1]; r.vidas = calma() ? 0 : (L >= 4 ? 4 : 5); r.vmax = r.vidas; r.anim = {}; r.cierra = {}; r.mx = {};
     X.decir('Dalas vuelta de a dos', idioma(c) ? 'Una palabra y lo que significa. Si no son pareja, se vuelven a dar vuelta.' : 'Un concepto y lo que significa. Si no son pareja, se vuelven a dar vuelta.', 'happy');
     X.render();
   }
   function vCar() {
     var r = J().r, c = cuad(), lg = lng(c), n = Object.keys(r.done).length, cols = r.deck.length <= 8 ? 2 : r.deck.length <= 12 ? 3 : 4, L = lv();
-    var h = cabecera(n, r.de) + '<h2 class="nwj-h">Encuentra cada palabra con su pareja</h2><div class="nw3-mem c' + cols + '">';
+    var h = cabecera(n, r.de) + vidasH(r) + '<h2 class="nwj-h">Encuentra cada palabra con su pareja</h2><div class="nw3-mem c' + cols + '">';
     r.deck.forEach(function (d, i) {
       var hecha = r.done[d.k.id], abierta = hecha || r.up.indexOf(i) >= 0, t = d.l === 'f' ? d.k.f : d.k.b;
       var vis = abierta && !r.anim[i] || r.cierra[i];
@@ -148,10 +150,12 @@
       var d0 = r.deck[j], pj = -1; r.deck.forEach(function (e, q) { if (q !== j && e.k.id === d0.k.id) pj = q; });
       if (pj >= 0 && r.seen[pj]) { r.miss[d0.k.id] = (r.miss[d0.k.id] || 0) + 1; falla = true; }
     });
-    if (falla) J().r.err++;
+    if (falla) { J().r.err++; if (r.vmax) r.vidas = Math.max(0, r.vidas - 1); }
     r.seen[i] = 1; r.seen[r.up[0]] = 1;
     X.son('tick');
-    X.decir('Casi', 'Mira bien dónde quedaron: van a seguir ahí.', 'happy');
+    /* g110 · vidas: solo se pierde una si su pareja ya se había visto (al principio, explorar no cuesta) */
+    if (r.vmax && !r.vidas) { X.decir('Se acabaron las vidas', 'Las que se te mezclaron van a tu repaso. ¡La próxima sale!', 'frustrated'); X.render(); ret(function () { if (J().r === r) X.terminar(true); }, 1400); return; }
+    X.decir(falla ? 'Esa ya la habías visto' : 'Casi', falla ? (r.vidas === 1 ? 'Te queda una vida: mira bien antes de tocar.' : 'Pierdes una vida. Mira bien dónde quedaron.') : 'Mira bien dónde quedaron: van a seguir ahí.', falla ? 'frustrated' : 'happy');
     if (lv() >= 5 && !calma() && r.vueltas % 6 === 0) mezclarDos(r);
     X.render();
     if (!calma()) r.tv = ret(function () { if (J().r !== r || r.up.length !== 2) return; cerrarPar(r); X.render(); }, r.ver);
@@ -218,7 +222,7 @@
     if (!x.t0) x.t0 = Date.now();
     var J0 = J(); J0.anims = J0.anims || [];
     try {
-      var a = bar.anímate([{ transform: 'scaleX(1)' }, { transform: 'scaleX(0)' }], { duration: r.T, easing: 'linear', fill: 'forwards' });
+      var a = bar.animate([{ transform: 'scaleX(1)' }, { transform: 'scaleX(0)' }], { duration: r.T, easing: 'linear', fill: 'forwards' });
       a.currentTime = Math.min(r.T - 30, Date.now() - x.t0);
       if (D.hidden || D.getElementById('nw-uff')) a.pause();
       J0.anims.push(a); x.anim = a;
@@ -320,14 +324,14 @@
       if (x.mix.join() === x.chips.filter(function (ch) { return ch.pos >= 0; }).map(function (ch) { return ch.id; }).join()) x.mix.reverse();
       x.slots = x.partes.map(function () { return null; }); x.pila = []; x.res = null; x.int = 0;
     });
-    var r = J().r; r.q = Q; r.de = Q.length; r.modo = modo; r.hay = { pasos: F.pasos.length, idea: F.ideas.length };
+    var r = J().r; r.q = Q; r.de = Q.length; r.modo = modo; r.hay = { pasos: F.pasos.length, idea: F.ideas.length }; r.vidas = calma() ? 0 : 3; r.vmax = r.vidas;
     X.decir('Toca en orden', modo === 'pasos' ? 'Sale de los pasos numerados de tu materia.' : idioma(c) ? 'Sale de las frases de tu materia.' : 'Sale de una definición de tu materia.', 'happy');
     X.render();
   }
   function vOrd() {
     var r = J().r, x = r.q[r.i], c = cuad(); if (!x) return '';
     var lleno = x.slots.every(function (s) { return s !== null; });
-    var h = cabecera(r.i + (x.res === 'ok' ? 1 : 0), r.de);
+    var h = cabecera(r.i + (x.res === 'ok' ? 1 : 0), r.de); h += vidasH(r);
     if (r.hay.pasos && r.hay.idea) h += '<div class="nw3-modes" role="group" aria-label="Qué ordenar">' + [['pasos', 'Pasos de un proceso'], ['idea', idioma(c) ? 'Armar una frase' : 'Armar una idea']].map(function (m) { return '<button type="button" data-nwj="o-modo" data-m="' + m[0] + '" aria-pressed="' + (r.modo === m[0]) + '" class="' + (r.modo === m[0] ? 'on' : '') + '">' + m[1] + '</button>'; }).join('') + '</div>';
     h += '<h2 class="nwj-h">' + esc(x.h) + '</h2><p class="nwj-mute nw3-osub">' + esc(x.sub) + '</p><ol class="nw3-slots">';
     x.slots.forEach(function (s, i) {
@@ -352,7 +356,9 @@
     else {
       x.res = 'mal'; r.err++; X.responder(x.k, false, x.int === 1 ? undefined : false);
       var malas = x.slots.filter(function (s, i) { var ch = x.chips.filter(function (q) { return q.id === s; })[0]; return !ch || ok2(ch.t) !== ok2(x.partes[i]); }).length;
-      X.decir(malas === 1 ? 'Casi: hay una fuera de lugar' : 'Casi: hay ' + malas + ' fuera de lugar', 'Las verdes ya están bien. Toca una roja para sacarla.', 'frustrated');
+      if (r.vmax) r.vidas = Math.max(0, r.vidas - 1);
+      if (r.vmax && !r.vidas) { X.decir('Se acabaron las vidas', 'Lo que se te mezcló va a tu repaso. ¡Vuelve a intentarlo!', 'frustrated'); X.render(); ret(function () { if (J().r === r) X.terminar(true); }, 1400); return; }
+      X.decir(malas === 1 ? 'Casi: hay una fuera de lugar' : 'Casi: hay ' + malas + ' fuera de lugar', 'Las verdes ya están bien. Toca una roja para sacarla.' + (r.vmax ? (r.vidas === 1 ? ' Te queda una vida.' : ' Te quedan ' + r.vidas + ' vidas.') : ''), 'frustrated');
     }
     X.render();
   }

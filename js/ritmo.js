@@ -92,8 +92,27 @@
   /* 10/12 · foco de una lección: mientras se practica una lección del camino, los juegos eligen primero sus conceptos */
   var FOCO = null;
   function foco(cid, ids) { if (!cid || !ids || !ids.length) { FOCO = null; return; } var S = {}; ids.forEach(function (id) { S[id] = 1; }); FOCO = { cid: cid, S: S }; }
+  /* g110 · «¿Qué practicas?»: todo, lo que ya viste en Aprender o un tema. Se guarda por materia y lo usan todos los juegos. */
+  function practica(cid, v) {
+    var k = 'nwj:prac:' + cid;
+    if (v !== undefined) { try { if (v && v !== 'todo') localStorage.setItem(k, v); else localStorage.removeItem(k); } catch (e) {} return v || 'todo'; }
+    try { return localStorage.getItem(k) || 'todo'; } catch (e) { return 'todo'; }
+  }
+  function temasPractica(c) {
+    var v = practica(c.id), T = (c.temas || []).filter(function (t) { return (t.cards || []).length; });
+    if (v === 'todo') return null;
+    if (v === 'visto') {
+      var L = (c.prog && c.prog.lec) || {}, vistos = {};
+      Object.keys(L).forEach(function (id) { vistos[id.split('-')[0]] = 1; });
+      var sal = T.filter(function (t) { return vistos[t.id]; }), sig = T.filter(function (t) { return !vistos[t.id]; })[0];
+      if (sig) sal.push(sig); /* lo que ya viste y el tema que sigue */
+      return sal.length ? sal.map(function (t) { return t.id; }) : null;
+    }
+    return T.some(function (t) { return t.id === v; }) ? [v] : null;
+  }
   function elegir(c, n, o) {
     o = o || {}; var A = todas(c, o.tema), now = Date.now(), F = FOCO && c && FOCO.cid === c.id ? FOCO.S : null;
+    if (!o.tema && !o.solo && !F && c) { var tp = temasPractica(c); if (tp) { var B = A.filter(function (k) { return tp.indexOf(k.tema) >= 0; }); if (B.length >= 3) A = B; } }
     if (o.solo) { var S = {}; o.solo.forEach(function (id) { S[id] = 1; }); A = A.filter(function (k) { return S[k.id]; }); }
     var puntos = A.map(function (k) {
       var d = dom(c, k.id), dias = d.t ? (now - d.t) / 864e5 : 0, p;
@@ -182,5 +201,5 @@
     paso('a1', !!d.ok);
   });
   window.NW_RITMO = { TAB: TAB, estado: estado, params: params, setCalm: setCalm, paso: paso, registrar: registrar, ahora: ahora, todas: todas, elegir: elegir,
-    distractores: distractores, foco: foco, parecido: parecido, corregir: corregir, norm: norm, mezclar: mezclar, resumen: resumen, estadoK: estadoK, cuesta: cuesta, explicar: explicar, pregunta: pregunta, rotulo: rotulo, esIdioma: esIdioma };
+    distractores: distractores, foco: foco, parecido: parecido, corregir: corregir, norm: norm, mezclar: mezclar, resumen: resumen, estadoK: estadoK, cuesta: cuesta, explicar: explicar, pregunta: pregunta, rotulo: rotulo, esIdioma: esIdioma, practica: practica, temasPractica: temasPractica };
 })();
