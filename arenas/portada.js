@@ -38,7 +38,7 @@ window.PORTADA = (() => {
       const a = Math.min(1, p.f / .6, (p.v - p.f) / 1) * (p.k === 'l' ? .5 + .5 * Math.sin(p.f * 5 + i) : 1); glow(g, p.x, p.y, p.s * 5, p.c, a * .7); g.save(); g.globalCompositeOperation = 'lighter'; g.globalAlpha = a; g.fillStyle = '#fff'; g.beginPath(); g.arc(p.x, p.y, p.s * .55, 0, TAU); g.fill(); g.restore(); }
     if (P.length > 90) P.splice(0, P.length - 90);
     /* tu luciérnaga de batalla, parada en el centro del tocón, mirando hacia el texto */
-    const hh = Math.min(H * .54, 168), fy = T.y + hh * .02;
+    const hh = Math.min(H * .5, W * .5, 330), fy = T.y + hh * .02;
     g.save(); g.globalAlpha = .45; g.fillStyle = '#1A0E06'; g.beginPath(); g.ellipse(T.x, T.y + hh * .03, hh * .3 * (1 - .025 * Math.sin(t * 1.25)), hh * .06, 0, 0, TAU); g.fill(); g.restore();   /* sombra en el tocón */
     if (window.CAMP && CAMP.ok(CAMP.mio())) { const r = Math.sin(t * 1.25) * .85 + Math.sin(t * 2.5 - .7) * .15; CAMP.dib(g, CAMP.mio(), 'quieta', T.x, fy, hh, { flip: true, sx: 1 - .01 * r, sy: 1 + .02 * r }); return true; }   /* g103 · tu campeón */
     luci(g, T.x, fy, hh, t, true);

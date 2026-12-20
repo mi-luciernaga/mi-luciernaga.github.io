@@ -2,11 +2,11 @@
    - Tienda › pestaña «Hechizos para regalar»: las 50 cartas de la Arena, por rareza. Tocar una abre el mismo
      regalo de siempre (elegir amigo/a, pagar con ◆ o con ♥). Código del regalo: «h:<id>» (entra en el campo
      «c» de users/{uid}/notes, que ya acepta hasta 20 letras: sin reglas nuevas).
-   - Al abrirlo, quien recibe lo suma a su Grimorio. Si ya lo tenía, recibe la mitad del precio en puntos de
+   - Al abrirlo, quien recibe lo suma a los hechizos de su luchador. Si ya lo tenía, recibe la mitad del precio en puntos de
      batalla: un regalo nunca se pierde.
    - NW_SOCIAL (find, label, preview, has, give) aprende los códigos «h:», así la hoja de regalo, la ceremonia
      al abrirlo y la vitrina funcionan sin tocar su código.
-   - H1 (13/12/2026) · límite para que dos cuentas no se llenen entre sí: cada persona puede sumar a su Grimorio
+   - H1 (13/12/2026) · límite para que dos cuentas no se llenen entre sí: cada persona puede sumar
      1 hechizo de regalo por semana, y de un mismo amigo, 1 cada 4 semanas. Si llega uno más, se convierte en
      puntos de batalla (la mitad del precio), igual que un repetido. Se lleva en «a1:nw:hreg» (viaja con la partida).
    - Las Arenas (js/arenas-datos.js) se cargan recién al entrar: si no están, se escribe directo en su guardado
@@ -17,7 +17,7 @@
   var PRE = { 1: 30, 2: 40, 3: 70, 4: 120, 5: 200, 6: 320, 7: 480 };
   var RN = { 1: 'Común', 2: 'Poco común', 3: 'Especial', 4: 'Rara', 5: 'Épica', 6: 'Legendaria', 7: 'Mítica', 8: 'Trascendental' };
   var RC = { 1: '#B1C4BC', 2: '#C48E63', 3: '#5AD594', 4: '#6CCBFF', 5: '#B48BFF', 6: '#FFCB3D', 7: '#FF85B4' };
-  function lista() { try { return (window.NW_CAT && NW_CAT.byType('h')) || []; } catch (e) { return []; } }
+  function lista() { try { return ((window.NW_CAT && NW_CAT.byType('h')) || []).filter(function (x) { return !x.def; }); } catch (e) { return []; } }
   function hx(id) { var L = lista(); for (var i = 0; i < L.length; i++) if (L[i].id === id) return L[i]; return null; }
   function precio(x) { return PRE[x && x.q] || 200; }
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
@@ -27,7 +27,7 @@
   /* ---------- guardado de las Arenas ---------- */
   function rd() { try { return JSON.parse(localStorage.getItem(K) || '{}') || {}; } catch (e) { return {}; } }
   function wr(s) { try { localStorage.setItem(K, JSON.stringify(s)); } catch (e) {} }
-  function tiene(id) { if (window.NW_ARENA && NW_ARENA.tiene) return NW_ARENA.tiene(id); var s = rd(); return !!(s.h && s.h[id]); }
+  function tiene(id) { if (window.NW_ARENA && NW_ARENA.tiene) return NW_ARENA.tiene(id); var t = {}; try { t = JSON.parse(localStorage.getItem('a1:nw:torneo') || '{}') || {}; } catch (e) {} return (t.hs || []).indexOf(id) >= 0 || (rd().reg || []).indexOf(id) >= 0; }   /* g105 · los hechizos del luchador; «reg» = regalos que esperan a que abra las Arenas */
   var KR = 'a1:nw:hreg', SEM = 7 * 864e5, MISMO = 28 * 864e5;
   function log() { try { var o = JSON.parse(localStorage.getItem(KR) || '{}') || {}; o.r = Array.isArray(o.r) ? o.r : []; return o; } catch (e) { return { r: [] }; } }
   function limite(from, ahora) {
@@ -49,7 +49,7 @@
     }
     anotar(from, id, ahora);
     if (window.NW_ARENA && NW_ARENA.dar) NW_ARENA.dar(id);
-    else { var t = rd(); t.h = t.h || {}; t.h[id] = 1; wr(t); }
+    else { var t = rd(); t.reg = (t.reg || []).concat(id); wr(t); }
     try { window.NW_BUS && NW_BUS.emit && NW_BUS.emit('arena:regalo', { id: id }); } catch (e) {}
     return { nuevo: true, x: x };
   }
@@ -81,10 +81,10 @@
     return true;
   }
   if (!enseñar()) D.addEventListener('DOMContentLoaded', enseñar);
-  /* en la ceremonia de un regalo de hechizo: «Ver mi Grimorio» en vez de «Ponérmelo» */
+  /* en la ceremonia de un regalo de hechizo: «Ver mi luchador» en vez de «Ponérmelo» */
   function ajustar(it) {
     if (!it || typeof it.art !== 'string' || it.art.indexOf('nwh-pv') < 0 || !Array.isArray(it.acts)) return it;
-    it.acts = it.acts.map(function (a) { return a && a.k === 'p' ? { t: 'Ver mi Grimorio', k: 'p', fn: function () { try { window.NW_ARENAS && (NW_ARENAS.grimorio ? NW_ARENAS.grimorio() : NW_ARENAS.abrir()); } catch (e) {} } } : a; });
+    it.acts = it.acts.map(function (a) { return a && a.k === 'p' ? { t: 'Ver mi luchador', k: 'p', fn: function () { try { window.NW_ARENAS && NW_ARENAS.luchador(); } catch (e) {} } } : a; });
     return it;
   }
   function cer() {
@@ -101,7 +101,7 @@
     enseñar();
     var L = lista().slice().sort(function (a, b) { return a.q - b.q || a.n.localeCompare(b.n, 'es'); });
     var con = !!(T && window.NWACC && NWACC.me && NWACC.me());
-    var h = '<div class="nwh"><div class="nwh-in"><span class="nwh-st" aria-hidden="true">' + img('fuego', 46) + img('arcoiris', 46) + img('rayo', 46) + '</span><div><b>Regala un hechizo de la Arena</b><small>Le llega a sus Avisos y va directo a su Grimorio. Lo pagas con ◆ o con ♥. Cada persona suma 1 hechizo de regalo por semana (y de un mismo amigo, 1 cada 4 semanas). Si ya lo tenía o ya recibió uno, le llega la mitad en puntos de batalla: nunca se pierde.</small></div></div>';
+    var h = '<div class="nwh"><div class="nwh-in"><span class="nwh-st" aria-hidden="true">' + img('fuego', 46) + img('arcoiris', 46) + img('rayo', 46) + '</span><div><b>Regala un hechizo de la Arena</b><small>Le llega a sus Avisos y va directo a los hechizos de su luchador. Lo pagas con ◆ o con ♥. Cada persona suma 1 hechizo de regalo por semana (y de un mismo amigo, 1 cada 4 semanas). Si ya lo tenía o ya recibió uno, le llega la mitad en puntos de batalla: nunca se pierde.</small></div></div>';
     if (!con) h += '<p class="nwh-no">' + (window.NWACC && NWACC.me && NWACC.me() ? 'Abre la Tienda desde Amigos para elegir a quién regalarle.' : 'Crea tu cuenta y suma amigos para regalar hechizos.') + '</p>';
     var q = 0;
     L.forEach(function (x) {

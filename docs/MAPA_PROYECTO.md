@@ -1386,3 +1386,6 @@ Idea de Pablo (Ágil, Fuerte, Maga, Domadora) pulida y ampliada con Guardiana y 
 
 ## 70. g54 → g102 (16 al 18/12/2026, trabajo de otro Claude)
 El detalle de cada versión está en los mensajes de commit (`git log 5778eec..4b7ca75`) y en el encabezado de cada módulo nuevo: `arenas/fin.js`, `portada.js`, `mochila.js`, `diseno.js`, `luci.js`, `vfx/ultis.js`, `vfx/sensacion.js`, `vfx/cometa.js`, `vfx/armas-esp.js`. Resumen y mapa rápido en `EMPEZAR_ACA_g102.md`. Cambios clave: sin armas físicas (g81); empate con «golpe final» y desempate por daño en la Copa (g57c); luciérnaga de siempre (g86); modo prueba apagado para el lanzamiento (g98).
+
+## 71. g105 (20/12/2026) · Un solo progreso en las Arenas
+Lo que este MAPA cuenta del Duelo, la mano, el Grimorio, las pociones y El Canto es **historia**: se borró en g105. Lo vigente está en `CLAUDE.md` › Mapa rápido.

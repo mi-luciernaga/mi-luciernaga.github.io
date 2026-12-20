@@ -1,0 +1,1 @@
+const A=require('./nucleo.js'),B=require('./n105.js');const s=A.simular.toString()===B.simular.toString();console.log('simular igual',s,'SP igual',JSON.stringify(A.SP)===JSON.stringify(B.SP),'HB igual',JSON.stringify(A.HB)===JSON.stringify(B.HB),'largo',A.simular.length);

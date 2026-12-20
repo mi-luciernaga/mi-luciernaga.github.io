@@ -2,7 +2,7 @@
    - Lo propio va en localStorage «a1:nw:torneo» (prefijo a1: → viaja a la nube con el resto del progreso).
    - Lo público: un código corto («tz», ≤ 120 letras) dentro de arena/{uid}, que ya se publica para la liga: 0 escrituras extra.
    - Las peleas se calculan en el celu con una semilla; acá solo se guarda el resultado, la experiencia y los premios.
-   - Armas, compañeros y talentos existen solo en este modo. Los hechizos son los del Grimorio (los mismos del Duelo). */
+   - Armas, compañeros y talentos existen solo en este modo. Desde g105 es el ÚNICO progreso de las Arenas: la caja del día, los regalos y la Defensa suman acá. */
 (function () {
   'use strict';
   if (window.SIN_ARMAS === undefined) window.SIN_ARMAS = true;
@@ -75,7 +75,7 @@
   function azar(seed) { var a = seed >>> 0; return function () { a = (a + 0x6D2B79F5) >>> 0; var t = a; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; }
 
   /* g39 · la Copa tiene sus PROPIOS hechizos (como las habilidades de El Bruto): se ganan subiendo de nivel en la Copa.
-     El Grimorio queda para el Duelo. Reseteo de la Copa para todas (pedido de Pablo, 14/12): V_COPA. */
+     Reseteo de la Copa para todas (pedido de Pablo, 14/12): V_COPA. */
   var V_COPA = 2;
   var NO_COPA = { cometa: 1, luna: 1, fenix: 1, dragon: 1, aurora: 1, arbol: 1 };   /* los Definitivos no salen en la Copa */
   var INICIO_COPA = ['rayo', 'fuego', 'viento', 'semilla', 'polen', 'hielo', 'confeti', 'petalos'];
@@ -84,7 +84,8 @@
     agujero: 4, rodamiento: 3, infierno: 8, meteoros: 6, vendaval: 5, ortigas: 5, telarana: 5, prisma: 6, trueno: 6, latigo: 6, sombra: 6, hada: 5, arcoiris: 7, cristal: 7,
     chasquido: 6, esponja: 4, espada: 7, atrapadora: 5, bombas: 4,
     tormenta: 6, canon: 6, roca: 5, muro: 5, planta: 5, torreta: 6, supernova: 7, vortice: 6, reloj: 6, caldero: 4, prision: 6, solar: 4, pluma: 7, flechas: 6, abanico: 5, sagrado: 7, odin: 7, nova: 6 };   /* g46 */   /* g45 */
-  function qh(id) { try { var A = window.NW_ARENA; if (A && A.estado) { var h = (A.estado().hech || []).filter(function (x) { return x.id === id; })[0]; if (h) return int(h.q, 1, 7); } } catch (e) {} return QH[id] || 3; }
+  var QC = null;
+  function qh(id) { if (!QC) { try { var L = window.NW_ARENA && NW_ARENA.hech ? NW_ARENA.hech() : []; if (L.length > 30) { QC = {}; L.forEach(function (x) { QC[x.id] = x.q; }); } } catch (e) {} } return (QC && QC[id] ? int(QC[id], 1, 7) : 0) || QH[id] || 3; }
   function hechCopa() { return HB.filter(function (k) { return !NO_COPA[k]; }); }
   /* g64 · MODO PRUEBA (pedido de Pablo 17/12, «necesito probar los poderes nuevos, después balanceamos»): las de práctica y toda luciérnaga de nivel 5 o más
      tienen al menos 2 hechizos míticos y 2 legendarios (primero los nuevos). Para sacarlo: PRUEBA64 = false. */
@@ -441,6 +442,22 @@
     }
     return { ok: false };
   }
+  /* g105 · lo que suman los demás modos de las Arenas (caja del día, regalos, Defensa del Tocón): todo va al mismo luchador */
+  function tieneHech(id) { cargar(); return st.hs.indexOf(id) >= 0; }
+  function darHech(id) { cargar(); if (HB.indexOf(id) < 0 || NO_COPA[id]) return false; if (st.hs.indexOf(id) < 0) { st.hs.push(id); guardar(); publicar(); } return true; }
+  function faltanHech() { cargar(); return hechizosQueFaltan().length; }
+  function hechAzar() { cargar(); var H = hechizosQueFaltan(), t = 0; if (!H.length) return ''; H.forEach(function (h) { t += PESO[h.q] || .3; }); var y = Math.random() * t, j = 0; for (; j < H.length - 1; j++) { y -= PESO[H[j].q] || .3; if (y <= 0) break; } darHech(H[j].id); return H[j].id; }
+  function darFarol(n) { cargar(); farol().n += int(n, 0, 20); guardar(); return true; }
+  function darCajas(k, n) { cargar(); if (CAJ.indexOf(k) < 0) return false; cajas()[k] += int(n || 1, 1, 20); guardar(); return true; }
+  var DEF_CAJA = { 6: 'plata', 12: 'oro', 18: 'leyenda' };
+  /* Defensa del Tocón: cada nivel superado por primera vez vale como una victoria (experiencia y llave); el jefe de cada mundo y el desafío del día, una caja */
+  function defensa(o) {
+    cargar(); o = o || {}; var res = { xp: 0, llave: 0, caja: '', sube: false };
+    if (o.nivel) { res.xp = porVictorias(st.lv) ? 1 : 2; st.xp += res.xp; res.llave = 1; llaves().n++; if (DEF_CAJA[o.nivel]) { res.caja = DEF_CAJA[o.nivel]; darCaja(res.caja); } }
+    if (o.des) { res.cajaDes = 'madera'; darCaja('madera'); }
+    if (st.xp >= necesita(st.lv) && st.lv < 50 && !st.pend) { st.xp -= necesita(st.lv); st.lv++; res.sube = true; st.pend = opciones(); st.pendR = 0; } else if (st.xp >= necesita(st.lv)) st.xp = necesita(st.lv) - 1;
+    res.lv = st.lv; guardar(); publicar(); emit('torneo:defensa', { nivel: o.nivel | 0 }); return res;
+  }
   /* H1 · la caja del día y los cofres de la Arena suman atributos de la Copa */
   function sumar(k, n) { cargar(); if (STATS.indexOf(k) < 0) return false; st[k] = int(st[k] + (+n || 1), 1, 99); guardar(); publicar(); return true; }
 
@@ -475,5 +492,5 @@
   /* g42 · elegir el tipo (la primera vez, o cambiarlo una vez por semana) */
   function elegirTipo(t) { cargar(); if (!iTY[TY[t]]) return { ok: false }; if (st.ty && Date.now() - (st.tyT || 0) < 7 * 864e5) return { ok: false, no: 'semana' }; st.ty = t; st.tyT = Date.now(); guardar(); return { ok: true, estado: estado() }; }
   function resetVisto() { cargar(); delete st.reset; guardar(); return true; }   /* g39 */
-  window.NW_TORNEO = { crear: crear, abrirCaja: abrirCaja, fundir: fundir, cosComprar: cosComprar, cosPoner: cosPoner, comprarStat: comprarStat, abrirCofre: abrirCofre, reclamarDia: reclamarDia, jefe: jefe, reclamarCamino: reclamarCamino, cobrarMision: cobrarMision, entrenar: entrenar, entVisto: entVisto, tabla: tabla, hojasPub: hojasPub, cofreTemporada: cofreTemporada, sumar: sumar, bits: bitsDe, deBits: deBits, HB: HB, petOk: petOk, estado: estado, rivales: rivales, resultado: resultado, elegir: elegir, comprar: comprar, copa: copa, porKey: porKey, codigo: codigo, leer: leer, visto: visto, resetVisto: resetVisto, elegirTipo: elegirTipo, hash: hash, _st: function () { return cargar(); } };
+  window.NW_TORNEO = { crear: crear, abrirCaja: abrirCaja, fundir: fundir, cosComprar: cosComprar, cosPoner: cosPoner, comprarStat: comprarStat, abrirCofre: abrirCofre, reclamarDia: reclamarDia, jefe: jefe, reclamarCamino: reclamarCamino, cobrarMision: cobrarMision, entrenar: entrenar, entVisto: entVisto, tabla: tabla, hojasPub: hojasPub, tieneHech: tieneHech, darHech: darHech, faltanHech: faltanHech, hechAzar: hechAzar, darFarol: darFarol, darCajas: darCajas, defensa: defensa, cofreTemporada: cofreTemporada, sumar: sumar, bits: bitsDe, deBits: deBits, HB: HB, petOk: petOk, estado: estado, rivales: rivales, resultado: resultado, elegir: elegir, comprar: comprar, copa: copa, porKey: porKey, codigo: codigo, leer: leer, visto: visto, resetVisto: resetVisto, elegirTipo: elegirTipo, hash: hash, _st: function () { return cargar(); } };
 })();

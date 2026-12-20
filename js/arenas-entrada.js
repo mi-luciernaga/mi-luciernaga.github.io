@@ -1,7 +1,7 @@
 /* Mi Luciérnaga · Etapa G · Entrada a las Arenas (entrega 2).
    - Pestaña propia «Arenas» en el menú (teléfono: Aprender · Juegos · Mi luciérnaga · Arenas · Amigos; «Más» pasa al botón ≡ de arriba.
      PC: debajo de Juegos).
-   - Las Arenas (arenas/index.html) viven en un iframe dentro de la sección <main id="arenas">; en los duelos y en El Canto
+   - Las Arenas (arenas/index.html) viven en un iframe dentro de la sección <main id="arenas">; en las peleas
      ocupan toda la pantalla.
    - Puente de mensajes: el iframe pide datos y arte (js/arenas-datos.js y js/arenas-arte.js, que se descargan recién al entrar). */
 (function () {
@@ -9,7 +9,7 @@
   var D = document, H = D.documentElement, BOX = null, IF = null, CARGA = null, MOV = matchMedia('(max-width:760px)');
   function $(id) { return D.getElementById(id); }
   function nav() { try { return window.v34Nav ? v34Nav() : ''; } catch (e) { return ''; } }
-  var VER = 'g104';  /* subir este número en cada entrega: así el navegador no usa archivos viejos guardados */
+  var VER = 'g105';  /* subir este número en cada entrega: así el navegador no usa archivos viejos guardados */
   function cargar(src) {
     src += (src.indexOf('?') < 0 ? '?' : '&') + 'v=' + VER;
     return new Promise(function (ok, no) { var s = D.createElement('script'); s.src = src; s.onload = ok; s.onerror = function () { no(new Error('carga ' + src)); }; D.head.appendChild(s); });
@@ -70,35 +70,16 @@
   /* ---------- puente con el iframe ---------- */
   var M = {
     estado: function () { return NW_ARENA.abrir(); },
-    bonoVisto: function () { return NW_ARENA.bonoVisto(); },
-    rivales: function (f) { return NW_ARENA.rivales(!!f); },
-    /* luciérnaga nueva de espaldas (Duelo y El Canto), con su luz y su accesorio */
-    espalda: function (av) {
-      if (!window.NW_FF2) return null;
-      var a = String(av || '').split('|'), lz = ''; try { lz = window.NW_LUZ ? NW_LUZ.from(a[2] || '') : ''; } catch (e) {}
-      var wc = (String(a[4] || '').split('~')[1] || '').split('^')[0];
-      return NW_FF2.ready().then(function () { return NW_FF2.ok ? NW_FF2.embed(NW_FF2.espalda(a[0] || '', lz, true)) : null; });
-    },
+    uniVisto: function () { return NW_ARENA.uniVisto(); },
     arte: function (av, mood, giro) {
       /* luciérnaga nueva: las piezas son imágenes y viajan adentro del dibujo (de frente: el giro de tres cuartos era para el dibujo de antes) */
       if (window.NW_FF2) return NW_FF2.ready().then(function () { var r = NW_ARENA.arte(av, mood, 0); return NW_FF2.embedDeep(r); });
       return NW_ARENA.arte(av, mood, giro);
     },
     look: function (av) { try { return window.NW_ARENA_ART ? NW_ARENA_ART.look(av) : null; } catch (e) { return null; } },
-    resultado: function (o) { return NW_ARENA.resultado(o); },
-    gg: function (k) { return NW_ARENA.gg(k); },
-    listo: function () { return NW_ARENA.listo(); },
-    cofre: function () { return NW_ARENA.cofre(); },
     caja: function () { return NW_ARENA.caja(); },
     abrirCaja: function () { return NW_ARENA.abrirCaja(); },
-    cofreComprar: function () { return NW_ARENA.cofreComprar(); },
-    cofreTienda: function () { return NW_ARENA.cofreTienda(); },
     canto: function (p) { return NW_ARENA.canto(p); },
-    guardar: function (o) { return NW_ARENA.guardar(o); },
-    comprar: function (id) { return NW_ARENA.comprar(id); },
-    pocion: function () { return NW_ARENA.pocion(); },
-    mision: function (k, n) { return NW_ARENA.mision(k, n); },
-    reclamar: function (k) { return NW_ARENA.reclamar(k); },
     unirse: function () { return NW_ARENA.unirse(); },
     salir: function () { return NW_ARENA.salir(); },
     full: function (on) { return full(on); },
@@ -179,14 +160,14 @@
     /* misión «Estudia 10 minutos»: se cuenta aquí (este archivo siempre está cargado) */
   function hoyS() { var d = new Date(), p = function (n) { return (n < 10 ? '0' : '') + n; }; return d.getFullYear() + p(d.getMonth() + 1) + p(d.getDate()); }
   try { if (window.NW_BUS) NW_BUS.on('estudio:minuto', function () { var k = 'a1:nw:arena:est', o = {}; try { o = JSON.parse(localStorage.getItem(k) || '{}') || {}; } catch (e) {} if (o.d !== hoyS()) o = { d: hoyS(), n: 0 }; o.n++; try { localStorage.setItem(k, JSON.stringify(o)); } catch (e) {} }); } catch (e) {}
-  /* acceso desde la Tienda: desde la etapa 3, «Hechizos para regalar» abre esa pestaña (el Grimorio se paga con puntos de batalla, dentro de la Arena) */
+  /* acceso desde la Tienda: desde la etapa 3, «Hechizos para regalar» abre esa pestaña (van a los hechizos del luchador) */
   function enTienda() {
     var am = $('amigos'), t = am && !am.hidden ? am.querySelector('.v77-tabs') : null, b = $('nwa-grim');
     if (!t) { if (b && !(am && am.contains(b))) b.remove(); return; }
     /* 10/12: va antes de la barra pegajosa (saldo + pestañas), no adentro: así en el teléfono no ocupa media pantalla mientras bajas */
     var ref = t.closest('.nw-pstick') || t;
     if (b && b.nextElementSibling === ref) return;
-    if (!b) { b = D.createElement('button'); b.type = 'button'; b.id = 'nwa-grim'; b.innerHTML = '<span class="g-ic">✦</span><span class="g-t"><b>Hechizos para regalar</b><small>Regálale a un amigo o amiga un hechizo para su Arena</small></span><span class="g-go">›</span>'; b.addEventListener('click', function () { var t = D.querySelector('#nw-pshop [data-tab="h"]'); if (t) { t.click(); setTimeout(function () { var g = D.querySelector('#nw-pshop .nwh'); if (g) g.scrollIntoView({ behavior: 'smooth', block: 'start' }); }, 250); } else { PEND = 'grimorio'; abrir(); } }); }
+    if (!b) { b = D.createElement('button'); b.type = 'button'; b.id = 'nwa-grim'; b.innerHTML = '<span class="g-ic">✦</span><span class="g-t"><b>Hechizos para regalar</b><small>Regálale a un amigo o amiga un hechizo para su Arena</small></span><span class="g-go">›</span>'; b.addEventListener('click', function () { var t = D.querySelector('#nw-pshop [data-tab="h"]'); if (t) { t.click(); setTimeout(function () { var g = D.querySelector('#nw-pshop .nwh'); if (g) g.scrollIntoView({ behavior: 'smooth', block: 'start' }); }, 250); } else { PEND = 'luch'; abrir(); } }); }
     ref.parentNode.insertBefore(b, ref);
   }
   var PEND = '';
@@ -201,5 +182,5 @@
     '@media(max-width:760px){html body nav#v34-nav>#nwarena#nwarena{order:9!important}#nwarena .nwa-po{width:34px;height:34px;box-shadow:0 0 0 2px #FF9A4D;margin:-4px 0 1px}#nwarena small{display:none}#nwarena>span{color:#FFC08A}html body .v34-center #bar#bar{width:calc(100% + 22px)!important}}';
   var rec = ''; try { rec = sessionStorage.getItem(K_M) || ''; } catch (e) {}
   if (/[?&]arenas\b/.test(location.search) || (rec === 'arenas' && !/[?&#]portal\b/.test(location.href))) setTimeout(abrir, 900);
-  window.NW_ARENAS = { grimorio: function () { PEND = 'grimorio'; abrir(); }, abrir: abrir, cerrar: function () { full(false); }, full: full, listo: listo };
+  window.NW_ARENAS = { luchador: function () { PEND = 'luch'; abrir(); }, abrir: abrir, cerrar: function () { full(false); }, full: full, listo: listo };
 })();

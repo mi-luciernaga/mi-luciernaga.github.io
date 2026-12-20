@@ -1,6 +1,5 @@
 /* =====================================================================
-   Arenas · H1 (13/12/2026): caja del día, Grimorio como colección, tu mano del Duelo,
-   premios al azar en cofres. Solo estilos nuevos: si se saca esta línea del <head>, lo nuevo
+   Arenas · H1 (13/12/2026): caja del día y ceremonia de premios. Solo estilos nuevos: si se saca esta línea del <head>, lo nuevo
    se ve sin adornos pero sigue funcionando.
    ===================================================================== */
 
@@ -53,22 +52,4 @@
 @keyframes h1oro{0%,100%{box-shadow:0 0 0 3px #FFD45A,0 0 40px rgba(255,212,90,.55)}50%{box-shadow:0 0 0 3px #FFF3C0,0 0 70px rgba(255,212,90,.9)}}
 #ovCofre #cfN{font:800 26px 'Bricolage Grotesque',system-ui}
 
-/* ---------- Grimorio: colección (lo que falta es una silueta) ---------- */
-.gcnt{margin:-6px 0 0;font-size:14px;color:var(--ink2)}.gcnt b{color:var(--ink)}
-.h1-linea{padding:10px 12px;border-radius:12px;background:rgba(124,194,67,.1);border:1px solid rgba(124,194,67,.35);color:var(--ink)!important;font-size:14px!important}
-.h1-linea b{color:#B8EC7E}
-.gtabs{overflow-x:auto;scrollbar-width:none}.gtabs::-webkit-scrollbar{display:none}
-.gtabs{gap:2px}.gtabs button{flex:1 1 auto;padding:0 7px;min-height:44px;font-size:13px}
-.ct.sil .ct-f{filter:grayscale(1) brightness(.42)}
-.ct.sil .ct-ic{filter:brightness(0) drop-shadow(0 0 1px var(--rc)) drop-shadow(0 0 5px color-mix(in srgb,var(--rc) 55%,transparent));opacity:.85}
-.ct.sil .ct-n{color:#B1C4BC}.ct.sil .ct-cd,.ct.sil .sh{opacity:0}
-.ct.sil::after{content:none}
-
-/* ---------- tu mano: lugar cerrado ---------- */
-.sk.vac{cursor:default;border-style:dashed;border-color:rgba(255,230,180,.35);color:rgba(255,230,180,.45);background:rgba(14,26,31,.4)}
-.sk.vac svg{width:38%;height:38%}
-.sk.vac em{font-style:normal}
-.h1-vac{grid-column:1/-1;text-align:center}
-
 @media (prefers-reduced-motion:reduce){.cj-w .cj-art svg,.cj-w .cj-luz,#ovCofre.dorado .md.h1i{animation:none!important}}
-.cd.vac{--rc:rgba(255,230,180,.3);cursor:default;border-style:dashed;background:rgba(14,26,31,.45);color:rgba(255,230,180,.5)}.cd.vac svg{filter:none;width:24px;height:24px}.cd.vac::before{content:none}

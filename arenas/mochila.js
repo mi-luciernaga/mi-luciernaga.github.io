@@ -124,9 +124,9 @@
       <button type="button" class="mo-t mo-tg" aria-expanded="true"><span>Tu mochila</span><em class="mo-res">${nH} hechizos · ${arm.length ? t.arm.length + ' arma' + (t.arm.length === 1 ? '' : 's') + ' · ' : ''}${t.pet.length} compañero${t.pet.length === 1 ? '' : 's'}</em><i class="mo-fl" aria-hidden="true"></i></button>
       <div class="mo-in">
       ${arm.length ? `<div class="mo-s" data-s="arma"><button type="button" class="mo-h mo-hb"><b>Armas espirituales</b><small>${t.arm.length} de ${arm.length}</small><i class="mo-fl" aria-hidden="true"></i></button><div class="gmv mg" data-k="arma"></div></div>` : ''}
-      <div class="mo-s" data-s="hech"><button type="button" class="mo-h mo-hb"><b>Hechizos de la Copa</b><small>${nH} de ${ids.length}</small><i class="mo-fl" aria-hidden="true"></i></button><div class="gmv mg" data-k="hech"></div></div>
+      <div class="mo-s" data-s="hech"><button type="button" class="mo-h mo-hb"><b>Hechizos</b><small>${nH} de ${ids.length}</small><i class="mo-fl" aria-hidden="true"></i></button><div class="gmv mg" data-k="hech"></div></div>
       <div class="mo-s" data-s="masc"><button type="button" class="mo-h mo-hb"><b>Compañeros</b><small>${t.pet.length} de ${pet.length}</small><i class="mo-fl" aria-hidden="true"></i></button><div class="gmv mg mp" data-k="masc"></div></div>
-      <p class="mo-p">${matchMedia('(hover:hover)').matches ? 'Pasa el mouse' : 'Toca'} sobre cada uno para ver qué hace. Lo que está en sombra se gana subiendo de nivel. Los hechizos de la Copa salen solos entre golpe y golpe.</p></div></div>`;
+      <p class="mo-p">${matchMedia('(hover:hover)').matches ? 'Pasa el mouse' : 'Toca'} sobre cada uno para ver qué hace. Lo que está en sombra se gana subiendo de nivel, en la caja del día y en los cofres. Los hechizos salen solos en todas las peleas.</p></div></div>`;
     const gA = box.querySelector('[data-k="arma"]'), gH = box.querySelector('[data-k="hech"]'), gP = box.querySelector('[data-k="masc"]');
     const DAT = new Map();
     const casilla = (g, id, x, on, kind) => {
@@ -149,15 +149,15 @@
       return `<div class="cab"><span class="ic">${icH}</span><span><b class="n">${sabe ? esc(x.n) : '???'}</b>${kind === 'masc' && on && x.t ? `<small class="ty">${esc(x.t)}</small>` : ''}<span class="rz">${RNOM[x.q]} <i>· ${tipo}</i></span></span></div>
         ${sabe ? `<p>${esc(x.d)}</p>` : `<p>Todavía no sabes cuál es. ${kind === 'arma' ? 'Se gana al subir de nivel.' : 'Puede aparecer al subir de nivel: es lo más difícil de conseguir.'}</p>`}
         ${kind === 'masc' && on && PAS[id] ? `<p class="ex"><b>Ayuda «${esc(PAS[id].n)}»:</b> ${esc(PAS[id].d)}.</p>` : ''}
-        ${kind === 'hech' && ULT[id] ? '<p class="ex">Los Definitivos no salen en la Copa: son para el Duelo.</p>' : ''}
-        <div class="es ${on ? 'si' : 'nn'}">${on ? '✓ Lo tienes' : '🔒 Se gana subiendo de nivel en la Copa'}</div>`;
+        
+        <div class="es ${on ? 'si' : 'nn'}">${on ? '✓ Lo tienes' : 'Se gana subiendo de nivel, en la caja del día o en los cofres'}</div>`;
     };
     const ver = (b, tocar) => { const d = DAT.get(b); if (!d) return; if (fijo && fijo !== b) fijo.classList.remove('sel'); if (tocar) { fijo = b; b.classList.add('sel'); } mostrar(b, html(b, d), RCOL[d.x.q], !d.on && d.kind !== 'hech', tocar); };
     const raiz = box.querySelector('.mo');
     /* g81 · plegar la mochila entera o cada sección; se recuerda en este aparato */
     const KP = 'a1:moch:pleg', lee = () => { try { return JSON.parse(localStorage.getItem(KP)) || {}; } catch (e) { return {}; } }, PL = lee();
     const aplica = () => { raiz.classList.toggle('cerr', !!PL.todo); raiz.querySelector('.mo-tg').setAttribute('aria-expanded', PL.todo ? 'false' : 'true'); raiz.querySelectorAll('.mo-s[data-s]').forEach(x => { const c = !!PL[x.dataset.s]; x.classList.toggle('cerr', c); x.querySelector('.mo-hb').setAttribute('aria-expanded', c ? 'false' : 'true'); }); };
-    if (PL.todo === undefined) PL.todo = true; aplica();
+    PL.todo = false; aplica();   /* g105 · en su pestaña va siempre abierta */
     raiz.addEventListener('click', e => { const tg = e.target.closest('.mo-tg, .mo-hb'); if (!tg) return; e.stopPropagation(); ocultar(true); if (tg.classList.contains('mo-tg')) PL.todo = !PL.todo; else { const sx = tg.closest('.mo-s').dataset.s; PL[sx] = !PL[sx]; } aplica(); try { localStorage.setItem(KP, JSON.stringify(PL)); } catch (e2) {} }, true);
     raiz.addEventListener('pointerover', e => { if (e.pointerType !== 'mouse') return; const b = e.target.closest('.gm'); if (b && !fijo) ver(b, false); });
     raiz.addEventListener('pointerout', e => { if (e.pointerType !== 'mouse') return; const b = e.target.closest('.gm'); if (b && !b.contains(e.relatedTarget)) ocultar(false); });
