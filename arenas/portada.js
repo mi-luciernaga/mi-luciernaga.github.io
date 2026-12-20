@@ -40,6 +40,7 @@ window.PORTADA = (() => {
     /* tu luciérnaga de batalla, parada en el centro del tocón, mirando hacia el texto */
     const hh = Math.min(H * .54, 168), fy = T.y + hh * .02;
     g.save(); g.globalAlpha = .45; g.fillStyle = '#1A0E06'; g.beginPath(); g.ellipse(T.x, T.y + hh * .03, hh * .3 * (1 - .025 * Math.sin(t * 1.25)), hh * .06, 0, 0, TAU); g.fill(); g.restore();   /* sombra en el tocón */
+    if (window.CAMP && CAMP.ok(CAMP.mio())) { const r = Math.sin(t * 1.25) * .85 + Math.sin(t * 2.5 - .7) * .15; CAMP.dib(g, CAMP.mio(), 'quieta', T.x, fy, hh, { flip: true, sx: 1 - .01 * r, sy: 1 + .02 * r }); return true; }   /* g103 · tu campeón */
     luci(g, T.x, fy, hh, t, true);
     glow(g, T.x - hh * .124, fy - hh * .252, hh * (.17 + .03 * Math.sin(t * 1.25)), 'rgba(255,220,110,.85)', .55);   /* la luz de la panza */
     return true;

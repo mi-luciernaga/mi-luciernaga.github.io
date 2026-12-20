@@ -610,8 +610,10 @@ const VFX = (() => {
   /* ---------- g54 · secuencias pintadas (GIF de GPT) ---------- */
   /* g56 · las hojas grandes se piden al empezar la pelea (pedirSQ) o la primera vez que hacen falta */
   function imgSQ(n) { return okSQ(n) ? I['seq/' + n] : null; }   /* g65 */
-  function pedirSQ(L) { for (const n of L || []) { if (!SQ[n] || I['seq/' + n]) continue; const i = new Image(); i.decoding = 'async'; i.src = RUTA + 'seq/' + n + '.webp' + SQV; I['seq/' + n] = i; } }
-  const okSQ = n => { if (!SQ[n]) return false; if (!I['seq/' + n]) pedirSQ([n]); return ok('seq/' + n); };
+  /* g103 · láminas con la FIGURA de la luciérnaga vieja: si las dos pelean con su campeón no se bajan (1 = reemplazadas · 2 = esperando al campeón · 0 = como siempre) */
+  const FIG = /^(cvuelo\d?|cpose|ccel|codin|cfant|clat|cespejo)$/, figura = n => FIG.test(n) && window.CAMP && CAMP.figura ? CAMP.figura() : 0;
+  function pedirSQ(L) { for (const n of L || []) { if (!SQ[n] || I['seq/' + n] || figura(n)) continue; const i = new Image(); i.decoding = 'async'; i.src = RUTA + 'seq/' + n + '.webp' + SQV; I['seq/' + n] = i; } }
+  const okSQ = n => { if (!SQ[n]) return false; const fg = figura(n); if (fg) return fg === 1; if (!I['seq/' + n]) pedirSQ([n]); return ok('seq/' + n); };
   /* cuadro i de la secuencia n: x = centro, yTop = arriba, w = ancho, hh = alto (si falta, el natural) */
   function celdaSQ(n, i, x, yTop, w, hh, alpha, add) { const S = SQ[n]; if (!okSQ(n)) return false; i = cl(i | 0, 0, S.n - 1); hh = hh || w * S.h / S.w; g.save(); g.globalAlpha = alpha == null ? 1 : cl(alpha, 0, 1); if (add) g.globalCompositeOperation = 'lighter'; g.drawImage(I['seq/' + n], (i % S.c) * S.w, ((i / S.c) | 0) * S.h, S.w, S.h, x - w / 2, yTop, w, hh); g.restore(); return true; }
   /* Lluvia de granizo: la tormenta de hielo pintada DETRÁS de la luciérnaga (nube sobre la cabeza, granizo alrededor, remolino a sus pies) */
@@ -678,7 +680,7 @@ const VFX = (() => {
     fx({ d, capa: 'piso', draw(e) { const r = e.t - f0; if (r < 0) return; const i = 1 + Math.floor(r * fps), fin = (S.n - 2) / fps; celdaSQ(n, Math.min(S.n - 1, i), x, top, w, hh, r > fin ? Math.max(0, 1 - (r - fin) / (1 / fps + .1)) : .96); } }); }
   /* ---------- g56 · hojas de GPT con punto de apoyo (ax, ay) ---------- */
   /* cuadro i de la pieza n con su punto de apoyo en (x, y); w = ancho en px; o = { a: alfa, add, esp: espejo, rot, sy: estirar alto, ctx } */
-  function piezaSQ(n, i, x, y, w, o) { const S = SQ[n]; if (!S || !okSQ(n)) return false; o = o || {}; const gg = o.ctx || g; i = cl(i | 0, 0, S.n - 1); const hh = w * S.h / S.w * (o.sy || 1);
+  function piezaSQ(n, i, x, y, w, o) { const S = SQ[n]; if (!S || !okSQ(n) || !I['seq/' + n]) return false; o = o || {}; const gg = o.ctx || g; i = cl(i | 0, 0, S.n - 1); const hh = w * S.h / S.w * (o.sy || 1);
     gg.save(); gg.translate(x, y); if (o.rot) gg.rotate(o.rot); if (o.esp) gg.scale(-1, 1); gg.globalAlpha = o.a == null ? 1 : cl(o.a, 0, 1); if (o.add) gg.globalCompositeOperation = 'lighter';
     gg.drawImage(I['seq/' + n], (i % S.c) * S.w, ((i / S.c) | 0) * S.h, S.w, S.h, -w * (S.ax == null ? .5 : S.ax), -hh * (S.ay == null ? .5 : S.ay), w, hh); gg.restore(); return true; }
   /* golpe «premium» que acompaña a cualquier impacto: luz, onda en el piso, chispas, pedacitos del material, temblor y parada */

@@ -1508,7 +1508,7 @@
       g.save(); g.globalCompositeOperation = 'lighter';
       glow(g, B.x, B.y, hh * (.55 + .15 * k), '#5FD04A', .35 + .2 * k); glow(g, B.x, B.y, hh * .3, '#E8FFB0', .25 * k);   /* esfera de energía verde */
       if (typeof VFX !== 'undefined' && VFX.okSQ && VFX.okSQ('cpose')) { g.globalCompositeOperation = 'source-over';   /* copias de movimiento: el giro se ve como un borrón */
-        for (let i = 1; i <= 3; i++) VFX.piezaSQ('cpose', 5, B.x, B.y, hh * c.kh, { ctx: g, esp: d < 0, rot: (S.rodAng || 0) - d * i * .38 * k, a: .2 * k / i }); g.globalCompositeOperation = 'lighter'; }
+        for (let i = 1; i <= 3; i++) { const oc = { ctx: g, esp: d < 0, rot: (S.rodAng || 0) - d * i * .38 * k, a: .2 * k / i }; if (!(API.copia && API.copia(S.a, B.x, B.y, hh, oc))) VFX.piezaSQ('cpose', 5, B.x, B.y, hh * c.kh, oc); }   /* g103 */ g.globalCompositeOperation = 'lighter'; }
       for (let i = 0; i < 3; i++) { const R0 = hh * (.42 + i * .08), ph = (S.rodAng || 0) * (1 + i * .3) + i * 2; g.globalAlpha = (.5 - i * .12) * k; g.strokeStyle = i === 1 ? '#FFE58A' : '#9BF05A'; g.lineWidth = 3 - i * .7; g.lineCap = 'round'; g.beginPath(); g.arc(B.x, B.y, R0, ph, ph + 2.4); g.stroke(); }   /* círculos de velocidad */
       if (ps === 'viaje' || ps === 'lanza') { const q = qDe(t, S.L, S.I); for (let i = 0; i < 7; i++) { const yy = B.y + (i - 3) * hh * .1, L = hh * (.8 + ((i * 37) % 5) * .2) * (.5 + q); g.globalAlpha = .45 - Math.abs(i - 3) * .06; g.strokeStyle = i % 2 ? '#C8FF9A' : '#7BE36A'; g.lineWidth = 2.4 - Math.abs(i - 3) * .3; g.beginPath(); g.moveTo(B.x - d * hh * .35, yy); g.lineTo(B.x - d * (hh * .35 + L), yy); g.stroke(); } }   /* líneas de velocidad */
       g.restore(); }

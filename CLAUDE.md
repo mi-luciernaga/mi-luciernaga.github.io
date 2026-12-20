@@ -3,7 +3,7 @@
 > **REGLA DE ORO: con cada commit que subas, actualizá este archivo** (la versión actual, el historial y los pendientes).
 > El 20/12/2026 se perdió el hilo porque un Claude subió de g54 a g102 sin dejar notas: que no vuelva a pasar.
 > Documentos largos en `docs/`: `MAPA_PROYECTO.md` (detalle hasta g53, sección 70 en adelante), `PROMPT_PARA_CLAUDE.md` (historia de cada entrega) y `reglas-firestore-g48.txt` (últimas reglas conocidas).
-> Las herramientas de prueba (`herramientas_g53.zip`) no están en el repo: pedíselas a Pablo si las tiene; si no, armá pruebas nuevas con Playwright.
+> Las de g103 están en `docs/herramientas/` (recorte de hojas de GPT, medidor de equilibrio y pruebas con Playwright). Las viejas (`herramientas_g53.zip`) no están en el repo: pedíselas a Pablo si las tiene; si no, armá pruebas nuevas con Playwright.
 
 ## Para Claude: quién es Pablo y qué es esto
 - Pablo (Río Cuarto, Argentina) arma **Mi Luciérnaga**: una app web para aprender jugando (empezó con alemán A1, *Nicos Weg* de la DW), con una luciérnaga como mascota y un mundo de **Arenas** para pelear.
@@ -15,7 +15,7 @@
 - Repo público: `https://github.com/mi-luciernaga/mi-luciernaga.github.io` (rama `main`). Se publica solo en GitHub Pages: `https://mi-luciernaga.github.io/`.
 - Sitio estático + Firebase plan **Spark** (gratis): cuidar las lecturas y escrituras de Firestore.
 - Claude sube cada entrega directo a `main`. Si el push da 503: `git -c push.negotiate=true push origin main` y reintentar a los 20 s.
-- Estado al 20/12: último commit `4b7ca75` (g102). Para ver qué cambió: `git log --oneline`.
+- Estado al 20/12: versión **g103** (campeones). Para ver qué cambió: `git log --oneline`.
 
 ## Reglas de trabajo (siguen vigentes)
 1. Trabajar por etapas. Cada entrega va con capturas de celular (390 px de ancho) y de PC, los resultados de las pruebas y una **lista honesta de lo que NO se probó**.
@@ -26,21 +26,25 @@
 6. Privacidad: la comunidad nunca ve los errores de nadie.
 7. Subir la versión (`?v=gNN`) en las etiquetas `<script>` de lo que se toque, para que los celulares no usen lo viejo.
 8. Después de cada entrega, actualizar **este `CLAUDE.md`** (versión, historial y pendientes) en el mismo commit, y el MAPA si el cambio es grande.
+9. **Siempre optimizado para celular y PC** (pedido de Pablo, 20/12): comparar cada entrega con la anterior (`docs/herramientas/rendimiento.py`: cuadros por segundo, costo por cuadro y MB que baja) y no bajar imágenes que no se usan.
 
 ## Lecciones técnicas (aprendidas a los golpes)
 - `node --check` NO detecta errores de orden de carga (por ejemplo, usar una `const` antes de declararla). Siempre probar en el navegador.
+- El CSS de `torneo.js` son líneas larguísimas: **contar las llaves de cada `@media`**. En g101 quedó uno sin cerrar y los estilos de íconos y retratos solo llegaban a la PC (arreglado en g103).
+- `arenas/index.html` tiene `canvas{position:absolute}` global: todo lienzo nuevo necesita su propia `position`.
 - Las clases CSS genéricas chocan con las globales de `arenas/index.html` (`.top` ya existe). Usar nombres propios (`.jug`, `.cab`, ...).
 - Para ubicar los efectos usar `manoDe(id)` / `cuerpoDe(id)` en `torneo.js`, no `lugar().y` con números fijos (si no, se rompen cuando la luciérnaga vuela).
 - En las pruebas de la app completa (`index.html?arenas`) hay que cerrar el cartel de bienvenida: botón «¡A pelear!» dentro de `.pb-bono` y `NW_ARENA.bonoVisto()`.
 - Equilibrio: medir con el núcleo de Node (en `herramientas_g53.zip`, fuera del repo: `t/hacer_nucleo51.py` arma `nucleo.js` desde `torneo.js`; `medir3.js` y `tipos.js` miden duración, peleas parejas y % de victorias por tipo). **Ojo: desde g54 `torneo.js` cambió mucho; el script que arma el núcleo puede necesitar ajustes.**
 
-## Mapa rápido del código (g102)
+## Mapa rápido del código (g103)
 **App principal**
 - `index.html` (~12 200 líneas): la app de estudio, la luciérnaga, la cuenta y Firebase (`API.*`, `NWACC.*`).
 - `js/`: `catalogo.js` (hechizos), `torneo-datos.js` (todo lo guardado del Tocón: niveles, entrenamiento, ligas por hojas, farolitos, misiones, llaves y cofres, calendario, jefe del día, camino de temporada, **empate**), `arenas-datos.js` (publica `arena/{uid}` con `th` = hojas), `arenas-entrada.js` (carga las Arenas en un iframe y el ícono del menú), y los módulos de estudio (`cuadernos*`, `cursos*`, `camino.js`, `materias.js`, ...).
 
 **Arenas** (iframe `arenas/index.html`, ~2 500 líneas)
 - `arenas/torneo.js` (~3 400 líneas): **Copa del Tocón** (pelea automática estilo El Bruto). `simular(A,B,seed)` genera los eventos `ev`, después la repetición dibuja en canvas. Pantallas: menú del Tocón, entrenamiento, ligas, posiciones, cuadro de la Copa, jefe, camino, perfil.
+- `arenas/campeones.js` (g103): **cada tipo pelea con su insecto** (solo dibujo, no toca `simular`). Guardiana = escarabajo, Maga = mariposa, Ágil = libélula, Fuerte = mantis, Sanadora = polilla, Domadora o sin tipo = luciérnaga. Láminas en `img/campeones/*.webp`. `cuadroMain` sigue eligiendo los cuadros de siempre (`c_*`, `y:n`, `v:n`…) y `CAMP.clave` los traduce a una de las 16 poses; el cuadro final es `z:<pose>`. Si la lámina no bajó, se dibuja la luciérnaga de antes. `CAMP.figura()` evita bajar las láminas de la luciérnaga vieja (`cpose`, `cvuelo*`, `ccel`…) cuando las dos pelean con su campeón. El Duelo todavía usa la luciérnaga de siempre (`e2_`/`f2_`).
 - `arenas/fin.js` (g99): pantalla premium de fin de pelea (`TZFIN.pintar`).
 - `arenas/portada.js` (g100): portada nocturna del Tocón con tu luciérnaga de batalla.
 - `arenas/mochila.js` (g57): mochila de madera con hechizos, compañeros y demás.
@@ -122,6 +126,10 @@
 
 ## Pendientes e ideas que quedaron sueltas
 - El **Duelo 1v1** (modo aparte del Tocón) quedó para después desde g46.
+- **Plan acordado con Pablo (20/12):** separar los dos mundos (Estudio y la Arena a pantalla completa con menú propio), inicio que explique «sube tus apuntes y conviértelos en juegos», premios por estudiar con tope diario, y sacar de la Tienda y la caja la ropa que no se ve en el cuerpo nuevo. Los nombres «El Tocón» y «tu campeón» están propuestos, falta que los confirme.
+- **Equilibrio medido el 20/12 (4.000 peleas por nivel; parejo ≈ 46 % porque hay 8 % de empates):** Maga 30–34 % (floja), Sanadora hasta 59 % en nivel 25. Falta corregirlo.
+- Detalles de pantalla: en el celular la barra de madera de arriba termina 22 px antes; en la pelea los carteles grandes quedan detrás de las barras de vida, que están corridas a la izquierda; en PC «Mi Luciérnaga» sale cortado en el menú.
+- Arte guardado para después: mosquito (jefe), mantis roja, mantis azul y mariposa dorada (aspectos raros).
 - Vigilar el equilibrio de tipos en niveles altos (a g53 andaba en: Sanadora 62 %, Guardiana 42 %, Fuerte 44 %). Volver a medir después de todos los cambios hasta g102.
 - Ideas que salieron: pulso de hechizos, títulos y rachas, archienemiga.
 - Lo que no se puede probar acá: el Firebase real, un iPhone de verdad y la cuota Spark con muchos usuarios.
@@ -133,4 +141,4 @@
 4. Hacer lo que pida Pablo, probar, subir (gNN+1) **actualizando este archivo en el mismo commit**, y entregar con capturas + lista honesta de lo no probado.
 
 ## Historial desde g103 (agregar una línea por cada commit)
-- (vacío todavía)
+- 2026-12-20 · g103 · Campeones: cada tipo pelea con su insecto (6 personajes de 16 poses con arte de GPT), también en la portada, los retratos, el perfil, la pantalla final y al elegir tipo; disparos desde la mano de cada uno; el jefe sale con su dibujo en la pantalla final; arreglo de estilos de g101 que no llegaban al celular; cuando tiembla la cámara el borde se rellena con el escenario (en los temblores fuertes todavía se nota la unión)

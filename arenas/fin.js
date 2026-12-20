@@ -27,7 +27,7 @@ window.TZFIN = (() => {
 .f2-lu .fp::before{content:'';position:absolute;inset:6%;border-radius:50%;background:radial-gradient(circle,rgba(var(--lc),.55),transparent 70%)}
 .f2-lu b{font:900 15px 'Bricolage Grotesque';color:#FFF6E2;max-width:150px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-shadow:0 2px 0 rgba(0,0,0,.4)}
 .f2-lu small{font:800 11px 'Bricolage Grotesque';color:rgba(255,246,226,.7);letter-spacing:.04em}
-.f2-lu.gana{--z:160px;z-index:2}.f2-lu.pierde{--z:92px;filter:grayscale(.75) brightness(.7);margin-bottom:6px}.f2-lu.pierde .fp .mk{inset:-6%;width:112%;height:112%}
+.f2-lu.gana{--z:160px;z-index:2}.f2-lu.gana .fp{margin-top:30px}@media(max-width:420px){.f2-lu.gana{--z:136px}}.f2-lu.pierde{--z:92px;filter:grayscale(.75) brightness(.7);margin-bottom:6px}.f2-lu.pierde .fp .mk{inset:-6%;width:112%;height:112%}
 .f2-lu.gana .cor{position:absolute;top:-16px;left:50%;width:46px;height:46px;margin-left:-23px;z-index:3;animation:f2cor 2.4s ease-in-out infinite}
 @keyframes f2cor{50%{transform:translateY(-5px) rotate(-6deg)}}
 .f2-lu.emp{--z:118px}
@@ -80,7 +80,7 @@ window.TZFIN = (() => {
       F.style.setProperty('--fc', rgb(T[4] || '#FFCB3D'));
       F.querySelectorAll('.f2-hero,.f2-pr').forEach(x => x.remove());
       const hero = document.createElement('div'); hero.className = 'f2-hero';
-      const lu = (x, cl, lc) => { const d = document.createElement('div'); d.className = 'f2-lu ' + cl; d.style.setProperty('--lc', rgb(lc)); d.innerHTML = `<span class="fp"></span><b>${esc(x.n)}</b>${x.s ? `<small>${esc(x.s)}</small>` : ''}`; const fp = d.querySelector('.fp'); if (x.por) { const z = cl === 'gana' ? (innerWidth <= 420 ? 150 : 160) : cl === 'pierde' ? (innerWidth <= 420 ? 84 : 92) : 118; fp.appendChild(x.por(z)); } if (x.mk) fp.insertAdjacentHTML('beforeend', `<img class="mk" src="${x.mk}" alt="">`); if (cl === 'gana') fp.insertAdjacentHTML('beforeend', `<img class="cor" src="${UI('corona')}" alt="">`); return d; };
+      const lu = (x, cl, lc) => { const d = document.createElement('div'); d.className = 'f2-lu ' + cl; d.style.setProperty('--lc', rgb(lc)); d.innerHTML = `<span class="fp"></span><b>${esc(x.n)}</b>${x.s ? `<small>${esc(x.s)}</small>` : ''}`; const fp = d.querySelector('.fp'); if (x.por) { const z = cl === 'gana' ? (innerWidth <= 420 ? 136 : 160) : cl === 'pierde' ? (innerWidth <= 420 ? 84 : 92) : 118; fp.appendChild(x.por(z)); } if (x.mk) fp.insertAdjacentHTML('beforeend', `<img class="mk" src="${x.mk}" alt="">`); if (cl === 'gana') fp.insertAdjacentHTML('beforeend', `<img class="cor" src="${UI('corona')}" alt="">`); return d; };
       const emp = o.tipo === 'empate', yoGana = o.tipo === 'gana';
       const A = lu(o.yo, emp ? 'emp' : yoGana ? 'gana' : 'pierde', '#FFCB3D'), B = lu(o.riv, emp ? 'emp' : yoGana ? 'pierde' : 'gana', '#FF85B4');
       hero.innerHTML = `<div class="f2-ray"></div><div class="f2-cin" style="--c1:${T[1]};--c2:${T[2]};--c3:${T[3]}">${T[0]}<small>${esc(o.tag || '')}</small></div>`;
