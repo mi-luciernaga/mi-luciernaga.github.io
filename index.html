@@ -65,6 +65,7 @@ function html(el,h){if(!el)return;if(el.__nwh!==h){el.innerHTML=h;el.__nwh=h}}
 window.NWDOM={watch:watch,attr:attr,text:text,hidden:hidden,cls:cls,html:html,stats:function(){return{immediate:W.map(function(x){return x.n}),delayed:D.map(function(x){return x.n})}}};
 })();
 </script>
+<script id="nw-liv" src="js/liviano.js?v=g104"></script>
 <script id="nw-portal-boot">
 /* Portal de inicio (js/portal.js): solo para quien entra por primera vez, o con ?portal en la dirección.
    A quien es nuevo de verdad, su luciérnaga arranca con la Camiseta atardecer (ropa inicial desde el 10/12). */
@@ -72,7 +73,7 @@ window.NWDOM={watch:watch,attr:attr,text:text,hidden:hidden,cls:cls,html:html,st
  nu=!L.getItem('a1:acc:meta')&&!L.getItem('a1:portal:v1')&&!L.getItem('a1:wallet:v1')&&!L.getItem('a1:v26-learning')&&!L.getItem('a1:nicosweg:course:v38')&&!L.getItem('a1:prog')&&!L.getItem('a1:v76:wardrobe');
  if(nu){L.setItem('a1:v76:wardrobe',JSON.stringify({ro:['atardecer','miel','lunita','cardigan','natural'],rp:'atardecer'}))}
  if(!nu&&!f)return;var h=document.documentElement;h.classList.add('nw-pw');setTimeout(function(){h.classList.remove('nw-pw')},4000);
- document.addEventListener('DOMContentLoaded',function(){var s=document.createElement('script');s.id='nw-portal-js';s.src='js/portal.js?v=l2';s.onerror=function(){h.classList.remove('nw-pw')};document.body.appendChild(s)})}catch(e){}})();
+ document.addEventListener('DOMContentLoaded',function(){var s=document.createElement('script');s.id='nw-portal-js';s.src='js/portal.js?v=g104';s.onerror=function(){h.classList.remove('nw-pw')};document.body.appendChild(s)})}catch(e){}})();
 </script>
 <style id="nw-portal-wait">html.nw-pw::after{content:"";position:fixed;inset:0;z-index:2147483600;background:#0E1A1F}html.nw-pt-open,html.nw-pt-open body{overflow:hidden}</style>
 <script id="nw-bus" src="js/eventos.js"></script>
@@ -9048,11 +9049,11 @@ NWDOM.watch('gv',put);setInterval(function(){if(!D.hidden)run()},20000);setTimeo
 <script id="nw-cj" src="js/cuaderno-juegos.js"></script>
 <script id="nw-cam" src="js/camino.js?v=o3"></script>
 <script id="nw-cu" src="js/cursos.js?v=o3"></script>
-<script id="nw-arenas" src="js/arenas-entrada.js?v=g103"></script>
+<script id="nw-arenas" src="js/arenas-entrada.js?v=g104"></script>
 <script id="nw-orden" src="js/orden-app.js?v=o1"></script>
 <link id="nw-d4-css" rel="stylesheet" href="css/cuadernos-hoy.css?v=d4">
 <script id="nw-d4" src="js/cuadernos-hoy.js?v=o1"></script>
-<script id="nw-mat" src="js/materias.js?v=o3"></script>
+<script id="nw-mat" src="js/materias.js?v=g104"></script>
 <link id="nw-nav-css" rel="stylesheet" href="css/navegacion.css?v=n2">
 <script id="nw-nav" src="js/navegacion.js?v=n2"></script>
 </body>

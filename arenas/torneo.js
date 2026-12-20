@@ -860,7 +860,7 @@ const Torneo = (() => {
 .tzr .mk{display:flex;gap:4px}.tzr .mk canvas{border-radius:50%;background:#0E1A1F}
 .tzr button{flex:none;min-height:48px;padding:0 16px;border-radius:16px;border:0;background:var(--luz);color:#0E1A1F;font:800 16px 'Bricolage Grotesque';cursor:pointer}
 @media (min-width:900px){#phone:has(#sTzPel.on),#phone:has(#sTorneo.on){max-width:min(1040px,96vw)!important}}   /* g43: la portada de la Copa también se abre ancha en PC */#sTzPel{padding:0;background:#0E1A1F}#sTzPel.on{display:flex!important;flex-direction:column}#tzCv{position:relative;flex:1 1 auto;min-height:0;width:100%;height:auto}@media (max-width:640px){#tzCv{flex:0 0 auto;height:min(82vw,52vh)}#sTzPel .tzbar{flex:1 1 auto;min-height:0}#sTzPel .tzlog{flex:1 1 auto;height:auto;min-height:112px}}   /* g42: la pelea arriba y el registro abajo, sin taparse */
-.tzpl{position:absolute;left:10px;right:56px;top:calc(8px + env(safe-area-inset-top));display:flex;justify-content:space-between;gap:8px;z-index:3;pointer-events:none}
+.tzpl{position:absolute;left:10px;right:10px;top:calc(8px + env(safe-area-inset-top));display:flex;justify-content:space-between;gap:8px;z-index:3;pointer-events:none}
 .tzpl>div{flex:0 1 300px;min-width:0;display:flex;flex-direction:column;gap:3px;padding:5px 9px 6px;border-radius:12px;background:rgba(14,26,31,.72);border:1px solid rgba(255,255,255,.08);backdrop-filter:blur(8px)}
 .tzpl>div.r{align-items:flex-end;text-align:right}.tzpl b{font:800 13.5px 'Bricolage Grotesque';white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}.tzpl small{font-size:10.5px;color:var(--ink2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}.tzpl .tzlt img{width:14px!important;height:14px!important}
 .tzpl .hp{position:relative;width:100%;height:6px;border-radius:4px;background:#0E1A1F;overflow:hidden}.tzpl .tzsh{position:absolute;top:0;height:100%;width:0;opacity:0;background:repeating-linear-gradient(115deg,#7FD4FF 0 6px,#BFEBFF 6px 9px);box-shadow:0 0 8px #8FD4FF;transition:width .25s,left .25s,right .25s,opacity .25s}.tzpl .hp i{display:block;height:100%;background:linear-gradient(90deg,#5AD594,#B6F09C);transition:width .25s}.tzpl .r .hp{direction:rtl}
@@ -871,7 +871,7 @@ const Torneo = (() => {
 .tzlog .tzex i{flex:none;width:17px;height:17px;border-radius:50%;display:grid;place-items:center;background:#FFCB3D;color:#0E1A1F;font:800 11px/1 'Bricolage Grotesque';font-style:normal;margin-top:1px}
 .tzlog p:last-child .tzex,.tzlog p:nth-last-child(2) .tzex{opacity:1}.tzlog p:not(:last-child){opacity:.55}@keyframes tzIn{from{opacity:0;transform:translateY(6px)}}
 .tzctl{display:flex;gap:8px}.tzctl button{flex:1;min-height:46px;border-radius:14px;border:1px solid var(--line);background:rgba(14,26,31,.78);color:var(--ink);font:800 15px 'Bricolage Grotesque';cursor:pointer}
-.tzx{position:absolute;right:12px;top:calc(84px + env(safe-area-inset-top));z-index:3;width:42px;height:42px;border-radius:50%;border:1px solid var(--line);background:rgba(14,26,31,.7);color:var(--ink);font-size:18px;cursor:pointer}
+.tzx{position:absolute;right:10px;top:calc(74px + env(safe-area-inset-top));z-index:3;width:42px;height:42px;border-radius:50%;border:1px solid var(--line);background:rgba(14,26,31,.7);color:var(--ink);font-size:18px;cursor:pointer}
 .tzov{position:absolute;inset:0;z-index:20;display:none;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:24px;background:rgba(8,14,18,.82);backdrop-filter:blur(8px);text-align:center}
 .tzres{width:100%;max-width:340px;display:grid;grid-template-columns:1fr auto auto;gap:3px 12px;font-size:13px;color:var(--ink2);text-align:left;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.09);border-radius:14px;padding:10px 14px}.tzres:empty{display:none}.tzres b{font:800 13px 'Bricolage Grotesque';color:var(--ink)}.tzres .n{text-align:right;font-variant-numeric:tabular-nums;color:var(--ink)}.tzres .h{font:800 11px 'Bricolage Grotesque';letter-spacing:.06em;text-transform:uppercase}.tzres .jug{grid-column:1/-1;margin-top:6px;padding-top:7px;border-top:1px solid rgba(255,255,255,.08);color:#FFE38A}.tzov.on{display:flex}.tzov h2{margin:0;font:800 34px 'Bricolage Grotesque'}.tzov p{margin:0;color:var(--ink2);font-size:15px}
 .tzov .tzTag{font:800 13px 'Bricolage Grotesque';letter-spacing:.1em}
@@ -1257,7 +1257,7 @@ canvas.dzc{position:static!important;inset:auto!important;transform:none!importa
   };
   const scr = (id, html) => { const d = document.createElement('div'); d.id = id; d.className = 'scr pg'; d.innerHTML = html; PH0.appendChild(d); return d; };
   scr('sTorneo', `<div class="hd"><button type="button" class="back glass" data-go="menu" aria-label="Volver">${BACK}</button><h1 style="font-size:24px;flex:1">Copa del Tocón</h1><button type="button" class="back glass" id="tzShop" aria-label="Tienda de la Arena"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 8h14l-1 12H6zM9 8V6a3 3 0 0 1 6 0v2"/></svg></button><button type="button" class="back glass" id="tzQ" aria-label="¿Cómo se juega?">${IC.q('#EDF4F0')}</button></div><div id="tzMain" style="display:flex;flex-direction:column;gap:14px"></div>`);
-  scr('sTzRiv', `<div class="hd"><button type="button" class="back glass" data-go="sTorneo" aria-label="Volver">${BACK}</button><h1 style="font-size:24px">Elige rival</h1></div><p style="margin:0;color:var(--ink2);font-size:14px">Tu luciérnaga pelea sola. Toca el retrato de una rival para ver su perfil antes de elegir.</p><div id="tzRivL" style="display:flex;flex-direction:column;gap:12px"></div><button type="button" class="btn alt" id="tzRivMas">Ver otras 3</button>`);
+  scr('sTzRiv', `<div class="hd"><button type="button" class="back glass" data-go="sTorneo" aria-label="Volver">${BACK}</button><h1 style="font-size:24px">Elige rival</h1></div><p style="margin:0;color:var(--ink2);font-size:14px">Tu luchador pelea solo. Toca el retrato de un rival para ver su perfil antes de elegir.</p><div id="tzRivL" style="display:flex;flex-direction:column;gap:12px"></div><button type="button" class="btn alt" id="tzRivMas">Ver otras 3</button>`);
   scr('sTzLib', `<div class="hd"><button type="button" class="back glass" data-go="sTorneo" aria-label="Volver">${BACK}</button><h1 style="font-size:24px">Tu colección</h1></div><div class="tzseg" role="tablist" id="tzLibT"><button type="button" data-t="h" class="on">Hechizos</button><button type="button" data-t="a">Armas</button><button type="button" data-t="m">Compañeros</button><button type="button" data-t="t">Talentos</button></div><div id="tzLibB" style="display:flex;flex-direction:column;gap:12px"></div>`);
   scr('sTzComo', `<div class="hd"><button type="button" class="back glass" data-go="sTorneo" aria-label="Volver">${BACK}</button><h1 style="font-size:24px">¿Cómo se juega?</h1></div>
 <div class="tzc"><span style="font:800 12px 'Bricolage Grotesque';letter-spacing:.08em;color:#B48BFF">LA HISTORIA</span><p style="margin:0;font-size:14.5px;line-height:1.5">Cada noche, en el <b>Tocón</b> —un árbol viejo en el medio del bosque— las luciérnagas se juntan a medir su luz. Las abejas, las mariquitas y los escarabajos llegan con faroles a mirar. La que gana la Copa enciende el farol grande hasta la noche siguiente.</p></div>
@@ -1265,7 +1265,7 @@ ${[['#FFCB3D', 'Tu luciérnaga pelea sola', 'Tú eliges el rival y miras. Se ace
 <button type="button" class="tzgo" data-go="sTorneo">¡A pelear!</button>`);
   scr('sTzEnt', `<div class="hd"><button type="button" class="back glass" data-go="sTorneo" aria-label="Volver">${BACK}</button><h1 style="font-size:24px">Entrenamiento</h1></div><div class="g8" id="tzEntB"></div>`);
   scr('sTzLiga', `<div class="hd"><button type="button" class="back glass" data-go="sTorneo" aria-label="Volver">${BACK}</button><h1 style="font-size:24px">Ligas del Tocón</h1></div><div class="g8" id="tzLigaB"></div>`);
-  scr('sTzCrea', `<div class="hd"><button type="button" class="back glass" data-go="sTorneo" aria-label="Volver">${BACK}</button><h1 style="font-size:24px">Mi luciérnaga de batalla</h1></div><div id="tzCreaB"></div>`);   /* g83 */
+  scr('sTzCrea', `<div class="hd"><button type="button" class="back glass" data-go="sTorneo" aria-label="Volver">${BACK}</button><h1 style="font-size:24px">Mi luchador</h1></div><div id="tzCreaB"></div>`);   /* g83 */
   scr('sTzPos', `<div class="hd"><button type="button" class="back glass" data-go="sTorneo" aria-label="Volver">${BACK}</button><h1 style="font-size:24px">Posiciones</h1></div><div class="tzseg2" role="tablist" id="tzPosT"><button type="button" role="tab" data-t="liga" class="on">Mi liga</button><button type="button" role="tab" data-t="copas">🏆 Copas</button><button type="button" role="tab" data-t="ley">Salón de Leyendas</button></div><div class="g8" id="tzPosB"></div>`);
   scr('sTzCam', `<div class="hd"><button type="button" class="back glass" data-go="sTorneo" aria-label="Volver">${BACK}</button><h1 style="font-size:24px">Camino de temporada</h1></div><div class="g8" id="tzCamB"></div>`);
   scr('sTzCdr', `<div class="hd"><button type="button" class="back glass" data-go="sTorneo" aria-label="Volver">${BACK}</button><h1 style="font-size:24px">Copa del día</h1></div><div class="g8" id="tzCdrB"></div>`);
@@ -1280,7 +1280,7 @@ ${[['#FFCB3D', 'Tu luciérnaga pelea sola', 'Tú eliges el rival y miras. Se ace
   /* ---------- estado ---------- */
   let T = null, RIV = [], COPA = null;
   async function cargar() { T = await TZ('estado'); return T; }
-  function nombreYo() { return (CREADOR && T && T.nom) || (YO && YO.yo && YO.yo.ln) || 'Tu luciérnaga'; }
+  function nombreYo() { const n = (CREADOR && T && T.nom) || (YO && YO.yo && YO.yo.ln) || ''; return n && n !== 'Tu luciérnaga' ? n : 'Tu luchador'; }   /* g104 */
   /* g83 · diseño de cada luciérnaga de la Copa (arenas/diseno.js) */
   const HAYDZ = () => typeof DISENO !== 'undefined';
   const HAYLU = () => CREADOR && typeof LUCI !== 'undefined';   /* g85 · la luciérnaga por piezas */
@@ -1317,9 +1317,9 @@ ${[['#FFCB3D', 'Tu luciérnaga pelea sola', 'Tú eliges el rival y miras. Se ace
   <div style="display:flex;flex-direction:column;gap:14px">
     <div class="pap czp">${(() => { const D = decoDe(null), C = copaNivel(t.copas), ty = t.ty && TIPOS[t.ty] ? TIPOS[t.ty] : null, tt = cosTit(D.t); return `
       <div class="czb" style="--pi:url(${IPF('p', D.p || 'bosque')})">
-        <span class="czb-k">Mi luciérnaga de batalla</span>
+        <span class="czb-k">Mi luchador</span>
         <span class="porw"><span class="por" id="tzPor"></span>${D.m ? `<img class="por-mk" src="${IPF('m', D.m)}" alt="">` : ''}${icoUrl(D.i) ? `<img class="ipf-b" src="${icoUrl(D.i)}" alt="">` : ''}</span>
-        <div class="czb-id"><h3>${esc(nombreYo())}</h3>${tt ? `<span class="czb-t">${esc(tt)}</span>` : ''}<p><span class="pf-nv">Nivel ${t.lv}</span>${ty ? `<span class="pf-ty" style="--yc:${ty.c}">${ty.ico || ''} ${esc(ty.n)}</span>` : ''}</p>
+        <div class="czb-id"><h3>${esc(nombreYo())}</h3>${tt ? `<span class="czb-t">${esc(tt)}</span>` : ''}<p><span class="pf-nv">Nivel ${t.lv}</span>${ty ? `<span class="pf-ty" style="--yc:${ty.c}">${esc(CAMP.nombre(t.ty))} · ${esc(CAMP.rol(t.ty))}</span>` : ''}</p>
           <div class="czb-bt"><button type="button" id="tzVerPf">${uii('perfil', 20)} Mi perfil</button><button type="button" id="tzVest">${uii('marco', 20)} Vestidor</button></div></div>
         ${D.e ? `<img class="czb-e" src="${IPF('e', D.e)}" alt="">` : ''}</div>
       <div class="czb-ts">
@@ -1335,7 +1335,7 @@ ${[['#FFCB3D', 'Tu luciérnaga pelea sola', 'Tú eliges el rival y miras. Se ace
     <div class="cz-vida"><span>♥</span><b>${vida(t)}</b> puntos de vida <small>· suben con Vida y con el nivel</small></div>
     <div class="cz-st">${['fu', 'ag', 'ra', 'vi'].map(k => { const ex = t.ty && TIPOS[t.ty] && TIPOS[t.ty].at === k ? TIPOS[t.ty].mas : 0, eb = t.ent ? t.ent.b[k] : 0; return `<div style="--sc:${SC[k]}"><span>${STN[k][0]}</span>${SEGS2(t[k] + ex, eb)}<b>${t[k] + ex + eb}${ex ? `<i class="tyx">+${ex}</i>` : ''}${eb ? `<i class="enx">+${eb}</i>` : ''}</b></div>`; }).join('')}</div>
     ${t.ent ? `<button type="button" class="entb" id="tzEnt">${ICE}<span class="tx"><b>Entrenamiento${t.ent.nuevo ? ' <span class="chip n">¡Nuevo!</span>' : ''}</b><small>${t.ent.quedan ? 'Te quedan ' + t.ent.quedan + ' puntos por repartir' : t.ent.tot + ' de ' + t.ent.tot + ' puntos repartidos · cámbialos cuando quieras'}</small></span><span class="fl">›</span></button>` : ''}
-    ${t.ty && TIPOS[t.ty] ? `<button type="button" class="tybox" id="tzTyBox" style="--tc:${TIPOS[t.ty].c}"><span class="tyi">${emblema(t.ty, 54)}</span><span class="tyt"><b>${CAMP.nombre(t.ty)} ${TIPOS[t.ty].n}</b><small>${TIPOS[t.ty].tl.map(x => `<span class="${t.lv >= x[0] ? 'on' : ''}">${t.lv >= x[0] ? '★' : '🔒'} ${esc(x[1])}${t.lv >= x[0] ? '' : ' · nv ' + x[0]}</span>`).join('')}</small></span><span class="tyv">Ver ›</span></button>` : ''}
+    ${t.ty && TIPOS[t.ty] ? `<button type="button" class="tybox" id="tzTyBox" style="--tc:${TIPOS[t.ty].c}"><span class="tyi">${emblema(t.ty, 54)}</span><span class="tyt"><b>${CAMP.nombre(t.ty)} · ${CAMP.rol(t.ty)}</b><small>${TIPOS[t.ty].tl.map(x => `<span class="${t.lv >= x[0] ? 'on' : ''}">${t.lv >= x[0] ? '★' : '🔒'} ${esc(x[1])}${t.lv >= x[0] ? '' : ' · nv ' + x[0]}</span>`).join('')}</small></span><span class="tyv">Ver ›</span></button>` : ''}
     </div>
     ${MOCHOK ? '<div id="tzMoch"></div>' : `    <div class="pap"><b style="font:800 15px 'Bricolage Grotesque';color:#5A2E10">Tus hechizos · ${ids.filter(i => tengo.has(i) && SP[i]).length}</b>
       <p class="cz-azar">Son los hechizos <b>de la Copa</b>: salen entre golpe y golpe, hasta 2 veces cada uno, y pegan fuerte. Se ganan subiendo de nivel aquí. Los del Grimorio son para el Duelo.</p>
@@ -1468,7 +1468,7 @@ ${[['#FFCB3D', 'Tu luciérnaga pelea sola', 'Tú eliges el rival y miras. Se ace
   async function posUI(que) {
     if (!T) await cargar(); POS = que || POS; mostrar('sTzPos');
     $('tzPosT').querySelectorAll('button').forEach(b => { b.classList.toggle('on', b.dataset.t === POS); b.onclick = () => posUI(b.dataset.t); });
-    const B = $('tzPosB'); B.innerHTML = '<div class="pap"><p class="g8s">Buscando luciérnagas…</p></div>';
+    const B = $('tzPosB'); B.innerHTML = '<div class="pap"><p class="g8s">Buscando rivales…</p></div>';
     const r = await TZ('tabla', POS).catch(() => null); if (!r) { B.innerHTML = '<div class="pap"><p class="g8s">No se pudo cargar la tabla. Prueba en un rato.</p></div>'; return; }
     const L = r.liga, yoN = nombreYo();
     B.innerHTML = `<div class="pap" style="gap:6px"><div style="display:flex;align-items:center;gap:10px;padding:0 2px 4px"><img src="${LGI(L.i)}" alt="" style="width:44px;height:44px"><div style="flex:1"><p class="g8h" style="font-size:16px">${POS === 'ley' ? 'Las mejores de la temporada' : POS === 'copas' ? 'Reinas de la Copa · Liga ' + esc(L.n) : 'Liga ' + esc(L.n)}</p><p class="g8s" style="font-size:12px">${r.yoPos ? 'Vas #' + r.yoPos + ' de ' + r.total : POS === 'ley' ? 'Llega a Leyenda para aparecer aquí' : ''}</p></div></div>
@@ -1517,7 +1517,7 @@ ${[['#FFCB3D', 'Tu luciérnaga pelea sola', 'Tú eliges el rival y miras. Se ace
         <div class="ab-c">${cruce(1, 1)}</div>
         <div class="ab-c">${cruce(0, 2)}${cruce(0, 3)}</div>
       </div>
-      <p class="ab-tip">👆 Toca cualquier luciérnaga para ver su perfil</p>
+      <p class="ab-tip">👆 Toca a cualquiera para ver su perfil</p>
       <div class="ab-rn"><span>Cuartos</span><span>Semifinal</span><span>Final</span><span>Semifinal</span><span>Cuartos</span></div></div>
       <div class="bk-pr"><span><img src="${UI('cofre_madera')}" alt="">Semifinal: caja de madera</span><span><img src="${UI('cofre_plata')}" alt="">Final: caja de plata</span><span><img src="${UI('cofre_oro')}" alt="">Campeona: copa, caja de oro y 30 puntos</span></div>`;
     const hist = []; for (let k = 0; k < Math.min(3, fin); k++) { const rv = [0, 1, 2][k]; if (C[k].indexOf('yo') < 0) break; if (pierde(k, C[k].indexOf('yo'))) hist.push(`<li class="m">💥 ${esc(yo)} fue aplastada por <b>${esc(nm(rv))}</b> · ${ESC[k][1].toLowerCase()}</li>`); else hist.push(`<li class="b">✌️ ${esc(yo)} sobrevivió a <b>${esc(nm(rv))}</b> · ${ESC[k][1].toLowerCase()}</li>`); }
@@ -1563,19 +1563,24 @@ ${[['#FFCB3D', 'Tu luciérnaga pelea sola', 'Tú eliges el rival y miras. Se ace
     else if (PF.tab === 'hec') cuerpo = `<div class="pf-sec"><h3>Hechizos de la Copa <i>${hs.length}</i></h3><div class="pf-gr hec">${hs.length ? hs.map(id => { const s2 = SP[id] || ULT[id]; return `<div class="pf-h q${s2.q}" style="--rc:${RCOL[s2.q] || '#C9A86A'}" title="${esc(s2.d || '')}"><span class="pf-hi">${ico(id, s2.c)}</span><b>${esc(s2.n)}</b><small>${esc(RNOM[s2.q] || '')}</small></div>`; }).join('') : '<p class="pf-v">Todavía no tiene hechizos.</p>'}</div></div>`;
     else if (PF.tab === 'tro') cuerpo = `<div class="pf-sec"><h3>Vitrina de trofeos <i>${ganados} de ${vit.length}</i></h3><div class="pf-vt">${vit.map(vtHtml).join('')}</div></div>`;
     else if (PF.tab === 'ves') cuerpo = vestidor();
-    o.innerHTML = `<div class="pf" role="dialog" aria-label="Perfil de ${esc(nom)}">
-      <div class="pf-ban" style="--pi:url(${IPF('p', por)})">
-        <button type="button" class="pf-x cer" aria-label="Cerrar">✕</button>
-        <span class="pf-pw"><span class="pf-por" id="tzPfPor"></span>${DC.m ? `<img class="pf-mk" src="${IPF('m', DC.m)}" alt="">` : ''}${icoUrl(DC.i) ? `<img class="ipf-b" src="${icoUrl(DC.i)}" alt="">` : ''}</span>
-        <div class="pf-id"><h2>${esc(nom)}</h2>${tit ? `<span class="pf-tit">${esc(tit)}</span>` : ''}
-          <p class="pf-chips"><span class="pf-nv">Nivel ${f.lv | 0}</span>${ty ? `<span class="pf-ty" style="--yc:${ty.c || '#9A5BD6'}">${ty.ico || ''} ${esc(ty.n)}</span>` : ''}<span class="pf-re">${yo ? 'Tu luciérnaga' : x.real ? '● Jugadora' : 'Práctica'}</span></p></div>
-        ${DC.e ? `<img class="pf-est" src="${IPF('e', DC.e)}" alt="">` : ''}</div>
+    /* g104 · PERFIL DEL LUCHADOR (pedido de Pablo: «como en LoL o Brawl Stars»): su insecto grande con su rol a la vista; en PC, al costado de los datos */
+    const rolN = CAMP.rol(f.ty), insN = CAMP.nombre(f.ty), colR = ty ? ty.c : '#5AD594', marco = DC.m ? `<img class="px-mk" src="${IPF('m', DC.m)}" alt="">` : '';
+    if (PF.tab === 'res' && ty) cuerpo = `<div class="pf-sec"><h3>Habilidades de ${esc(rolN.toLowerCase())}</h3><ol class="px-tl">${ty.tl.map(z => { const si = (f.lv | 0) >= z[0]; return `<li class="${si ? 'si' : ''}"><i>${si ? '★' : 'nv ' + z[0]}</i><span><b>${esc(z[1])}</b>${esc(z[2])}</span></li>`; }).join('')}</ol></div>` + cuerpo;
+    o.innerHTML = `<div class="pf pfx" role="dialog" aria-label="Perfil de ${esc(nom)}" style="--yc:${colR}">
+      <button type="button" class="pf-x cer" aria-label="Cerrar">✕</button>
+      <section class="px-es" style="--pi:url(${IPF('p', por)})">
+        ${DC.e ? `<img class="px-est" src="${IPF('e', DC.e)}" alt="">` : ''}
+        <span class="px-rol">${ty ? emblema(f.ty, 46) : ''}<span><b>${esc(ty ? rolN : 'Sin elegir')}</b><small>${esc(ty ? 'Tipo ' + ty.n : 'Todavía no eligió tipo')}</small></span></span>
+        <span class="px-fig" id="tzPfPor"></span>
+        <div class="px-id"><span class="px-av">${icoUrl(DC.i) ? `<img src="${icoUrl(DC.i)}" alt="">` : ty ? emblema(f.ty, 54) : ''}${marco}<i>${f.lv | 0}</i></span><div><h2>${esc(nom)}</h2><p><b>${esc(insN)}</b> · ${yo ? 'tu luchador' : x.real ? 'jugador' : 'de práctica'}</p>${tit ? `<span class="px-tit">${esc(tit)}</span>` : ''}</div></div>
+        ${ty ? `<p class="px-fr">${esc(CAMP.frase(f.ty))}</p>` : ''}</section>
+      <section class="px-da">
       <div class="pf-ts">${(C => tile(copaImg(cps, 34), cps, C.n, C.sig ? `${C.falta} más: ${C.sigN.toLowerCase()}` : 'la más alta', C.c))(copaNivel(cps))}${lg ? `<div class="pf-t" style="--tc:${lg.c}"><img class="pf-ti" src="${LGI(lg.i)}" alt=""><b>${esc(lg.n)}${lg.divN ? ' ' + lg.divN : ''}</b><small>Liga</small><em>${lg.h} hojas</em></div>` : ''}${tile(uii('espadas'), vic, 'Victorias', 'en la arena', '#E5533D')}${tile(uii('libro'), hs.length, 'Hechizos', 'de la copa', '#9A5BD6')}</div>
       <nav class="pf-tabs">${TABS.map(([k, n]) => `<button type="button" data-tab="${k}" class="${PF.tab === k ? 'on' : ''}">${n}</button>`).join('')}</nav>
-      <div class="pf-body">${cuerpo}</div></div>`;
+      <div class="pf-body">${cuerpo}</div></section></div>`;
     o.classList.add('on');
     const pp = $('tzPfPet'); if (pp) pets.forEach(id => { const sp = document.createElement('span'); sp.className = 'pf-p'; sp.title = MASC[id].n; sp.appendChild(mini('masc', id, 56)); const sm = document.createElement('b'); sm.textContent = MASC[id].n; sp.appendChild(sm); pp.appendChild(sp); });
-    const pr = $('tzPfPor'); if (true) pr.appendChild(porBat(112, !yo, f.ty)); else if (yo) { if (FF.yo) pr.appendChild(retrato('yo', 112, 112)); } else { const key = 't:' + x.key; if (FF[key] && FF[key]._av === x.av) pr.appendChild(retrato(key, 112, 112)); else registrar(key, x.av).then(() => { if (FF[key]) { FF[key]._av = x.av; pr.appendChild(retrato(key, 112, 112)); } }).catch(() => {}); }
+    const pr = $('tzPfPor'); if (true) pr.appendChild(porBat(innerWidth >= 760 ? 300 : 190, false, f.ty)); else if (yo) { if (FF.yo) pr.appendChild(retrato('yo', 112, 112)); } else { const key = 't:' + x.key; if (FF[key] && FF[key]._av === x.av) pr.appendChild(retrato(key, 112, 112)); else registrar(key, x.av).then(() => { if (FF[key]) { FF[key]._av = x.av; pr.appendChild(retrato(key, 112, 112)); } }).catch(() => {}); }
     o.onclick = async ev => {
       if (ev.target === o || ev.target.closest('.cer')) { o.classList.remove('on'); o.onclick = null; if (yo && $('sTorneo').classList.contains('on')) pintar(); return; }
       const tb = ev.target.closest('[data-tab]'); if (tb) { perfilUI(undefined, tb.dataset.tab); o.querySelector('.pf-body').scrollTop = 0; return; }
@@ -1750,22 +1755,22 @@ ${[['#FFCB3D', 'Tu luciérnaga pelea sola', 'Tú eliges el rival y miras. Se ace
 
   /* ---------- rivales ---------- */
   async function elegirRival(otros) {
-    mostrar('sTzRiv'); $('tzRivL').innerHTML = '<p style="color:var(--ink2)">Buscando luciérnagas…</p>';
+    mostrar('sTzRiv'); $('tzRivL').innerHTML = '<p style="color:var(--ink2)">Buscando rivales…</p>';
     const r = await TZ('rivales', !!otros).catch(() => ({ l: [] }));
-    if (otros && r.sinCambios) { toast('Por hoy ya viste otras luciérnagas'); }
+    if (otros && r.sinCambios) { toast('Por hoy ya viste otros rivales'); }
     if (r.l && r.l.length) RIV = r.l;
     $('tzRivMas').disabled = !r.cambios; $('tzRivMas').textContent = r.cambios ? 'Ver otras 3 · te quedan ' + r.cambios : 'Mañana hay otras';
     $('tzRivL').innerHTML = '';
     for (const x of RIV) {
       const d = document.createElement('div'); d.className = 'tzr';
       const tyR = TIPOS[x.f.ty] ? x.f.ty : '';   /* g45 · qué tipo de luciérnaga es */
-      d.innerHTML = `<span class="por">${tyR ? `<span class="tzty" role="img" aria-label="${esc(TIPOS[tyR].n)}" title="${esc(TIPOS[tyR].n)}" style="--tc:${TIPOS[tyR].c};background-image:url(../img/vfx/t_${tyR}.webp${OBJV}),radial-gradient(circle,#1C2F37,#0E1A1F)"></span>` : ''}</span><div class="tx"><b>${esc(x.ln)}</b><small>Nivel ${x.f.lv}${tyR ? ` · <b class="tztn" style="color:${TIPOS[tyR].c}">${esc(TIPOS[tyR].n)}</b>` : ''}${x.p ? ' · de ' + esc(x.p) : ''}</small><small>${['fu', 'ag', 'ra', 'vi'].map(k => STN[k][0].slice(0, 3) + ' ' + x.f[k]).join(' · ')}</small><div class="mk"></div></div><button type="button">Pelear</button>`;
+      d.style.setProperty('--tc', tyR ? TIPOS[tyR].c : '#5AD594'); d.innerHTML = `<span class="por">${tyR ? `<span class="tzty" role="img" aria-label="${esc(TIPOS[tyR].n)}" title="${esc(TIPOS[tyR].n)}" style="--tc:${TIPOS[tyR].c};background-image:url(../img/vfx/t_${tyR}.webp${OBJV}),radial-gradient(circle,#1C2F37,#0E1A1F)"></span>` : ''}</span><div class="tx"><b>${esc(x.ln)}</b><small>Nivel ${x.f.lv} · ${esc(CAMP.nombre(tyR))}${x.p ? ' · de ' + esc(x.p) : ''}</small><span class="rl-r" style="--tc:${tyR ? TIPOS[tyR].c : '#5AD594'}">${esc(CAMP.rol(tyR))}</span><span class="rl-a">${[['fu', 'Fuerza', '#E5533D'], ['ag', 'Agilidad', '#3D8FE5'], ['ra', 'Rapidez', '#D79A1E'], ['vi', 'Vida', '#4FA83A']].map(([k, n, c]) => `<i title="${n}" aria-label="${n} ${x.f[k]}" style="--ac:${c}">${x.f[k]}</i>`).join('')}</span><div class="mk"></div></div><button type="button">Pelear</button>`;
       $('tzRivL').appendChild(d);
       (window.SIN_ARMAS ? [] : x.f.arm || []).slice(0, 3).forEach(id => d.querySelector('.mk').appendChild(mini('arma', id, 26)));
       (x.f.pet || []).forEach(id => d.querySelector('.mk').appendChild(mini('masc', id, 26)));
       d.querySelector('button').onclick = () => pelear(x, false);
       { const pr = d.querySelector('.por'), nb = d.querySelector('b'); [pr, nb].forEach(el => { if (!el) return; el.style.cursor = 'pointer'; el.title = 'Ver perfil'; el.onclick = ev => { ev.stopPropagation(); perfilUI(x); }; }); }   /* g90 */
-      { const ic = icoUrl(x.f && x.f.ci); if (ic) { const im = new Image(); im.src = ic; im.alt = ''; im.className = 'ipf-c'; im.style.cssText = 'width:68px;height:68px'; d.querySelector('.por').prepend(im); } else d.querySelector('.por').prepend(porBat(68, true, x.f.ty)); }   /* g101 */
+      { const ic = icoUrl(x.f && x.f.ci); if (ic) { const im = new Image(); im.src = ic; im.alt = ''; im.className = 'rl-ic'; d.querySelector('.por').appendChild(im); } d.querySelector('.por').prepend(porBat(92, false, x.f.ty)); }   /* g101 · g104: siempre se ve su luchador; el ícono comprado va de insignia */
       /* g101 · antes: retrato de la luciérnaga de estudio de la rival (ya no) */
     }
     if (!RIV.length) $('tzRivL').innerHTML = '<p style="color:var(--ink2)">No encontramos rivales ahora. Prueba en un rato.</p>';
@@ -2049,7 +2054,7 @@ ${[['#FFCB3D', 'Tu luciérnaga pelea sola', 'Tú eliges el rival y miras. Se ace
     if (window.CAMP) { CAMP.pide(res.U.A0.ty); if (!rival.jefe) CAMP.pide(res.U.B0.ty); }   /* g103 */
     R = { jefe: rival.jefe || '', esc: escK, escD: ESC[escK], res, i: -1, t: 0, dur: 0, vel: 1, rival, key, enCopa, hp: res.ev.length ? Object.assign({}, res.ev[0].hp) : {}, anim: {}, txt: [], fin: false, ko: '', w: { A: '', B: '' }, shake: 0, nums: [], tt: 0 };
     for (const id in res.U) R.hp[id] = res.U[id].max;
-    const tyL = (k, lv) => 'Nivel ' + lv + (TIPOS[k] ? ` · <span class="tzlt" style="color:${TIPOS[k].c}">${emblema(k, 18)}${esc(TIPOS[k].n)}</span>` : '');   /* g45 · tipo en la pelea */
+    const tyL = (k, lv) => 'Nivel ' + lv + (TIPOS[k] ? ` · <span class="tzlt" style="color:${TIPOS[k].c}">${emblema(k, 18)}${esc(CAMP.nombre(k))}</span>` : '');   /* g45 · tipo en la pelea */
     $('tzAn').textContent = yoD.ln; $('tzAl').innerHTML = tyL(t.ty || (t.ficha && t.ficha.ty), t.lv); $('tzBn').textContent = rival.ln; $('tzBl').innerHTML = tyL(rival.f.ty, rival.f.lv);
     $('tzLog').innerHTML = ''; $('tzVel').textContent = '×1'; $('tzFin').classList.remove('on'); $('tzNiv').classList.remove('on');
     await full(true); mostrar('sTzPel'); ({ g, w: W, h: H } = setupCanvas(cv)); BG = null; P.a = []; await rigPrep(rival, key);
@@ -2058,7 +2063,7 @@ ${[['#FFCB3D', 'Tu luciérnaga pelea sola', 'Tú eliges el rival y miras. Se ace
   }
   /* g45 · QUÉ HACE CADA COSA (para quien recién empieza): la primera vez que pasa algo en la pelea, debajo va una explicación corta */
   const TL_TIPO = { viento: ['agil', 6], carga: ['fuerte', 1], terremoto: ['fuerte', 12], revive: ['domadora', 1], doma: ['domadora', 6], muralla: ['guardiana', 12], rocio: ['sanadora', 1], luna: ['sanadora', 12] };
-  const talTxt = (ty, nv) => { const T = TIPOS[ty]; if (!T) return ''; const x = T.tl.find(z => z[0] === nv); return x ? `<b style="color:${T.c}">${esc(x[1])}</b> · talento de la luciérnaga ${esc(T.n)} (nivel ${nv}): ${esc(x[2])}` : ''; };
+  const talTxt = (ty, nv) => { const T = TIPOS[ty]; if (!T) return ''; const x = T.tl.find(z => z[0] === nv); return x ? `<b style="color:${T.c}">${esc(x[1])}</b> · habilidad de tipo ${esc(T.n)} (nivel ${nv}): ${esc(x[2])}` : ''; };
   const EST = { quema: 'Quemada: pierde un poco de vida en cada turno, durante 3 turnos.', quieta: 'Quieta: pierde su próximo turno (congelada, dormida, mareada o atrapada).', ciega: 'Ciega: sus 2 golpes siguientes pueden fallar.' };
   const P46 = { muro: 'Muro de piedra: queda clavado en el suelo unos 30 s (6 turnos) o hasta que le den 4 golpes. Frena todo lo que llega de frente, pero no lo que cae del cielo.', planta: 'Planta carnívora: crece en el suelo y le dispara sola a la rival durante unos 30 segundos.', torreta: 'Torreta de cristal · Pulso de la vida: suelta 10 ondas, una por turno. Cada una pega a todas las rivales, les baja un 3 % más la defensa (hasta 30 %) y cura a toda su familia.',
     multi: 'Ráfaga de poder: varios golpes seguidos; cada uno se puede esquivar.', vul: 'Defensa rota: recibe 35 % más de daño y no puede bloquear (Roca gigante: 2 turnos · Vórtice del vacío: 3 turnos, con el portal pegado al pecho).', lento: 'Lenta (Reloj de arena): pierde casi un turno y su próximo hechizo tarda más.', veneno: 'Envenenada: pierde vida en cada turno durante 4 turnos.', esqY: 'Pluma celestial: además del golpe, esquiva seguro el próximo ataque.',
@@ -2643,12 +2648,12 @@ ${[['#FFCB3D', 'Tu luciérnaga pelea sola', 'Tú eliges el rival y miras. Se ace
   function elegirTipoUI(t, soloVer, sel) {
     let ov = $('tzTipo'); if (!ov) { ov = document.createElement('div'); ov.className = 'tzov tzty'; ov.id = 'tzTipo'; $('sTorneo').appendChild(ov); }
     const puede = !t.ty || t.tyCambio, K = Object.keys(TIPOS), k = sel || t.ty || K[0], T0 = TIPOS[k];
-    ov.innerHTML = `<div class="ty2"><div style="text-align:center"><span class="tzTag" style="color:#FFCB3D">COPA DEL TOCÓN</span><h2 style="font-size:24px;margin:4px 0 2px">${t.ty ? 'Tu tipo de luciérnaga' : '¿Qué tipo de luciérnaga eres?'}</h2><p style="margin:0;font-size:13px">Toca un tipo para verlo. ${puede ? (t.ty ? 'Puedes cambiarlo ahora (una vez por semana).' : 'Podrás cambiarlo una vez por semana.') : 'Podrás cambiarlo la semana que viene.'}</p></div>
-      <div class="tabs" role="tablist">${K.map(x => `<button type="button" role="tab" data-ty="${x}" class="${x === k ? 'on' : ''}" style="--tc:${TIPOS[x].c}" aria-selected="${x === k}">${emblema(x, 40)}${esc(TIPOS[x].n)}${t.ty === x ? '<span class="yo">TÚ</span>' : ''}</button>`).join('')}</div>
-      <div class="det" style="--tc:${T0.c}"><div class="cab"><span id="tzTyCam" style="width:116px;height:116px;flex:none"></span><div><b>${esc(CAMP.nombre(k))} ${esc(T0.n)}</b><em>+${T0.mas} ${STN[T0.at][0]}</em><small>${esc(T0.d)}</small></div></div>
+    ov.innerHTML = `<div class="ty2"><div style="text-align:center"><span class="tzTag" style="color:#FFCB3D">COPA DEL TOCÓN</span><h2 style="font-size:24px;margin:4px 0 2px">${t.ty ? 'Tu luchador' : 'Elige tu luchador'}</h2><p style="margin:0;font-size:13px">Toca uno para verlo. ${puede ? (t.ty ? 'Puedes cambiarlo ahora (una vez por semana).' : 'Podrás cambiarlo una vez por semana.') : 'Podrás cambiarlo la semana que viene.'}</p></div>
+      <div class="tabs" role="tablist">${K.map(x => `<button type="button" role="tab" data-ty="${x}" class="${x === k ? 'on' : ''}" style="--tc:${TIPOS[x].c}" aria-selected="${x === k}"><span class="ty-c" data-c="${x}"></span><b>${esc(CAMP.nombre(x))}</b><small>${esc(CAMP.rol(x))}</small>${t.ty === x ? '<span class="yo">TÚ</span>' : ''}</button>`).join('')}</div>
+      <div class="det" style="--tc:${T0.c}"><div class="cab"><span id="tzTyCam" style="width:150px;height:150px;flex:none"></span><div><b>${esc(CAMP.nombre(k))}</b><span class="rl-r" style="--tc:${T0.c}">${esc(CAMP.rol(k))}</span><em>+${T0.mas} ${STN[T0.at][0]}</em><small>${esc(CAMP.frase(k))}</small></div></div>
         <ol>${T0.tl.map(x => `<li class="${t.ty === k && t.lv < x[0] ? 'lk' : ''}"><i>nv ${x[0]}</i><span><b>${esc(x[1])}</b>${esc(x[2])}</span></li>`).join('')}</ol></div>
-      <div class="acc">${t.ty ? '<button type="button" class="cl">Cerrar</button>' : ''}<button type="button" class="ok" style="--tc:${T0.c}" ${t.ty === k || !puede ? 'disabled' : ''}>${t.ty === k ? 'Es tu tipo' : puede ? 'Elegir ' + esc(T0.n) : 'Esta semana no'}</button></div></div>`;
-    $('tzTyCam').appendChild(porBat(116, false, k));   /* g103 */
+      <div class="acc">${t.ty ? '<button type="button" class="cl">Cerrar</button>' : ''}<button type="button" class="ok" style="--tc:${T0.c}" ${t.ty === k || !puede ? 'disabled' : ''}>${t.ty === k ? 'Es tu luchador' : puede ? 'Elegir ' + esc(CAMP.nombre(k)) : 'Esta semana no'}</button></div></div>`;
+    $('tzTyCam').appendChild(porBat(150, false, k)); ov.querySelectorAll('.ty-c').forEach(z => z.appendChild(porBat(62, false, z.dataset.c)));   /* g103 · g104 */
     ov.querySelectorAll('.tabs button').forEach(b => b.onclick = () => { vib(6); elegirTipoUI(t, soloVer, b.dataset.ty); });
     const ok = ov.querySelector('.acc .ok'); ok.onclick = async () => { if (ok.disabled) return; vib(20); const r = await TZ('elegirTipo', k); if (r && r.ok) { ov.classList.remove('on'); T = r.estado; pintar(); } };
     const c = ov.querySelector('.acc .cl'); if (c) c.onclick = () => ov.classList.remove('on');
@@ -3131,7 +3136,7 @@ ${[['#FFCB3D', 'Tu luciérnaga pelea sola', 'Tú eliges el rival y miras. Se ace
     for (const n of R.nums) { const k = n.t, dano = /^[−+]\d/.test(n.v), cr = n.big && dano, sz0 = n.ban ? Math.min(30, W / 15) : cr ? 36 : n.big ? 30 : dano ? 25 : 21;
       const pop = k < .12 ? 1 + (1 - k / .12) * (dano ? .7 : .35) : 1 + Math.sin(Math.min(1, (k - .12) / .15) * Math.PI) * .08;   /* g67 · aparece con un golpe (grande → normal) */
       g.save(); g.globalAlpha = 1 - Math.max(0, k - .62) / .38; g.font = '800 ' + Math.round(sz0) + 'px "Bricolage Grotesque",system-ui'; g.lineWidth = n.ban ? 7 : 5; g.lineJoin = 'round';
-      const y = n.y + (n.oy || 0) - ease(Math.min(1, k * 1.4)) * (dano ? 42 : 34), hw = g.measureText(n.v).width / 2 * pop + 10, x0 = n.x + (n.dx || 0) * Math.min(1, k * 3), nx = hw * 2 < W ? Math.max(hw, Math.min(W - hw, x0)) : W / 2, sh = cr && k < .2 ? (Math.random() - .5) * 6 : 0;
+      const y = Math.max((W < 600 ? 66 : 70) + sz0 * pop, n.y + (n.oy || 0) - ease(Math.min(1, k * 1.4)) * (dano ? 42 : 34)), hw = g.measureText(n.v).width / 2 * pop + 10, x0 = n.x + (n.dx || 0) * Math.min(1, k * 3), nx = hw * 2 < W ? Math.max(hw, Math.min(W - hw, x0)) : W / 2, sh = cr && k < .2 ? (Math.random() - .5) * 6 : 0;
       g.translate(nx + sh, y); g.scale(pop, pop); if (n.ban || cr) { g.shadowColor = n.c; g.shadowBlur = cr ? 22 : 18; }
       g.strokeStyle = 'rgba(10,18,22,.88)'; g.strokeText(n.v, 0, 0); g.shadowBlur = 0;
       if (dano && n.v[0] === '−') { const gr = g.createLinearGradient(0, -sz0 * .7, 0, sz0 * .3); gr.addColorStop(0, '#FFFFFF'); gr.addColorStop(1, n.c === '#fff' || n.c === '#FFFFFF' ? '#FFD9A0' : n.c); g.fillStyle = gr; } else g.fillStyle = n.c;

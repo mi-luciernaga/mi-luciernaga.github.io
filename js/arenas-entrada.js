@@ -9,7 +9,7 @@
   var D = document, H = D.documentElement, BOX = null, IF = null, CARGA = null, MOV = matchMedia('(max-width:760px)');
   function $(id) { return D.getElementById(id); }
   function nav() { try { return window.v34Nav ? v34Nav() : ''; } catch (e) { return ''; } }
-  var VER = 'g103';  /* subir este número en cada entrega: así el navegador no usa archivos viejos guardados */
+  var VER = 'g104';  /* subir este número en cada entrega: así el navegador no usa archivos viejos guardados */
   function cargar(src) {
     src += (src.indexOf('?') < 0 ? '?' : '&') + 'v=' + VER;
     return new Promise(function (ok, no) { var s = D.createElement('script'); s.src = src; s.onload = ok; s.onerror = function () { no(new Error('carga ' + src)); }; D.head.appendChild(s); });
@@ -30,29 +30,39 @@
     BOX.querySelector('[data-nw-close]').addEventListener('click', function () { a('nw-arenas-atras'); });
     try { if (typeof SCR !== 'undefined' && SCR.indexOf('arenas') < 0) SCR.push('arenas'); } catch (e) {}
     try { if (typeof RENDER !== 'undefined') RENDER.arenas = entrar; } catch (e) {}
-    try { if (typeof LEAVE !== 'undefined') LEAVE.arenas = function () { full(false); a({ nwa: 'pausa' }); }; } catch (e) {}
+    try { if (typeof LEAVE !== 'undefined') LEAVE.arenas = function () { full(false); mundo(false); a({ nwa: 'pausa' }); }; } catch (e) {}
     return m;
   }
   function a(msg) { try { if (IF && IF.contentWindow) IF.contentWindow.postMessage(msg, '*'); } catch (e) {} }
   function medir() {
-    if (!BOX || BOX.classList.contains('full') || $('arenas').hidden) return;
+    if (!BOX || BOX.classList.contains('full') || BOX.classList.contains('mundo') || $('arenas').hidden) return;
     var r = BOX.getBoundingClientRect(), nv = $('v34-nav'), nb = 0;
     if (MOV.matches && nv) { var q = nv.getBoundingClientRect(); if (q.top > innerHeight / 2) nb = innerHeight - q.top; }
     BOX.style.height = Math.max(460, Math.round(innerHeight - Math.max(0, r.top + (window.scrollY || 0) - (window.scrollY || 0)) - nb - (MOV.matches ? 6 : 18))) + 'px';
   }
   function entrar() {
-    seccion(); marcar(true);
+    seccion(); marcar(true); mundo(true);
     if (!IF.getAttribute('src')) IF.setAttribute('src', 'arenas/index.html?emb=1&v=' + VER);
     else a({ nwa: 'vuelve' });
     requestAnimationFrame(medir); setTimeout(medir, 120);
     listo().catch(function () {});
   }
-  function abrir() { seccion(); try { show('arenas'); } catch (e) { entrar(); } }
+  /* g104 · DOS MUNDOS (pedido de Pablo 20/12): las Arenas ocupan toda la página, sin los menús de estudio. «Estudiar» vuelve a donde estabas. */
+  var DESDE = 'aprender', K_M = 'nw:mundo';
+  function mundo(on) {
+    if (!BOX) return; BOX.classList.toggle('mundo', !!on); D.body.classList.toggle('nwa-mundo', !!on);
+    if (on) { BOX.style.height = ''; BOX.setAttribute('data-nw-ov', '1'); } else BOX.removeAttribute('data-nw-ov');
+    D.body.classList.toggle('nwa-lock', !!on || BOX.classList.contains('full'));
+    try { if (on) sessionStorage.setItem(K_M, 'arenas'); else sessionStorage.removeItem(K_M); } catch (e) {}
+  }
+  function volver() { full(false); mundo(false); try { v34Go(DESDE); } catch (e) {} try { scrollTo(0, 0); } catch (e) {} }
+  function abrir() { seccion(); var n = nav(); if (n && n !== 'arenas') DESDE = n; try { show('arenas'); } catch (e) { entrar(); } }
   function full(on) {
     if (!BOX) return Promise.resolve(false);
     BOX.classList.toggle('full', !!on);
-    if (on) BOX.setAttribute('data-nw-ov', '1'); else BOX.removeAttribute('data-nw-ov');
-    D.body.classList.toggle('nwa-lock', !!on);
+    var mu = BOX.classList.contains('mundo');
+    if (on || mu) BOX.setAttribute('data-nw-ov', '1'); else BOX.removeAttribute('data-nw-ov');
+    D.body.classList.toggle('nwa-lock', !!on || mu);
     if (!on) medir();
     return new Promise(function (ok) { requestAnimationFrame(function () { requestAnimationFrame(function () { ok(true); }); }); });
   }
@@ -92,10 +102,10 @@
     unirse: function () { return NW_ARENA.unirse(); },
     salir: function () { return NW_ARENA.salir(); },
     full: function (on) { return full(on); },
-    cuenta: function () { full(false); try { window.NWACC && NWACC.open(); } catch (e) {} return true; },
-    tienda: function () { try { window.NWACC && NWACC.shop(); } catch (e) {} return true; },
+    cuenta: function () { volver(); try { window.NWACC && NWACC.open(); } catch (e) {} return true; },
+    tienda: function () { volver(); try { window.NWACC && NWACC.shop(); } catch (e) {} return true; },
     torneo: function (m, x, y) { var T = window.NW_TORNEO; if (!T || typeof T[m] !== 'function' || m.charAt(0) === '_') throw new Error('torneo'); return T[m](x, y); },
-    estudiar: function () { try { v34Go('aprender'); } catch (e) {} return true; }
+    estudiar: function () { DESDE = 'aprender'; volver(); return true; }
   };
   addEventListener('message', function (e) {
     if (!IF || e.source !== IF.contentWindow) return;
@@ -106,7 +116,7 @@
         function (err) { src.postMessage({ nwa: 1, id: d.id, err: String((err && err.message) || err) }, '*'); });
   });
   /* compatibilidad con la entrega 1 */
-  addEventListener('message', function (e) { if (e.data === 'nw-arenas-cerrar') { full(false); try { v34Go('juegos'); } catch (x) {} } });
+  addEventListener('message', function (e) { if (e.data === 'nw-arenas-cerrar' && IF && e.source === IF.contentWindow) volver(); });
 
   /* ---------- menú ---------- */
   var ICO = '<svg class="v41-nav-icon" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 20h18M4 10h16M5 10V20M19 10V20M4 10l8-6 8 6M9.5 20v-4a2.5 2.5 0 0 1 5 0v4M12 7.2v.1"/></svg>';
@@ -118,8 +128,8 @@
   function menu() {
     var nv = $('v34-nav');
     if (nv && !$('nwarena')) {
-      var b = D.createElement('button'); b.type = 'button'; b.id = 'nwarena'; b.className = 'v34-ni'; b.setAttribute('aria-label', 'Arenas');
-      b.innerHTML = ICO + '<span>Arenas</span><i class="nwa-new" aria-hidden="true">Nuevo</i><i class="nwa-dot" aria-hidden="true"></i>';
+      var b = D.createElement('button'); b.type = 'button'; b.id = 'nwarena'; b.className = 'v34-ni'; b.setAttribute('aria-label', 'Arenas: ir al mundo recreativo');
+      b.innerHTML = '<img class="nwa-po" src="img/portal/arenas.webp?v=g104" alt="">' + ICO + '<span>Arenas<small>Recreo</small></span><i class="nwa-new" aria-hidden="true">Nuevo</i><i class="nwa-dot" aria-hidden="true"></i>';
       b.addEventListener('click', abrir);
       var j = nv.querySelector('[data-nav="juegos"]'); if (j && j.nextSibling) nv.insertBefore(b, j.nextSibling); else nv.appendChild(b);
     }
@@ -185,6 +195,11 @@
   var tick0 = tick; tick = function () { tick0(); try { enTienda(); } catch (e) {} };
   if (window.NWDOM && NWDOM.watch) NWDOM.watch('arenas', function () { tick(); }, { delay: 150 }); else setInterval(function () { tick(); }, 1200);
   tick(); setTimeout(function () { tick(); }, 600); setTimeout(function () { tick(); }, 1800);
-  if (/[?&]arenas\b/.test(location.search)) setTimeout(abrir, 900);
+  /* g104 · la puerta a las Arenas no es una pestaña más: foto redonda, al final y separada */
+  st.textContent += '#nwa-box.mundo{position:fixed;inset:0;z-index:8990;height:auto!important;width:auto!important;margin:0!important;border-radius:0;background:#0B1714}#nwarena .nwa-po{display:block;object-fit:cover;border-radius:50%;flex:none}html body nav#v34-nav>#nwarena>.v41-nav-icon{display:none!important}#nwarena small{display:block}' +
+    '@media(min-width:761px){html body nav#v34-nav>#nwarena#nwarena{order:6!important;margin:16px 0 4px!important;height:auto!important;min-height:78px!important;padding:9px 10px!important;gap:11px;border-radius:20px!important;border:1px solid #FF9A4D66!important;background:linear-gradient(120deg,#3A2416,#1A2420 75%)!important;color:#FFF1DC!important;text-align:left;align-items:center}html body nav#v34-nav>#nwarena#nwarena:hover{border-color:#FF9A4D!important}#nwarena .nwa-po{width:56px;height:56px;box-shadow:0 0 0 3px #FF9A4D}#nwarena>span{font:800 18px/1.1 "Bricolage Grotesque",system-ui}#nwarena small{margin-top:3px;font:700 12.5px/1 "Atkinson Hyperlegible Next",system-ui;color:#FFB67A}#nwarena .nwa-new{top:-8px!important;transform:none!important;right:10px!important}html body nav#v34-nav>.v34-brand.v34-brand{font-size:21px!important;gap:8px;padding-left:4px!important;padding-right:0!important}}' +
+    '@media(max-width:760px){html body nav#v34-nav>#nwarena#nwarena{order:9!important}#nwarena .nwa-po{width:34px;height:34px;box-shadow:0 0 0 2px #FF9A4D;margin:-4px 0 1px}#nwarena small{display:none}#nwarena>span{color:#FFC08A}html body .v34-center #bar#bar{width:calc(100% + 22px)!important}}';
+  var rec = ''; try { rec = sessionStorage.getItem(K_M) || ''; } catch (e) {}
+  if (/[?&]arenas\b/.test(location.search) || (rec === 'arenas' && !/[?&#]portal\b/.test(location.href))) setTimeout(abrir, 900);
   window.NW_ARENAS = { grimorio: function () { PEND = 'grimorio'; abrir(); }, abrir: abrir, cerrar: function () { full(false); }, full: full, listo: listo };
 })();

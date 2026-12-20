@@ -1,0 +1,62 @@
+/* Arenas · g104 · el mundo recreativo a pantalla completa: menú ancho en PC, filas de rivales, selector y perfil del luchador.
+   Se carga al final de index.html (después de los estilos que ponen torneo.js y tienda.js). Clases propias: px-*, rl-*, ty-c. */
+html.emb:not(.full) body{background:radial-gradient(120% 80% at 50% 0,#1C3A30 0,#0B1714 60%,#070F0D 100%)}
+html.emb:not(.full) #phone{background:transparent}
+/* ---- volver a estudiar ---- */
+html.emb #salirApp{display:inline-flex!important;width:auto!important;height:46px!important;align-items:center;gap:8px;padding:0 14px 0 5px!important;border-radius:999px!important;font:800 15px 'Bricolage Grotesque';color:#EFFFF5;background:linear-gradient(120deg,#1F5A41,#173A30)!important;border:1px solid #5AD59488!important;cursor:pointer;flex:none}
+html.emb #salirApp img{width:36px;height:36px;border-radius:50%;object-fit:cover;box-shadow:0 0 0 2px #5AD594}
+@media(max-width:420px){html.emb #salirApp{padding:0 11px 0 4px!important;font-size:14px;gap:6px}#menu .hd{gap:7px}#menu .hd h1{font-size:23px}#menu .hd h1::after{width:88px}#menu .trof{padding:8px 9px;font-size:14px}}
+/* ---- menú en PC: héroe grande a la izquierda, modos a la derecha ---- */
+@media(min-width:900px){
+html.emb:not(.full) #phone:has(#menu.on){max-width:min(1180px,96vw)!important}
+html.emb:not(.full) #phone:has(#sTzRiv.on),html.emb:not(.full) #phone:has(#sTzPos.on){max-width:min(980px,96vw)!important}
+#menu.on{display:grid!important;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:14px 24px;align-content:start;padding:24px 26px 34px}
+#menu>.hd{grid-column:1/-1}#menu>#hero{grid-column:1;grid-row:2/4;height:auto;min-height:440px}
+#hero+.sec{grid-column:2;grid-row:2;margin:0!important}#menu>.modos{grid-column:2;grid-row:3}#menu>.modos .md-tz{min-height:230px}#menu>#hCta{grid-column:1/-1;grid-row:4}#menu>#hCta:empty{display:none}
+#hCta+.sec{grid-column:1;grid-row:5}#menu>.dos{grid-column:1;grid-row:6}.dos+.sec{grid-column:2;grid-row:5}#menu>#hCaja{grid-column:2;grid-row:6}#menu>#hCofre{grid-column:1;grid-row:7;align-self:start}#menu>#hMis{grid-column:2;grid-row:7}#menu>#hFeed{grid-column:1/-1}
+#tzRivL{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+}
+/* ---- rol ---- */
+.rl-r{align-self:flex-start;display:inline-block;padding:3px 10px;border-radius:999px;font:800 12px/1.2 'Bricolage Grotesque';color:#10191E;background:var(--tc)}
+/* ---- filas de rivales: se ve quién es ---- */
+#phone #tzRivL .tzr{position:relative;padding:10px 12px 10px 10px;gap:12px;overflow:hidden}
+#phone #tzRivL .tzr .por{width:92px;height:100px;flex:none;border-radius:16px;display:grid;place-items:end center;overflow:hidden;background:radial-gradient(circle at 50% 42%,color-mix(in srgb,var(--tc) 62%,#14232A),#12201F 78%);box-shadow:inset 0 0 0 2px color-mix(in srgb,var(--tc) 75%,#3E2410)}
+#phone #tzRivL .tzr .por canvas{width:92px!important;height:92px!important}
+#phone #tzRivL .tzr .tzty{right:3px;bottom:3px;width:28px;height:28px;background-size:23px 23px,cover}
+#phone #tzRivL .rl-ic{position:absolute;left:3px;top:3px;width:30px;height:30px;object-fit:contain;z-index:2}
+#phone #tzRivL .tx{gap:5px}#phone #tzRivL .tx>b{font-size:18px;line-height:1.1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.rl-a{display:flex;gap:5px}.rl-a i{font:800 12.5px/1 'Bricolage Grotesque';font-style:normal;min-width:30px;text-align:center;padding:5px 4px;border-radius:8px;color:#fff;background:var(--ac)}
+#phone #tzRivL .mk:empty{display:none}
+/* ---- elegir luchador ---- */
+.ty2 .tabs button{padding:4px 2px 8px!important;gap:1px!important;overflow:visible;background:linear-gradient(180deg,color-mix(in srgb,var(--tc) 20%,#14232A),#111D22)!important;min-width:0}
+.ty2 .tabs button.on{background:linear-gradient(180deg,color-mix(in srgb,var(--tc) 52%,#14232A),#14232A)!important}
+.ty2 .ty-c{display:block;width:62px;height:62px}.ty2 .tabs button b{font:800 12.5px/1.15 'Bricolage Grotesque';color:#fff}.ty2 .tabs button small{font:700 11px/1.1 'Atkinson Hyperlegible Next',system-ui;color:color-mix(in srgb,var(--tc) 70%,#fff)}
+.ty2 .det .cab{gap:8px}.ty2 .det .cab b{font-size:26px!important}.ty2 .det .cab .rl-r{margin:5px 0 2px}
+@media(min-width:700px){.ty2{max-width:680px!important}.ty2 .ty-c{width:84px;height:84px}.ty2 .ty-c canvas{width:84px!important;height:84px!important}}
+/* ---- perfil del luchador ---- */
+.tzcof .pf.pfx{width:min(560px,100%)!important;max-height:94vh!important;background:#FBF4E4}
+.pfx .px-es{position:relative;display:flex;flex-direction:column;align-items:center;min-height:318px;padding:14px 16px 12px;color:#fff;overflow:hidden;isolation:isolate;background:linear-gradient(180deg,rgba(8,14,14,.25),rgba(8,14,14,.1) 40%,rgba(8,14,14,.9) 88%),radial-gradient(circle at 50% 46%,color-mix(in srgb,var(--yc) 70%,transparent),transparent 58%),var(--pi) center/cover}
+.pfx .px-rol{position:absolute;left:14px;top:14px;display:flex;align-items:center;gap:8px;z-index:2}.pfx .px-rol>span{display:flex;flex-direction:column}.pfx .px-rol b{font:900 21px/1 'Bricolage Grotesque';color:color-mix(in srgb,var(--yc) 78%,#fff);text-shadow:0 2px 6px #000}.pfx .px-rol small{font:700 12px/1.3 'Atkinson Hyperlegible Next',system-ui;color:#E6EFEA;text-shadow:0 1px 4px #000}
+.pfx .px-est{position:absolute;right:54px;top:-4px;height:104px;width:auto;filter:drop-shadow(0 5px 7px rgba(0,0,0,.5))}
+.pfx .px-fig{position:relative;display:grid;place-items:end center;width:190px;height:190px;margin-top:26px}
+.pfx .px-fig::before{content:"";position:absolute;left:8%;right:8%;bottom:-9px;height:30px;border-radius:50%;background:radial-gradient(ellipse,color-mix(in srgb,var(--yc) 60%,#0A1210) 0,color-mix(in srgb,var(--yc) 25%,#0A1210) 62%);box-shadow:0 0 0 2px color-mix(in srgb,var(--yc) 80%,#fff),0 8px 18px rgba(0,0,0,.5)}
+.pfx .px-id{position:relative;display:flex;align-items:center;gap:13px;width:100%;margin-top:14px}.pfx .px-id>div{min-width:0}.pfx .px-id h2{margin:0;font:900 25px/1.05 'Bricolage Grotesque';color:#fff;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.pfx .px-id p{margin:3px 0 0;font-size:14px;color:#DCE8E2}.pfx .px-id p b{color:#fff}
+.pfx .px-tit{display:block;font:800 13px 'Bricolage Grotesque';color:#E6CCFF}
+.pfx .px-av{position:relative;flex:none;width:60px;height:60px;display:grid;place-items:center;border-radius:16px;background:#14232A;box-shadow:0 0 0 2px color-mix(in srgb,var(--yc) 80%,#fff)}.pfx .px-av>img:first-child{width:54px!important;height:54px!important;object-fit:contain}.pfx .px-av .px-mk{position:absolute;inset:-17%;width:134%;height:134%}.pfx .px-av i{position:absolute;right:-7px;bottom:-7px;min-width:26px;height:24px;padding:0 5px;display:grid;place-items:center;border-radius:9px;background:#FFD45A;color:#3A2200;font:900 14px 'Bricolage Grotesque';font-style:normal;box-shadow:0 0 0 2px #14232A}
+.pfx .px-fr{display:none}
+.pfx .pf-ts{margin-top:0}.pfx .px-tl{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px}.pfx .px-tl li{display:grid;grid-template-columns:46px 1fr;gap:10px;align-items:start;font-size:13.5px;line-height:1.35;color:#6B5132;opacity:.72}.pfx .px-tl li.si{opacity:1}.pfx .px-tl i{font:800 12px/24px 'Bricolage Grotesque';font-style:normal;text-align:center;border-radius:8px;background:#E9DCBD;color:#6B5132}.pfx .px-tl .si i{background:color-mix(in srgb,var(--yc) 62%,#fff);color:#2A1A05}.pfx .px-tl b{display:block;font:800 14.5px/1.2 'Bricolage Grotesque';color:#3E2510}
+@media(min-width:760px){
+.tzcof .pf.pfx{display:grid!important;grid-template-columns:minmax(330px,.82fr) minmax(0,1.18fr);width:min(1020px,94vw)!important;height:min(700px,92vh);overflow:hidden!important}
+.pfx .px-es{min-height:0;height:100%;padding:22px 22px 24px;justify-content:flex-end}.pfx .px-fig{width:300px;height:300px;margin:auto 0 0}.pfx .px-rol{left:22px;top:22px}.pfx .px-rol b{font-size:28px}.pfx .px-est{right:22px;top:-6px;height:150px}
+.pfx .px-id{margin-top:26px}.pfx .px-id h2{font-size:29px}.pfx .px-id p{font-size:15.5px}.pfx .px-av{width:72px;height:72px}.pfx .px-av>img:first-child{width:64px!important;height:64px!important}.pfx .px-fr{display:block;width:100%;margin:14px 0 0!important;font-size:15px;line-height:1.4;color:#DCE8E2}
+.pfx .px-da{height:100%;overflow-y:auto;overscroll-behavior:contain;padding-top:8px}.pfx .pf-ts{padding-right:60px}}
+/* ---- pelea: barras de vida de lado a lado ---- */
+@media(max-width:640px){.tzpl>div{flex:1 1 0!important}.tzpl b{font-size:14px!important}.tzpl small{font-size:11.5px!important}.tzpl .hp{height:8px!important}}
+/* ---- arreglos de acabado ---- */
+.tzcof .pf.pfx .pf-x{width:38px!important;min-width:38px!important;max-width:38px;height:38px!important;min-height:38px!important;padding:0!important;display:grid;place-items:center;border-radius:50%!important;background:rgba(0,0,0,.55)!important}
+#phone #tzRivL .tzr .tzty{display:none!important}
+#phone #tzRivL .tzr .por{position:relative;display:block}#phone #tzRivL .tzr .por .pbat{position:absolute!important;left:0!important;bottom:0!important;top:auto!important;right:auto!important}
+.ty2 .det .cab>div{display:flex;flex-direction:column;align-items:flex-start}
+.czb-id .pf-ty{color:#33210B!important}
+#phone .lgc{box-sizing:border-box;max-width:100%}
+@media(min-width:900px){#goTienda+.sec{grid-column:2;grid-row:5}#menu>#goTienda{grid-column:1;grid-row:7;align-self:start}#menu>#hCofre{grid-row:8}#menu>#hMis{grid-row:7/9}}

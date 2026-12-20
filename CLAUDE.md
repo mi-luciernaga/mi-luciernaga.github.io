@@ -15,7 +15,7 @@
 - Repo público: `https://github.com/mi-luciernaga/mi-luciernaga.github.io` (rama `main`). Se publica solo en GitHub Pages: `https://mi-luciernaga.github.io/`.
 - Sitio estático + Firebase plan **Spark** (gratis): cuidar las lecturas y escrituras de Firestore.
 - Claude sube cada entrega directo a `main`. Si el push da 503: `git -c push.negotiate=true push origin main` y reintentar a los 20 s.
-- Estado al 20/12: versión **g103** (campeones). Para ver qué cambió: `git log --oneline`.
+- Estado al 20/12: versión **g104** (dos mundos). Para ver qué cambió: `git log --oneline`.
 
 ## Reglas de trabajo (siguen vigentes)
 1. Trabajar por etapas. Cada entrega va con capturas de celular (390 px de ancho) y de PC, los resultados de las pruebas y una **lista honesta de lo que NO se probó**.
@@ -31,13 +31,19 @@
 ## Lecciones técnicas (aprendidas a los golpes)
 - `node --check` NO detecta errores de orden de carga (por ejemplo, usar una `const` antes de declararla). Siempre probar en el navegador.
 - El CSS de `torneo.js` son líneas larguísimas: **contar las llaves de cada `@media`**. En g101 quedó uno sin cerrar y los estilos de íconos y retratos solo llegaban a la PC (arreglado en g103).
+- Rendimiento: lo que mata a Chrome son las capas grandes con `filter:blur`, `mix-blend-mode` y `backdrop-filter` encima de algo que se mueve (el portal viejo iba a 10–28 cuadros por segundo). Medir TODAS las pantallas, también el portal (`docs/herramientas/lento.py` simula una PC floja).
 - `arenas/index.html` tiene `canvas{position:absolute}` global: todo lienzo nuevo necesita su propia `position`.
 - Las clases CSS genéricas chocan con las globales de `arenas/index.html` (`.top` ya existe). Usar nombres propios (`.jug`, `.cab`, ...).
 - Para ubicar los efectos usar `manoDe(id)` / `cuerpoDe(id)` en `torneo.js`, no `lugar().y` con números fijos (si no, se rompen cuando la luciérnaga vuela).
 - En las pruebas de la app completa (`index.html?arenas`) hay que cerrar el cartel de bienvenida: botón «¡A pelear!» dentro de `.pb-bono` y `NW_ARENA.bonoVisto()`.
 - Equilibrio: medir con el núcleo de Node (en `herramientas_g53.zip`, fuera del repo: `t/hacer_nucleo51.py` arma `nucleo.js` desde `torneo.js`; `medir3.js` y `tipos.js` miden duración, peleas parejas y % de victorias por tipo). **Ojo: desde g54 `torneo.js` cambió mucho; el script que arma el núcleo puede necesitar ajustes.**
 
-## Mapa rápido del código (g103)
+## Mapa rápido del código (g104)
+**Dos mundos (g104, pedido de Pablo):** la app es «Mi Luciérnaga» y adentro hay ESTUDIO y ARENAS, que tiene que sentirse como algo aparte y recreativo. Se elige en el portal y se cambia por dentro (puerta redonda «Arenas» en el menú de estudio; botón «Estudiar» en las Arenas). El personaje de las Arenas se llama **luchador**, no luciérnaga.
+- `js/portal.js` (g104): portal nuevo y liviano con las dos puertas (`img/portal/`). El anterior quedó en `js/portal-viejo.js`, sin cargar.
+- `js/liviano.js` (g104): **modo liviano automático** (`html.nw-liv`) si el navegador no tiene placa de video o va a menos de 36 cuadros por segundo. Probar con `?liviano=1` / `?liviano=0`. Ojo: el Chrome de las pruebas no tiene placa, así que entra solo en modo liviano.
+- `arenas/mundo.css` (g104): menú ancho de las Arenas en PC, filas de rivales, selector y **perfil del luchador** (`px-*`). En `js/arenas-entrada.js`, `mundo(on)` pone las Arenas a pantalla completa.
+
 **App principal**
 - `index.html` (~12 200 líneas): la app de estudio, la luciérnaga, la cuenta y Firebase (`API.*`, `NWACC.*`).
 - `js/`: `catalogo.js` (hechizos), `torneo-datos.js` (todo lo guardado del Tocón: niveles, entrenamiento, ligas por hojas, farolitos, misiones, llaves y cofres, calendario, jefe del día, camino de temporada, **empate**), `arenas-datos.js` (publica `arena/{uid}` con `th` = hojas), `arenas-entrada.js` (carga las Arenas en un iframe y el ícono del menú), y los módulos de estudio (`cuadernos*`, `cursos*`, `camino.js`, `materias.js`, ...).
@@ -126,9 +132,9 @@
 
 ## Pendientes e ideas que quedaron sueltas
 - El **Duelo 1v1** (modo aparte del Tocón) quedó para después desde g46.
-- **Plan acordado con Pablo (20/12):** separar los dos mundos (Estudio y la Arena a pantalla completa con menú propio), inicio que explique «sube tus apuntes y conviértelos en juegos», premios por estudiar con tope diario, y sacar de la Tienda y la caja la ropa que no se ve en el cuerpo nuevo. Los nombres «El Tocón» y «tu campeón» están propuestos, falta que los confirme.
+- **Plan con Pablo (20/12):** los dos mundos ya están (g104). Falta: sacar de la Tienda, el Armario y la Caja de la suerte la ropa que no se ve en el cuerpo nuevo (y devolver los puntos), y premios en las Arenas por estudiar, con tope diario (Pablo lo está pensando: no hacerlo sin preguntarle).
+- El Duelo y El Canto todavía usan la luciérnaga de siempre, y muchos textos del registro dicen «luciérnaga» en femenino.
 - **Equilibrio medido el 20/12 (4.000 peleas por nivel; parejo ≈ 46 % porque hay 8 % de empates):** Maga 30–34 % (floja), Sanadora hasta 59 % en nivel 25. Falta corregirlo.
-- Detalles de pantalla: en el celular la barra de madera de arriba termina 22 px antes; en la pelea los carteles grandes quedan detrás de las barras de vida, que están corridas a la izquierda; en PC «Mi Luciérnaga» sale cortado en el menú.
 - Arte guardado para después: mosquito (jefe), mantis roja, mantis azul y mariposa dorada (aspectos raros).
 - Vigilar el equilibrio de tipos en niveles altos (a g53 andaba en: Sanadora 62 %, Guardiana 42 %, Fuerte 44 %). Volver a medir después de todos los cambios hasta g102.
 - Ideas que salieron: pulso de hechizos, títulos y rachas, archienemiga.
@@ -142,3 +148,4 @@
 
 ## Historial desde g103 (agregar una línea por cada commit)
 - 2026-12-20 · g103 · Campeones: cada tipo pelea con su insecto (6 personajes de 16 poses con arte de GPT), también en la portada, los retratos, el perfil, la pantalla final y al elegir tipo; disparos desde la mano de cada uno; el jefe sale con su dibujo en la pantalla final; arreglo de estilos de g101 que no llegaban al celular; cuando tiembla la cámara el borde se rellena con el escenario (en los temblores fuertes todavía se nota la unión)
+- 2026-12-20 · g104 · Dos mundos: portal nuevo con dos puertas (Estudio y Arenas), Arenas a pantalla completa sin los menús de estudio y con botón para volver; arreglo de la lentitud en Chrome (portal de 23 a 60 cuadros por segundo en PC floja) y modo liviano automático; perfil del luchador con su insecto grande y su rol, filas de rivales y selector nuevos, menú de Arenas ancho en PC; barras de vida de lado a lado y carteles por debajo

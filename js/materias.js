@@ -52,7 +52,7 @@
       '<p>Tus amigos y la comunidad gastan sus puntos para que tú, sí, tú, aprendas eso que no te sale.</p>' + apoyoLista() + '</section>';
   }
   function recreo() {
-    return '<button type="button" class="nwmt-rec" data-nwm="arenas"><span class="nwmt-li">' + svg(I.esp) + '</span><span><b>Recreo</b><span>Cuando terminas de estudiar, tu luciérnaga pelea en las Arenas.</span></span></button>';
+    return '<button type="button" class="nwmt-rec" data-nwm="arenas"><span class="nwmt-li">' + svg(I.esp) + '</span><span><b>Recreo</b><span>Cuando terminas de estudiar, tu luchador te espera en las Arenas.</span></span></button>';
   }
   /* datos reales: metas que te pusieron tus amigos y regalos nuevos */
   function metas() {
