@@ -33,7 +33,7 @@
   };
   function cargar(id, file) {
     if ($(id)) return Promise.resolve();
-    return new Promise(function (ok, no) { var s = D.createElement('script'); s.id = id; s.src = BASE + file; s.onload = ok; s.onerror = no; D.head.appendChild(s); });
+    return new Promise(function (ok, no) { var s = D.createElement('script'); s.id = id; s.src = BASE + file + '?v=g109'; s.onload = ok; s.onerror = no; D.head.appendChild(s); });
   }
   function aviso(t) { var a = $('nwc-msg'); if (!a) { a = D.createElement('div'); a.id = 'nwc-msg'; a.setAttribute('role', 'status'); D.body.appendChild(a); } a.textContent = t; a.classList.add('is-on'); clearTimeout(a._t); a._t = setTimeout(function () { a.classList.remove('is-on'); }, 3200); }
   function hablar(t, lang) { try { var u = new SpeechSynthesisUtterance(t); u.lang = VOZ[lang] || 'es-ES'; u.rate = 0.9; speechSynthesis.cancel(); speechSynthesis.speak(u); } catch (e) {} }
@@ -156,7 +156,7 @@
   ];
   function vSumar() {
     var a = ST.dest === 'sumar' ? C.get(ST.id) : null, h = top('sel', '');
-    h += '<div class="nwc-sc"><div class="nwc-hero">' + ff('happy') + '<div><h2>' + (a ? 'Sumar a «' + esc(a.n) + '»' : '¿Cómo lo quieres sumar?') + '</h2><p>Como te quede más cómodo. Tus apuntes se leen en tu teléfono: no salen de aquí.</p></div></div>';
+    h += '<div class="nwc-sc"><div class="nwc-hero">' + ff('happy') + '<div><h2>' + (a ? 'Sumar a «' + esc(a.n) + '»' : '¿Cómo lo quieres sumar?') + '</h2><p>' + (window.NW_IA && NW_IA.disponible() ? 'Como te quede más cómodo. Con internet, la IA (Gemini, de Google) arma tarjetas y preguntas con tu texto; sin internet se lee en tu teléfono.' : 'Como te quede más cómodo. Tus apuntes se leen en tu teléfono: no salen de aquí.') + '</p></div></div>';
     if (ST.err) h += '<p class="nwc-err" role="alert">' + esc(ST.err) + '</p>';
     h += '<div class="nwc-ways">';
     WAYS.forEach(function (w) {
@@ -170,12 +170,31 @@
       h += '<label class="nwc-lab" for="nwc-n">Nombre de la materia</label><input id="nwc-n" class="nwc-in" maxlength="40" placeholder="Ej.: La célula, Fracciones, Inglés" value="' + esc(ST.n || '') + '" data-f="n">';
       h += '<p class="nwc-lab">Color</p><div class="nwc-cols" role="radiogroup" aria-label="Color">' + C.COLS.map(function (c, i) { return '<button type="button" role="radio" aria-checked="' + ((ST.col || C.COLS[0]) === c) + '" aria-label="Color ' + (i + 1) + '" data-nwc="col" data-c="' + c + '" style="background:' + c + '"></button>'; }).join('') + '</div>';
     }
-    h += '</div><div class="nwc-ft"><button type="button" class="nwc-btn" data-nwc="leer">' + (a ? 'Sumar a mi materia' : 'Armar mi materia') + '</button><p class="nwc-mute nwc-c">' + (ST.way === 'pdf' ? 'Hasta ' + 30 + ' páginas y 10 MB. ¿Word o PowerPoint? Guárdalo como PDF.' : 'No necesita internet.') + '</p></div>';
+    h += '</div><div class="nwc-ft"><button type="button" class="nwc-btn" data-nwc="leer">' + (a ? 'Sumar a mi materia' : 'Armar mi materia') + '</button><p class="nwc-mute nwc-c">' + (ST.way === 'pdf' ? 'Hasta ' + MAXF + ' PDF de una vez, de hasta 60 páginas y 20 MB cada uno. ¿Word o PowerPoint? Guárdalo como PDF.' : 'No necesita internet.') + '</p></div>';
     return h;
+  }
+  /* g109 · nombres desde el archivo: «apuntes_anatomia-2024.pdf» -> «Apuntes anatomia 2024» */
+  var MAXF = 10;
+  function nombreArchivo(n) {
+    var s = String(n || '').replace(/\.pdf$/i, '').replace(/[_\-.]+/g, ' ').replace(/\s+/g, ' ').trim();
+    if (/^(scan|escaneo|img|image|doc|documento|archivo|untitled|download|descarga|sin t[ií]tulo|nuevo)\s*\d*$/i.test(s) || !/[a-záéíóúñ]{3}/i.test(s)) return '';
+    return (s.charAt(0).toUpperCase() + s.slice(1)).slice(0, 40);
+  }
+  function nombreMateria(ns) {
+    var L = ns.map(nombreArchivo).filter(Boolean); if (!L.length) return '';
+    if (L.length === 1) return L[0];
+    var y = L.length <= 3 ? L.slice(0, -1).join(', ') + ' y ' + L[L.length - 1] : '';
+    var w = L[0].split(' '), k = w.length;
+    L.forEach(function (x) { var y = x.toLowerCase().split(' '), i = 0; while (i < k && y[i] === w[i].toLowerCase()) i++; k = i; });
+    var com = w.slice(0, k).join(' ').replace(/\s+(\d+|tema|parte|unidad|cap|clase)$/i, '').trim();
+    return com.length >= 4 ? com : y && y.length <= 40 ? y : (L[0] + ' y más').slice(0, 40);
   }
   var WAYB = {
     pdf: function () {
-      return '<label class="nwc-file"><input type="file" accept="application/pdf,.pdf" data-f="file" title=""><span>' + (ST.file ? '<b>' + esc(ST.file.name) + '</b><small>' + (ST.file.size / 1048576).toFixed(1).replace('.', ',') + ' MB · toca para cambiarlo</small>' : '<b>Elegir PDF</b><small>Desde tu teléfono o tu computadora</small>') + '</span></label>';
+      var F = ST.files || [];
+      var h = '<label class="nwc-file"><input type="file" accept="application/pdf,.pdf" multiple data-f="file" title=""><span>' + (F.length ? '<b>' + (F.length === 1 ? esc(F[0].name) : F.length + ' PDF elegidos') + '</b><small>' + (F.reduce(function (s, f) { return s + f.size; }, 0) / 1048576).toFixed(1).replace('.', ',') + ' MB · toca para cambiarlos</small>' : '<b>Elegir PDF</b><small>Hasta ' + MAXF + ' de una vez, desde tu teléfono o tu computadora</small>') + '</span></label>';
+      if (F.length > 1) h += '<ol class="nwc-flist">' + F.map(function (f, i) { return '<li><span>' + (i + 1) + '</span><b>' + esc(nombreArchivo(f.name)) + '</b><button type="button" class="nwc-ib" data-nwc="qfile" data-i="' + i + '" aria-label="Quitar ' + esc(f.name) + '">' + I.x + '</button></li>'; }).join('') + '</ol><p class="nwc-mute">Cada PDF queda como uno o más temas de la misma materia.</p>';
+      return h;
     },
     texto: function () { return '<label class="nwc-lab" for="nwc-t">Pega o escribe lo que estudias</label><textarea id="nwc-t" class="nwc-in" rows="7" data-f="txt" placeholder="Mitocondria: produce la energía de la célula.&#10;Ribosoma: fabrica proteínas.">' + esc(ST.txt || '') + '</textarea><p class="nwc-mute">Tip: «palabra: lo que significa», una por renglón, y queda perfecto. También sirven títulos, listas y preguntas con su respuesta.</p>'; },
     lista: function () { return '<label class="nwc-lab" for="nwc-l">Pega las dos columnas</label><textarea id="nwc-l" class="nwc-in" rows="6" data-f="tab" placeholder="Hund&#9;perro&#10;Katze&#9;gato">' + esc(ST.tab || '') + '</textarea><p class="nwc-mute">Copia dos columnas de Excel o Google Sheets: a la izquierda la palabra, a la derecha lo que significa.</p>'; },
@@ -191,12 +210,13 @@
 
   /* ---------- Leyendo ---------- */
   function vLey() {
-    var p = ST.prog || { pag: 0, de: 0, paso: 0 }, P = ['Sacando el texto', 'Buscando títulos y definiciones', 'Armando tarjetas', 'Preparando el camino'];
-    var pct = Math.round(((p.paso) + (p.de ? p.pag / p.de : 0)) / P.length * 100);
-    var h = top('', 'Leyendo en tu teléfono') + '<div class="nwc-sc nwc-c"><div class="nwc-read">' + ff('happy', 'nwc-big nwc-bob') + '<h2>' + (ST.fin ? '¡Listo! Encontré ' + ST.fin + ' tarjetas' : 'Leyendo tus apuntes…') + '</h2><p>' + esc(ST.fname || '') + '</p>' +
+    var p = ST.prog || { pag: 0, de: 0, paso: 0 }, P = ['Sacando el texto', 'Buscando títulos y definiciones', p.ia ? 'La IA arma tarjetas y preguntas' : 'Armando tarjetas', 'Preparando el camino'];
+    var fr = p.fn > 1 ? ((p.fi - 1) + Math.min(1, (p.paso + (p.de ? p.pag / p.de : 0)) / 3)) / p.fn : 0;
+    var pct = p.fn > 1 && p.paso < 3 ? Math.round(fr * 75) : Math.round(((p.paso) + (p.de ? p.pag / p.de : 0)) / P.length * 100);
+    var h = top('', 'Leyendo en tu teléfono') + '<div class="nwc-sc nwc-c"><div class="nwc-read">' + ff('happy', 'nwc-big nwc-bob') + '<h2>' + (ST.fin ? '¡Listo! Encontré ' + ST.fin + ' tarjetas' : 'Leyendo tus apuntes…') + '</h2><p>' + (p.fn > 1 && !ST.fin ? 'PDF ' + p.fi + ' de ' + p.fn + ' · ' + esc(p.nom || '') : esc(ST.fname || '')) + '</p>' +
       '<div class="nwc-bar nwc-bigbar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="' + pct + '"><i style="width:' + pct + '%"></i></div><ol class="nwc-steps">';
     P.forEach(function (t, i) { var ok = i < p.paso, now = i === p.paso; h += '<li class="' + (ok ? 'is-ok' : now ? 'is-now' : '') + '"><span>' + (ok ? '✓' : '') + '</span>' + t + (i === 0 && p.de ? '<em>' + p.pag + ' de ' + p.de + ' págs.</em>' : '') + '</li>'; });
-    h += '</ol><p class="nwc-mute">Tus apuntes no salen de tu teléfono.</p></div></div>';
+    h += '</ol><p class="nwc-mute">' + (p.ia || ST.iaUso ? 'El texto se envía a Gemini (Google) solo para armar tus tarjetas.' : 'Tus apuntes no salen de tu teléfono.') + '</p></div></div>';
     return h;
   }
 
@@ -207,6 +227,8 @@
     T.forEach(function (t) { tot += t.cards.length; });
     var nq = T.reduce(function (s, t) { return s + (t.preguntas || []).length; }, 0);
     var h = top(ST.edit ? 'close' : 'sumar', ST.edit ? '' : 'Paso final') + '<div class="nwc-sc"><div class="nwc-hero">' + ff('proud') + '<div><h2>' + (ST.edit ? 'Revisa y completa' : 'Esto es lo que encontré') + '</h2><p>' + (ST.edit ? esc(d.n) : 'Completa las que quedaron a medias, corrige o suma lo que quieras.') + '</p></div></div>';
+    if (!ST.edit && ST.iaUso) h += '<p class="nwc-iab"><span>IA</span>Gemini armó las tarjetas, preguntas con explicación y verdadero o falso. Revísalas: puede equivocarse.</p>';
+    if (!ST.edit && d.avisos && d.avisos.length) h += '<div class="nwc-avs">' + d.avisos.map(function (t) { return '<p>' + esc(t) + '</p>'; }).join('') + '</div>';
     if (!tot && !ST.edit) h += '<div class="nwc-empty">' + ff('sad') + '<p>No encontré tarjetas en esto. Prueba escribirlas como «palabra: significado», o ármalas una por una.</p><button type="button" class="nwc-btn nwc-alt" data-nwc="way" data-w="escribir" data-go="1">Escribir tarjetas</button></div>';
     h += '<div class="nwc-tabs" role="tablist">' + [['temas', 'Temas', T.length], ['cards', 'Tarjetas', tot], ['preg', 'Preguntas', nq]].map(function (x) { return '<button type="button" role="tab" aria-selected="' + (tab === x[0]) + '" data-nwc="tab" data-t="' + x[0] + '"><b>' + x[2] + '</b>' + x[1] + '</button>'; }).join('') + '</div>';
     if (tab === 'temas') {
@@ -271,11 +293,17 @@
     var w = ST.way, nombre = (ST.n || '').trim();
     ST.err = '';
     function seguir(pags, src, fname) {
-      return cargar('nw-clec', 'cuaderno-lector.js').then(function () {
+      return Promise.all([cargar('nw-clec', 'cuaderno-lector.js'), cargar('nw-ia', 'ia.js').catch(function () {})]).then(function () {
         ST.prog = { paso: 1, pag: 0, de: 0 }; render();
         return new Promise(function (r) { setTimeout(r, 250); });
       }).then(function () {
-        var d = NW_LECTOR.leer(pags, { nombre: nombre || fname || 'Mis apuntes' });
+        var d0 = NW_LECTOR.leer(pags, { nombre: nombre || fname || 'Mis apuntes' });
+        /* g109: con internet, Gemini arma tarjetas y preguntas mejores; si falla, quedan las reglas */
+        if (!(window.NW_IA && NW_IA.disponible()) || src === 'lista') return d0;
+        ST.prog = { paso: 2, pag: 0, de: 0, ia: 1 }; render();
+        var txt = pags.map(function (pg) { return pg.map(function (l) { return typeof l === 'string' ? l : l.t; }).join('\n'); }).join('\n\n');
+        return NW_IA.armar(txt, { nombre: nombre || fname || '', reglas: d0 }).then(function (x) { ST.iaUso = 1; return x; }, function () { return d0; });
+      }).then(function (d) {
         ST.prog = { paso: 3, pag: 0, de: 0 }; render();
         var n = 0; d.temas.forEach(function (t) { n += t.cards.length; });
         ST.fin = n; ST.src = src;
@@ -285,18 +313,55 @@
       });
     }
     if (w === 'pdf') {
-      if (!ST.file) { ST.err = 'Elige un PDF primero.'; return render(); }
-      var f = ST.file; ST.v = 'ley'; ST.fname = f.name; ST.prog = { paso: 0, pag: 0, de: 0 }; ST.fin = 0; render();
-      cargar('nw-cpdf', 'cuaderno-pdf.js').then(function () {
-        return NW_PDF.lineas(f, { alAvanzar: function (p, de) { ST.prog = { paso: 0, pag: p, de: de }; if (ST.v === 'ley') render(); } });
-      }).then(function (pags) { return seguir(pags, 'pdf', f.name.replace(/\.pdf$/i, '')); }).catch(function (e) {
-        var c = e && e.code;
-        ST.v = 'sumar';
-        ST.err = c === 'largo' ? 'Ese PDF tiene ' + e.pags + ' páginas: el máximo es 30. Súbelo por partes.' : c === 'grande' ? 'Ese PDF pesa más de 10 MB. Prueba con uno más liviano o por partes.' :
-          c === 'imagen' ? 'Ese PDF es un escaneo (fotos de páginas): todavía no puedo leer letras de fotos. Muy pronto. Mientras, pega el texto o escribe las tarjetas.' :
-          c === 'file' ? 'Abriendo la app desde un archivo de la computadora no puedo leer PDF. Entra desde la web.' : 'No pude abrir ese PDF. Prueba con otro o pega el texto.';
-        render();
+      var FS = (ST.files && ST.files.length ? ST.files : ST.file ? [ST.file] : []).slice(0, MAXF);
+      if (!FS.length) { ST.err = 'Elige un PDF primero.'; return render(); }
+      ST.v = 'ley'; ST.fname = FS.length === 1 ? FS[0].name : FS.length + ' PDF'; ST.prog = { paso: 0, pag: 0, de: 0, fi: 1, fn: FS.length }; ST.fin = 0; ST.iaUso = 0; render();
+      var temas = [], fallos = [], langs = [], titulo = '', usoIA = 0;
+      function errTxt(e, f) {
+        var c = e && e.code, n = f ? '«' + f.name + '»' : 'Ese PDF';
+        return c === 'largo' ? n + ' tiene ' + e.pags + ' páginas: el máximo es 60. Súbelo por partes.' : c === 'grande' ? n + ' pesa más de 20 MB. Prueba con uno más liviano o por partes.' :
+          c === 'imagen' ? n + ' es un escaneo (fotos de páginas)' + (window.NW_IA && NW_IA.disponible() ? ' y la IA tampoco pudo leerlo.' : ': para leer letras de fotos hace falta la IA con internet.') + ' Mientras, pega el texto o escribe las tarjetas.' :
+          c === 'file' ? 'Abriendo la app desde un archivo de la computadora no puedo leer PDF. Entra desde la web.' : 'No pude abrir ' + n + '. Prueba con otro o pega el texto.';
+      }
+      var cadena = Promise.all([cargar('nw-cpdf', 'cuaderno-pdf.js'), cargar('nw-clec', 'cuaderno-lector.js'), cargar('nw-ia', 'ia.js').catch(function () {})]);
+      FS.forEach(function (f, i) {
+        cadena = cadena.then(function () {
+          ST.prog = { paso: 0, pag: 0, de: 0, fi: i + 1, fn: FS.length, nom: f.name }; if (ST.v === 'ley') render();
+          var nom = nombreArchivo(f.name);
+          return NW_PDF.lineas(f, { alAvanzar: function (p, de) { ST.prog = { paso: 0, pag: p, de: de, fi: i + 1, fn: FS.length, nom: f.name }; if (ST.v === 'ley') render(); } }).then(function (pags) {
+            ST.prog = { paso: 1, pag: 0, de: 0, fi: i + 1, fn: FS.length, nom: f.name }; if (ST.v === 'ley') render();
+            var d = NW_LECTOR.leer(pags, { nombre: nom || 'Mis apuntes' });
+            if (!titulo) titulo = d.titulo;
+            if (!(window.NW_IA && NW_IA.disponible())) return d;
+            ST.prog = { paso: 2, pag: 0, de: 0, fi: i + 1, fn: FS.length, nom: f.name, ia: 1 }; if (ST.v === 'ley') render();
+            var txt = pags.map(function (pg) { return pg.map(function (l) { return l.t; }).join('\n'); }).join('\n\n');
+            return NW_IA.armar(txt, { nombre: nom || d.titulo || '', reglas: d }).then(function (x) { if (x && x.temas && x.temas.length) { usoIA++; return x; } return d; }, function () { return d; });
+          }, function (e) {
+            if (e && e.code === 'imagen' && window.NW_IA && NW_IA.disponible()) {
+              ST.prog = { paso: 2, pag: 0, de: 0, fi: i + 1, fn: FS.length, nom: f.name, ia: 1 }; if (ST.v === 'ley') render();
+              return NW_IA.armarPdf(f, { nombre: nom }).then(function (x) { if (x && x.temas && x.temas.length) { usoIA++; return x; } throw e; });
+            }
+            throw e;
+          }).then(function (d) {
+            (d.temas || []).forEach(function (t) { if (FS.length > 1 && d.temas.length === 1 && nom && /^mis apuntes$/i.test(t.n)) t.n = nom; temas.push(t); });
+            if (d.lang) langs.push(d.lang);
+          }).catch(function (e) { fallos.push({ f: f, e: e }); });
+        });
       });
+      cadena.then(function () {
+        if (!temas.length) {
+          ST.v = 'sumar'; ST.err = fallos.length ? errTxt(fallos[0].e, FS.length > 1 ? fallos[0].f : null) + (fallos.length > 1 ? ' (y ' + (fallos.length - 1) + ' más)' : '') : 'No encontré nada para estudiar en esos PDF. Prueba pegando el texto.';
+          return render();
+        }
+        ST.prog = { paso: 3, pag: 0, de: 0 }; render();
+        var n = 0; temas.forEach(function (t) { n += t.cards.length; });
+        var lg = langs[0] || { f: 'es', b: 'es' };
+        ST.fin = n; ST.src = 'pdf'; ST.iaUso = usoIA;
+        ST.doc = { n: nombre || nombreMateria(FS.map(function (f) { return f.name; })) || String(titulo || 'Mis apuntes').replace(/^\(?\d{1,2}\)\s*/, '').slice(0, 40), col: ST.col || C.COLS[0], lang: lg, titulo: titulo, temas: temas,
+          avisos: fallos.map(function (x) { return errTxt(x.e, x.f); }) };
+        ST.prog = { paso: 4, pag: 0, de: 0 }; render();
+        setTimeout(function () { if (ST.v === 'ley') { ST.v = 'rev'; ST.tab = 'cards'; ST.tf = 0; render(); } }, 900);
+      }).catch(function () { ST.v = 'sumar'; ST.err = 'No pude abrir esos PDF. Prueba con otro o pega el texto.'; render(); });
       return;
     }
     var pags = null, fname = '';
@@ -319,7 +384,7 @@
   function listo() {
     var d = ST.doc;
     d.temas.forEach(function (t) { t.cards = t.cards.filter(function (k) { return (k.f || '').trim() || (k.b || '').trim(); }); });
-    d.temas = d.temas.filter(function (t) { return t.cards.length || (t.preguntas || []).length; });
+    d.temas = d.temas.filter(function (t) { return t.cards.length || (t.preguntas || []).length || (t.pasos || []).length || (t.huecos || []).length || (t.vf || []).length; });
     d.temas.forEach(function (t) { t.cards.forEach(function (k) { if (/^[dn]/.test(k.id || '')) delete k.id; }); });
     if (!d.temas.length) { aviso('Tu materia necesita al menos una tarjeta.'); return; }
     var id;
@@ -398,6 +463,7 @@
       case 'fila': ST.rows.push({ f: '', b: '' }); ST._keep = true; render(); return;
       case 'mic': dictar(+b.dataset.i, b.dataset.k, b); return;
       case 'leer': leer(); return;
+      case 'qfile': if (ST.files) { ST.files.splice(+b.dataset.i, 1); ST.file = ST.files[0] || null; } render(); return;
       case 'tab': ST.tab = b.dataset.t; ST.ed = ''; render(); return;
       case 'tf': ST.tf = +b.dataset.i; ST.ed = ''; ST._keep = true; render(); return;
       case 'ed': ST.ed = ST.ed === b.dataset.k ? '' : b.dataset.k; ST._keep = true; render(); return;
@@ -427,7 +493,14 @@
     else if (f === 'tema') d.temas[i].n = t.value;
     else if (f === 'cf' || f === 'cb' || f === 'cx') { var k = d.temas[ST.tf].cards[i]; k[{ cf: 'f', cb: 'b', cx: 'x' }[f]] = t.value; if (f === 'cb' && t.value) delete k.revisar; }
   }
-  function cambio(ev) { var t = ev.target; if (t.getAttribute('data-f') === 'file') { ST.file = t.files && t.files[0] || null; ST.err = ''; ST._keep = true; render(); } }
+  function cambio(ev) {
+    var t = ev.target; if (t.getAttribute('data-f') !== 'file') return;
+    var F = [].slice.call(t.files || []).filter(function (f) { return /\.pdf$/i.test(f.name) || f.type === 'application/pdf'; });
+    ST.err = F.length > MAXF ? 'Elegiste ' + F.length + ' PDF: tomo los primeros ' + MAXF + '. Los demás súmalos después.' : '';
+    ST.files = F.slice(0, MAXF); ST.file = ST.files[0] || null; ST._keep = true;
+    if (ST.files.length && !(ST.n || '').trim() && !ST.id) ST.n = nombreMateria(ST.files.map(function (f) { return f.name; }));
+    render();
+  }
   function tecla(ev) {
     var t = ev.target;
     if (ev.key === 'Escape') { cerrar(); return; }

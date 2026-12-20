@@ -15,7 +15,7 @@
 - Repo público: `https://github.com/mi-luciernaga/mi-luciernaga.github.io` (rama `main`). Se publica solo en GitHub Pages: `https://mi-luciernaga.github.io/`.
 - Sitio estático + Firebase plan **Spark** (gratis): cuidar las lecturas y escrituras de Firestore.
 - Claude sube cada entrega directo a `main`. Si el push da 503: `git -c push.negotiate=true push origin main` y reintentar a los 20 s.
-- Estado al 20/12: versión **g108** (portal: misión de regalo y Torre de la Luna Rota). Para ver qué cambió: `git log --oneline`.
+- Estado al 20/12: versión **g109** (estudio: IA con Gemini, 10 PDF de una vez, lectura de fórmulas y listas arreglada). Para ver qué cambió: `git log --oneline`.
 
 ## Reglas de trabajo (siguen vigentes)
 1. Trabajar por etapas. Cada entrega va con capturas de celular (390 px de ancho) y de PC, los resultados de las pruebas y una **lista honesta de lo que NO se probó**.
@@ -77,6 +77,10 @@
 - `arenas/vfx/`: `motor.js` (VFX), `recetas.js` (VFXR), `copa.js` (FXH), `ultis.js` (g58, ultis pintados con guion de 7 partes), `sensacion.js` (g70, partículas de golpe por elemento), `cometa.js` (g97), `armas-esp.js` (g82, armas espirituales de GPT; en g83 quedaron apagadas). Leer también `arenas/vfx/leeme.txt`.
 - **Desde g81 no hay armas físicas.** La lógica vieja de agarres (`PELEA.arma`) ya no corre.
 - **Empate (g57c):** si la que cae se lleva a la otra con el «golpe final» → doble K.O. = `gana: 'E'`. En la Copa del día no hay empate: pasa la que hizo más daño (`ganaT`). En `torneo-datos.js` un empate no suma ni resta hojas y la racha sigue.
+
+- **ESTUDIO · IA (g109):** `js/ia.js` (NW_IA) usa **Firebase AI Logic** con la API para desarrolladores de Gemini (gratis, plan Spark). El SDK 13.5.1 está copiado en `js/vendor/firebase-13.5.1/` (app aparte «nw-ia»; la cuenta sigue con 10.14.1 del CDN). **App Check está APLICADO para AI Logic** (Fraud Defense = reCAPTCHA Enterprise, clave pública del sitio `6Lc43kEuAAAAAOnz3vSbifmzPyokg0b77WJk6KMA`, en `SITEKEY`). Modelos en orden: `gemini-3.5-flash-lite`, `3.1-flash-lite`, `2.5-flash-lite`, `2.5-flash` (guarda el que anduvo en `nwia:modelo`). Tope 60 pedidos por persona y día (`nwia:dia`); si Google responde 429 se pausa 10 min. Sin internet, sin cuota o con error: quedan las reglas de `cuaderno-lector.js` (nunca se queda sin materia). `?ia=0` apaga la IA. Lo que arma: tarjetas con tipo (`tp: formula|lista`, grupo `g`), preguntas con 3 opciones falsas (`mal`) y explicación (`por`), verdadero o falso (`vf`), pasos y huecos. Los PDF escaneados se mandan enteros a Gemini (`armarPdf`).
+- **Preguntas según la tarjeta (g109):** `NW_RITMO.pregunta(c, k, lado)` y `rotulo()` arman el texto: idioma → «¿Qué significa…?/¿Cómo se dice…?», fórmula → «¿Cuál es la fórmula?», lista → «¿cuáles son?», concepto → ««X»: ¿qué es/son?». Usarlas en todo juego nuevo en vez de escribir «¿Qué significa?» a mano.
+- **Subir apuntes (g109):** hasta 10 PDF de una vez (`MAXF`), 60 páginas y 20 MB cada uno; cada PDF da uno o más temas de la misma materia; el nombre sale del archivo (`nombreArchivo`, `nombreMateria`). Prueba: `docs/herramientas/est109.py PUERTO cel|pab|pc reglas|ia` (con `ia` simula Gemini, App Check y reCAPTCHA con `mock_ia.json`); apuntes de prueba en `docs/herramientas/apuntes_prueba/`.
 
 ## Firestore
 - Las últimas reglas que conozco son las de `reglas-firestore-g48.txt` (permiten `th` en `arena/{uid}`). Pablo las publicó el 14/12.
@@ -160,6 +164,8 @@
 - Arte guardado para después: mosquito (jefe), mantis roja, mantis azul y mariposa dorada (aspectos raros).
 - Vigilar el equilibrio de tipos en niveles altos (a g53 andaba en: Sanadora 62 %, Guardiana 42 %, Fuerte 44 %). Volver a medir después de todos los cambios hasta g102.
 - Ideas que salieron: pulso de hechizos, títulos y rachas, archienemiga.
+- **Estudio, próximas etapas (Pablo, 20/12: «que un profesor de primaria, secundaria y universidad recomiende Mi Luciérnaga»):** rediseñar Aprender y Juegos con la calidad del portal (menos saturado, que se entienda solo), modos por materia (idiomas, matemática con problemas, anatomía con imágenes), repaso espaciado visible y examen de práctica con la IA. El límite de 5 materias (`NW_CUAD.MAX`) sigue: pensar si subirlo (cada materia es un documento de Firestore, máx. 300 000 caracteres).
+- **Gemini real no se probó desde acá** (este entorno no llega a Google): si no arma tarjetas, mirar la consola del navegador y `NW_IA.estado()`. Causas probables: dominio `mi-luciernaga.github.io` no agregado a la clave de reCAPTCHA Enterprise, API de Gemini no habilitada o nombre de modelo.
 - Lo que no se puede probar acá: el Firebase real, un iPhone de verdad y la cuota Spark con muchos usuarios.
 
 ## Cómo arrancar (para Claude)
@@ -176,3 +182,4 @@
 - 2026-12-20 · g107 · Talentos: cada clase tiene 10 propios con rangos I, II y III que se abren con el nivel (se ven en Luchador, perfil y al elegir luchador; se anuncian al subir de nivel); los talentos sueltos se borraron y cada uno pasó a ser una caja de plata; las clases quedaron parejas (44–55 % en todos los niveles); mochila nueva con la ficha que cambia al pasar el cursor; se borró «Tu colección»; ilustración de Seedream de fondo al elegir luchador
 - 2026-12-20 · g108 · Portal: «Nadie estudia solo» en 4 capítulos con una explicación debajo, la misión del regalo (Gabriel regala Alas del Fénix y deja la misión Célula · Órganos de 10 a 100; al cumplirla le llega «¡Tu regalo me ayudó!»), alas del regalo completas; bloque «Destruye jefes en la Torre de la Luna Rota» con la imagen de la Espada sagrada pulida (sangre pasada a energía violeta)
 - 2026-12-20 · g108b · Selector: si la lámina de un insecto tardaba más de 12 s, se dibujaba la luciérnaga (pasaba con la Libélula). Ahora hay retratos livianos (`img/campeones/r_*.webp`, `CAMP.rim`) y nunca se cae a otro insecto
+- 2026-12-20 · g109 · Estudio: IA con Gemini (Firebase AI Logic + App Check) que arma tarjetas, preguntas que hacen pensar con explicación, verdadero o falso y pasos, con respaldo por reglas; hasta 10 PDF de una vez (60 páginas c/u) y los escaneos los lee la IA; las fórmulas ya no se cortan en el «=», «Ejemplo:» no es un concepto, listas con su grupo, preguntas según el tipo de tarjeta; los temas de solo pasos ya no se pierden; «Dilo en voz alta» abre con cualquier materia; títulos en mayúsculas pasan a forma normal; fila de temas que se aplastaba en pantallas bajas

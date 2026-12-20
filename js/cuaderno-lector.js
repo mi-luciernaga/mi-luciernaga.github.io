@@ -14,6 +14,8 @@
   function words(s) { return norm(s).split(' ').filter(Boolean).length; }
   function endsSentence(s) { return /[.!?…:;)"»]$/.test(s); }
   function isUpperLabel(s) { return /^[A-ZÄÖÜÁÉÍÓÚÑ][A-ZÄÖÜÁÉÍÓÚÑ0-9 .'\-]{1,40}:$/.test(s); }
+  /* «SISTEMA ÓSEO» -> «Sistema óseo» (g109); deja siglas cortas como ADN */
+  function capital(n) { n = String(n || ''); if (n.length < 5 || n !== n.toUpperCase() || !/[A-ZÁÉÍÓÚÑ]{3}/.test(n)) return n; return n.charAt(0) + n.slice(1).toLowerCase().replace(/\b(adn|arn|atp|ue|onu|eeuu)\b/g, function (m) { return m.toUpperCase(); }); }
   function median(a) { if (!a.length) return 0; var b = a.slice().sort(function (x, y) { return x - y; }); return b[Math.floor(b.length / 2)]; }
 
   /* Idioma aproximado de un texto, para la voz y para no mezclar lados */
@@ -51,13 +53,38 @@
     });
   }
 
+  /* Matemática: un renglón con una igualdad o una cuenta no se corta en el «=» (g109) */
+  var MATE = /[²³√π·×÷^∑∫≤≥≠]|\b[a-zA-Z]\([a-z]\)|\d\s*[+*\/×·]\s*\(?\d|\d[a-z]\b|\b[a-z]\s*[<>]\s*-?\d|(^|\s)[a-zA-Z]\s*=\s*\S/;
+  function esMate(s) { return MATE.test(String(s || '')); }
+  /* "Una función lineal tiene la forma f(x) = m·x + b." -> { lead: 'Una función lineal tiene la forma', f: 'f(x) = m·x + b', resto } */
+  function formula(t) {
+    if (!/\s=\s|=/.test(t) || !esMate(t)) return null;
+    var w = norm(t).replace(/[.;]$/, '').split(' '), eq = -1;
+    for (var i = 0; i < w.length; i++) if (w[i] === '=' || /^[^=]+=[^=]+$/.test(w[i])) { eq = i; break; }
+    if (eq < 0) return null;
+    function mat(x) { return /^[\dA-Za-zα-ωπ²³√·×÷^+\-*\/()=<>,.]{1,14}$/.test(x) && !/^[a-záéíóúñ]{3,}[.,]?$/.test(x) && !/^(la|el|de|en|es|y|si|por|con|los|las|del|que|un|una)$/i.test(x); }
+    var a = eq, b = eq;
+    while (a > 0 && mat(w[a - 1])) a--;
+    while (b < w.length - 1 && mat(w[b + 1]) && !/,$/.test(w[b])) b++;
+    var fm = norm(w.slice(a, b + 1).join(' ')).replace(/[,.:;]$/, '');
+    var lead = norm(w.slice(0, a).join(' ')).replace(/[:,]$/, ''), resto = norm(w.slice(b + 1).join(' ')).replace(/^[,;]\s*/, '');
+    if (fm.length < 3) return null;
+    return { lead: lead, f: fm, resto: resto };
+  }
+  /* "Ejemplo:", "Nota:" o "Resultado:" no son conceptos */
+  var NO_CONCEPTO = /^(ejemplo|ejemplos|ej\.?|nota|resultado|observaci[oó]n|recuerda|importante|ojo|atenci[oó]n|tip|consejo|example|note)$/i;
+
   /* Divide "palabra – significado" (con cuidado de no cortar frases comunes) */
   function partir(t) {
+    var mt = esMate(t);
     for (var i = 0; i < SEP.length; i++) {
       var s = SEP[i], j = t.indexOf(s);
       if (j <= 0) continue;
       var a = norm(t.slice(0, j)), b = norm(t.slice(j + s.length));
       if (!a || !b) continue;
+      if (mt && (s === ' = ' || s === ' - ' || s === ' → ' || s === ' -> ')) continue;
+      if (NO_CONCEPTO.test(a.replace(/^[•·\-*]\s*/, ''))) continue;
+      if (s === ': ' && esMate(a)) continue;
       if (s === ': ') { if (words(a) > 6 || isUpperLabel(a + ':') || /^(https?|www)/i.test(a)) continue; }
       if (s === ' - ' && words(a) > 6) continue;
       if (words(a) > 12 || a.length > 90) continue;
@@ -91,7 +118,7 @@
 
     var doc = { titulo: '', temas: [], avisos: [] };
     var tema = null, last = null, speaker = '', para = null, list = null;
-    function nuevoTema(n) { tema = { n: n, cards: [], frases: [], pasos: [], grupos: [], preguntas: [], texto: [] }; doc.temas.push(tema); last = null; list = null; return tema; }
+    function nuevoTema(n) { n = capital(n); tema = { n: n, cards: [], frases: [], pasos: [], grupos: [], preguntas: [], texto: [] }; doc.temas.push(tema); last = null; list = null; return tema; }
     function limpio(n) { return norm(String(n || '').replace(/^\(?\d{1,2}[.)]\s*/, '')); }
   function T() { return tema || nuevoTema(limpio(doc.titulo) || opt.nombre || 'Mis apuntes'); }
     function cerrarParrafo() {
@@ -127,17 +154,25 @@
       if (isUpperLabel(t)) { cerrarParrafo(); speaker = t.slice(0, -1); continue; }
 
       /* pregunta con su respuesta en el renglón siguiente */
-      if (!(tema && /transcrip|di[aá]logo|dialog/i.test(tema.seccion || '')) && /\?$/.test(t) && words(t) >= 3 && next && !partir(next.t) && !/\?$/.test(next.t) && !isUpperLabel(next.t) && !esTitulo(next, body) && !speaker && words(next.t) <= 40) {
+      if (!(tema && /transcrip|di[aá]logo|dialog/i.test(tema.seccion || '')) && /\?$/.test(t) && !partir(t) && words(t) >= 3 && next && !partir(next.t) && !/\?$/.test(next.t) && !isUpperLabel(next.t) && !esTitulo(next, body) && !speaker && words(next.t) <= 40) {
         cerrarParrafo(); cerrarLista();
         T().preguntas.push({ q: t, a: next.t }); i++; last = null; continue;
       }
 
       if (last && /^(kurzform|kurzform von|ej\.|ejemplo|nota|plural|pl\.|abreviatura|forma corta)\b/i.test(t)) { last.x = norm((last.x ? last.x + ' · ' : '') + t); continue; }
       var par = partir(t);
-      if (par && !speaker) {
+      /* igualdades: "…tiene la forma f(x) = m·x + b" -> tarjeta de fórmula */
+      var fo = !par && !speaker ? formula(t) : null;
+      if (fo && words(fo.lead) >= 2 && words(fo.lead) <= 14 && !/^(para|si|cuando|en|ejemplo|ej\.|nota|resultado)\b/i.test(fo.lead) || fo && !fo.lead && tema && words(t) <= 8) {
         cerrarParrafo(); cerrarLista();
-        var tm0 = T(); last = { f: par.f, b: par.b, x: '' };
-        tm0.cards.push(last); continue;
+        var tmf = T(); last = { f: fo.lead || ('Fórmula de ' + tmf.n), b: fo.f, x: fo.resto, tp: 'formula' };
+        tmf.cards.push(last); last = null; continue;
+      }
+      if (par && !speaker && !(BULLET.test(t) && !NUM.test(t))) {
+        var fb = formula(par.b); if (fb && !fb.lead) par.tp = 'formula';
+        cerrarParrafo(); cerrarLista();
+        var tm0 = T(); last = { f: par.f, b: par.b, x: '' }; if (par.tp) last.tp = par.tp;
+        tm0.cards.push(last); if (par.tp) last = null; continue;
       }
       if (par && speaker) { /* "Frase. – Traducción" dentro de un diálogo: igual es tarjeta */ }
 
@@ -153,9 +188,9 @@
       if (BULLET.test(t)) {
         cerrarParrafo();
         var num = NUM.test(t), item = norm(t.replace(BULLET, ''));
-        if (!list || list.num !== num) { cerrarLista(); var prev = lines[i - 1]; list = { num: num, n: prev && /:$/.test(prev.t) ? prev.t.slice(0, -1) : (tema ? tema.n : ''), items: [] }; }
+        if (!list || list.num !== num) { cerrarLista(); var prev = lines[i - 1]; list = { num: num, n: prev && /:$/.test(prev.t) ? prev.t.slice(0, -1) : (tema ? tema.n : ''), items: [] }; if (num) last = null; }
         var p2 = partir(item);
-        if (p2 && !num) { var tm1 = T(); last = { f: p2.f, b: p2.b, x: '' }; tm1.cards.push(last); }
+        if (p2 && !num) { var tm1 = T(); last = { f: p2.f, b: p2.b, x: '' }; if (list.n) last.g = list.n; tm1.cards.push(last); }
         else if (!num && /:$/.test(item) && words(item) <= 6) { var tm2 = T(); last = { f: item.slice(0, -1).trim(), b: '', x: '', revisar: 1 }; tm2.cards.push(last); }
         list.items.push(item); continue;
       }
@@ -205,6 +240,8 @@
       });
     });
 
+    /* g109: definiciones de 3 palabras o más empiezan con mayúscula (no toca traducciones cortas como «mozo») */
+    doc.temas.forEach(function (tm) { tm.cards.forEach(function (c) { if (c.b && words(c.b) >= 3 && /^[a-záéíóúñ]/.test(c.b)) c.b = c.b.charAt(0).toUpperCase() + c.b.slice(1); }); });
     /* lo que hay que mirar: tarjetas sin significado o muy largas */
     doc.temas.forEach(function (tm) { tm.cards.forEach(function (c) { if (!c.b || c.b.length > 160) c.revisar = 1; }); });
     doc.stats = doc.temas.reduce(function (s, tm) {

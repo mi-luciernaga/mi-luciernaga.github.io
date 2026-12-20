@@ -182,12 +182,13 @@
     var lado = dir === 'f' ? 'f' : 'b', otro = lado === 'f' ? 'b' : 'f', ops = R.distractores(c, k, 3, .6, lado);
     if (ops.length < 1) return null;
     ops = R.mezclar(ops.concat([k[lado]]));
-    return { p: lado === 'b' ? '¿Qué significa?' : '¿A qué concepto corresponde?', t: k[otro], ops: ops, ok: k[lado], id: k.id, lang: lado === 'b' ? 'f' : 'b' };
+    return { p: R.rotulo(c, k, lado), t: k[otro], ops: ops, ok: k[lado], id: k.id, lang: lado === 'b' ? 'f' : 'b', ex: lado === 'f' ? '«' + k.f + '»: ' + k.b : (k.x || '') };
   }
   function preguntaPreg(c, t, p, pool) {
-    var otras = R.mezclar(pool.filter(function (x) { return R.norm(x) !== R.norm(p.a); })).slice(0, 3);
+    var vis = {}; vis[R.norm(p.a)] = 1;
+    var otras = (p.mal || []).concat(R.mezclar(pool)).filter(function (x) { var k = R.norm(x); if (!k || vis[k]) return false; vis[k] = 1; return true; }).slice(0, 3);
     if (!otras.length) return null;
-    return { p: 'Pregunta', t: p.q, ops: R.mezclar(otras.concat([p.a])), ok: p.a, id: '' };
+    return { p: 'Pregunta', t: p.q, ops: R.mezclar(otras.concat([p.a])), ok: p.a, id: '', ex: p.por || '' };
   }
   function armar(c, ids, n, temas) {
     var all = cards(c), ks = R.mezclar(ids.map(function (id) { return all[id]; }).filter(Boolean)), out = [], i = 0;
@@ -227,7 +228,7 @@
         var cls = el == null ? '' : o === it.ok ? ' is-ok' : i === el ? ' is-bad' : ' is-off';
         return '<button type="button" class="nwcm-op' + cls + '" data-nwcm="op" data-i="' + i + '"' + (el != null ? ' aria-disabled="true"' : '') + '>' + esc(o) + '</button>';
       }).join('') + '</div>' +
-      (el != null ? '<div class="nwcm-fb ' + (it.ops[el] === it.ok ? 'is-ok' : 'is-bad') + '" role="status"><b>' + (it.ops[el] === it.ok ? '¡Bien!' : 'Era: ' + esc(it.ok)) + '</b></div><button type="button" class="nwcm-btn is-w" data-nwcm="sig">' + (z.i + 1 < z.q.length ? 'Siguiente' : 'Ver resultado') + '</button>' : '');
+      (el != null ? '<div class="nwcm-fb ' + (it.ops[el] === it.ok ? 'is-ok' : 'is-bad') + '" role="status"><b>' + (it.ops[el] === it.ok ? '¡Bien!' : 'Era: ' + esc(it.ok)) + '</b>' + (it.ex ? '<small class="nwcm-ex">' + esc(it.ex) + '</small>' : '') + '</div><button type="button" class="nwcm-btn is-w" data-nwcm="sig">' + (z.i + 1 < z.q.length ? 'Siguiente' : 'Ver resultado') + '</button>' : '');
     if (OV && OV.dataset.q) { OV.querySelector('.nwcm-sh').innerHTML = h; } else { ov(h); Q = z; OV.dataset.q = '1'; }
     OV.querySelector('.nwcm-sh').scrollTop = 0;
   }

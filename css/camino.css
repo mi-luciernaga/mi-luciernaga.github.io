@@ -138,3 +138,5 @@ body.nwcm-lock { overflow: hidden; }
 html body #nwc-path .nwcm-seg button[aria-selected="true"] { background: linear-gradient(175deg, #FFF8E4, #F6E6BE) !important; color: #3B1F0C !important; -webkit-text-fill-color: #3B1F0C !important; }
 html body #nwc-path .nwcm-seg button[aria-selected="false"] { background: none !important; color: #F3DDB0 !important; -webkit-text-fill-color: #F3DDB0 !important; }
 #nwc-path .nwcm-card[hidden], #nwc-path [data-nwcm-nada][hidden] { display: none !important; }
+/* g109: explicación debajo de la corrección */
+.nwcm-fb .nwcm-ex { display: block; margin-top: 4px; font-size: 13.5px; font-weight: 500; line-height: 1.35; opacity: .9; }

@@ -120,7 +120,7 @@
     ks.forEach(function (k, i) {
       var inv = L >= 3 && i % 2 === 1, lado = inv ? 'f' : 'b', a = k[lado], vis = {}, op = [a]; vis[R.norm(a)] = 1;
       R.distractores(c, k, nop + 3, pa, lado).forEach(function (d) { if (op.length < nop && !vis[R.norm(d)]) { vis[R.norm(d)] = 1; op.push(d); } });
-      Q.push({ k: k, q: inv ? '¿Qué concepto es «' + k.b + '»?' : '¿Qué significa «' + k.f + '»?', op: R.mezclar(op), a: a, lado: lado, fuera: {}, int: 0 });
+      Q.push({ k: k, q: R.pregunta(c, k, inv ? 'f' : 'b'), op: R.mezclar(op), a: a, lado: lado, fuera: {}, int: 0 });
     });
     (c.temas || []).forEach(function (tm) {
       if (tema && tm.id !== tema) return;

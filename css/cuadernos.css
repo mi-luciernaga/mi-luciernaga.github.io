@@ -139,3 +139,15 @@ body.nwc-lock #nwc-msg{bottom:calc(150px + env(safe-area-inset-bottom,0px))}
 #nwc-msg.is-on{opacity:1;transform:translate(-50%,0)}
 @media (prefers-reduced-motion:reduce){.nwc-ff.nwc-bob{animation:none}#nwc-msg{transition:none}.nwc-bar i{transition:none}}
 html.nw-paused .nwc-ff.nwc-bob{animation-play-state:paused}
+/* g109 · varios PDF a la vez */
+.nwc-flist { list-style: none; margin: 10px 0 4px; padding: 0; display: flex; flex-direction: column; gap: 6px; max-height: 260px; overflow: auto; }
+.nwc-flist li { display: flex; align-items: center; gap: 10px; padding: 6px 6px 6px 10px; border-radius: 12px; background: var(--nwc-s2); border: 1px solid var(--nwc-line); color: var(--nwc-ink); }
+.nwc-flist li > span { flex: none; width: 24px; height: 24px; border-radius: 50%; display: grid; place-items: center; font-size: 12px; font-weight: 800; background: #FFCB3D; color: #3A2A00; }
+.nwc-flist li > b { flex: 1; min-width: 0; font-size: 14px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.nwc-flist .nwc-ib { flex: none; width: 36px; height: 36px; }
+.nwc-iab { display: flex; gap: 10px; align-items: flex-start; margin: 0 0 12px; padding: 10px 12px; border-radius: 14px; background: var(--nwc-s2); border: 1px solid var(--nwc-line); font-size: 13.5px; line-height: 1.4; color: var(--nwc-ink2); }
+.nwc-iab span { flex: none; padding: 2px 8px; border-radius: 999px; background: linear-gradient(135deg, #7AB8FF, #B79BFF); color: #10223A; font-weight: 800; font-size: 12px; }
+.nwc-avs { margin: 0 0 12px; padding: 10px 12px; border-radius: 14px; background: #FCE3D3; color: #7A2E10; font-size: 13.5px; line-height: 1.4; }
+.nwc-avs p { margin: 0; } .nwc-avs p + p { margin-top: 6px; }
+/* g109: en pantallas bajas la fila de temas se aplastaba (quedaba una rayita) */
+.nwc-sc > * { flex-shrink: 0; }

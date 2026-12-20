@@ -69,12 +69,12 @@
   }
   function preguntasDe(c) {
     var out = [];
-    (c.temas || []).forEach(function (t) { (t.preguntas || []).forEach(function (q, i) { if (q.q && q.a) out.push({ id: 'q:' + t.id + ':' + i, q: q.q, a: q.a, tema: t.id }); }); });
+    (c.temas || []).forEach(function (t) { (t.preguntas || []).forEach(function (q, i) { if (q.q && q.a) out.push({ id: 'q:' + t.id + ':' + i, q: q.q, a: q.a, mal: q.mal || [], por: q.por || '', tema: t.id }); }); });
     return out;
   }
   function opsPregunta(c, q, cant, pa) {
     var otras = preguntasDe(c).filter(function (x) { return x.id !== q.id && ok2(x.a) !== ok2(q.a); }).map(function (x) { return x.a; });
-    var dis = R.mezclar(otras).concat(R.distractores(c, { id: '', b: q.a, f: q.q, tema: q.tema }, cant + 2, pa, 'b'));
+    var dis = (q.mal || []).concat(R.mezclar(otras)).concat(R.distractores(c, { id: '', b: q.a, f: q.q, tema: q.tema }, cant + 2, pa, 'b'));
     var vis = {}, op = [q.a]; vis[ok2(q.a)] = 1;
     dis.forEach(function (d) { if (op.length < cant && !vis[ok2(d)]) { vis[ok2(d)] = 1; op.push(d); } });
     return R.mezclar(op);
@@ -182,10 +182,13 @@
       if (vf) {
         var cierto = Math.random() < .5, otra = cierto ? k.b : (R.distractores(c, k, 1, p.pa, 'b')[0] || k.b); if (otra === k.b) cierto = true;
         Q.push({ k: k, t: 'vf', kind: 'Verdadero o falso', txt: k.f, sub: otra, op: ['Verdadero', 'Falso'], a: cierto ? 'Verdadero' : 'Falso', por: cierto ? '' : '«' + k.f + '» es: ' + k.b });
-      } else if (L >= 3 && i % 3 === 2) Q.push({ k: k, t: 'mc', kind: 'Elige la correcta', txt: '¿Cuál es «' + corto(k.b, 90) + '»?', op: opcionesDe(c, k, 'f', nop, p.pa), a: k.f, lado: 'f' });
-      else Q.push({ k: k, t: 'mc', kind: 'Elige la correcta', txt: '¿Qué significa «' + k.f + '»?', op: opcionesDe(c, k, 'b', nop, p.pa), a: k.b, lado: 'b' });
+      } else if (L >= 3 && i % 3 === 2) Q.push({ k: k, t: 'mc', kind: 'Elige la correcta', txt: R.pregunta(c, k, 'f'), op: opcionesDe(c, k, 'f', nop, p.pa), a: k.f, lado: 'f' });
+      else Q.push({ k: k, t: 'mc', kind: 'Elige la correcta', txt: R.pregunta(c, k, 'b'), op: opcionesDe(c, k, 'b', nop, p.pa), a: k.b, lado: 'b' });
     });
-    prs.forEach(function (q) { Q.splice(1 + rnd(Q.length), 0, { k: { id: q.id, f: q.q, b: q.a }, t: 'mc', kind: 'Pregunta de tu materia', txt: q.q, op: opsPregunta(c, q, nop, p.pa), a: q.a, lado: 'b' }); });
+    prs.forEach(function (q) { Q.splice(1 + rnd(Q.length), 0, { k: { id: q.id, f: q.q, b: q.a }, t: 'mc', kind: 'Pregunta de tu materia', txt: q.q, op: opsPregunta(c, q, nop, p.pa), a: q.a, lado: 'b', por: q.por || '' }); });
+    /* g109: afirmaciones de verdadero o falso armadas por la IA (dicen algo real del tema, no solo «concepto → definición») */
+    var vfs = []; (c.temas || []).forEach(function (t) { (t.vf || []).forEach(function (v, i) { if (v.s) vfs.push({ id: 'vf:' + t.id + ':' + i, s: v.s, v: !!v.v, por: v.por || '' }); }); });
+    R.mezclar(vfs).slice(0, 2).forEach(function (v) { Q.splice(rnd(Q.length + 1), 0, { k: { id: v.id, f: v.s, b: v.v ? 'Verdadero' : 'Falso' }, t: 'vf', kind: 'Verdadero o falso', txt: v.s, sub: '', op: ['Verdadero', 'Falso'], a: v.v ? 'Verdadero' : 'Falso', por: v.por }); });
     Q = Q.filter(function (x) { return x.op.length >= 2; }).slice(0, 7);
     var r = J().r; r.q = Q; r.de = Q.length; r.yo = 0; r.el = 0; r.T = cfg[0]; r.pc = cfg[1]; r.ms = []; r.t0 = 0;
     var rec = ((c.prog || {}).du || {}).rec;

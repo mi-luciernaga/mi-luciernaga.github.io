@@ -1,0 +1,32 @@
+{"ana":{"materia":"Anatomía","tipo":"ciencias","idioma_frente":"es","idioma_dorso":"es","temas":[
+{"n":"Sistema óseo","resumen":"El esqueleto adulto tiene 206 huesos que sostienen, protegen, mueven, guardan calcio y fabrican células de la sangre.","tarjetas":[
+{"f":"Fémur","b":"Hueso más largo del cuerpo, ubicado en el muslo.","tipo":"concepto","x":"Es un hueso largo."},
+{"f":"Húmero","b":"Hueso largo del brazo, entre el hombro y el codo.","tipo":"concepto"},
+{"f":"Esternón","b":"Hueso plano en el centro del tórax donde se unen las costillas.","tipo":"concepto"},
+{"f":"Médula ósea roja","b":"Tejido que produce glóbulos rojos, glóbulos blancos y plaquetas.","tipo":"concepto"},
+{"f":"Huesos largos","b":"fémur, húmero, tibia","tipo":"lista","g":"Clasificación de los huesos"},
+{"f":"Huesos cortos","b":"carpo y tarso","tipo":"lista","g":"Clasificación de los huesos"},
+{"f":"Huesos planos","b":"cráneo, esternón, omóplato","tipo":"lista","g":"Clasificación de los huesos"}],
+"preguntas":[
+{"q":"Si una persona tiene dañada la médula ósea roja, ¿qué función se ve más afectada?","a":"La producción de células de la sangre","mal":["La unión entre músculos y huesos","El movimiento voluntario de los brazos","La protección del cerebro"],"por":"La médula ósea roja fabrica glóbulos rojos, glóbulos blancos y plaquetas."},
+{"q":"¿Qué tienen en común el cráneo y el omóplato?","a":"Son huesos planos","mal":["Son huesos largos","Son huesos cortos","Están en el muslo"],"por":"Ambos están en la lista de huesos planos, junto con el esternón."},
+{"q":"¿Cuántos huesos tiene el esqueleto humano adulto?","a":"206","mal":["160","306","212"],"por":"El esqueleto adulto tiene 206 huesos."}],
+"vf":[{"s":"El fémur es el hueso más largo del cuerpo.","v":true,"por":"Está en el muslo y es el más largo."},{"s":"El esternón es un hueso largo del brazo.","v":false,"por":"El esternón es plano y está en el tórax."}],
+"huecos":[{"s":"El esqueleto humano adulto tiene ____ huesos.","a":"206"}]},
+{"n":"Sistema circulatorio","tarjetas":[
+{"f":"Arterias","b":"Llevan la sangre desde el corazón hacia el cuerpo.","tipo":"concepto","x":"Arteria = afuera del corazón."},
+{"f":"Venas","b":"Llevan la sangre de vuelta al corazón.","tipo":"concepto"},
+{"f":"Capilares","b":"Vasos finísimos donde se intercambian gases y nutrientes.","tipo":"concepto"},
+{"f":"Cavidades del corazón","b":"dos aurículas y dos ventrículos","tipo":"lista"}],
+"preguntas":[{"q":"¿Por dónde sale la sangre oxigenada del corazón hacia el cuerpo?","a":"Por la aorta","mal":["Por la arteria pulmonar","Por las venas cavas","Por la aurícula derecha"],"por":"Del ventrículo izquierdo sale por la aorta."},
+{"q":"¿Qué diferencia a las arterias de las venas?","a":"Las arterias salen del corazón y las venas vuelven a él","mal":["Las venas salen del corazón y las arterias vuelven","Solo las arterias llevan sangre","Las venas intercambian gases y nutrientes"],"por":"Arterias: del corazón al cuerpo. Venas: de vuelta al corazón."}],
+"vf":[{"s":"Los capilares intercambian gases y nutrientes.","v":true,"por":"Son vasos finísimos."}],
+"pasos":[{"n":"Recorrido de la sangre","items":["Llega a la aurícula derecha por las venas cavas","Pasa al ventrículo derecho","Sale a los pulmones por la arteria pulmonar","Vuelve oxigenada a la aurícula izquierda","Pasa al ventrículo izquierdo y sale por la aorta"]}]}]},
+"mate":{"materia":"Matemática","tipo":"matematica","idioma_frente":"es","idioma_dorso":"es","temas":[
+{"n":"Funciones lineales","tarjetas":[{"f":"Función lineal","b":"f(x) = m·x + b","tipo":"formula","x":"m es la pendiente y b la ordenada al origen."},{"f":"Pendiente (m)","b":"Cuánto aumenta y cuando x aumenta 1.","tipo":"concepto"},{"f":"Ordenada al origen (b)","b":"Valor de y cuando x = 0.","tipo":"concepto"},{"f":"Recta creciente","b":"Cuando m > 0.","tipo":"concepto"}],
+"preguntas":[{"q":"En f(x) = 4x − 1, ¿cuánto vale f(2)?","a":"7","mal":["8","9","3"],"por":"f(2) = 4·2 − 1 = 7."},{"q":"Si m = −3, ¿cómo es la recta?","a":"Decreciente","mal":["Creciente","Constante","Vertical"],"por":"Con m < 0 la recta baja."}],
+"vf":[{"s":"En f(x) = 2x + 3 la ordenada al origen es 3.","v":true,"por":"b = 3."}]},
+{"n":"Teorema de Pitágoras","tarjetas":[{"f":"Teorema de Pitágoras","b":"a² + b² = c²","tipo":"formula","x":"c es la hipotenusa."}],
+"preguntas":[{"q":"Los catetos miden 6 y 8. ¿Cuánto mide la hipotenusa?","a":"10","mal":["14","12","48"],"por":"6² + 8² = 36 + 64 = 100 y √100 = 10."}]},
+{"n":"Círculo","tarjetas":[{"f":"Área del círculo","b":"A = π·r²","tipo":"formula"},{"f":"Perímetro del círculo","b":"P = 2·π·r","tipo":"formula"}],
+"preguntas":[{"q":"Un círculo tiene radio 3. ¿Cuál es su área?","a":"9π","mal":["6π","3π","18π"],"por":"A = π·3² = 9π."}]}]}}

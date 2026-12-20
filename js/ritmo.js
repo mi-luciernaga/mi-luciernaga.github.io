@@ -77,7 +77,7 @@
   /* ---------- tarjetas ---------- */
   function todas(c, tema) {
     var out = [];
-    (c && c.temas || []).forEach(function (t) { if (tema && t.id !== tema) return; t.cards.forEach(function (k) { if ((k.f || '').trim() && (k.b || '').trim()) out.push({ id: k.id, f: k.f, b: k.b, x: k.x || '', tema: t.id, tn: t.n }); }); });
+    (c && c.temas || []).forEach(function (t) { if (tema && t.id !== tema) return; t.cards.forEach(function (k) { if ((k.f || '').trim() && (k.b || '').trim()) out.push({ id: k.id, f: k.f, b: k.b, x: k.x || '', tema: t.id, tn: t.n, tp: k.tp || '', g: k.g || '' }); }); });
     return out;
   }
   function dom(c, kid) { var k = c && c.prog && c.prog.k && c.prog.k[kid]; return k || { n: 0, ok: 0 }; }
@@ -129,6 +129,27 @@
     for (var i = 0; i < sc.length && out.length < cant; i++) { var v = norm(sc[i].x[lado]); if (visto[v]) continue; visto[v] = 1; out.push(sc[i].x[lado]); }
     return out;
   }
+  /* g109 · la pregunta según lo que es la tarjeta: palabra de otro idioma, concepto, fórmula o lista */
+  function esIdioma(c) { var l = c && c.lang; return !!(l && l.f && l.b && l.f !== l.b); }
+  function corta(s, n) { s = String(s || ''); return s.length > n ? s.slice(0, n - 1).replace(/\s+\S*$/, '') + '…' : s; }
+  function esLista(b) { var p = String(b || '').replace(/[.;]$/, '').split(/,\s*|\s+y\s+|\s+e\s+/); return p.length >= 2 && p.length <= 8 && p.every(function (x) { return x.trim().split(/\s+/).length <= 3; }); }
+  function plural(f) { var w = String(f || '').trim().split(/\s+/)[0].toLowerCase(); return /([aeiouáéíóú]s|[lrndzj]es)$/.test(w) && !/(sis|us|ís|ás)$/.test(w); }
+  function pregunta(c, k, lado) {
+    lado = lado || 'b';
+    if (k.tp === 'formula') return lado === 'b' ? (/[.…:]$/.test(k.f) ? k.f : k.f + '…') + ' ¿Cuál es la fórmula?' : '¿Qué expresa «' + corta(k.b, 80) + '»?';
+    if (esIdioma(c)) return lado === 'b' ? '¿Qué significa «' + k.f + '»?' : '¿Cómo se dice «' + corta(k.b, 90) + '»?';
+    var ctx = k.g || '';
+    if (esLista(k.b) && String(k.f).split(/\s+/).length <= 4) return lado === 'b' ? '«' + k.f + '»' + (ctx ? ' (' + ctx + ')' : '') + ': ¿cuáles son?' : '¿A qué grupo pertenecen: ' + corta(k.b, 80) + '?';
+    if (String(k.f).split(/\s+/).length > 4) return lado === 'b' ? (/[:…]$/.test(k.f) ? k.f : k.f + '…') + ' ¿Cómo sigue?' : '¿De qué habla esto: «' + corta(k.b, 80) + '»?';
+    return lado === 'b' ? '«' + k.f + '»: ' + (plural(k.f) ? '¿qué son?' : '¿qué es?') + (ctx ? ' (' + ctx + ')' : '') : '¿Qué concepto es: «' + corta(k.b, 90) + '»?';
+  }
+  /* rótulo chico para cuando la pregunta va arriba y la tarjeta abajo (camino) */
+  function rotulo(c, k, lado) {
+    if (k.tp === 'formula') return lado === 'b' ? '¿Cuál es la fórmula?' : '¿Qué expresa esta fórmula?';
+    if (esIdioma(c)) return lado === 'b' ? '¿Qué significa?' : '¿Cómo se dice?';
+    if (esLista(k.b)) return lado === 'b' ? '¿Cuáles son?' : '¿A qué grupo pertenecen?';
+    return lado === 'b' ? (plural(k.f) ? '¿Qué son?' : '¿Qué es?') : '¿Qué concepto es?';
+  }
   function norm(s) { return String(s || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[¿?¡!.,;:()"'«»]/g, '').replace(/\s+/g, ' ').trim(); }
   /* corregir lo escrito: perdona tildes, mayúsculas, signos y un error de tipeo cada 6 letras; vale si coincide con una parte (a, b / c) */
   function lev(a, b) { var m = a.length, n = b.length, d = [], i, j; for (i = 0; i <= m; i++) d[i] = [i]; for (j = 0; j <= n; j++) d[0][j] = j; for (i = 1; i <= m; i++) for (j = 1; j <= n; j++) d[i][j] = Math.min(d[i - 1][j] + 1, d[i][j - 1] + 1, d[i - 1][j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1)); return d[m][n]; }
@@ -161,5 +182,5 @@
     paso('a1', !!d.ok);
   });
   window.NW_RITMO = { TAB: TAB, estado: estado, params: params, setCalm: setCalm, paso: paso, registrar: registrar, ahora: ahora, todas: todas, elegir: elegir,
-    distractores: distractores, foco: foco, parecido: parecido, corregir: corregir, norm: norm, mezclar: mezclar, resumen: resumen, estadoK: estadoK, cuesta: cuesta, explicar: explicar };
+    distractores: distractores, foco: foco, parecido: parecido, corregir: corregir, norm: norm, mezclar: mezclar, resumen: resumen, estadoK: estadoK, cuesta: cuesta, explicar: explicar, pregunta: pregunta, rotulo: rotulo, esIdioma: esIdioma };
 })();

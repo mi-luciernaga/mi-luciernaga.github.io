@@ -33,7 +33,7 @@
   function cargar(f) {
     if (CARGA[f]) return CARGA[f];
     CARGA[f] = new Promise(function (ok, no) {
-      var sc = D.createElement('script'); sc.src = f; sc.async = true;
+      var sc = D.createElement('script'); sc.src = f + (/\?/.test(f) ? '' : '?v=g109'); sc.async = true;
       sc.onload = function () { ok(); }; sc.onerror = function () { delete CARGA[f]; no(new Error('carga')); };
       D.head.appendChild(sc);
     });
@@ -238,7 +238,7 @@
   /* ================= Preguntas ================= */
   function preguntasDe(c) {
     var out = [];
-    (c.temas || []).forEach(function (t) { (t.preguntas || []).forEach(function (q, i) { if (q.q && q.a) out.push({ id: 'q:' + t.id + ':' + i, q: q.q, a: q.a, tema: t.id, tipo: 'q' }); }); });
+    (c.temas || []).forEach(function (t) { (t.preguntas || []).forEach(function (q, i) { if (q.q && q.a) out.push({ id: 'q:' + t.id + ':' + i, q: q.q, a: q.a, mal: q.mal || [], por: q.por || '', tema: t.id, tipo: 'q' }); }); });
     return out;
   }
   function iniPre() {
@@ -246,13 +246,13 @@
     var p = J.p, n = p.n, propias = R.mezclar(preguntasDe(c)).slice(0, Math.ceil(n / 3)), ks = R.elegir(c, n - propias.length), Q = [];
     ks.forEach(function (k, i) {
       var inv = p.lv >= 3 && i % 3 === 2, d = (c.prog.k || {})[k.id], es = !!(p.es && d && d.ok >= 2 && Math.random() < p.es);
-      Q.push(inv ? { k: k, q: '¿Cuál es «' + k.b + '»?', a: k.f, lado: 'f', esc: es } : { k: k, q: '¿Qué significa «' + k.f + '»?', a: k.b, lado: 'b', esc: es });
+      Q.push(inv ? { k: k, q: R.pregunta(c, k, 'f'), a: k.f, lado: 'f', esc: es } : { k: k, q: R.pregunta(c, k, 'b'), a: k.b, lado: 'b', esc: es });
     });
     var otras = preguntasDe(c);
     propias.forEach(function (q) {
-      var dis = otras.filter(function (x) { return x.id !== q.id && R.norm(x.a) !== R.norm(q.a); }).map(function (x) { return x.a; });
+      var dis = (q.mal || []).concat(otras.filter(function (x) { return x.id !== q.id && R.norm(x.a) !== R.norm(q.a); }).map(function (x) { return x.a; }));
       dis = dis.concat(R.distractores(c, { id: '', b: q.a, f: q.q, tema: q.tema }, p.op, p.pa, 'b'));
-      Q.push({ k: { id: q.id, f: q.q, b: q.a }, q: q.q, a: q.a, lado: 'b', esc: false, dis: dis });
+      Q.push({ k: { id: q.id, f: q.q, b: q.a }, q: q.q, a: q.a, lado: 'b', esc: false, dis: dis, por: q.por || '' });
     });
     Q = R.mezclar(Q);
     Q.forEach(function (x) {
@@ -287,7 +287,7 @@
   function preOp(i) {
     var x = J.r.q[J.r.i]; if (!x || x.hecha || x.fuera[i]) return;
     var ok = x.op[i] === x.a, primera = !x.int; x.int++;
-    if (ok) { x.hecha = 1; responder(x.k, primera ? true : false, true); if (!primera) decir('¡Ahora sí!', 'La guardo para repasar igual.', 'proud'); }
+    if (ok) { x.hecha = 1; responder(x.k, primera ? true : false, true); if (!primera) decir('¡Ahora sí!', (x.por ? x.por + ' ' : '') + 'La guardo para repasar igual.', 'proud'); else if (x.por) decir('¡Eso!', x.por, 'happy'); }
     else { x.fuera[i] = 'mal'; J.r.err++; responder(x.k, false); if (x.int >= J.p.pi && !x.pista) quitar(x); }
     render();
   }

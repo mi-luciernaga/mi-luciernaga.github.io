@@ -1,0 +1,14 @@
+Funciones lineales
+Una función lineal tiene la forma f(x) = m·x + b.
+Pendiente (m): indica cuánto aumenta y cuando x aumenta 1.
+Ordenada al origen (b): valor de y cuando x = 0.
+Si m > 0 la recta es creciente; si m < 0 es decreciente.
+Ejemplo: en f(x) = 2x + 3 la pendiente es 2 y la ordenada es 3.
+Teorema de Pitágoras
+En un triángulo rectángulo: a² + b² = c², donde c es la hipotenusa.
+Ejemplo: si los catetos miden 3 y 4, la hipotenusa mide 5.
+Ecuaciones
+Ecuación: igualdad con una incógnita.
+Para resolver 2x + 4 = 10: restamos 4 y dividimos por 2. Resultado: x = 3.
+Área del círculo: A = π·r²
+Perímetro del círculo: P = 2·π·r

@@ -4,7 +4,7 @@
    Por file:// el navegador no deja cargar módulos: ahí avisa (texto, planilla y dictado sí andan). */
 (function () {
   'use strict';
-  var lib = null, MAX_PAG = 30, MAX_MB = 10;
+  var lib = null, MAX_PAG = 60, MAX_MB = 20; /* g109: por archivo (se pueden subir 10 juntos) */
   function base() { var s = document.getElementById('nw-cpdf'); return s ? s.src.replace(/cuaderno-pdf\.js.*$/, '') : 'js/'; }
   function cargar() {
     if (lib) return lib;

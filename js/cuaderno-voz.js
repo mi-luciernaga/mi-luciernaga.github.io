@@ -105,7 +105,7 @@
       r.lista = null; leerLista(c.id);
       X.decir('Cuéntalo como si fuera un oral', 'Te dejo una ayudita con los conceptos del tema. La grabación queda solo en tu teléfono.', 'happy');
     }
-    render();
+    X.render(); /* g109: abrir el juego sí crea la ventana (antes, desde la 2.ª materia no se abría) */
   }
 
   /* ---------- vistas ---------- */
