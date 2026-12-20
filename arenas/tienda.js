@@ -8,7 +8,7 @@
 const Tienda = (() => {
   let ocupado = false;
   const scr = document.createElement('div'); scr.id = 'sTienda'; scr.className = 'scr pg';
-  scr.innerHTML = `<div class="an-tit"><h1>Tienda</h1><p>Todo con puntos de batalla, los que ganas peleando.</p></div><div id="tiVes"></div><h3 class="sec">Para pelear</h3><div id="tiList"></div>`;
+  scr.innerHTML = `${TITU('Tienda', 'Todo con puntos de batalla, los que ganas peleando.')}<div id="tiVes"></div><h3 class="sec">Para pelear</h3><div id="tiList"></div>`;
   PH.appendChild(scr);
   { const st2 = document.createElement('style'); st2.textContent = `.ti-b.off,.ti-b:disabled{background:#4A4238!important;color:#CDBFA6!important;box-shadow:none!important;cursor:default;font-size:12px}.ti-b.seg{background:linear-gradient(180deg,#FFE27A,#F2B630)!important;color:#4A2A00!important}
 .ti-ves{display:flex;align-items:center;gap:12px;width:100%;padding:12px 14px;border:0;border-radius:18px;background:linear-gradient(120deg,#3B2A6E,#6E3FA8 60%,#B48BFF);color:#fff;text-align:left;cursor:pointer;box-shadow:0 5px 0 #2A1A50,0 0 18px rgba(180,139,255,.35);margin-bottom:6px}.tv-im{display:flex;flex:none}.tv-im img{width:54px;height:54px;object-fit:contain;filter:drop-shadow(0 3px 4px rgba(0,0,0,.4))}.tv-im img+img{margin-left:-14px;width:44px}.tv-tx{flex:1;display:flex;flex-direction:column;gap:2px}.tv-tx b{font:900 16px 'Bricolage Grotesque'}.tv-tx small{font:600 12px/1.25 'Bricolage Grotesque';color:#EADCFF}.ti-ves em{font:900 14px 'Bricolage Grotesque';font-style:normal;background:#FFD45A;color:#4A2A00;padding:6px 12px;border-radius:999px}
@@ -19,19 +19,15 @@ const Tienda = (() => {
 .ti-c .swi{display:block;object-fit:contain}.ti-c .swi.m{width:72px;height:72px}.ti-c .swi.e{width:60px;height:78px}.ti-c .swi.p{width:100%;height:44px;object-fit:cover;border-radius:8px}.ti-c.gp{grid-column:span 2}.ti-c.on{--cc:#FFD45A}
 .ti-c .sw{width:42px;height:42px;border-radius:50%;display:block}.ti-c .sw.a{background:radial-gradient(circle,#fff 0 18%,var(--cc) 40%,transparent 72%);box-shadow:0 0 16px var(--cc)}.ti-c .sw.m{border-radius:12px;border:4px solid var(--cc);background:radial-gradient(circle,#1C2F37,#0E1A1F);box-shadow:inset 0 0 8px var(--cc)}.ti-c .sw.t{border-radius:8px;height:22px;width:64px;background:linear-gradient(90deg,#9A5BD6,#C59BFF);margin:10px 0}`; document.head.appendChild(st2); }
 
-  /* íconos */
-  const IC = {
-    peleas: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 19 19 5M14 5h5v5M5 5l14 14M5 14v5h5" fill="none" stroke="#FFE7B0" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>',
-    revancha: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4h10v4a5 5 0 0 1-10 0zM7 6H4a3 3 0 0 0 3 4M17 6h3a3 3 0 0 1-3 4M12 13v4M8 20h8" fill="none" stroke="#FFD45A" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M20 15a4 4 0 1 1-1.2-2.8M20 11v2.6h-2.6" fill="none" stroke="#7CC243" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>',
-    otros: '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="6" width="8" height="12" rx="2" fill="none" stroke="#FFE7B0" stroke-width="1.8"/><rect x="13" y="6" width="8" height="12" rx="2" fill="none" stroke="#FFE7B0" stroke-width="1.8"/><path d="M9 3.5a6 6 0 0 1 6 0M14 2v2.2h-2.2" fill="none" stroke="#7CC243" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>',
-  };
+  /* íconos pintados (img/ui) */
+  const IC = { peleas: 'espadas', revancha: 'copa', otros: 'regalo' };
   const sec = t => `<h3 class="sec">${t}</h3>`;
   /* una fila de la tienda: gema con el ícono, nombre, explicación, estado y el botón del precio */
   function item(o) {
     const btn = o.link ? `<button type="button" class="ti-b alt" data-k="${o.k}">Ver</button>`
       : o.no ? `<button type="button" class="ti-b off" disabled>${esc(o.no).replace(/§/g, window.PBI)}</button>`
         : `<button type="button" class="ti-b" data-k="${o.k}" data-p="${o.p}">${window.PBI} ${o.p}</button>`;
-    return `<div class="ti-it${o.no && !o.link ? ' apag' : ''}"><span class="gm on q${o.q || 4}" style="--rc:${o.rc || RCOL[o.q || 4]};--ec:${o.ec || '#FFD45A'}" aria-hidden="true">${IC[o.ic]}<i class="rq"></i></span>
+    return `<div class="ti-it${o.no && !o.link ? ' apag' : ''}"><span class="gm on q${o.q || 4}" style="--rc:${o.rc || RCOL[o.q || 4]};--ec:${o.ec || '#FFD45A'}" aria-hidden="true"><img src="../img/ui/${IC[o.ic]}.webp" alt=""><i class="rq"></i></span>
 <span class="ti-tx"><b>${esc(o.n)}</b><small>${esc(o.d)}</small>${o.est ? `<em>${esc(o.est)}</em>` : ''}</span>${btn}</div>`;
   }
   const ves = () => { if (window.TZVEST) $('tiVes').innerHTML = `<div class="ti-mu">${TZVEST.tarjeta()}<small>Así te ven los demás: en tu perfil, en el ranking y al elegir rival.</small></div>${TZVEST.html()}`; };

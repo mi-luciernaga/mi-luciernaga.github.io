@@ -1,13 +1,13 @@
 """g105 · regresión: pelea, jefe, Copa, premios, recarga, vuelta a estudiar y persona nueva. Uso: reg.py PUERTO cel|pc"""
 import sys,threading,http.server,functools
 from playwright.sync_api import sync_playwright
-P=int(sys.argv[1]); tag=sys.argv[2]; mob=tag=='cel'
+P=int(sys.argv[1]); tag=sys.argv[2]; mob=tag=='cel'; VP={'pab':{'width':1265,'height':599}}.get(tag,{'width':1440,'height':860})
 class Q(http.server.SimpleHTTPRequestHandler):
     def log_message(s,*a): pass
-srv=http.server.ThreadingHTTPServer(('127.0.0.1',P),functools.partial(Q,directory='/home/claude/repo')); threading.Thread(target=srv.serve_forever,daemon=True).start(); O='/home/claude/cap/g105/r-'+tag+'-'
+srv=http.server.ThreadingHTTPServer(('127.0.0.1',P),functools.partial(Q,directory='/home/claude/repo')); threading.Thread(target=srv.serve_forever,daemon=True).start(); O='/home/claude/cap/g106/r-'+tag+'-'
 errs=[]; mb=[0]; ok=lambda n,c:print(('✓ ' if c else '✗ ')+n)
 with sync_playwright() as p:
-    b=p.chromium.launch(channel='chrome'); c=b.new_context(viewport={'width':390,'height':844} if mob else {'width':1440,'height':860},is_mobile=mob,has_touch=mob,service_workers='block'); c.route('**/*googleapis*/**',lambda r:r.abort()); c.route('**/*gstatic*/**',lambda r:r.abort())
+    b=p.chromium.launch(channel='chrome'); c=b.new_context(viewport={'width':390,'height':844} if mob else VP,is_mobile=mob,has_touch=mob,service_workers='block'); c.route('**/*googleapis*/**',lambda r:r.abort()); c.route('**/*gstatic*/**',lambda r:r.abort())
     g=c.new_page(); g.on('pageerror',lambda e:errs.append('JS '+str(e)[:200]+' @ '+(e.stack or '')[:300])); g.on('response',lambda r:r.status>=400 and errs.append(f'HTTP {r.status} {r.url}')); g.on('requestfinished',lambda r:mb.__setitem__(0,mb[0]+(r.sizes()['responseBodySize'] if '127.0.0.1' in r.url else 0)))
     g.goto(f'http://127.0.0.1:{P}/index.html'); g.wait_for_timeout(5000); print('MB portal',round(mb[0]/1e6,1)); g.evaluate("document.querySelector('#nw-portal [data-act=arenas]').click()"); g.wait_for_timeout(8000); fr=[f for f in g.frames if 'arenas/index.html' in f.url][0]; print('MB con Arenas',round(mb[0]/1e6,1)); g.screenshot(path=O+'1nuevo.png')
     ok('persona nueva: primero elige luchador, sin otros carteles',fr.evaluate("!!document.querySelector('#tzTipo.on')&&!document.querySelector('#sh.on')"))

@@ -135,7 +135,7 @@ html.emb.full body{background:radial-gradient(circle at 50% 30%,#163126,#06100C 
 #phone #sTzComo .tzpaso small{color:#5A3A1A!important}
 #phone #sTzLib>p,#phone #sTzRiv>p,#phone #sTorneo>p{color:var(--ink2)!important}
 #phone #sTzLib>p b{color:#FFE7B0!important}
-#tzFin,#tzNiv{background:radial-gradient(ellipse at 50% 30%,rgba(255,212,90,.16),transparent 60%),var(--tm-mal) 0 100%/250px 100px repeat-x,rgba(6,16,11,.86)!important}
+#tzFin,#tzNiv{background:radial-gradient(ellipse at 50% 30%,rgba(255,212,90,.16),transparent 60%),rgba(6,16,11,.86)!important}
 #phone #sTzLib p{color:var(--ink2)!important}#phone #sTzLib p>b[style]{color:#FFE7B0!important}
 #phone #sTzLib .tzdet p,#phone #sTzLib .tzli p{color:#5A3A1A!important}
 

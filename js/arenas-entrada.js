@@ -9,7 +9,7 @@
   var D = document, H = D.documentElement, BOX = null, IF = null, CARGA = null, MOV = matchMedia('(max-width:760px)');
   function $(id) { return D.getElementById(id); }
   function nav() { try { return window.v34Nav ? v34Nav() : ''; } catch (e) { return ''; } }
-  var VER = 'g105';  /* subir este número en cada entrega: así el navegador no usa archivos viejos guardados */
+  var VER = 'g106';  /* subir este número en cada entrega: así el navegador no usa archivos viejos guardados */
   function cargar(src) {
     src += (src.indexOf('?') < 0 ? '?' : '&') + 'v=' + VER;
     return new Promise(function (ok, no) { var s = D.createElement('script'); s.src = src; s.onload = ok; s.onerror = function () { no(new Error('carga ' + src)); }; D.head.appendChild(s); });
@@ -110,7 +110,7 @@
     var nv = $('v34-nav');
     if (nv && !$('nwarena')) {
       var b = D.createElement('button'); b.type = 'button'; b.id = 'nwarena'; b.className = 'v34-ni'; b.setAttribute('aria-label', 'Arenas: ir al mundo recreativo');
-      b.innerHTML = '<img class="nwa-po" src="img/portal/arenas.webp?v=g104" alt="">' + ICO + '<span>Arenas<small>Recreo</small></span><i class="nwa-new" aria-hidden="true">Nuevo</i><i class="nwa-dot" aria-hidden="true"></i>';
+      b.innerHTML = '<img class="nwa-po" src="img/portal/arenas.webp?v=g106" alt="">' + ICO + '<span>Arenas<small>Recreo</small></span><i class="nwa-new" aria-hidden="true">Nuevo</i><i class="nwa-dot" aria-hidden="true"></i>';
       b.addEventListener('click', abrir);
       var j = nv.querySelector('[data-nav="juegos"]'); if (j && j.nextSibling) nv.insertBefore(b, j.nextSibling); else nv.appendChild(b);
     }

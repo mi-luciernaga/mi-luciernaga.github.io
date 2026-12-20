@@ -895,10 +895,12 @@ const ICS = {
   vi: c => `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20.5S3 15 3 8.8A4.6 4.6 0 0 1 12 6.6a4.6 4.6 0 0 1 9 2.2C21 15 12 20.5 12 20.5z" fill="${c}"/></svg>`
 };
 /* g105 · los cinco lugares. 'sTorneo' = volver a la pestaña donde estabas */
-const TABS = ['sTienda', 'sLuch', 'menu', 'sPrem', 'sTzPos']; let TABACT = 'menu';
+const TABS = ['sTienda', 'sLuch', 'menu', 'sPrem', 'sTzPos']; let TABACT = 'menu'; const PILA = [];   /* g106 · PILA: por dónde viniste, para «Volver» */
+const TITU = (t, p) => `<div class="an-tit"><button type="button" class="an-vol" data-volver aria-label="Volver"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button><span><h1>${t}</h1>${p ? `<p>${p}</p>` : ''}</span></div>`;
+let volviendo = false;
 function mostrar(id) {
   if (id === 'sTorneo') id = TABACT;
-  const tab = TABS.includes(id); if (tab) TABACT = id;
+  const tab = TABS.includes(id); if (tab && id !== TABACT) { if (!volviendo) { if (id === 'menu') PILA.length = 0; else { PILA.push(TABACT); if (PILA.length > 12) PILA.shift(); } } TABACT = id; }
   document.querySelectorAll('.scr').forEach(s => s.classList.toggle('on', s.id === id));
   PH.classList.toggle('tabs', tab); document.querySelectorAll('#anav button').forEach(b => { b.classList.toggle('on', b.dataset.tab === id); if (b.dataset.tab === id) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current'); });
   if (id === 'menu') Hero.on(); else Hero.off();
@@ -906,7 +908,7 @@ function mostrar(id) {
   const el = $(id); if (el && el.classList.contains('pg')) el.scrollTop = 0;
 }
 function irA(id) { vib(6); if (id === 'sTienda') return Tienda.abrir(); if (id === 'sTzPos') return Torneo.posUI(); mostrar(id); Torneo.pintar(); }
-document.addEventListener('click', e => { const b = e.target.closest('#phone [data-tab]'); if (b && TABS.includes(b.dataset.tab)) irA(b.dataset.tab); });
+document.addEventListener('click', e => { if (e.target.closest('[data-volver]')) { vib(6); atras(); return; } const b = e.target.closest('#phone [data-tab]'); if (b && TABS.includes(b.dataset.tab)) irA(b.dataset.tab); });
 /* invitación a pelear contra personas (cuenta / liga), al final del inicio */
 window.INICIO = { cuenta() { const c = $('hCta'); if (!c || !YO) return; c.innerHTML = YO.liga ? '' : `<div class="an-cta"><span><b>Pelea contra otras personas</b><small>${YO.cuenta ? 'Tu luchador, tu nombre y tus hojas se van a ver en el ranking.' : 'Con tu cuenta entras al ranking y guardas tu progreso.'}</small></span><button type="button">${YO.cuenta ? 'Entrar' : 'Crear cuenta'}</button></div>`;
   const b = c.querySelector('button'); if (b) b.onclick = async () => { if (!YO.cuenta) { api('cuenta').catch(() => {}); return; } b.disabled = true; b.textContent = 'Entrando…'; const r = await api('unirse').catch(() => null); toast(r && r.ok ? '¡Tu luchador ya está en el ranking!' : 'No pude conectar. Prueba de nuevo.'); if (r && r.ok) vib(30); await refrescar(); Torneo.pintar(); }; } };
@@ -1029,7 +1031,7 @@ function atras() {
   if (typeof Torneo !== 'undefined' && Torneo.atras()) return;
   { const of = document.querySelector('.tzcof.on .cer, .tzov.on .cl'); if (of) { of.click(); return; } }
   if (!TABS.some(i => $(i).classList.contains('on'))) { mostrar('sTorneo'); Torneo.pintar(); return; }   /* desde una pantalla interna, a su pestaña */
-  if (TABACT !== 'menu') irA('menu');
+  if (TABACT !== 'menu') { volviendo = true; try { irA(PILA.pop() || 'menu'); } finally { volviendo = false; } }
   else try { parent.postMessage('nw-arenas-cerrar', '*'); } catch (e) {}   /* g104 · desde el menú, Volver sale al mundo de estudio */
 }
 async function alVolver() { await refrescar(); if (!Canto.activo() && !Torneo.activo()) { await Torneo.pintar(); } pendiente(); if ($('menu').classList.contains('on')) { Hero.off(); Hero.on(); } }
@@ -1062,9 +1064,9 @@ $('salirApp').addEventListener('click', () => { try { parent.postMessage('nw-are
 <script src="portada.js?v=g105"></script>
 <script src="fin.js?v=g103"></script>
 <script src="defensa.js?v=g105"></script>
-<script src="torneo.js?v=g105"></script>
-<script src="tienda.js?v=g105"></script>
-<link rel="stylesheet" href="mundo.css?v=g105">
-<link rel="stylesheet" href="inicio.css?v=g105">
+<script src="torneo.js?v=g106"></script>
+<script src="tienda.js?v=g106"></script>
+<link rel="stylesheet" href="mundo.css?v=g106">
+<link rel="stylesheet" href="inicio.css?v=g106">
 </body>
 </html>

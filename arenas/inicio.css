@@ -1,6 +1,6 @@
 /* Arenas · g105 · el inicio: barra de jugador, cinco lugares fijos, tarjeta con portada, tienda, ranking y premios.
    Se carga al final (después de mundo.css y de los estilos que ponen torneo.js y tienda.js). Clases propias: ab-*, an-*, tj-*, rk-*. */
-#abar,#anav{position:absolute;left:0;right:0;z-index:20;display:none}
+#abar,#anav{position:absolute;left:0;right:0;z-index:18;display:none}
 #phone.tabs #abar{display:flex}#phone.tabs #anav{display:grid}
 #abar{top:0;align-items:center;gap:8px;height:calc(62px + env(safe-area-inset-top));padding:env(safe-area-inset-top) 12px 0;background:linear-gradient(180deg,#0B1714 55%,#0B1714E0 80%,transparent)}
 #abar button{font:inherit;color:inherit;cursor:pointer;touch-action:manipulation}
@@ -21,7 +21,7 @@
 #tmLuz{display:none!important}   /* las lucecitas pasaban por encima de los textos */
 /* ---- pantallas de las pestañas ---- */
 #phone.tabs .scr.on{padding:calc(70px + env(safe-area-inset-top)) 14px calc(92px + env(safe-area-inset-bottom))!important;display:flex;flex-direction:column;gap:14px}
-.an-tit{display:flex;flex-direction:column;gap:2px}.an-tit h1{margin:0;font:900 27px/1.1 'Bricolage Grotesque';color:#FFF6E2}.an-tit h1::after{content:none!important}.an-tit p{margin:0;font-size:14.5px;color:#B9CBBF}
+.an-tit{display:flex;align-items:center;gap:13px}.an-tit>span{display:flex;flex-direction:column;gap:2px;min-width:0}.an-vol{flex:none;width:46px;height:46px;display:grid;place-items:center;padding:0;border:1.5px solid #4C6B5B;border-radius:15px;background:#1B2E25;color:#FFE38A;cursor:pointer;transition:background .15s,transform .15s}.an-vol svg{width:25px;height:25px;fill:none;stroke:currentColor;stroke-width:2.8;stroke-linecap:round;stroke-linejoin:round}.an-vol:hover{background:#28453A}.an-vol:active{transform:scale(.93)}.an-vol:focus-visible{outline:3px solid #FFE38A;outline-offset:2px}.an-tit h1{margin:0;font:900 27px/1.1 'Bricolage Grotesque';color:#FFF6E2}.an-tit h1::after{content:none!important}.an-tit p{margin:0;font-size:14.5px;color:#B9CBBF}
 .an-2{display:grid;gap:14px;align-items:start}.an-2>div{display:flex;flex-direction:column;gap:14px;min-width:0}
 #phone .pap{margin:0}.an-h{display:flex;justify-content:space-between;align-items:baseline;gap:8px;margin-bottom:10px}.an-h b{font:800 18px 'Bricolage Grotesque';color:#4A2E16}.an-h small{font-size:13.5px;font-weight:700;color:#7A5A30}
 /* ---- pelear ---- */
@@ -90,8 +90,8 @@
 html.emb:not(.full) #phone.tabs#phone.tabs#phone.tabs{max-width:min(1360px,97vw)!important}
 #phone.tabs #abar{height:78px;padding:0 22px;gap:14px;background:#0B1714;border-bottom:2px solid #24392F}
 #abPerf{flex:0 1 250px}.ab-der{margin-left:auto}#abar .ab-chip{height:42px;padding:0 14px 0 10px}
-#phone.tabs #anav{top:0;bottom:auto;left:50%;right:auto;width:min(600px,calc(100% - 650px));transform:translateX(-54%);height:78px;padding:0;border:0;background:none;grid-template-columns:1fr 1fr 1.25fr 1fr 1fr;align-items:center;gap:4px;z-index:21}
-#anav button{height:66px;font-size:13.5px}#anav button:hover:not(.on){color:#FFF6E2;background:#FFFFFF0D}#anav .cen{height:70px;font-size:16px;border-radius:20px}#anav .cen img{width:38px;height:38px}#anav img{width:36px;height:36px}#anav button.on img{transform:none}
+#phone.tabs #anav{top:0;bottom:auto;left:50%;right:auto;width:min(600px,calc(100% - 650px));transform:translateX(-54%);height:78px;padding:0;border:0;background:none;grid-template-columns:1fr 1fr 1.25fr 1fr 1fr;align-items:center;gap:4px;z-index:19}
+#anav button{height:66px;font-size:13.5px}#anav button:hover:not(.on){color:#FFF6E2;background:#FFFFFF0D}#anav .cen{height:64px;font-size:16px;border-radius:20px}#anav .cen img{width:38px;height:38px}#anav img{width:36px;height:36px}#anav button.on img{transform:none}
 #phone.tabs .scr.on{padding:100px 26px 40px!important}
 .an-2{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:20px}
 #phone #menu.on{display:grid!important;grid-template-columns:minmax(0,1.45fr) minmax(330px,1fr)!important;gap:18px!important;padding:96px 22px 30px!important;align-content:start}
@@ -109,6 +109,7 @@ html.emb:not(.full) #phone.tabs#phone.tabs#phone.tabs{max-width:min(1360px,97vw)
 #phone .an-fi{grid-template-columns:180px 1fr}.an-fp{width:180px;height:190px}.an-fp canvas{width:176px!important;height:176px!important}
 }
 @media(min-width:900px) and (max-width:1120px){#phone.tabs #anav{width:calc(100% - 470px);transform:translateX(-47%)}#abPerf{flex-basis:200px}#salirApp span{display:none}}
+@media(min-width:900px){.tzty#tzTipo .ty2{max-width:980px;gap:14px}.tzty#tzTipo .tabs button{font-size:14px;padding:8px 4px 9px}.tzty#tzTipo .det{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);align-items:center;gap:22px;padding:14px 22px}.tzty#tzTipo .det .cab{gap:18px}.tzty#tzTipo .det li{font-size:14.5px;grid-template-columns:52px 1fr;gap:12px}.tzty#tzTipo .det li b{font-size:16px}.tzty#tzTipo .det li i{font-size:13px}.tzty#tzTipo .acc{justify-content:center}.tzty#tzTipo .acc .ok{flex:0 1 380px;font-size:18px}.tzty#tzTipo .acc .cl{flex:0 1 180px}}
 @media(max-width:420px){#phone #salirApp span{display:none}#phone #salirApp{padding:0!important;width:44px!important;justify-content:center}#abar{gap:7px;padding-inline:10px}.ab-chip{padding:0 9px 0 6px}}
 
 /* ---- g105 · terminaciones ---- */
@@ -122,3 +123,8 @@ html.emb:not(.full) #phone.tabs#phone.tabs#phone.tabs{max-width:min(1360px,97vw)
 /* pantallas internas en computadora: mismo ancho que las pestañas, con el contenido centrado */
 @media(min-width:900px){html.emb:not(.full) #phone#phone#phone:not(.tabs){max-width:min(1360px,97vw)!important}#phone:not(.tabs) .scr.pg.on{padding-inline:max(22px,calc((100% - 940px)/2))!important}#sTzRiv.on,#sTzCdr.on{padding-inline:max(22px,calc((100% - 1120px)/2))!important}}
 .tzcof .tg{width:auto!important;height:auto!important;display:inline-block!important;padding:0!important;background:none!important;border-radius:0!important}
+
+/* g106 · barras de desplazamiento finas y del color del bosque (en Windows salían blancas), e íconos pintados en «Para pelear» */
+#phone,#phone *{scrollbar-width:thin;scrollbar-color:#4C6B5B transparent}
+#tiList .gm img{position:relative;z-index:1;width:82%;height:82%;object-fit:contain}#tiList .apag .gm{filter:none;opacity:1}
+#phone .hd .back.glass{width:46px;height:46px;border:1.5px solid #4C6B5B!important;border-radius:15px;background:#1B2E25!important;color:#FFE38A!important;box-shadow:none!important}#phone .hd .back.glass:hover{background:#28453A!important}#phone .hd .back.glass svg{stroke:currentColor}

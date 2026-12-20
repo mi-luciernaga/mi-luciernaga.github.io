@@ -15,7 +15,7 @@
 - Repo público: `https://github.com/mi-luciernaga/mi-luciernaga.github.io` (rama `main`). Se publica solo en GitHub Pages: `https://mi-luciernaga.github.io/`.
 - Sitio estático + Firebase plan **Spark** (gratis): cuidar las lecturas y escrituras de Firestore.
 - Claude sube cada entrega directo a `main`. Si el push da 503: `git -c push.negotiate=true push origin main` y reintentar a los 20 s.
-- Estado al 20/12: versión **g105** (Arenas con un solo progreso y portal con fotos). Para ver qué cambió: `git log --oneline`.
+- Estado al 20/12: versión **g106** (portal que se cuenta solo, portada de Arenas, botón de volver). Para ver qué cambió: `git log --oneline`.
 
 ## Reglas de trabajo (siguen vigentes)
 1. Trabajar por etapas. Cada entrega va con capturas de celular (390 px de ancho) y de PC, los resultados de las pruebas y una **lista honesta de lo que NO se probó**.
@@ -41,6 +41,9 @@
 - **Los nombres cortos de CSS chocan entre pantallas** (pasó en g104 y g105: `.ab-m`, `.tg`, `.vs-*`, `.psr .av.ic{background…!important}` dejó los íconos del ranking invisibles). Antes de crear una clase, buscarla en `torneo.js`, `tema.css`, `h1.css` e `index.html`.
 - Un lienzo que mide su caja una sola vez se estira cuando la caja cambia de tamaño: usar `ResizeObserver` (portada, g105).
 - **Mirar cada captura como jugador, no solo buscar errores:** de qué lado se ve el personaje, si algo está tapado, si un botón se entiende. Pablo (20/12): «esas cosas tenés que darte cuenta solo», por el luchador de frente en la Defensa.
+- **Probar SIEMPRE con la pantalla de Pablo: 1265×599 con escala 1.5** (Windows al 150 %), además de celular 390×844 y PC grande. En g105 se probó solo a 1440×860 y en la suya el menú tapaba el selector de luchador y los botones del portal quedaban abajo. Las pruebas lo aceptan con la etiqueta `pab`.
+- Capas en `#phone`: barra 18, menú 19, carteles (`.tzov`) 20. Nada del menú puede pasar de 19.
+- `docs/herramientas/agranda.py` agranda dibujos con Real-ESRGAN en el procesador (bajar el zip de xinntao/Real-ESRGAN; hay que copiar la memoria del `ncnn.Mat`, si no salen cuadros negros).
 - Las pruebas de `docs/herramientas/` tienen rutas fijas (`/home/claude/repo`, `/home/claude/cap/g105`): cambiarlas al usarlas.
 
 ## Mapa rápido del código (g105)
@@ -48,6 +51,8 @@
 **Cinco lugares (g105):** Tienda · Luchador · **Pelear** (en el medio, más grande) · Premios · Ranking. Menú `#anav` y barra `#abar` en `arenas/index.html` (`TABS`, `irA()`); `torneo.js` → `pintar()` llena las pestañas. No sumar un sexto lugar ni menús escondidos.
 - `arenas/defensa.js` (g105): **Defensa del Tocón** (reemplaza El Canto). 18 niveles, jefes en 6/12/18, tu luchador con sus atributos y sus 6 hechizos más raros (`COMO` dice cómo se comporta cada uno). Premios por `NW_TORNEO.defensa()`: experiencia, llave y cajas.
 - `arenas/inicio.css` (g105): barra, menú, inicio, tarjeta de jugador y tienda. La **tarjeta** (`tarjeta()` en `torneo.js`) usa la portada comprada como fondo del nombre, ícono, marco, nivel y estandarte: se ve en perfil, tienda, ranking y rivales.
+- **g106 · portal:** `historia()` es la escena «Nadie estudia solo» (`ESC` = pasos con cara, alas, accesorio y aviso; usa las piezas de `img/ff/`; se frena si no se ve y se puede pausar); `cartel()` es la ilustración de GPT (`img/portal/arte_arenas*.webp`, la arma `portada_arenas.py`: mariposa pasada a violeta y luciérnaga sumada); `lucir()` muestra portada, marco, ícono y estandarte por separado.
+- **Volver (g106):** toda pestaña lleva `TITU()` con botón de volver; `atras()` usa `PILA` para regresar a donde estabas.
 - `js/portal.js` (g105): además de las dos puertas, vitrinas de fotos reales para tocar (`img/portal/v_*`, `m_*`; se arman con `docs/herramientas/portal_fotos.py`) y la historia «Nadie estudia solo». **Solo prometer lo que existe** (en la app «Fotos» de apuntes dice «Muy pronto»).
 **Dos mundos (g104, pedido de Pablo):** la app es «Mi Luciérnaga» y adentro hay ESTUDIO y ARENAS, que tiene que sentirse como algo aparte y recreativo. Se elige en el portal y se cambia por dentro (puerta redonda «Arenas» en el menú de estudio; botón «Estudiar» en las Arenas). El personaje de las Arenas se llama **luchador**, no luciérnaga.
 - `js/portal.js` (g104): portal nuevo y liviano con las dos puertas (`img/portal/`). El anterior quedó en `js/portal-viejo.js`, sin cargar.
@@ -142,6 +147,9 @@
 
 ## Pendientes e ideas que quedaron sueltas
 - **Defensa: el luchador va DE ESPALDAS.** Hoy se ve de frente/costado. Pablo va a mandar las imágenes de espaldas (20/12: «ya te paso foto de espaldas, por ahora dejalo así»). Cuando lleguen: `img/campeones/espalda/<insecto>.webp`, cambiar el dibujo del jugador en `draw()` de `arenas/defensa.js` y rehacer `v_defensa`/`m_defensa` del portal. La luciérnaga ya tiene una de espaldas en la historia de git: `git show 71dc1ca:img/pelea/e2_quieta0.webp`.
+- **EN CURSO (pedido 20/12):** sacar «Tu colección» (`sTzLib`) y los talentos generales; explicar cada hechizo en la mochila al pasar el cursor o tocar; **10 talentos propios por clase** que se abren con el nivel (medir equilibrio).
+- Pablo está probando otra versión de la portada en Seedream: si la manda, reemplaza `arte_arenas.webp` / `_cel` / `arenas.webp`. La luciérnaga actual está pegada desde su lámina.
+- El accesorio «Lentes/Gafas» no tiene dibujo en la luciérnaga nueva: en el portal se muestra el Birrete.
 - **Preguntas abiertas a Pablo:** si se saca la ropa que no se ve y se devuelven los puntos; si el regalo de un amigo se entrega ya (como hoy, con desafío de 7 días) o queda bloqueado hasta cumplirlo.
 - Equilibrio de la Defensa: probado solo con un robot en los niveles 1, 3, 6, 9, 15 y 18. Ajustar cuando la jueguen personas.
 - **Plan con Pablo (20/12):** los dos mundos ya están (g104). Falta: sacar de la Tienda, el Armario y la Caja de la suerte la ropa que no se ve en el cuerpo nuevo (y devolver los puntos), y premios en las Arenas por estudiar, con tope diario (Pablo lo está pensando: no hacerlo sin preguntarle).
@@ -162,3 +170,4 @@
 - 2026-12-20 · g103 · Campeones: cada tipo pelea con su insecto (6 personajes de 16 poses con arte de GPT), también en la portada, los retratos, el perfil, la pantalla final y al elegir tipo; disparos desde la mano de cada uno; el jefe sale con su dibujo en la pantalla final; arreglo de estilos de g101 que no llegaban al celular; cuando tiembla la cámara el borde se rellena con el escenario (en los temblores fuertes todavía se nota la unión)
 - 2026-12-20 · g104 · Dos mundos: portal nuevo con dos puertas (Estudio y Arenas), Arenas a pantalla completa sin los menús de estudio y con botón para volver; arreglo de la lentitud en Chrome (portal de 23 a 60 cuadros por segundo en PC floja) y modo liviano automático; perfil del luchador con su insecto grande y su rol, filas de rivales y selector nuevos, menú de Arenas ancho en PC; barras de vida de lado a lado y carteles por debajo
 - 2026-12-20 · g105 · Arenas ordenadas: Duelo, «Tu mano», Grimorio y pociones borrados (lo guardado se convierte una vez en puntos y cajas); El Canto pasa a ser la Defensa del Tocón con el mismo luchador, atributos y hechizos; cinco lugares fijos con Pelear al medio y Tienda a la vista; tarjeta de jugador con la portada de fondo; íconos del ranking arreglados; portada que ya no se estira; portal con fotos para tocar de los dos mundos y la historia del apoyo y los regalos
+- 2026-12-20 · g106 · Portal: la historia del apoyo se cuenta sola (la luciérnaga cambia de cara, alas y accesorio), cartel grande con la ilustración de Arenas y «Lúcete» por piezas; botón de volver en todas las pestañas de Arenas; el menú ya no tapa el selector de luchador; todo ajustado a pantallas bajas (1265×599); portadas de perfil sin la rayita y más nítidas; barras de desplazamiento del color del bosque

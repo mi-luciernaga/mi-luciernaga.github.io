@@ -1257,8 +1257,8 @@ canvas.dzc{position:static!important;inset:auto!important;transform:none!importa
   };
   const scr = (id, html) => { const d = document.createElement('div'); d.id = id; d.className = 'scr pg'; d.innerHTML = html; PH0.appendChild(d); return d; };
   /* g105 · el inicio de las Arenas es el Tocón: tres pestañas se pintan acá (#tzIni en #menu, #sLuch, #sPrem) y dos son pantallas propias (sTienda, sTzPos). 'sTorneo' = volver a la última pestaña */
-  scr('sLuch', '<div class="an-tit"><h1>Tu luchador</h1></div><div id="tzLuch"></div>');
-  scr('sPrem', '<div class="an-tit"><h1>Premios</h1><p>Todo lo que puedes reclamar hoy, junto.</p></div><div id="tzPrem"></div>');
+  scr('sLuch', TITU('Tu luchador') + '<div id="tzLuch"></div>');
+  scr('sPrem', TITU('Premios', 'Todo lo que puedes reclamar hoy, junto.') + '<div id="tzPrem"></div>');
   scr('sTzRiv', `<div class="hd"><button type="button" class="back glass" data-go="sTorneo" aria-label="Volver">${BACK}</button><h1 style="font-size:24px">Elige rival</h1></div><p style="margin:0;color:var(--ink2);font-size:14px">Tu luchador pelea solo. Toca el retrato de un rival para ver su perfil antes de elegir.</p><div id="tzRivL" style="display:flex;flex-direction:column;gap:12px"></div><button type="button" class="btn alt" id="tzRivMas">Ver otras 3</button>`);
   scr('sTzLib', `<div class="hd"><button type="button" class="back glass" data-go="sTorneo" aria-label="Volver">${BACK}</button><h1 style="font-size:24px">Tu colección</h1></div><div class="tzseg" role="tablist" id="tzLibT"><button type="button" data-t="h" class="on">Hechizos</button><button type="button" data-t="m">Compañeros</button><button type="button" data-t="t">Talentos</button></div><div id="tzLibB" style="display:flex;flex-direction:column;gap:12px"></div>`);
   scr('sTzComo', `<div class="hd"><button type="button" class="back glass" data-go="sTorneo" aria-label="Volver">${BACK}</button><h1 style="font-size:24px">¿Cómo se juega?</h1></div>
@@ -1267,7 +1267,7 @@ ${[['#FFCB3D', 'Elige tu luchador', 'Hay seis y cada uno tiene su rol: Tanque, H
   scr('sTzEnt', `<div class="hd"><button type="button" class="back glass" data-go="sTorneo" aria-label="Volver">${BACK}</button><h1 style="font-size:24px">Entrenamiento</h1></div><div class="g8" id="tzEntB"></div>`);
   scr('sTzLiga', `<div class="hd"><button type="button" class="back glass" data-go="sTorneo" aria-label="Volver">${BACK}</button><h1 style="font-size:24px">Ligas del Tocón</h1></div><div class="g8" id="tzLigaB"></div>`);
   scr('sTzCrea', `<div class="hd"><button type="button" class="back glass" data-go="sTorneo" aria-label="Volver">${BACK}</button><h1 style="font-size:24px">Mi luchador</h1></div><div id="tzCreaB"></div>`);   /* g83 */
-  scr('sTzPos', `<div class="an-tit"><h1>Ranking</h1></div><div id="tzPosL"></div><div class="tzseg2" role="tablist" id="tzPosT"><button type="button" role="tab" data-t="liga" class="on">Mi liga</button><button type="button" role="tab" data-t="copas">Copas</button><button type="button" role="tab" data-t="ley">Leyendas</button></div><div class="g8" id="tzPosB"></div>`);
+  scr('sTzPos', `${TITU('Ranking')}<div id="tzPosL"></div><div class="tzseg2" role="tablist" id="tzPosT"><button type="button" role="tab" data-t="liga" class="on">Mi liga</button><button type="button" role="tab" data-t="copas">Copas</button><button type="button" role="tab" data-t="ley">Leyendas</button></div><div class="g8" id="tzPosB"></div>`);
   scr('sTzCam', `<div class="hd"><button type="button" class="back glass" data-go="sTorneo" aria-label="Volver">${BACK}</button><h1 style="font-size:24px">Camino de temporada</h1></div><div class="g8" id="tzCamB"></div>`);
   scr('sTzCdr', `<div class="hd"><button type="button" class="back glass" data-go="sTorneo" aria-label="Volver">${BACK}</button><h1 style="font-size:24px">Copa del día</h1></div><div class="g8" id="tzCdrB"></div>`);
   const pel = document.createElement('div'); pel.id = 'sTzPel'; pel.className = 'scr';
@@ -1420,7 +1420,7 @@ ${[['#FFCB3D', 'Elige tu luchador', 'Hay seis y cada uno tiene su rol: Tanque, H
   let POS = 'liga';
   /* g81 · cosméticos: color del marco y nombre del título (vienen en el estado de la Copa) */
   const cosDe = (g, k) => (k && T && T.cos && T.cos.cat[g] || []).find(x => x.k === k) || null;
-  const IPF = (g, k) => '../img/perfil/' + g + '_' + k + '.webp?v=g93';   /* g93 · marcos, portadas y estandartes pintados */
+  const IPF = (g, k) => '../img/perfil/' + g + '_' + k + '.webp?v=g106';   /* g93 · marcos, portadas y estandartes pintados */
   const decoDe = x => { if (!x) { const c = (T && T.cos) || {}; return { m: c.m || '', p: c.p || '', e: c.e || '', t: c.t || '', i: c.i || '' }; } const f = x.f || {}; return { m: f.cm || x.cm || '', p: f.cpo || '', e: f.ces || '', t: f.ct || x.ct || '', i: f.ci || x.ci || '' }; };
   /* g101 · retrato de la luciérnaga de BATALLA (la de la Copa, no la de estudio) y el ícono de perfil comprado */
   function porBat(px, flip, ty) {   /* g103 · ty: el tipo (cada tipo, su campeón) */ const c = document.createElement('canvas'), d = Math.min(2, devicePixelRatio || 1); c.width = c.height = Math.round(px * d); c.style.width = c.style.height = px + 'px'; c.className = 'pbat';
@@ -1540,7 +1540,7 @@ ${[['#FFCB3D', 'Elige tu luchador', 'Hay seis y cada uno tiene su rol: Tanque, H
     o.innerHTML = `<div class="pf pfx" role="dialog" aria-label="Perfil de ${esc(nom)}" style="--yc:${colR}">
       <button type="button" class="pf-x cer" aria-label="Cerrar">✕</button>
       <section class="px-es" style="--pi:url(${IPF('p', 'bosque')})">
-        <span class="px-rol">${ty ? emblema(f.ty, 46) : ''}<span><b>${esc(ty ? rolN : 'Sin elegir')}</b><small>${esc(ty ? (MASCNOM[f.ty] || ty.n) : 'Todavía no eligió luchador')}</small></span></span>
+        <span class="px-rol">${ty ? emblema(f.ty, 46) : ''}<span><b>${esc(ty ? rolN : 'Sin elegir')}</b><small>${esc(ty ? CAMP.nombre(f.ty) : 'Todavía no eligió luchador')}</small></span></span>
         <span class="px-fig" id="tzPfPor"></span>
         ${tarjeta({ D: DC, ty: f.ty, n: nom, lv: f.lv | 0, px: 68, cls: 'gr', s: `<u>${esc(insN)}</u> · ${esc(ty ? rolN : 'sin elegir')}${yo || x.real ? '' : ' · práctica'}` })}
         ${ty ? `<p class="px-fr">${esc(CAMP.frase(f.ty))}</p>` : ''}</section>
