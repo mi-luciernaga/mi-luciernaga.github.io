@@ -1389,3 +1389,6 @@ El detalle de cada versión está en los mensajes de commit (`git log 5778eec..4
 
 ## 71. g105 (20/12/2026) · Un solo progreso en las Arenas
 Lo que este MAPA cuenta del Duelo, la mano, el Grimorio, las pociones y El Canto es **historia**: se borró en g105. Lo vigente está en `CLAUDE.md` › Mapa rápido.
+
+## 72. g107 (20/12/2026) · Talentos de clase
+Lo que este MAPA cuenta de los talentos sueltos (Contraataque, Furia, Manada, Ojo de lince…) y de las 3 habilidades por tipo (niveles 1, 6 y 12) es historia: ahora hay 10 talentos por clase en `arenas/talentos.js`. Ver `CLAUDE.md`.

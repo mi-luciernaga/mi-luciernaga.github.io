@@ -1,169 +1,100 @@
-/* g57 · Mochila del Tocón: una tabla de madera con enredaderas (estilo El Bruto) con las armas, los hechizos de la Copa
-   y los compañeros en casilleros chicos. Lo que tienes brilla; lo que falta queda en sombra.
-   Al pasar el mouse (o tocar en el celu) aparece una tarjetita con qué hace y su rareza.
-   Uso desde torneo.js: MOCH.pintar(caja, { t, SP, ULT, ARMAS, MASC, PAS, RCOL, RNOM, ico, mini, tengo }) */
+/* =====================================================================
+   Arenas · g107 · MOCHILA y TALENTOS (pedido de Pablo 20/12: «lo dejamos para cuando alguien pase el cursor o clickee ahí»,
+   «calidad premium»). Reemplaza a la mochila de madera (g57) y a la pantalla «Tu colección», que se borró.
+   - Todo tiene la misma ficha arriba (.fx-d): al pasar el mouse se ve; al tocar, queda elegido. Nada flota ni tapa.
+   - MOCH.pintar(caja, o): hechizos y compañeros (lo tuyo primero, grande; lo que falta, plegado en «Por descubrir»).
+   - MOCH.talentos(caja, { ty, lv, c, rol }): el camino de 10 talentos de la clase (arenas/talentos.js), con rangos I, II y III.
+   - MOCH.hechizos(caja, ids, o): solo los que tiene (perfil de cualquiera).
+   ===================================================================== */
 (function () {
   'use strict';
   const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-
   const CSS = `
-#phone .mo{position:relative;padding:30px 14px 14px;border-radius:16px;isolation:isolate;
-  background:linear-gradient(180deg,rgba(255,214,150,.14),transparent 22%),
-    repeating-linear-gradient(180deg,#9A5E2C 0 34px,#7E4A1E 34px 36px,#A5672F 36px 70px,#83501F 70px 72px);
-  border:3px solid #4A2810;box-shadow:inset 0 0 0 2px #B97B3E,inset 0 3px 0 rgba(255,225,170,.35),inset 0 -10px 22px rgba(40,18,4,.35),0 8px 20px rgba(30,14,3,.45)}
-#phone .mo::before{content:"";position:absolute;inset:0;border-radius:13px;pointer-events:none;z-index:-1;opacity:.5;
-  background:repeating-linear-gradient(93deg,transparent 0 22px,rgba(60,28,8,.18) 22px 23px,transparent 23px 57px,rgba(255,220,160,.08) 57px 58px)}
-#phone .mo .clv{position:absolute;width:9px;height:9px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#F4D9A6,#8C5A2A 55%,#3E200A);box-shadow:0 1px 0 rgba(0,0,0,.5);z-index:3}
-#phone .mo .vid{position:absolute;left:-6px;right:-6px;top:-14px;height:52px;pointer-events:none;z-index:4;overflow:visible}
-#phone .mo .vil{position:absolute;top:8px;width:34px;height:150px;pointer-events:none;z-index:4}
-#phone .mo .vil.l{left:-9px}#phone .mo .vil.r{right:-9px;transform:scaleX(-1)}
-#phone .mo .mo-t{position:relative;z-index:5;display:flex;justify-content:center;margin:-8px 0 8px}
-#phone .mo .mo-tg{width:100%;flex-direction:column;align-items:center;gap:3px;border:0;background:none;cursor:pointer;padding:0;font:inherit}
-#phone .mo .mo-res{display:none;font:700 12.5px 'Bricolage Grotesque';font-style:normal;color:#FFE9B8;opacity:.9}
-#phone .mo .mo-fl{display:inline-block;width:9px;height:9px;border-right:3px solid #FFE9B8;border-bottom:3px solid #FFE9B8;transform:rotate(45deg);transition:transform .2s;margin:0 4px}
-#phone .mo .mo-tg .mo-fl{position:absolute;right:14px;top:12px}
-#phone .mo.cerr .mo-tg .mo-fl,#phone .mo .mo-s.cerr .mo-fl{transform:rotate(-45deg)}
-#phone .mo.cerr .mo-in{display:none}#phone .mo.cerr .mo-res{display:block}#phone .mo.cerr .mo-tg{margin-bottom:0}
-#phone .mo .mo-hb{width:calc(100% - 6px);border:0;background:none;cursor:pointer;padding:4px 0;font:inherit;text-align:left;align-items:center}
-#phone .mo .mo-hb:hover b{color:#FFF6DA}#phone .mo .mo-hb small{margin-left:auto}
-#phone .mo .mo-s.cerr .mg{display:none}
-#phone .mo .mo-t span{padding:5px 18px 6px;border-radius:10px;font:800 15px 'Bricolage Grotesque';letter-spacing:.06em;text-transform:uppercase;color:#FFE9B8;
-  background:linear-gradient(180deg,#5E3415,#4A2810);border:2px solid #2E1606;box-shadow:inset 0 1px 0 rgba(255,220,160,.35),0 3px 0 #2A1404;text-shadow:0 2px 0 #1E0E02}
-#phone .mo .mo-s{margin:0;padding:0;border:0;background:none;box-shadow:none}#phone .mo .mo-s+.mo-s{margin-top:10px}
-#phone .mo .mo-h{display:flex;align-items:baseline;justify-content:space-between;gap:8px;margin:0 3px 5px}
-#phone .mo .mo-h b{font:800 12.5px 'Bricolage Grotesque';letter-spacing:.07em;text-transform:uppercase;color:#FFE7B0;text-shadow:0 1px 0 #3A1C06}
-#phone .mo .mo-h small{font:800 11.5px 'Bricolage Grotesque';color:#3A1C06;background:#F3D9A0;border-radius:99px;padding:1px 8px;box-shadow:inset 0 -1px 0 rgba(0,0,0,.18)}
-#phone .mo .gmv.mg{grid-template-columns:repeat(auto-fill,minmax(35px,1fr));gap:5px;padding:7px;border-radius:12px}
-#phone .mo .gmv.mg.mp{grid-template-columns:repeat(auto-fill,minmax(52px,1fr));gap:6px}
-#phone .mo .gm{border-radius:9px;border-width:1.5px}#phone .mo .gm::before{border-radius:7px}
-#phone .mo .gm.ult,#phone .mo .gm.ult::before{border-radius:50%}
-#phone .mo .gm>svg{width:66%;height:66%}
-#phone .mo .gm>img,#phone .mo .gm>canvas{position:relative!important;z-index:1;width:80%!important;height:80%!important;inset:auto!important;object-fit:contain}
-#phone .mo .mp .gm>img,#phone .mo .mp .gm>canvas{width:86%!important;height:86%!important}
-#phone .mo .gm .rq{left:24%;right:24%;bottom:2px;height:2.5px}
-#phone .mo .gm.no>img{filter:brightness(0) drop-shadow(0 0 1.5px color-mix(in srgb,var(--rc) 75%,transparent)) drop-shadow(0 0 6px color-mix(in srgb,var(--rc) 35%,transparent))!important;opacity:.9}
-#phone .mo .gm.sel{outline:2px solid #FFE7B0;outline-offset:1px}
-@media (hover:hover){#phone .mo .gm:hover{transform:translateY(-2px) scale(1.06);z-index:4}}
-#phone .mo .mo-p{margin:9px 3px 0;font:700 12px/1.35 'Atkinson Hyperlegible Next';color:#FBE6BC;text-shadow:0 1px 0 #3A1C06}
-@media (min-width:860px){#phone .mo .gmv.mg{grid-template-columns:repeat(auto-fill,minmax(37px,1fr));gap:5px}#phone .mo .gmv.mg.mp{grid-template-columns:repeat(auto-fill,minmax(56px,1fr))}}
-
-.motip{position:fixed;z-index:60;width:min(272px,calc(100vw - 20px));padding:11px 12px 10px;border-radius:14px;pointer-events:none;opacity:0;transform:translateY(6px) scale(.97);transition:opacity .12s,transform .12s;
-  background:linear-gradient(175deg,#FFF9E6,#F4E3B6);color:#4A2E14;border:2px solid #C9A66B;box-shadow:0 0 0 1px rgba(0,0,0,.12),0 12px 30px rgba(20,10,2,.45);font:500 13px/1.4 'Atkinson Hyperlegible Next'}
-.motip.on{opacity:1;transform:none}
-.motip.tap{pointer-events:auto}
-.motip::before{content:"";position:absolute;left:10px;right:10px;top:-2px;height:4px;border-radius:0 0 4px 4px;background:var(--rc);box-shadow:0 0 10px var(--rc)}
-.motip .ar{position:absolute;left:var(--ax,50%);width:12px;height:12px;background:#F7E8C0;border:2px solid #C9A66B;transform:translateX(-50%) rotate(45deg)}
-.motip.ab .ar{bottom:-8px;border-top:0;border-left:0}.motip.ar0 .ar{top:-8px;border-bottom:0;border-right:0;background:#FFF9E6}
-.motip .cab{display:flex;gap:10px;align-items:center}
-.motip .ic{flex:none;width:44px;height:44px;border-radius:11px;display:grid;place-items:center;background:radial-gradient(circle at 50% 40%,color-mix(in srgb,var(--rc) 40%,#1B3426),#0D1A13 75%);border:2px solid var(--rc)}
-.motip .ic svg{width:72%;height:72%}.motip .ic img,.motip .ic canvas{width:84%!important;height:84%!important;position:static!important;object-fit:contain}
-.motip.no .ic svg,.motip.no .ic img{filter:brightness(0)}
-.motip b.n{display:block;font:800 15px/1.15 'Bricolage Grotesque';color:#3E220C}
-.motip .rz{display:inline-block;margin-top:3px;padding:1px 8px;border-radius:99px;font:800 11px 'Bricolage Grotesque';letter-spacing:.05em;text-transform:uppercase;color:#1E1206;background:var(--rc)}
-.motip .ty{display:block;font:700 12px 'Atkinson Hyperlegible Next';color:#7A5A30;margin-top:1px}.motip .rz{white-space:nowrap}.motip .rz i{font-style:normal;opacity:.75;text-transform:none;letter-spacing:0}
-.motip p{margin:7px 0 0}.motip p.ex{font-size:12.5px;color:#5A3A18}
-.motip .es{margin-top:8px;padding-top:6px;border-top:1px dashed #D8BE85;font:800 12px 'Bricolage Grotesque'}
-.motip .es.si{color:#3E7A1E}.motip .es.nn{color:#8A5A2A}
-@media (prefers-reduced-motion:reduce){.motip{transition:none}}`;
-
-  let estiloOk = false;
-  function estilo() { if (estiloOk) return; estiloOk = true; const s = document.createElement('style'); s.id = 'mochCSS'; s.textContent = CSS; document.head.appendChild(s); }
-
-  /* enredadera dibujada: rama ondulada, hojas de dos verdes, rositas y lucecitas (sin imágenes) */
-  function azar(seed) { let s = seed >>> 0 || 1; return () => (s = (s * 1664525 + 1013904223) >>> 0) / 4294967296; }
-  const hoja = (x, y, a, s, c) => `<path d="M0 0 C ${4 * s} ${-5 * s} ${11 * s} ${-4 * s} ${14 * s} 0 C ${11 * s} ${4 * s} ${4 * s} ${5 * s} 0 0Z" fill="${c}" stroke="#1F4A14" stroke-width=".7" transform="translate(${x.toFixed(1)} ${y.toFixed(1)}) rotate(${a.toFixed(0)})"/><path d="M0 0 L ${12 * s} 0" stroke="#2C6B1C" stroke-width=".6" transform="translate(${x.toFixed(1)} ${y.toFixed(1)}) rotate(${a.toFixed(0)})"/>`;
-  const rosa = (x, y, r) => `<g transform="translate(${x.toFixed(1)} ${y.toFixed(1)})"><circle r="${r}" fill="#C8325A" stroke="#7A1530" stroke-width=".8"/><path d="M${-r * .5} 0 A ${r * .5} ${r * .5} 0 1 1 ${r * .35} ${r * .35} A ${r * .3} ${r * .3} 0 1 1 0 ${-r * .15}" fill="none" stroke="#FF8FB0" stroke-width="1.1"/></g>`;
-  const luz = (x, y) => `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="5" fill="url(#moL)"/><circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="1.6" fill="#FFF6C8"/>`;
-  function guirnalda(seed) {
-    const r = azar(seed), W = 600; let p = 'M -10 20', hs = '', fl = '';
-    const ys = x => 20 + Math.sin(x / 47 + seed) * 7 + Math.sin(x / 19) * 2;
-    for (let x = 0; x <= W + 10; x += 10) p += ` L ${x} ${ys(x).toFixed(1)}`;
-    for (let x = 4; x < W; x += 13 + r() * 10) { const y = ys(x), arriba = r() < .45; hs += hoja(x, y, (arriba ? -60 : 40) + r() * 60 - 30, .8 + r() * .45, r() < .5 ? '#4E9A2E' : '#6CBB3C'); }
-    for (let x = 40 + r() * 30; x < W; x += 80 + r() * 70) fl += r() < .55 ? rosa(x, ys(x) + 1, 4.5 + r() * 2) : luz(x, ys(x) + 9 + r() * 6);
-    return `<svg class="vid" viewBox="0 0 ${W} 52" preserveAspectRatio="xMidYMin slice" aria-hidden="true"><defs><radialGradient id="moL"><stop offset="0" stop-color="#FFE98A" stop-opacity=".95"/><stop offset="1" stop-color="#FFE98A" stop-opacity="0"/></radialGradient></defs>
-      <path d="${p}" fill="none" stroke="#3B2A12" stroke-width="3.4" stroke-linecap="round"/><path d="${p}" fill="none" stroke="#6B4A22" stroke-width="1.6" stroke-linecap="round"/>${hs}${fl}</svg>`;
+.fx{--fc:#FFCB3D;display:flex;flex-direction:column;gap:12px;padding:16px;border-radius:22px;background:linear-gradient(170deg,#1C2E35,#111C21 62%);border:1.5px solid #2E4650;box-shadow:0 10px 26px rgba(0,0,0,.35);color:#EDF4F0}
+.fx-h{display:flex;align-items:center;gap:10px;flex-wrap:wrap}.fx-h h3{margin:0;font:800 20px/1.1 'Bricolage Grotesque';color:#FFF6E2}.fx-h h3 i{font-style:normal;color:var(--fc)}.fx-h small{margin-left:auto;font:700 13.5px/1.2 'Atkinson Hyperlegible Next',system-ui;color:#A9BDB4;text-align:right}
+.fx-tb{display:flex;gap:6px;padding:4px;border-radius:14px;background:#0C1519}.fx-tb button{flex:1;min-height:40px;padding:0 12px;border:0;border-radius:11px;background:none;color:#A9BDB4;font:800 15px 'Bricolage Grotesque';cursor:pointer}.fx-tb button b{margin-left:5px;font-size:13px;color:#7E958B}.fx-tb button[aria-selected=true]{background:#27414A;color:#fff}.fx-tb button[aria-selected=true] b{color:var(--fc)}
+.fx-d{--rc:var(--fc);position:relative;display:grid;grid-template-columns:76px minmax(0,1fr);gap:4px 14px;align-items:center;min-height:104px;padding:13px 15px;border-radius:18px;background:linear-gradient(120deg,color-mix(in srgb,var(--rc) 20%,#16252B),#121D22 70%);border:1.5px solid color-mix(in srgb,var(--rc) 55%,#2E4650)}
+.fx-i{grid-row:span 3;position:relative;width:76px;height:76px;display:grid;place-items:center;border-radius:20px;background:radial-gradient(circle at 50% 38%,color-mix(in srgb,var(--rc) 45%,#1B3036),#0C1519 78%);box-shadow:inset 0 0 0 2px var(--rc),0 0 18px color-mix(in srgb,var(--rc) 40%,transparent)}
+.fx-i>img,.fx-i>svg,.fx-i>canvas{width:82%!important;height:82%!important;object-fit:contain;position:static!important}.fx-d.no .fx-i>img,.fx-d.no .fx-i>svg,.fx-d.no .fx-i>canvas{filter:brightness(0) drop-shadow(0 0 4px var(--rc));opacity:.85}
+.fx-n{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.fx-n b{font:800 19px/1.15 'Bricolage Grotesque';color:#fff}.fx-c{padding:3px 9px;border-radius:999px;background:var(--rc);color:#10191E;font:800 12px/1.1 'Bricolage Grotesque';white-space:nowrap}.fx-c.os{background:#FFFFFF1A;color:#D6E2DC}
+.fx-t{margin:0;font-size:15px;line-height:1.42;color:#DCE7E2}.fx-e{margin:0;font:700 13.5px/1.35 'Atkinson Hyperlegible Next',system-ui;color:#8FD9AE}.fx-e.no{color:#C9B48A}
+.fx-g{display:grid;grid-template-columns:repeat(auto-fill,minmax(60px,1fr));gap:8px}.fx-g.p{grid-template-columns:repeat(auto-fill,minmax(76px,1fr))}
+.fx-s{--rc:#A3AEB2;position:relative;display:grid;place-items:center;aspect-ratio:1;padding:0;border:0;border-radius:16px;cursor:pointer;background:radial-gradient(circle at 50% 36%,color-mix(in srgb,var(--rc) 34%,#1B3036),#0E181C 80%);box-shadow:inset 0 0 0 2px color-mix(in srgb,var(--rc) 80%,#000),0 3px 8px rgba(0,0,0,.3);transition:transform .14s,box-shadow .14s}
+.fx-s>img,.fx-s>svg,.fx-s>canvas{width:76%!important;height:76%!important;object-fit:contain;position:static!important;pointer-events:none}.fx-s::after{content:"";position:absolute;left:30%;right:30%;bottom:5px;height:3px;border-radius:2px;background:var(--rc)}
+.fx-s:hover,.fx-s:focus-visible{transform:translateY(-2px);box-shadow:inset 0 0 0 2px var(--rc),0 0 16px color-mix(in srgb,var(--rc) 55%,transparent);outline:none}.fx-s[aria-pressed=true]{box-shadow:inset 0 0 0 3px #fff,0 0 18px color-mix(in srgb,var(--rc) 70%,transparent)}
+.fx-s.no{background:#0E171B;box-shadow:inset 0 0 0 1.5px #2A3D44}.fx-s.no::after{opacity:.5}.fx-s.no>img,.fx-s.no>svg,.fx-s.no>canvas{filter:brightness(0) drop-shadow(0 0 2px color-mix(in srgb,var(--rc) 70%,transparent));opacity:.7}
+.fx-m{border-top:1px solid #2A3D44;padding-top:10px}.fx-m summary{display:flex;align-items:center;gap:8px;cursor:pointer;list-style:none;font:800 15px 'Bricolage Grotesque';color:#C9D8D1}.fx-m summary::-webkit-details-marker{display:none}.fx-m summary::before{content:"";width:8px;height:8px;border-right:2.5px solid currentColor;border-bottom:2.5px solid currentColor;transform:rotate(-45deg);transition:transform .2s}.fx-m[open] summary::before{transform:rotate(45deg)}.fx-m summary small{margin-left:auto;font:700 13px 'Atkinson Hyperlegible Next',system-ui;color:#7E958B}.fx-m .fx-g{margin-top:10px;grid-template-columns:repeat(auto-fill,minmax(46px,1fr));gap:6px}.fx-m .fx-g.p{grid-template-columns:repeat(auto-fill,minmax(60px,1fr))}
+.fx-v{margin:0;font-size:14px;color:#A9BDB4}
+/* camino de talentos */
+.tc{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:4px;position:relative;padding:4px 0 2px}.tc::before{content:"";position:absolute;left:5%;right:5%;top:31px;height:4px;border-radius:2px;background:linear-gradient(90deg,var(--fc) var(--av,0%),#2A3D44 var(--av,0%))}
+.tc-n{position:relative;display:flex;flex-direction:column;align-items:center;gap:5px;padding:0;border:0;background:none;cursor:pointer;color:#A9BDB4;font:800 12.5px/1 'Bricolage Grotesque'}
+.tc-o{--rc:var(--fc);position:relative;width:min(58px,100%);aspect-ratio:1;display:grid;place-items:center;border-radius:50%;background:radial-gradient(circle at 50% 36%,color-mix(in srgb,var(--rc) 40%,#1B3036),#0C1519 78%);box-shadow:inset 0 0 0 2.5px var(--rc),0 0 14px color-mix(in srgb,var(--rc) 45%,transparent);transition:transform .14s}
+.tc-o img{width:72%;height:72%;object-fit:contain}.tc-o u{position:absolute;right:-4px;bottom:-3px;min-width:20px;padding:2px 4px;border-radius:7px;background:var(--rc);color:#10191E;font:800 11px/1.1 'Bricolage Grotesque';text-decoration:none;text-align:center;box-shadow:0 0 0 2px #111C21}
+.tc-n.no .tc-o{background:#0E171B;box-shadow:inset 0 0 0 2px #2E4650}.tc-n.no .tc-o img{filter:grayscale(1) brightness(.45)}.tc-n.no .tc-o u{display:none}
+.tc-n.si{color:var(--fc);font-size:13.5px;letter-spacing:.04em}.tc-n:hover .tc-o,.tc-n:focus-visible .tc-o{transform:scale(1.08)}.tc-n:focus-visible{outline:none}.tc-n[aria-pressed=true] .tc-o{box-shadow:inset 0 0 0 3px #fff,0 0 20px color-mix(in srgb,var(--rc) 70%,transparent)}.tc-n.sg .tc-o{box-shadow:inset 0 0 0 2px #2E4650,0 0 0 3px color-mix(in srgb,var(--fc) 45%,transparent)}
+.fx.ch{padding:12px;gap:9px}.fx.ch .fx-d{min-height:0;grid-template-columns:58px minmax(0,1fr);padding:10px 12px}.fx.ch .fx-i{width:58px;height:58px;border-radius:16px}.fx.ch .fx-n b{font-size:17px}.fx.ch .fx-t{font-size:14px}
+@media(max-width:700px){.tc{grid-template-columns:repeat(5,minmax(0,1fr));row-gap:12px}.tc::before{display:none}.fx{padding:13px;border-radius:20px}.fx-d{grid-template-columns:62px minmax(0,1fr);gap:3px 12px;padding:11px 12px}.fx-i{width:62px;height:62px;border-radius:17px}.fx-n b{font-size:17px}.fx-t{font-size:14.5px}.fx-g{grid-template-columns:repeat(auto-fill,minmax(54px,1fr))}}
+@media(prefers-reduced-motion:reduce){.fx-s,.tc-o{transition:none}}`;
+  let ok = false; function estilo() { if (ok) return; ok = true; const s = document.createElement('style'); s.id = 'fxCSS'; s.textContent = CSS; document.head.appendChild(s); }
+  /* una ficha: o = { ic (html o nodo), n, chips: [[texto, clase]], t, e, eNo, rc, no } */
+  function ficha(d, o) {
+    d.style.setProperty('--rc', o.rc || 'var(--fc)'); d.classList.toggle('no', !!o.no);
+    d.innerHTML = `<span class="fx-i"></span><span class="fx-n"><b>${esc(o.n)}</b>${(o.chips || []).map(c => `<span class="fx-c ${c[1] || ''}">${esc(c[0])}</span>`).join('')}</span><p class="fx-t">${o.t}</p>${o.e ? `<p class="fx-e${o.eNo ? ' no' : ''}">${o.e}</p>` : ''}`;
+    const i = d.querySelector('.fx-i'); if (typeof o.ic === 'string') i.innerHTML = o.ic; else if (o.ic) i.appendChild(o.ic);
   }
-  function colgante(seed) {
-    const r = azar(seed); let p = 'M 17 0', hs = '';
-    const xs = y => 17 + Math.sin(y / 18 + seed) * 6;
-    for (let y = 0; y <= 150; y += 6) p += ` L ${xs(y).toFixed(1)} ${y}`;
-    for (let y = 6; y < 145; y += 11 + r() * 8) hs += hoja(xs(y), y, (r() < .5 ? 20 : 160) + r() * 40 - 20, .62 + r() * .3 * (1 - y / 200), r() < .5 ? '#4E9A2E' : '#6CBB3C');
-    return `<svg viewBox="0 0 34 150" aria-hidden="true"><path d="${p}" fill="none" stroke="#3B2A12" stroke-width="2.4" stroke-linecap="round"/>${hs}${rosa(xs(12), 12, 4)}</svg>`;
+  /* hover muestra, tocar elige; al salir vuelve lo elegido */
+  function vivo(raiz, sel, ver) {
+    let fijo = raiz.querySelector(sel + '[aria-pressed=true]');
+    const marca = b => { raiz.querySelectorAll(sel + '[aria-pressed=true]').forEach(x => x.setAttribute('aria-pressed', 'false')); if (b) b.setAttribute('aria-pressed', 'true'); };
+    raiz.addEventListener('pointerover', e => { if (e.pointerType !== 'mouse') return; const b = e.target.closest(sel); if (b && raiz.contains(b)) ver(b); });
+    raiz.addEventListener('pointerleave', e => { if (e.pointerType === 'mouse' && fijo) ver(fijo); });
+    raiz.addEventListener('focusin', e => { const b = e.target.closest(sel); if (b && b.matches(':focus-visible')) ver(b); });
+    raiz.addEventListener('click', e => { const b = e.target.closest(sel); if (!b || !raiz.contains(b)) return; fijo = b; marca(b); ver(b); });
+    return b => { fijo = b; marca(b); ver(b); };
   }
-
-  /* tarjetita flotante */
-  let tip = null, fijo = null;
-  function tipEl() {
-    if (tip) return tip;
-    tip = document.createElement('div'); tip.className = 'motip'; tip.setAttribute('role', 'tooltip'); tip.id = 'mochTip'; document.body.appendChild(tip);
-    const cerrar = () => ocultar(true);
-    document.addEventListener('pointerdown', e => { if (fijo && !tip.contains(e.target) && !e.target.closest('.mo .gm')) cerrar(); }, true);
-    window.addEventListener('scroll', cerrar, true); window.addEventListener('resize', cerrar);
-    document.addEventListener('keydown', e => { if (e.key === 'Escape') cerrar(); });
-    return tip;
-  }
-  function ocultar(todo) { if (!tip) return; if (fijo && !todo) return; tip.classList.remove('on', 'tap'); if (fijo) fijo.classList.remove('sel'); fijo = null; }
-  function mostrar(b, html, rc, no, tocar) {
-    const p = tipEl(); p.innerHTML = html + '<i class="ar"></i>'; p.style.setProperty('--rc', rc); p.classList.toggle('no', !!no);
-    p.classList.add('on'); p.classList.toggle('tap', !!tocar);
-    const r = b.getBoundingClientRect(), w = p.offsetWidth, h = p.offsetHeight, vw = innerWidth;
-    let x = Math.round(r.left + r.width / 2 - w / 2); x = Math.max(10, Math.min(vw - w - 10, x));
-    const arriba = r.top - h - 12 > 8; const y = arriba ? r.top - h - 12 : r.bottom + 12;
-    p.style.left = x + 'px'; p.style.top = Math.round(y) + 'px'; p.style.setProperty('--ax', Math.round(r.left + r.width / 2 - x) + 'px');
-    p.classList.toggle('ab', arriba); p.classList.toggle('ar0', !arriba);
-  }
-
+  /* ---------------- MOCHILA ---------------- */
+  let PEST = 'h';
   function pintar(box, o) {
-    estilo();
-    const { t, SP, ULT, ARMAS, MASC, PAS, RCOL, RNOM, ico, mini, tengo } = o;
-    const ids = Object.keys(SP).sort((a, b) => SP[a].q - SP[b].q || (tengo.has(b) - tengo.has(a)));
-    const arm = Object.keys(ARMAS).sort((a, b) => ARMAS[a].q - ARMAS[b].q), pet = Object.keys(MASC).sort((a, b) => MASC[a].q - MASC[b].q);
-    const nH = ids.filter(i => tengo.has(i)).length, sd = (t.lv || 1) * 7 + (t.copas || 0);
-    box.innerHTML = `<div class="mo">${guirnalda(sd)}<span class="vil l">${colgante(sd + 3)}</span><span class="vil r">${colgante(sd + 11)}</span>
-      <i class="clv" style="left:8px;bottom:8px"></i><i class="clv" style="right:8px;bottom:8px"></i>
-      <button type="button" class="mo-t mo-tg" aria-expanded="true"><span>Tu mochila</span><em class="mo-res">${nH} hechizos · ${arm.length ? t.arm.length + ' arma' + (t.arm.length === 1 ? '' : 's') + ' · ' : ''}${t.pet.length} compañero${t.pet.length === 1 ? '' : 's'}</em><i class="mo-fl" aria-hidden="true"></i></button>
-      <div class="mo-in">
-      ${arm.length ? `<div class="mo-s" data-s="arma"><button type="button" class="mo-h mo-hb"><b>Armas espirituales</b><small>${t.arm.length} de ${arm.length}</small><i class="mo-fl" aria-hidden="true"></i></button><div class="gmv mg" data-k="arma"></div></div>` : ''}
-      <div class="mo-s" data-s="hech"><button type="button" class="mo-h mo-hb"><b>Hechizos</b><small>${nH} de ${ids.length}</small><i class="mo-fl" aria-hidden="true"></i></button><div class="gmv mg" data-k="hech"></div></div>
-      <div class="mo-s" data-s="masc"><button type="button" class="mo-h mo-hb"><b>Compañeros</b><small>${t.pet.length} de ${pet.length}</small><i class="mo-fl" aria-hidden="true"></i></button><div class="gmv mg mp" data-k="masc"></div></div>
-      <p class="mo-p">${matchMedia('(hover:hover)').matches ? 'Pasa el mouse' : 'Toca'} sobre cada uno para ver qué hace. Lo que está en sombra se gana subiendo de nivel, en la caja del día y en los cofres. Los hechizos salen solos en todas las peleas.</p></div></div>`;
-    const gA = box.querySelector('[data-k="arma"]'), gH = box.querySelector('[data-k="hech"]'), gP = box.querySelector('[data-k="masc"]');
-    const DAT = new Map();
-    const casilla = (g, id, x, on, kind) => {
-      const b = document.createElement('button'); b.type = 'button'; b.className = 'gm q' + x.q + (on ? ' on' : ' no') + (kind === 'hech' && ULT[id] ? ' ult' : '');
-      b.style.setProperty('--rc', RCOL[x.q]); b.style.setProperty('--ec', x.c || RCOL[x.q]);
-      if (kind === 'hech') b.insertAdjacentHTML('beforeend', ico(id, x.c)); else b.appendChild(mini(kind, id, kind === 'masc' ? 52 : 40, !on));
-      const rq = document.createElement('i'); rq.className = 'rq'; b.appendChild(rq);
-      const nom = kind === 'hech' || on ? x.n : (kind === 'arma' ? 'Arma' : 'Compañero') + ' ' + RNOM[x.q].toLowerCase();
-      b.setAttribute('aria-label', nom + (on ? '' : ', todavía no la tienes')); b.setAttribute('aria-describedby', 'mochTip');
-      DAT.set(b, { id, x, on, kind }); g.appendChild(b);
-    };
-    if (gA) arm.forEach(id => casilla(gA, id, ARMAS[id], t.arm.includes(id), 'arma'));
-    ids.forEach(id => casilla(gH, id, SP[id] || ULT[id], tengo.has(id), 'hech'));
-    pet.forEach(id => casilla(gP, id, MASC[id], t.pet.includes(id), 'masc'));
-    const html = (b, d) => {
-      const { id, x, on, kind } = d, rc = RCOL[x.q], ic = b.querySelector('svg, img, canvas');
-      let icH = ''; if (ic) { if (ic.tagName === 'CANVAS') { const c2 = document.createElement('img'); c2.src = ic.toDataURL(); icH = c2.outerHTML; } else icH = ic.outerHTML; }
-      const tipo = kind === 'hech' ? (ULT[id] ? 'Definitivo' : 'Hechizo') : kind === 'arma' ? 'Arma' : 'Compañero';
-      const sabe = on || kind === 'hech';
-      return `<div class="cab"><span class="ic">${icH}</span><span><b class="n">${sabe ? esc(x.n) : '???'}</b>${kind === 'masc' && on && x.t ? `<small class="ty">${esc(x.t)}</small>` : ''}<span class="rz">${RNOM[x.q]} <i>· ${tipo}</i></span></span></div>
-        ${sabe ? `<p>${esc(x.d)}</p>` : `<p>Todavía no sabes cuál es. ${kind === 'arma' ? 'Se gana al subir de nivel.' : 'Puede aparecer al subir de nivel: es lo más difícil de conseguir.'}</p>`}
-        ${kind === 'masc' && on && PAS[id] ? `<p class="ex"><b>Ayuda «${esc(PAS[id].n)}»:</b> ${esc(PAS[id].d)}.</p>` : ''}
-        
-        <div class="es ${on ? 'si' : 'nn'}">${on ? '✓ Lo tienes' : 'Se gana subiendo de nivel, en la caja del día o en los cofres'}</div>`;
-    };
-    const ver = (b, tocar) => { const d = DAT.get(b); if (!d) return; if (fijo && fijo !== b) fijo.classList.remove('sel'); if (tocar) { fijo = b; b.classList.add('sel'); } mostrar(b, html(b, d), RCOL[d.x.q], !d.on && d.kind !== 'hech', tocar); };
-    const raiz = box.querySelector('.mo');
-    /* g81 · plegar la mochila entera o cada sección; se recuerda en este aparato */
-    const KP = 'a1:moch:pleg', lee = () => { try { return JSON.parse(localStorage.getItem(KP)) || {}; } catch (e) { return {}; } }, PL = lee();
-    const aplica = () => { raiz.classList.toggle('cerr', !!PL.todo); raiz.querySelector('.mo-tg').setAttribute('aria-expanded', PL.todo ? 'false' : 'true'); raiz.querySelectorAll('.mo-s[data-s]').forEach(x => { const c = !!PL[x.dataset.s]; x.classList.toggle('cerr', c); x.querySelector('.mo-hb').setAttribute('aria-expanded', c ? 'false' : 'true'); }); };
-    PL.todo = false; aplica();   /* g105 · en su pestaña va siempre abierta */
-    raiz.addEventListener('click', e => { const tg = e.target.closest('.mo-tg, .mo-hb'); if (!tg) return; e.stopPropagation(); ocultar(true); if (tg.classList.contains('mo-tg')) PL.todo = !PL.todo; else { const sx = tg.closest('.mo-s').dataset.s; PL[sx] = !PL[sx]; } aplica(); try { localStorage.setItem(KP, JSON.stringify(PL)); } catch (e2) {} }, true);
-    raiz.addEventListener('pointerover', e => { if (e.pointerType !== 'mouse') return; const b = e.target.closest('.gm'); if (b && !fijo) ver(b, false); });
-    raiz.addEventListener('pointerout', e => { if (e.pointerType !== 'mouse') return; const b = e.target.closest('.gm'); if (b && !b.contains(e.relatedTarget)) ocultar(false); });
-    raiz.addEventListener('click', e => { const b = e.target.closest('.gm'); if (!b) return; if (fijo === b) { ocultar(true); return; } ver(b, true); });
-    raiz.addEventListener('focusin', e => { const b = e.target.closest('.gm'); if (b && b.matches(':focus-visible')) ver(b, false); });
-    raiz.addEventListener('focusout', () => ocultar(false));
+    estilo(); const { t, SP, ULT, MASC, PAS, RCOL, RNOM, ico, mini, tengo } = o;
+    const ids = Object.keys(SP), mH = ids.filter(i => tengo.has(i)).sort((a, b) => SP[b].q - SP[a].q), fH = ids.filter(i => !tengo.has(i)).sort((a, b) => SP[a].q - SP[b].q);
+    const pets = Object.keys(MASC), mP = pets.filter(i => t.pet.includes(i)).sort((a, b) => MASC[b].q - MASC[a].q), fP = pets.filter(i => !t.pet.includes(i)).sort((a, b) => MASC[a].q - MASC[b].q);
+    const kH = (id, on) => `<button type="button" class="fx-s${on ? '' : ' no'}" data-fx="h:${id}" style="--rc:${RCOL[SP[id].q]}" aria-pressed="false" aria-label="${esc(SP[id].n)}${on ? '' : ', todavía no lo tienes'}">${ico(id, SP[id].c)}</button>`;
+    const kP = (id, on) => `<button type="button" class="fx-s${on ? '' : ' no'}" data-fx="m:${id}" style="--rc:${RCOL[MASC[id].q]}" aria-pressed="false" aria-label="${on ? esc(MASC[id].n) : 'Compañero por descubrir'}"></button>`;
+    const sec = (mio, falta, k, sin) => `${mio.length ? `<div class="fx-g${k === kP ? ' p' : ''}">${mio.map(i => k(i, 1)).join('')}</div>` : `<p class="fx-v">${sin}</p>`}${falta.length ? `<details class="fx-m"><summary>Por descubrir <small>${falta.length} · se ganan al subir de nivel, en la caja del día y en los cofres</small></summary><div class="fx-g${k === kP ? ' p' : ''}">${falta.map(i => k(i, 0)).join('')}</div></details>` : ''}`;
+    box.innerHTML = `<div class="fx" style="--fc:#FFCB3D"><div class="fx-h"><h3>Mochila</h3><small>Pasa el cursor o toca cualquiera</small></div>
+      <div class="fx-tb" role="tablist"><button type="button" role="tab" data-p="h" aria-selected="${PEST === 'h'}">Hechizos<b>${mH.length}/${ids.length}</b></button><button type="button" role="tab" data-p="m" aria-selected="${PEST === 'm'}">Compañeros<b>${mP.length}/${pets.length}</b></button></div>
+      <div class="fx-d"></div><div data-q="h" ${PEST === 'h' ? '' : 'hidden'}>${sec(mH, fH, kH, 'Todavía no tienes hechizos: la caja del día trae uno seguro.')}</div><div data-q="m" ${PEST === 'm' ? '' : 'hidden'}>${sec(mP, fP, kP, 'Pelea sola, sin compañeros: el primero llega en el nivel 2.')}</div>
+      <p class="fx-v" style="font-size:13px">En cada pelea usa hasta 5 de sus hechizos, al azar; sus compañeros pelean a su lado.</p></div>`;
+    box.querySelectorAll('[data-fx^="m:"]').forEach(b => { const id = b.dataset.fx.slice(2); b.appendChild(mini('masc', id, 56, !t.pet.includes(id))); });
+    const D = box.querySelector('.fx-d');
+    const ver = b => { const [k, id] = b.dataset.fx.split(':'), on = !b.classList.contains('no');
+      if (k === 'h') { const s = SP[id] || ULT[id]; ficha(D, { rc: RCOL[s.q], no: !on, ic: ico(id, s.c), n: s.n, chips: [[RNOM[s.q]], ['Hechizo', 'os']], t: esc(s.d), e: on ? '✓ Lo tienes: sale solo en tus peleas.' : 'Todavía no lo tienes.', eNo: !on }); return; }
+      const m = MASC[id]; ficha(D, { rc: RCOL[m.q], no: !on, ic: mini('masc', id, 64, !on), n: on ? m.n : 'Compañero por descubrir', chips: [[RNOM[m.q]], [on ? m.t || 'Compañero' : 'Compañero', 'os']], t: on ? esc(m.d) + (PAS[id] ? ` <b style="color:#FFE38A">Ayuda «${esc(PAS[id].n)}»:</b> ${esc(PAS[id].d)}.` : '') : 'Puede aparecer al subir de nivel o en un cofre. Es lo más difícil de conseguir.', e: on ? '✓ Pelea a tu lado.' : '', eNo: !on }); };
+    const elige = vivo(box.querySelector('.fx'), '[data-fx]', ver);
+    const prim = () => { const q = box.querySelector(`[data-q="${PEST}"]`); return q.querySelector('.fx-s:not(.no)') || q.querySelector('.fx-s'); };
+    box.querySelector('.fx-tb').onclick = e => { const b = e.target.closest('[data-p]'); if (!b) return; PEST = b.dataset.p; box.querySelectorAll('.fx-tb button').forEach(x => x.setAttribute('aria-selected', String(x === b))); box.querySelectorAll('[data-q]').forEach(x => x.hidden = x.dataset.q !== PEST); const f = prim(); if (f) elige(f); };
+    const f = prim(); if (f) elige(f);
   }
-  window.MOCH = { pintar, cerrar: () => ocultar(true) };
+  /* ---------------- TALENTOS DE LA CLASE ---------------- */
+  function talentos(box, o) {
+    estilo(); const T = window.TALC; if (!T || !T.D[o.ty]) { box.innerHTML = ''; return; }
+    const L = T.lista(o.ty, o.lv | 0), n = L.filter(x => x.r).length, sg = L.find(x => !x.r), ult = L.filter(x => x.r).pop();
+    const av = n ? Math.min(100, (n - 1) / 9 * 100) : 0;
+    box.innerHTML = `<div class="fx${o.ch ? ' ch' : ''}" style="--fc:${o.c}"><div class="fx-h"><h3>Talentos de <i>${esc(o.rol)}</i></h3><small>${n} de 10${sg ? ` · el próximo en el nivel ${sg.x.nv}` : ' · todos abiertos'}</small></div>
+      <div class="fx-d"></div><div class="tc" style="--av:${av}%">${L.map((z, i) => `<button type="button" class="tc-n ${z.r ? 'si' : 'no'}${z === sg ? ' sg' : ''}" data-tc="${i}" aria-pressed="false" aria-label="${esc(z.x.n)}${z.r ? ', rango ' + z.rom : ', se abre en el nivel ' + z.x.nv}"><span class="tc-o"><img src="${T.ic(z.x)}" alt=""></span>${z.r ? z.rom : 'nv ' + z.x.nv}</button>`).join('')}</div></div>`;
+    const D = box.querySelector('.fx-d');
+    const ver = b => { const z = L[+b.dataset.tc]; ficha(D, { rc: o.c, no: !z.r, ic: `<img src="${T.ic(z.x)}" alt="">`, n: z.x.n, chips: z.r ? [['Rango ' + z.rom], ['Nivel ' + z.x.nv, 'os']] : [['Nivel ' + z.x.nv, 'os']], t: esc(z.txt),
+      e: !z.r ? `Se abre en el nivel ${z.x.nv}. Sube a rango II en el ${z.x.nv + 10} y a III en el ${z.x.nv + 20}.` : z.sig ? `En el nivel ${z.sig} sube a rango ${T.ROM[z.r]}: ${esc(z.sigTxt)}` : '✓ Rango máximo.', eNo: !z.r }); };
+    const elige = vivo(box.querySelector('.fx'), '[data-tc]', ver);
+    elige(box.querySelector(`[data-tc="${L.indexOf(o.foco ? L.find(z => z.x.id === o.foco) || ult || L[0] : ult || L[0])}"]`));
+  }
+  /* ---------------- HECHIZOS DE UN PERFIL ---------------- */
+  function hechizos(box, ids, o) {
+    estilo(); const { SP, ULT, RCOL, RNOM, ico } = o; ids = ids.filter(id => SP[id] || ULT[id]).sort((a, b) => (SP[b] || ULT[b]).q - (SP[a] || ULT[a]).q);
+    if (!ids.length) { box.innerHTML = '<p class="fx-v">Todavía no tiene hechizos.</p>'; return; }
+    box.innerHTML = `<div class="fx ch"><div class="fx-d"></div><div class="fx-g">${ids.map(id => { const s = SP[id] || ULT[id]; return `<button type="button" class="fx-s" data-fx="${id}" style="--rc:${RCOL[s.q]}" aria-pressed="false" aria-label="${esc(s.n)}">${ico(id, s.c)}</button>`; }).join('')}</div></div>`;
+    const D = box.querySelector('.fx-d'), ver = b => { const id = b.dataset.fx, s = SP[id] || ULT[id]; ficha(D, { rc: RCOL[s.q], ic: ico(id, s.c), n: s.n, chips: [[RNOM[s.q]]], t: esc(s.d) }); };
+    vivo(box.querySelector('.fx'), '[data-fx]', ver)(box.querySelector('[data-fx]'));
+  }
+  window.MOCH = { pintar, talentos, hechizos, cerrar: () => {} };
 })();

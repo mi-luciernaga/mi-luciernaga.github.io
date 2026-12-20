@@ -128,3 +128,15 @@ html.emb:not(.full) #phone.tabs#phone.tabs#phone.tabs{max-width:min(1360px,97vw)
 #phone,#phone *{scrollbar-width:thin;scrollbar-color:#4C6B5B transparent}
 #tiList .gm img{position:relative;z-index:1;width:82%;height:82%;object-fit:contain}#tiList .apag .gm{filter:none;opacity:1}
 #phone .hd .back.glass{width:46px;height:46px;border:1.5px solid #4C6B5B!important;border-radius:15px;background:#1B2E25!important;color:#FFE38A!important;box-shadow:none!important}#phone .hd .back.glass:hover{background:#28453A!important}#phone .hd .back.glass svg{stroke:currentColor}
+/* g107 · talentos de clase y mochila nueva */
+#tzTal,#tzMoch{display:block}#sLuch .an-2>div:last-child{gap:14px}
+.tzntal{display:flex;flex-wrap:wrap;justify-content:center;gap:10px;margin:-4px 0 6px}.tzntal span{display:flex;align-items:center;gap:10px;padding:8px 16px 8px 8px;border-radius:999px;background:color-mix(in srgb,var(--tc) 22%,#14232A);border:1.5px solid var(--tc);text-align:left}.tzntal img{width:44px;height:44px;border-radius:50%;background:#0C1519;box-shadow:inset 0 0 0 2px var(--tc);padding:4px;object-fit:contain}.tzntal b{display:block;font:800 12px/1 'Bricolage Grotesque';color:var(--tc);text-transform:uppercase;letter-spacing:.05em}.tzntal i{display:block;margin-top:3px;font:800 16px/1.1 'Bricolage Grotesque';font-style:normal;color:#fff}
+.pfx #tzPfTal{margin-bottom:4px}.pfx .fx{box-shadow:none}
+.tzty#tzTipo #tzTyTal .fx{background:#0F1A1F}
+@media(min-width:900px){.tzty#tzTipo .det{grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr)}}
+.pfx .fx-h h3{text-transform:none!important;letter-spacing:0!important;font-size:18px!important;color:#FFF6E2!important}.pfx .fx-h h3::after{content:none!important}
+@media(min-width:900px){.tzty#tzTipo .det{grid-template-columns:230px minmax(0,1fr)!important;align-items:start}.tzty#tzTipo .det .cab{flex-direction:column;align-items:center;text-align:center}.tzty#tzTipo .det .cab>div{align-items:center!important}}
+/* g107 · fondo de «Elige tu luchador»: la ilustración de Seedream que mandó Pablo, oscurecida para que se lea todo */
+.tzty#tzTipo{background:linear-gradient(180deg,rgba(7,12,18,.74),rgba(7,12,18,.88) 45%,rgba(7,12,18,.95)),url(../img/arenas/fondo_eleccion.webp?v=g107) 50% 30%/cover no-repeat #0B1220!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
+.tzty#tzTipo .acc{position:sticky;bottom:-20px;z-index:3;margin:0 -16px -20px;padding:14px 16px 20px;background:linear-gradient(180deg,rgba(7,12,18,0),rgba(7,12,18,.92) 38%)}
+.tzty#tzTipo .fx.ch .fx-e{display:none}.tzty#tzTipo .tc-n{font-size:11.5px}.tzty#tzTipo .fx-d{min-height:0}

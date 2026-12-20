@@ -4,7 +4,7 @@ from playwright.sync_api import sync_playwright
 port=int(sys.argv[1]); tag=sys.argv[2]; nuevo=len(sys.argv)>3
 class Q(http.server.SimpleHTTPRequestHandler):
     def log_message(s,*a): pass
-srv=http.server.ThreadingHTTPServer(('127.0.0.1',port),functools.partial(Q,directory='/home/claude/repo')); threading.Thread(target=srv.serve_forever,daemon=True).start(); O='/home/claude/cap/g106/'+tag+'-'+('n-' if nuevo else '')
+srv=http.server.ThreadingHTTPServer(('127.0.0.1',port),functools.partial(Q,directory='/home/claude/repo')); threading.Thread(target=srv.serve_forever,daemon=True).start(); O='/home/claude/cap/g107/'+tag+'-'+('n-' if nuevo else '')
 V={'cel':(390,844,2),'pc':(1440,860,1),'pc2':(1920,898,1),'pab':(1265,599,1.5)}[tag]; mob=tag=='cel'; errs=[]
 with sync_playwright() as p:
     b=p.chromium.launch(channel='chrome'); c=b.new_context(viewport={'width':V[0],'height':V[1]},device_scale_factor=V[2],is_mobile=mob,has_touch=mob,service_workers='block'); c.route('**/*googleapis*/**',lambda r:r.abort()); c.route('**/*gstatic*/**',lambda r:r.abort())
