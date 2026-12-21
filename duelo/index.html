@@ -6,7 +6,7 @@
 <meta name="theme-color" content="#0d1a17">
 <title>Duelo del Claro · Mi Luciérnaga</title>
 <link rel="icon" href="data:,">
-<link rel="stylesheet" href="duelo.css?v=d4">
+<link rel="stylesheet" href="duelo.css?v=d5">
 <script type="importmap">{"imports":{"three":"../vendor/three/three.module.min.js","three/addons/":"../vendor/three/addons/"}}</script>
 </head>
 <body>
@@ -18,10 +18,10 @@
     <div id="nums"></div>
     <div id="joy" aria-hidden="true"><i></i></div>
     <div id="btns">
-      <button type="button" id="bSuper" class="bt sup" aria-label="Súper"><span class="ic">✦</span><small>Súper</small></button>
-      <button type="button" id="bSkill" class="bt hab" aria-label="Habilidad"><span class="ic">⛨</span><small>Embestida</small><b class="cd"></b></button>
-      <button type="button" id="bDodge" class="bt esq" aria-label="Esquivar"><span class="ic">➶</span><small>Esquivar</small><b class="cd"></b></button>
-      <button type="button" id="bAtk" class="bt atk" aria-label="Atacar"><span class="ic">✊</span><small>Atacar</small></button>
+      <button type="button" id="bSuper" class="bt sup" aria-label="Súper"><span class="ic">✦</span><small>Súper</small><kbd data-t="L" data-r="R"></kbd></button>
+      <button type="button" id="bSkill" class="bt hab" aria-label="Habilidad"><span class="ic">⛨</span><small>Embestida</small><b class="cd"></b><kbd data-t="K" data-r="W"></kbd></button>
+      <button type="button" id="bDodge" class="bt esq" aria-label="Esquivar"><span class="ic">➶</span><small>Esquivar</small><b class="cd"></b><kbd data-t="␣" data-r="E"></kbd></button>
+      <button type="button" id="bAtk" class="bt atk" aria-label="Atacar"><span class="ic">✊</span><small>Atacar</small><kbd data-t="J" data-r="Q"></kbd></button>
     </div>
     <div id="teclas">W A S D mover · J atacar · K embestida · L súper · Espacio esquivar</div>
     <button type="button" id="bSalir" class="salir" aria-label="Salir">✕</button>
@@ -33,6 +33,8 @@
       <p class="sub">Elige tu campeón. La rival sale al azar.</p>
       <div id="elige" class="elige"></div>
       <p id="eligeD" class="eligeD"></p>
+      <div id="ctl" class="ctlsel"><span>Controles en PC:</span><button type="button" data-v="tec">Teclado · W A S D</button><button type="button" data-v="raton">Ratón · estilo LoL</button></div>
+      <p id="eligeS" class="eligeS"></p>
       <ul class="ctl">
         <li><b>Mover</b><span>joystick a la izquierda · W A S D</span></li>
         <li><b>Atacar</b><span>golpes o disparos · J</span></li>
@@ -48,10 +50,11 @@
     <div class="tarj">
       <h2 id="finT">¡Victoria!</h2>
       <p id="finS" class="sub"></p>
+      <div id="finR"></div>
       <div class="acc"><button type="button" id="bOtra" class="cta">Revancha</button><button type="button" id="bCambia" class="sec">Cambiar de campeón</button><a class="sec" href="../index.html?arenas">Volver a Arenas</a></div>
     </div>
   </div>
 </div>
-<script type="module" src="duelo.js?v=d4"></script>
+<script type="module" src="duelo.js?v=d5"></script>
 </body>
 </html>

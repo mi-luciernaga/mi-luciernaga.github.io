@@ -11,7 +11,7 @@ with sync_playwright() as p:
     c=b.new_context(viewport={'width':V[0],'height':V[1]},device_scale_factor=V[2],is_mobile=bool(V[3]),has_touch=bool(V[3]),record_video_dir=D+'vid_'+tag+(sys.argv[3] if len(sys.argv)>3 else ''),record_video_size={'width':V[0],'height':V[1]})
     g=c.new_page(); g.on('pageerror',lambda e:errs.append('JS '+str(e)[:300])); g.on('console',lambda m: errs.append('C '+m.text[:200]) if m.type=='error' else None)
     g.goto(f'http://127.0.0.1:{P}/duelo/index.html'); g.wait_for_function("!document.getElementById('bIni').disabled",timeout=180000)
-    g.click(f'.ch[data-k={CH}]'); g.wait_for_timeout(300); g.screenshot(path=O+'0ini.png'); g.click('#bIni'); g.wait_for_function('window.__duelo && window.__duelo.on',timeout=300000); g.wait_for_timeout(1500); g.screenshot(path=O+'1inicio.png')
+    g.click(f'.ch[data-k={CH}]'); g.wait_for_timeout(300); g.screenshot(path=O+'0ini.png'); g.click('#bIni'); g.wait_for_function('window.__duelo && window.__duelo.on',timeout=300000); g.wait_for_timeout(600); g.screenshot(path=O+'1inicio.png')
     K=g.keyboard
     def mantener(k,ms): K.down(k); g.wait_for_timeout(ms); K.up(k)
     mantener('KeyW',900); g.screenshot(path=O+'2corre.png')
