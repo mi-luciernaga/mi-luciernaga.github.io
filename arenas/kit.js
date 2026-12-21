@@ -1,6 +1,6 @@
 /* g126 · kit de UI: le pone a cada botón la píldora pintada que corresponde a su color original. */
 (function () {
-  const SALTA = /(^|\s)(cen|pt|fx-s|tc-n|rk|rkp|ds-b|hy|an-m|an-tie|an-pel|ab-chip|tzds|so-x|entb|cz-lk|tzgo|tzmok|tzson)(\s|$)/;
+  const SALTA = /(^|\s)(cen|pt|fx-s|tc-n|rk|rkp|ds-b|hy|an-m|an-tie|an-pel|ab-chip|tzds|so-x|entb|cz-lk|tzgo|tzmok|back|ib)(\s|$)/;
   const rgb = s => { const m = /rgba?\(([\d.]+),\s*([\d.]+),\s*([\d.]+)(?:,\s*([\d.]+))?/.exec(s || ''); return m ? [+m[1], +m[2], +m[3], m[4] == null ? 1 : +m[4]] : null; };
   function tipo(b) {
     const cs = getComputedStyle(b); let c = rgb(cs.backgroundImage); if (!c || cs.backgroundImage === 'none') c = rgb(cs.backgroundColor); if (!c || c[3] < .3) return '';
@@ -27,6 +27,5 @@
   let pend = 0; const corre = () => { pend = 0; pinta(document); };
   new MutationObserver(ms => { for (const m of ms) if (m.type === 'attributes' && m.target.tagName === 'BUTTON' && m.target.dataset.kc != null && m.target.className !== m.target.dataset.kc) repinta(m.target); if (!pend) pend = requestAnimationFrame(corre); }).observe(document.documentElement, { childList: true, subtree: true, attributes: true, attributeFilter: ['class'] });
   document.addEventListener('DOMContentLoaded', corre); setTimeout(corre, 400);
-  document.addEventListener('pointerdown', ev => { const b = ev.target.closest && ev.target.closest('.kb,.k-x,#anav button,.ab-chip'); if (b && window.SND) SND.play('click', { v: .35, var: .15 }); }, true);   /* g132 · los botones suenan */
   window.KIT = { pinta: corre };
 })();

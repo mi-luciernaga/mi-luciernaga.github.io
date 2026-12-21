@@ -112,7 +112,3 @@
 .q4 .cf3-ex,.q5 .cf3-ex{width:175%}.q6 .cf3-ex,.q7 .cf3-ex{width:200%}
 .cf3-sc.boom .cf3-c{filter:drop-shadow(0 0 26px rgba(var(--cc),.9)) drop-shadow(0 12px 20px rgba(0,0,0,.6))}
 @media(prefers-reduced-motion:reduce){.cf3-pt,.cf3-ex{animation:none!important;opacity:.8}.cf3-ex{display:none}}
-
-/* botón de sonido en la pelea */
-.tzson{width:44px;min-width:44px;background:url(../img/kit/i_sonido.webp?v=g132) 50% 50%/32px no-repeat!important}
-.tzson.off{background-image:url(../img/kit/i_mudo.webp?v=g132)!important}
