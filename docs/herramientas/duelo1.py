@@ -19,7 +19,7 @@ with sync_playwright() as p:
     g.screenshot(path=O+'3combo.png'); K.press('KeyK'); g.wait_for_timeout(350); g.screenshot(path=O+'4embestida.png'); g.wait_for_timeout(500)
     K.press('Space'); g.wait_for_timeout(200); g.screenshot(path=O+'5rueda.png')
     g.evaluate("window.__duelo.yo.sup=100"); g.wait_for_timeout(200); K.press('KeyL'); g.wait_for_timeout(500); g.screenshot(path=O+'6salto.png'); g.wait_for_timeout(500); g.screenshot(path=O+'7aterriza.png')
-    for r in range(14):
+    for r in range(40):
         mantener('KeyW' if r%3 else 'KeyA',300)
         for i in range(3): K.press('KeyJ'); g.wait_for_timeout(240)
         if r%4==0: K.press('KeyK')

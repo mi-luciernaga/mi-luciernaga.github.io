@@ -111,3 +111,34 @@ button.sec{background:none;border:0;cursor:pointer;font:inherit;font-weight:800;
 body.raton .bt kbd::after{content:attr(data-r)}
 @media (hover:hover) and (pointer:fine){.bt kbd{display:block}}
 body.raton #cv{cursor:crosshair}
+
+/* munición sobre la cabeza y en el botón */
+.tag .mu{display:flex;gap:3px;justify-content:center;margin-top:3px}
+.tag .mu em{width:16px;height:5px;border-radius:3px;background:linear-gradient(90deg,#FFB347 calc(var(--f,0)*100%),rgba(255,255,255,.16) 0)}
+.tag.ene .mu{display:none}
+.tag .cs{display:flex;gap:2px;justify-content:center;margin-top:2px}
+.tag .cs i{font-style:normal;font-size:11px;width:16px;height:16px;border-radius:4px;display:grid;place-items:center;background:rgba(10,20,18,.8);border:1px solid var(--rc)}
+.bt.atk::before{content:'';position:absolute;inset:-7px;border-radius:50%;background:conic-gradient(#FFB347 calc(var(--m,100)*1%),rgba(255,255,255,.1) 0);-webkit-mask:radial-gradient(circle,transparent 64%,#000 65%);mask:radial-gradient(circle,transparent 64%,#000 65%)}
+.bt.atk.vacio{filter:saturate(.4) brightness(.75)}
+/* cartas de poder */
+.cartas{position:absolute;left:50%;bottom:max(30px,calc(env(safe-area-inset-bottom) + 18px));transform:translateX(-50%);display:flex;gap:8px;pointer-events:auto}
+.cc{position:relative;width:62px;height:82px;border-radius:10px;border:2px solid var(--rc,#555);background:linear-gradient(180deg,rgba(28,58,50,.95),rgba(10,24,20,.95));color:#FFF4D6;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;padding:4px;box-shadow:0 0 12px -4px var(--rc),0 6px 12px -6px #000;cursor:pointer;transition:transform .1s}
+.cc.vacia{border:1.5px dashed rgba(233,196,104,.3);background:rgba(10,24,20,.45);box-shadow:none}
+.cc .ci{font-size:26px;line-height:1;filter:drop-shadow(0 0 6px var(--rc))}
+.cc small{font-size:8.5px;font-weight:800;line-height:1.05;text-align:center}
+.cc kbd{position:absolute;top:-7px;left:-7px;width:18px;height:18px;border-radius:6px;background:#0B1E1A;border:1px solid #E9C468;color:#FFE7A3;font:800 10.5px/16px inherit;text-align:center}
+.cc .ccd{position:absolute;inset:0;border-radius:8px;background:conic-gradient(rgba(5,12,10,.75) calc(var(--c,0)*1%),transparent 0)}
+.cc.lista{animation:ccL 1.6s ease-in-out infinite}
+@keyframes ccL{50%{box-shadow:0 0 20px -2px var(--rc),0 6px 12px -6px #000}}
+.cc:active{transform:scale(.93)}
+@media (hover:none){.cc kbd{display:none}}
+@media (max-width:760px){.cartas{left:12px;transform:none;bottom:auto;top:max(60px,env(safe-area-inset-top));flex-direction:row;gap:5px}.cc{width:48px;height:62px}.cc .ci{font-size:20px}.cc small{display:none}}
+.cartaG{position:absolute;left:50%;top:42%;transform:translate(-50%,-50%);width:200px;padding:16px 14px;border-radius:16px;text-align:center;background:linear-gradient(180deg,rgba(28,58,50,.97),rgba(10,24,20,.97));border:2px solid var(--rc);box-shadow:0 0 40px -6px var(--rc),0 20px 40px -14px #000;color:#FFF4D6;display:flex;flex-direction:column;gap:4px;animation:cgIn 1.9s cubic-bezier(.2,1.3,.4,1) forwards;pointer-events:none;z-index:6}
+.cartaG small{font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--rc);font-weight:800}
+.cartaG .ci{font-size:46px;filter:drop-shadow(0 0 10px var(--rc))}
+.cartaG b{font-size:18px}.cartaG em{font-style:normal;font-size:12px;color:#D8D2BC}
+@keyframes cgIn{0%{opacity:0;transform:translate(-50%,-30%) scale(.5) rotateY(90deg)}14%{opacity:1;transform:translate(-50%,-50%) scale(1.05) rotateY(0)}75%{opacity:1;transform:translate(-50%,-50%) scale(1)}100%{opacity:0;transform:translate(-50%,40%) scale(.4)}}
+.jtag{position:absolute;transform:translate(-50%,-100%);pointer-events:none;display:grid;place-items:center;width:46px;height:46px}
+.jtag i{position:absolute;inset:0;border-radius:50%;background:conic-gradient(#FFD45C calc(var(--p)*1%),rgba(10,20,18,.75) 0);-webkit-mask:radial-gradient(circle,transparent 58%,#000 60%);mask:radial-gradient(circle,transparent 58%,#000 60%)}
+.jtag b{font:900 17px inherit;color:#FFE7A3;text-shadow:0 2px 3px #000}
+.jtag b.ab{font-size:12px;white-space:nowrap;color:#9dffb0}

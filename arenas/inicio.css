@@ -36,7 +36,7 @@
 .an-pel b{font:900 33px/1 'Bricolage Grotesque'}.an-pel small{font:700 14px/1.1 'Atkinson Hyperlegible Next',system-ui;color:#22440F}
 .an-pel:active{transform:translateY(5px);box-shadow:inset 0 3px 0 #E6FFC0,0 2px 0 #2E6A12}.an-pel.gris{background:linear-gradient(180deg,#E9DDBF,#C7B68E);box-shadow:inset 0 3px 0 #FFF8E4,0 7px 0 #7D6C45}
 .an-go .cz-buy{margin:0}
-.an-ms{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px;margin-top:4px}
+.an-ms{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;margin-top:4px}   /* g139 · 4 modos: 2×2 en celular */
 .an-m{--mc:#FFCB3D;position:relative;display:flex;flex-direction:column;align-items:center;gap:6px;padding:10px 7px 12px;border-radius:20px;border:1.5px solid color-mix(in srgb,var(--mc) 55%,#1A2E25);background:linear-gradient(180deg,color-mix(in srgb,var(--mc) 26%,#14241D),#101D18 78%);color:#FFF6E2;text-align:center;cursor:pointer;touch-action:manipulation;transition:transform .14s,border-color .14s}
 .an-m.je{--mc:#B46BFF}.an-m.de{--mc:#FF9A4D}.an-m:active{transform:scale(.97)}
 .an-mi{display:grid;place-items:center;height:72px;width:100%}.an-mi img{max-width:100%;height:72px;object-fit:contain;filter:drop-shadow(0 5px 6px rgba(0,0,0,.45))}

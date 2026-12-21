@@ -149,9 +149,9 @@ class Luchador {
     this.fix.updateMatrixWorld(true); const box = new THREE.Box3().setFromObject(this.fix, true), h = box.max.y - box.min.y, s = ALTO * (def.alto || 1) / h;
     this.fix.scale.setScalar(s); this.fix.position.y = -box.min.y * s;
     this.mx = new THREE.AnimationMixer(gltf.scene); this.A = {}; const C = clips(J); for (const k in C) this.A[k] = this.mx.clipAction(C[k]);
-    this.buf = { furia: 0, veloz: 0 }; this.vel = V3(); this.emp = V3(); this.cara = 0; this.giro = 0; this.y = 0;
+    this.buf = { furia: 0, veloz: 0, gigante: 0, chico: 0, lento: 0, turbo: 0 }; this.mun = 3; this.munT = 0; this.cartas = []; this.esc = 1; this.vel = V3(); this.emp = V3(); this.cara = 0; this.giro = 0; this.y = 0;
     this.lean = { r: 0, p: 0, vr: 0, vp: 0 }; this.mira = 0; this.hs = 0; this.hv = 0; this.sq = 0; this.sqv = 0; this.flash = 0; this.velAnt = 0;
-    this.tag = document.createElement('div'); this.tag.className = 'tag' + (jugador ? '' : ' ene'); this.tag.innerHTML = `<b>${def.n}</b><div class="hp"><u></u><i></i></div><div class="sp">${'<s></s>'.repeat(5)}</div>`; $('tags').appendChild(this.tag);
+    this.tag = document.createElement('div'); this.tag.className = 'tag' + (jugador ? '' : ' ene'); this.tag.innerHTML = `<b>${def.n}</b><div class="hp"><u></u><i></i></div><div class="sp">${'<s></s>'.repeat(5)}</div><div class="mu"></div><div class="cs"></div>`; $('tags').appendChild(this.tag);
     this.anim(def.quieto);
   }
   get pos() { return this.root.position; }
@@ -173,6 +173,7 @@ class Luchador {
     if (this.st === 'muerto') return false;
     if (this.inv > 0) { numero(this.pecho(), '¡Esquiva!', 'tx'); return false; }
     if (de && de.buf && de.buf.furia > 0) dmg = Math.round(dmg * 1.3);
+    if (de && de.buf && de.buf.gigante > 0) dmg = Math.round(dmg * 1.35); if (de && de.buf && de.buf.chico > 0) dmg = Math.max(1, Math.round(dmg * .65));
     if (de && de.dmgMul) dmg = Math.max(1, Math.round(dmg * de.dmgMul));
     if (this.escudo > 0) { const s = Math.min(this.escudo, dmg); this.escudo -= s; dmg -= s; if (s) numero(this.pecho().add(V3(0, .3, 0)), '◈ ' + Math.round(s), 'tx'); if (dmg <= 0) { this.flash = .5; chispas(this.pecho(), 0xfff2a0, 8, .7); return true; } }
     this.hp = Math.max(0, this.hp - dmg); this.flash = 1; this.hv -= tipo === 'leve' ? 9 : 16; this.sqv += tipo === 'derriba' ? 9 : 5;
@@ -188,7 +189,10 @@ class Luchador {
   }
   morir(de) { this.st = 'muerto'; this.acc = null; this.anim('Death01', { una: 1, vel: 1.1, fade: .1 }); congela(.35); sacude(.9); fin(this); }
   actualizar(dt, rival) {
-    for (const k in this.cds) this.cds[k] = Math.max(0, this.cds[k] - dt); this.inv = Math.max(0, this.inv - dt); this.comboT = Math.max(0, this.comboT - dt);
+    for (const k in this.cds) this.cds[k] = Math.max(0, this.cds[k] - dt);
+    { const K = KITS[this.def.kit], mx = K.mun || 3; if (this.mun < mx) { this.munT += dt; if (this.munT >= (K.rec || 1)) { this.munT = 0; this.mun++; } } else this.munT = 0; }   /* munición estilo Brawl: los golpes gastan cargas que se recargan */
+    for (const c of this.cartas) c.cd = Math.max(0, c.cd - dt);
+    { const meta = this.buf.gigante > 0 ? 1.6 : this.buf.chico > 0 ? .55 : 1; this.esc += (meta - this.esc) * Math.min(1, dt * 6); this.root.scale.setScalar(this.esc); } this.inv = Math.max(0, this.inv - dt); this.comboT = Math.max(0, this.comboT - dt);
     /* acción en curso */
     if (this.acc) { const a = this.acc; a.t += dt; for (const e of a.ev) if (!e.ok && a.t >= e.t) { e.ok = 1; e.f(); }
       if (a.mov) { const m = a.mov(a.t); if (m) this.pos.addScaledVector(m, dt); }
@@ -196,7 +200,8 @@ class Luchador {
     /* empuje, que se va frenando */
     this.pos.addScaledVector(this.emp, dt); this.emp.multiplyScalar(Math.pow(.0015, dt));
     /* mover */
-    const q = this.st === 'libre' ? this.quiere : null, vmax = this.def.vel * (this.buf.veloz > 0 ? 1.3 : 1); for (const k in this.buf) this.buf[k] = Math.max(0, this.buf[k] - dt);
+    const q = this.st === 'libre' ? this.quiere : null, vmax = this.def.vel * (this.buf.veloz > 0 ? 1.3 : 1) * (this.buf.turbo > 0 ? 1.45 : 1) * (this.buf.lento > 0 ? .55 : 1) * (this.buf.chico > 0 ? .85 : 1) * (this.buf.gigante > 0 ? .9 : 1); for (const k in this.buf) this.buf[k] = Math.max(0, this.buf[k] - dt); if (this.escT > 0) { this.escT -= dt; if (this.escT <= 0) this.escudo = 0; }
+    if (this.buf.gigante > 0 && Math.random() < dt * 8) particula({ p: this.pecho().add(V3(rnd(-.6, .6), rnd(-.4, .8), rnd(-.6, .6))), c: 0xffd45c, s0: .3, s1: 0, d: .5 });
     if (this.buf.furia > 0 && Math.random() < dt * 14) particula({ p: this.pecho().add(V3(rnd(-.4, .4), rnd(-.5, .4), rnd(-.4, .4))), v: V3(0, 1.5, 0), c: 0xff7a5c, s0: .22, s1: 0, d: .45 });
     if (this.buf.veloz > 0 && Math.random() < dt * 14) particula({ p: this.pos.clone().add(V3(rnd(-.3, .3), .2, rnd(-.3, .3))), c: 0x7fd8ff, s0: .3, s1: 0, d: .35 });
     const objetivo = q && q.lengthSq() > .02 ? q.clone().multiplyScalar(vmax) : V3();
@@ -243,6 +248,9 @@ class Luchador {
     t.style.left = ((v.x + 1) / 2 * innerWidth) + 'px'; t.style.top = ((1 - v.y) / 2 * innerHeight) + 'px'; t.style.opacity = this.st === 'muerto' ? .35 : 1;
     const p = this.hp / this.hpMax * 100 + '%'; t.querySelector('i').style.width = p; t.querySelector('u').style.width = p;
     t.querySelectorAll('s').forEach((s, i) => s.classList.toggle('on', this.sup >= (i + 1) * 20));
+    const mx = KITS[this.def.kit].mun || 3, mu = t.querySelector('.mu'); if (mu.childElementCount !== mx) mu.innerHTML = '<em></em>'.repeat(mx);
+    mu.querySelectorAll('em').forEach((e, i) => e.style.setProperty('--f', i < this.mun ? 1 : i === this.mun ? this.munT / (KITS[this.def.kit].rec || 1) : 0));
+    const cs = t.querySelector('.cs'), key = this.cartas.map(c => c.k).join(); if (cs.dataset.k !== key) { cs.dataset.k = key; cs.innerHTML = this.jugador ? '' : this.cartas.map(c => `<i style="--rc:${RAR[CARTAS[c.k].r].c}">${CARTAS[c.k].i}</i>`).join(''); }
   }
 }
 
@@ -279,7 +287,7 @@ function salto(y, r, dmg, col, nombre) {   /* súper de salto: Tanque y Fuerte *
 }
 const KITS = {
   /* TANQUE: combo de 3 puños, embestida con escudo, salto que aplasta */
-  tanque: { cerca: 1, nh: 'Embestida', ihab: '⛨', ns: 'Salto aplastante', atkI: '✊', cdh: 6,
+  tanque: { cerca: 1, mun: 3, rec: .95, nh: 'Embestida', ihab: '⛨', ns: 'Salto aplastante', atkI: '✊', cdh: 6,
     atk(y, r) { if (!puedeGolpe(y)) return; const i = y.comboT > 0 ? (y.combo + 1) % 3 : 0; y.combo = i; y.comboT = .6;
       golpe(y, r, [{ n: 'Punch_Jab', vel: 1.55, hit: .36, dmg: 9 }, { n: 'Punch_Cross', vel: 1.55, hit: .4, dmg: 11, avance: 1.2 }, { n: 'Melee_Hook', vel: 1.3, hit: .42, dmg: 18, tipo: 'fuerte', emp: 7, corte: .6, avance: 1.6 }][i]); },
     hab(y, r) { if (y.st !== 'libre' || y.cds.hab > 0) return; y.cds.hab = 6; if (vivo(r) && dist(y, r) < 9) y.mirarA(r);
@@ -289,7 +297,7 @@ const KITS = {
     sup(y, r) { salto(y, r, 34, 0xffd45c, '¡SALTO APLASTANTE!'); },
     esq(y, r, q) { rueda(y, q || y.quiere); } },
   /* ÁGIL: tres cortes rapidísimos, tajo que atraviesa, danza de cortes */
-  agil: { cerca: 1, nh: 'Tajo veloz', ihab: '➹', ns: 'Danza de cortes', atkI: '⚔', cdh: 4.5,
+  agil: { cerca: 1, mun: 4, rec: .75, nh: 'Tajo veloz', ihab: '➹', ns: 'Danza de cortes', atkI: '⚔', cdh: 4.5,
     atk(y, r) { if (!puedeGolpe(y)) return; const i = y.comboT > 0 ? (y.combo + 1) % 3 : 0; y.combo = i; y.comboT = .55;
       golpe(y, r, [{ n: 'Sword_Regular_A', vel: 1.6, hit: .45, dmg: 7, avance: 1.3 }, { n: 'Sword_Regular_B', vel: 1.6, hit: .45, dmg: 8, avance: 1.3 }, { n: 'Sword_Regular_C', vel: 1.9, hit: .3, dmg: 12, tipo: 'fuerte', emp: 5, corte: .45, avance: 1.6 }][i]); },
     hab(y, r) { if (y.st !== 'libre' || y.cds.hab > 0) return; y.cds.hab = 4.5; if (vivo(r) && dist(y, r) < 9) y.mirarA(r);
@@ -303,7 +311,7 @@ const KITS = {
       y.hacer({ st: 'salta', dur: 2.1, ev: [0, 1, 2, 3, 4].map(k => [.15 + k * .36, golpeAl(k)]) }); },
     esq(y, r, q) { rueda(y, q || y.quiere, .9); } },
   /* MAGA: orbes, bomba en el piso, lluvia de orbes */
-  maga: { cerca: 0, nh: 'Bomba arcana', ihab: '✺', ns: 'Lluvia de orbes', atkI: '✦', cdh: 6.5,
+  maga: { cerca: 0, mun: 3, rec: 1.05, nh: 'Bomba arcana', ihab: '✺', ns: 'Lluvia de orbes', atkI: '✦', cdh: 6.5,
     atk(y, r) { lanzar(y, r, 'Spell_Simple_Shoot', .32, () => orbe(y, r, 0, 8, { c: 0xd070ff })); },
     hab(y, r) { if (y.st !== 'libre' || y.cds.hab > 0 || !vivo(r)) return; y.cds.hab = 6.5; y.mirarA(r);
       const D = y.anim('OverhandThrow', { una: 1, vel: 1.35, fade: .08 }); const p = r.pos.clone().addScaledVector(r.vel, .5);
@@ -313,7 +321,7 @@ const KITS = {
       y.hacer({ dur: D + .7, ev: [0, 1, 2, 3, 4].map(k => [D * .6 + k * .1, () => { y.anim('Spell_Simple_Shoot', { una: 1, vel: 2.2, fade: .05 }); orbe(y, r, (k - 2) * .22, 11, { c: 0xd070ff }); }]) }); },
     esq(y, r, q) { rueda(y, q || y.quiere, 2.2); } },
   /* SANADORA: orbe cálido, círculo que cura, gran curación */
-  sanadora: { cerca: 0, nh: 'Círculo de cura', ihab: '✚', ns: 'Luz que sana', atkI: '✦', cdh: 8,
+  sanadora: { cerca: 0, mun: 3, rec: 1.1, nh: 'Círculo de cura', ihab: '✚', ns: 'Luz que sana', atkI: '✦', cdh: 8,
     atk(y, r) { lanzar(y, r, 'Spell_Simple_Shoot', .32, () => orbe(y, r, 0, 7, { c: 0xffb070, vel: 11 }), 1.35, 1.1); },
     hab(y) { if (y.st !== 'libre' || y.cds.hab > 0) return; y.cds.hab = 8; const D = y.anim('Spell_Simple_Enter', { una: 1, vel: 1.2, fade: .08 });
       anillo(y.pos, 0x9dffb0, .5, 2.4, .6); y.hacer({ dur: D * .9, ev: [0, 1, 2, 3, 4, 5].map(k => [D * .3 + k * .2, () => cura(y, 5)]) }); },
@@ -321,7 +329,7 @@ const KITS = {
       anillo(y.pos, 0xfff2a0, .3, 4, .8); y.escudo = 40; y.hacer({ dur: D + .5, ev: [[D * .5, () => cura(y, 45)], ...(vivo(r) ? [0, 1, 2].map(k => [D * .7 + k * .12, () => orbe(y, r, (k - 1) * .25, 10, { c: 0xffd27a })]) : [])] }); },
     esq(y, r, q) { rueda(y, q || y.quiere, 1.8); } },
   /* DOMADORA: semilla que estalla, enjambre que persigue, gran enjambre */
-  domadora: { cerca: 0, nh: 'Enjambre', ihab: '✷', ns: 'Gran enjambre', atkI: '❂', cdh: 6,
+  domadora: { cerca: 0, mun: 3, rec: 1.05, nh: 'Enjambre', ihab: '✷', ns: 'Gran enjambre', atkI: '❂', cdh: 6,
     atk(y, r) { lanzar(y, r, 'OverhandThrow', .42, () => orbe(y, r, 0, 9, { c: 0x9cf06a, vel: 10.5, tam: 1.2 }), 1.6, 1.15); },
     hab(y, r) { if (y.st !== 'libre' || y.cds.hab > 0 || !vivo(r)) return; y.cds.hab = 6; y.mirarA(r); const D = y.anim('Spell_Simple_Shoot', { una: 1, vel: 1.3, fade: .08 });
       y.hacer({ dur: D * .8, ev: [0, 1, 2].map(k => [D * .3 + k * .08, () => orbe(y, r, (k - 1) * .9, 6, { c: 0xfff07a, vel: 7, sigue: 1, tam: .8 })]) }); },
@@ -358,6 +366,159 @@ function bombas(dt, todos) { for (let i = BOMBAS.length - 1; i >= 0; i--) { cons
     for (const f of todos) if (f !== b.de && vivo(f) && f.pos.distanceTo(b.p) < 2.3 && f.y < .5) f.recibir(17, b.de, 'fuerte', { emp: 7, aturde: .55, c: b.c });
     BOMBAS.splice(i, 1); } } }
 
+function usarAtk(y, r) { if (y.mun < 1) return; const antes = y.acc; KITS[y.def.kit].atk(y, r); if (y.acc && y.acc !== antes) { y.mun--; y.munT = 0; } }
+
+/* ---------- CARTAS DE PODER (estilo ARAM caos): salen de jaulas y cajas, hasta 5, enfriamiento largo ---------- */
+const RAR = { c: { n: 'Común', c: '#9fe8a8' }, r: { n: 'Rara', c: '#7fc8ff' }, e: { n: 'Épica', c: '#d58bff' }, l: { n: 'Legendaria', c: '#ffcf5c' } };
+const CARTAS = {
+  espadazo: { n: 'Espadazo de fuego', i: '🔥', r: 'e', cd: 12, d: 'Un tajo de fuego que revienta el piso en línea recta.' },
+  meteoro: { n: 'Meteoro', i: '☄', r: 'e', cd: 14, d: 'Cae un meteoro donde apuntas (o sobre la rival).' },
+  rayo: { n: 'Rayo encadenado', i: '⚡', r: 'r', cd: 9, d: 'Un rayo instantáneo que la aturde.' },
+  gigante: { n: 'Gigante', i: '⬆', r: 'e', cd: 18, d: 'Creces 8 s: pegas más fuerte y te curas.' },
+  encoger: { n: 'Encoger', i: '⬇', r: 'r', cd: 15, d: 'La rival se achica 6 s: pega poco y va lenta.' },
+  turbo: { n: 'Turbo', i: '»', r: 'c', cd: 10, d: 'Corres muchísimo durante 4 s.' },
+  ladrona: { n: 'Carta ladrona', i: '✋', r: 'l', cd: 20, d: 'Le robas una carta a la rival (o su súper).' },
+  escudo: { n: 'Escudo de cristal', i: '◈', r: 'r', cd: 14, d: 'Un escudo de 45 durante 6 s.' },
+  tornado: { n: 'Tornado', i: '🌀', r: 'r', cd: 12, d: 'Un remolino que avanza y la levanta.' },
+  destello: { n: 'Destello', i: '✧', r: 'c', cd: 8, d: 'Te teletransportas unos metros.' },
+  hielo: { n: 'Nova de hielo', i: '❄', r: 'r', cd: 12, d: 'Explosión helada a tu alrededor que la frena.' },
+};
+function sorteaCarta(mejor) { const pool = []; for (const k in CARTAS) { const r = CARTAS[k].r, w = { c: mejor ? 2 : 6, r: mejor ? 5 : 5, e: mejor ? 5 : 2, l: mejor ? 2 : .6 }[r]; pool.push([k, w]); }
+  let t = pool.reduce((a, b) => a + b[1], 0) * Math.random(); for (const [k, w] of pool) { t -= w; if (t <= 0) return k; } return pool[0][0]; }
+function darCarta(y, k, de) {
+  if (y.cartas.length >= 5) y.cartas.shift();
+  y.cartas.push({ k, cd: 1.5 }); const C = CARTAS[k];
+  if (y.jugador) { mostrarCarta(k, de); pintarCartas(); } else numero(y.pecho().add(V3(0, 1.1, 0)), C.i + ' ' + C.n, 'tx');
+}
+function mostrarCarta(k, de) { const C = CARTAS[k], R0 = RAR[C.r], d = document.createElement('div'); d.className = 'cartaG'; d.style.setProperty('--rc', R0.c);
+  d.innerHTML = `<small>${de || 'Nueva carta'} · ${R0.n}</small><span class="ci">${C.i}</span><b>${C.n}</b><em>${C.d}</em>`; $('app').appendChild(d); setTimeout(() => d.remove(), 1900); }
+function pintarCartas() { const y = JUEGO.yo, box = $('cartas'); if (!y) return; box.innerHTML = [0, 1, 2, 3, 4].map(i => { const c = y.cartas[i]; if (!c) return `<div class="cc vacia"><kbd>${i + 1}</kbd></div>`; const C = CARTAS[c.k];
+    return `<button type="button" class="cc" data-i="${i}" style="--rc:${RAR[C.r].c}" title="${C.n}: ${C.d}"><kbd>${i + 1}</kbd><span class="ci">${C.i}</span><small>${C.n}</small><b class="ccd"></b></button>`; }).join('');
+  box.querySelectorAll('button.cc').forEach(b => b.addEventListener('pointerdown', e => { e.stopPropagation(); e.preventDefault(); IN.carta = +b.dataset.i; IN.cartaT = 1; })); }
+function refrescaCartas() { const y = JUEGO.yo; if (!y) return; document.querySelectorAll('#cartas button.cc').forEach(b => { const c = y.cartas[+b.dataset.i]; if (!c) return; b.querySelector('.ccd').style.setProperty('--c', c.cd / CARTAS[c.k].cd * 100); b.classList.toggle('lista', c.cd <= 0); }); }
+function apunte(y, r) { if (y.jugador && CTL.v === 'raton' && !TOQUE) { const p = piso(RATON.x, RATON.y); if (p) return p; } return vivo(r) ? r.pos.clone() : y.pos.clone().addScaledVector(frente(y), 5); }
+function usarCarta(y, r, i) {
+  const c = y.cartas[i]; if (!c || c.cd > 0 || !vivo(y) || !(y.st === 'libre' || (y.st === 'accion' && y.acc && y.acc.combo))) return false;
+  const C = CARTAS[c.k], ok = PODER[c.k](y, r); if (ok === false) return false; c.cd = C.cd; if (y.jugador) refrescaCartas(); return true;
+}
+/* fuego que queda en el piso y quema de a poco */
+const FUEGOS = [];
+function fuegoPiso(p, de, t = 2.2) { FUEGOS.push({ p: p.clone(), de, t, tick: 0 }); }
+function fuegos(dt, todos) { for (let i = FUEGOS.length - 1; i >= 0; i--) { const f = FUEGOS[i]; f.t -= dt; f.tick -= dt;
+  if (Math.random() < dt * 10) particula({ p: f.p.clone().add(V3(rnd(-.4, .4), .1, rnd(-.4, .4))), v: V3(0, rnd(1, 2.5), 0), c: Math.random() < .5 ? 0xff6a2a : 0xffc04a, s0: rnd(.3, .5), s1: 0, d: .5 });
+  if (f.tick <= 0) { f.tick = .5; for (const o of todos) if (o !== f.de && vivo(o) && Math.hypot(o.pos.x - f.p.x, o.pos.z - f.p.z) < .9 && o.y < .4) o.recibir(4, f.de, 'leve', { emp: .5, c: 0xff7a3a }); }
+  if (f.t <= 0) FUEGOS.splice(i, 1); } }
+/* grieta en el piso que dura unos segundos */
+const GRIETAS = [];
+function grieta(p, f) { const m = new THREE.Mesh(new THREE.PlaneGeometry(.45, 1.15), new THREE.MeshBasicMaterial({ color: 0x1a0a04, transparent: true, opacity: .7, depthWrite: false })); m.rotation.x = -Math.PI / 2; m.rotation.z = -Math.atan2(f.x, f.z) + rnd(-.25, .25); m.position.set(p.x, .03, p.z); sc.add(m);
+  const b = new THREE.Mesh(new THREE.PlaneGeometry(.16, 1.0), new THREE.MeshBasicMaterial({ color: 0xff6a1a, transparent: true, opacity: .95, depthWrite: false, blending: THREE.AdditiveBlending })); b.rotation.copy(m.rotation); b.position.set(p.x, .035, p.z); sc.add(b); GRIETAS.push({ m, b, t: 0 }); }
+function grietas(dt) { for (let i = GRIETAS.length - 1; i >= 0; i--) { const g = GRIETAS[i]; g.t += dt; g.b.material.opacity = Math.max(0, .95 - g.t / 2.4); if (g.t > 2.4) g.m.material.opacity = Math.max(0, .7 - (g.t - 2.4)); if (g.t > 3.2) { sc.remove(g.m); sc.remove(g.b); GRIETAS.splice(i, 1); } } }
+/* golpe de área con aviso: un círculo que se llena y después explota */
+const AVISOS = [];
+function aviso3d(p, r, t, c, fn) { const disco = new THREE.Mesh(new THREE.CircleGeometry(r, 48), new THREE.MeshBasicMaterial({ color: c, transparent: true, opacity: .14, depthWrite: false })); disco.rotation.x = -Math.PI / 2; disco.position.set(p.x, .05, p.z); sc.add(disco);
+  const lleno = new THREE.Mesh(new THREE.CircleGeometry(r, 48), new THREE.MeshBasicMaterial({ color: c, transparent: true, opacity: .25, depthWrite: false })); lleno.rotation.x = -Math.PI / 2; lleno.position.set(p.x, .06, p.z); lleno.scale.setScalar(.01); sc.add(lleno);
+  anillo(p, c, r, r, t, .05); AVISOS.push({ p: p.clone(), t: 0, d: t, disco, lleno, fn }); }
+function avisos(dt) { for (let i = AVISOS.length - 1; i >= 0; i--) { const a = AVISOS[i]; a.t += dt; a.lleno.scale.setScalar(Math.max(.01, a.t / a.d)); if (a.t >= a.d) { sc.remove(a.disco); sc.remove(a.lleno); AVISOS.splice(i, 1); a.fn(a.p); } } }
+const area = (p, r, de, dmg, tipo, c, o = {}) => { for (const f of [JUEGO.yo, JUEGO.el]) if (f && f !== de && vivo(f) && Math.hypot(f.pos.x - p.x, f.pos.z - p.z) < r && f.y < 1) f.recibir(dmg, de, tipo, Object.assign({ emp: 7, c }, o)); };
+function rayoVisual(a, b, c = 0xbfe8ff) { const pts = []; const n = 10; for (let i = 0; i <= n; i++) { const p = a.clone().lerp(b, i / n); if (i && i < n) p.add(V3(rnd(-.35, .35), rnd(-.35, .35), rnd(-.35, .35))); pts.push(p); }
+  const l = new THREE.Line(new THREE.BufferGeometry().setFromPoints(pts), new THREE.LineBasicMaterial({ color: 0xffffff, transparent: true })); sc.add(l);
+  for (const p of pts) particula({ p, c, s0: .55, s1: 0, d: .25 }); setTimeout(() => { sc.remove(l); l.geometry.dispose(); }, 140); }
+const PODER = {
+  espadazo(y, r) { if (vivo(r) && dist(y, r) < 9) y.mirarA(r); const D = y.anim('Sword_Attack', { una: 1, vel: 1.6, fade: .06 }), f = frente(y), p0 = y.pos.clone(); cartel('¡ESPADAZO DE FUEGO!');
+    y.hacer({ dur: D * .55, estela: [0, D * .4, 'R_Hand', 0xff7a2a], ev: [[D * .3, () => { sacude(.6); congela(.08); const ya = new Set();
+      for (let k = 1; k <= 8; k++) setTimeout(() => { const p = p0.clone().addScaledVector(f, k * .95); anillo(p, 0xff7a2a, .2, 1.3, .35); grieta(p, f); for (let q = 0; q < 3; q++) particula({ p: p.clone().add(V3(rnd(-.3, .3), .2, rnd(-.3, .3))), v: V3(rnd(-.5, .5), rnd(4, 7), rnd(-.5, .5)), c: q ? 0xff8a2a : 0xffd06a, s0: rnd(.9, 1.3), s1: 0, d: .55 }); polvo(p, 3, 1); chispas(p.clone().add(V3(0, .2, 0)), 0xffa040, 8, .9); fuegoPiso(p, y, 2.4);
+        for (const o of [JUEGO.yo, JUEGO.el]) if (o !== y && vivo(o) && !ya.has(o) && Math.hypot(o.pos.x - p.x, o.pos.z - p.z) < 1.3) { ya.add(o); o.recibir(24, y, 'fuerte', { emp: 8, aturde: .6, c: 0xff7a2a, cr: 1 }); } }, k * 45); }]] }); },
+  meteoro(y, r) { const p = apunte(y, r); p.y = 0; const L = Math.hypot(p.x, p.z); if (L > ARENA) p.multiplyScalar(ARENA / L); y.mirarA({ pos: p }); y.anim('Spell_Simple_Shoot', { una: 1, vel: 1.4, fade: .06 }); cartel('¡METEORO!');
+    aviso3d(p, 2.6, 1.05, 0xff5a3a, q => { meteoroCae(q, y, 30, 2.6); }); y.hacer({ dur: .45 }); },
+  rayo(y, r) { if (!vivo(r) || dist(y, r) > 10) return false; y.mirarA(r); y.anim('Spell_Simple_Shoot', { una: 1, vel: 1.6, fade: .05 }); rayoVisual(y.mano(), r.pecho()); r.recibir(16, y, 'fuerte', { emp: 3, aturde: .9, c: 0xbfe8ff }); congela(.08); sacude(.35); y.hacer({ dur: .4 }); },
+  gigante(y) { y.buf.gigante = 8; cura(y, 40); y.sqv += 14; cartel('¡GIGANTE!'); anillo(y.pos, 0xffd45c, .5, 3, .5); },
+  encoger(y, r) { if (!vivo(r) || dist(y, r) > 11) return false; r.buf.chico = 6; r.buf.gigante = 0; rayoVisual(y.mano(), r.pecho(), 0xd58bff); anillo(r.pos, 0xd58bff, 2, .3, .4); numero(r.pecho().add(V3(0, .8, 0)), '¡Encogida!', 'tx'); },
+  turbo(y) { y.buf.turbo = 4; anillo(y.pos, 0x7fd8ff, .3, 2, .35); polvo(y.pos.clone(), 6, 1); },
+  ladrona(y, r) { if (!vivo(r)) return false; y.mirarA(r); rayoVisual(r.pecho(), y.pecho(), 0xffcf5c);
+    if (r.cartas.length) { const c = r.cartas.splice(Math.floor(Math.random() * r.cartas.length), 1)[0]; darCarta(y, c.k, '¡Robada!'); if (r.jugador) { pintarCartas(); numero(r.pecho().add(V3(0, .9, 0)), '¡Te robó ' + CARTAS[c.k].n + '!', 'yo'); } }
+    else { const s = Math.min(30, r.sup); r.sup -= s; y.sup = Math.min(100, y.sup + s); numero(y.pecho().add(V3(0, .9, 0)), '+' + Math.round(s) + ' súper robado', 'tx'); } },
+  escudo(y) { y.escudo = (y.escudo || 0) + 45; y.escT = 6; anillo(y.pos, 0xbff4ff, .3, 1.6, .4); },
+  tornado(y, r) { if (vivo(r) && dist(y, r) < 10) y.mirarA(r); const f = frente(y), g = new THREE.Group(); for (let i = 0; i < 4; i++) { const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: GLOW, color: 0xd8f4ff, transparent: true, opacity: .55, blending: THREE.AdditiveBlending, depthWrite: false })); s.scale.setScalar(1.2 + i * .35); s.position.y = .4 + i * .45; g.add(s); }
+    g.position.copy(y.pos).addScaledVector(f, 1); sc.add(g); TORN.push({ g, v: f.multiplyScalar(6), t: 0, de: y, ya: 0 }); y.anim('OverhandThrow', { una: 1, vel: 1.5, fade: .06 }); y.hacer({ dur: .45 }); },
+  destello(y) { const d = (y.jugador && CTL.v === 'raton' && !TOQUE ? haciaRaton(y) : null) || (y.quiere && y.quiere.lengthSq() > .02 ? y.quiere.clone().normalize() : frente(y)); particula({ p: y.pecho(), c: 0xffffff, s0: 1.4, s1: 0, d: .25 });
+    y.pos.addScaledVector(d, 5); const L = Math.hypot(y.pos.x, y.pos.z); if (L > ARENA) { y.pos.x *= ARENA / L; y.pos.z *= ARENA / L; } y.cara = Math.atan2(d.x, d.z); particula({ p: y.pecho(), c: 0xfff6c8, s0: .2, s1: 1.8, d: .25 }); y.inv = .25; },
+  hielo(y) { y.anim('Spell_Simple_Enter', { una: 1, vel: 1.6, fade: .05 }); anillo(y.pos, 0xbff4ff, .4, 3.4, .45); chispas(y.pecho(), 0xbff4ff, 24, 1.2); sacude(.35);
+    for (const o of [JUEGO.yo, JUEGO.el]) if (o !== y && vivo(o) && dist(o, y) < 3.2) { o.recibir(12, y, 'leve', { emp: 4, c: 0xbff4ff }); o.buf.lento = 3; } y.hacer({ dur: .5 }); },
+};
+const TORN = [];
+function tornados(dt) { for (let i = TORN.length - 1; i >= 0; i--) { const t = TORN[i]; t.t += dt; t.g.position.addScaledVector(t.v, dt); t.g.children.forEach((s, k) => { s.position.x = Math.sin(t.t * 12 + k) * .15 * k; s.material.rotation += dt * 8; });
+  if (Math.random() < dt * 20) polvo(t.g.position.clone(), 1, .8);
+  for (const o of [JUEGO.yo, JUEGO.el]) if (o !== t.de && vivo(o) && t.ya < 3 && Math.hypot(o.pos.x - t.g.position.x, o.pos.z - t.g.position.z) < 1.1) { t.ya++; o.recibir(7, t.de, t.ya === 3 ? 'derriba' : 'leve', { emp: 2, c: 0xd8f4ff }); o.pos.lerp(t.g.position, .5); }
+  if (t.t > 2.2 || Math.hypot(t.g.position.x, t.g.position.z) > ARENA + 1) { sc.remove(t.g); TORN.splice(i, 1); } } }
+function meteoroCae(p, de, dmg, r) {
+  const g = new THREE.Group(); g.add(new THREE.Mesh(new THREE.IcosahedronGeometry(.45, 0), new THREE.MeshStandardMaterial({ color: 0x5a2a14, emissive: 0xff5a1a, emissiveIntensity: .9, flatShading: true })));
+  const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: GLOW, color: 0xff7a2a, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false })); s.scale.setScalar(2.4); g.add(s);
+  const de0 = p.clone().add(V3(-3, 14, -2)); g.position.copy(de0); sc.add(g); let t = 0, t0 = performance.now();
+  const paso = () => { t = (performance.now() - t0) / 320; g.position.lerpVectors(de0, p, Math.min(1, t)); particula({ p: g.position.clone(), c: 0xff9a3a, s0: .9, s1: 0, d: .3 });
+    if (t < 1) requestAnimationFrame(paso); else { sc.remove(g); anillo(p, 0xffa040, .5, r + 1.4, .5); anillo(p, 0xffffff, .3, r, .3); chispas(p.clone().add(V3(0, .3, 0)), 0xff7a2a, 30, 1.5); polvo(p, 16, 1.8); sacude(.9); congela(.08);
+      for (let k = 0; k < 4; k++) fuegoPiso(p.clone().add(V3(rnd(-1, 1), 0, rnd(-1, 1))), de, 2.5); area(p, r, de, dmg, 'derriba', 0xff7a2a, { cr: 1 }); } };
+  requestAnimationFrame(paso);
+}
+
+/* ---------- botín: jaulas que se abren con el tiempo y cajas que caen del cielo ---------- */
+const BOTIN = []; let jaulaT = 4, cajaT = 13;
+function jaula() {
+  let p; for (let i = 0; i < 20; i++) { const a = rnd(0, 6.283), d = rnd(0, 6.5); p = V3(Math.cos(a) * d, 0, Math.sin(a) * d); if (!ROCAS.some(r => Math.hypot(p.x - r.x, p.z - r.z) < r.r + 1.4) && !OBJS.some(o => o.p.distanceTo(p) < 2)) break; }
+  const g = new THREE.Group(); g.position.copy(p);
+  const cofre = new THREE.Mesh(new THREE.BoxGeometry(.8, .5, .55), new THREE.MeshStandardMaterial({ color: 0x7a4a22, roughness: .7 })); cofre.position.y = .25; cofre.castShadow = true; g.add(cofre);
+  const tapa = new THREE.Mesh(new THREE.BoxGeometry(.84, .14, .6), new THREE.MeshStandardMaterial({ color: 0xe9c468, metalness: .6, roughness: .35, emissive: 0x6a4a10, emissiveIntensity: .4 })); tapa.position.y = .57; g.add(tapa);
+  const rejas = new THREE.Group(); for (let i = 0; i < 12; i++) { const a = i / 12 * 6.283, b = new THREE.Mesh(new THREE.CylinderGeometry(.04, .04, 1.5, 6), new THREE.MeshStandardMaterial({ color: 0x3a3f44, metalness: .8, roughness: .4 })); b.position.set(Math.cos(a) * .75, .75, Math.sin(a) * .75); b.castShadow = true; rejas.add(b); }
+  const aro = new THREE.Mesh(new THREE.TorusGeometry(.75, .05, 6, 24), new THREE.MeshStandardMaterial({ color: 0x3a3f44, metalness: .8 })); aro.rotation.x = Math.PI / 2; aro.position.y = 1.5; rejas.add(aro); g.add(rejas);
+  const luz = new THREE.Sprite(new THREE.SpriteMaterial({ map: GLOW, color: 0xffd45c, transparent: true, opacity: .5, blending: THREE.AdditiveBlending, depthWrite: false })); luz.scale.setScalar(2.2); luz.position.y = .6; g.add(luz);
+  sc.add(g); anillo(p, 0xffd45c, 2.2, .9, .6); polvo(p, 8, 1.2);
+  const tag = document.createElement('div'); tag.className = 'jtag'; $('tags').appendChild(tag);
+  BOTIN.push({ tipo: 'jaula', g, p, t: 0, abre: 8, rejas, tapa, luz, tag }); cartel('¡Apareció una jaula!');
+}
+function caja() {
+  const a = rnd(0, 6.283), d = rnd(1, 8), p = V3(Math.cos(a) * d, 0, Math.sin(a) * d), g = new THREE.Group();
+  const b = new THREE.Mesh(new THREE.BoxGeometry(.75, .75, .75), new THREE.MeshStandardMaterial({ color: 0x9a6a3a, roughness: .8 })); b.castShadow = true; b.position.y = .375; g.add(b);
+  const cinta = new THREE.Mesh(new THREE.BoxGeometry(.78, .78, .16), new THREE.MeshStandardMaterial({ color: 0x5ef0d0, emissive: 0x2a9a80, emissiveIntensity: .6 })); cinta.position.y = .375; g.add(cinta);
+  const cinta2 = cinta.clone(); cinta2.rotation.y = Math.PI / 2; g.add(cinta2);
+  g.position.set(p.x, 13, p.z); sc.add(g); const som = new THREE.Mesh(new THREE.CircleGeometry(.6, 24), new THREE.MeshBasicMaterial({ color: 0x000000, transparent: true, opacity: .2, depthWrite: false })); som.rotation.x = -Math.PI / 2; som.position.set(p.x, .04, p.z); sc.add(som);
+  BOTIN.push({ tipo: 'caja', g, p, t: 0, cae: 1.8, som, b });
+}
+function botin(dt, todos) {
+  jaulaT -= dt; cajaT -= dt;
+  if (jaulaT <= 0 && !BOTIN.some(x => x.tipo === 'jaula')) { jaula(); jaulaT = rnd(26, 34); }
+  if (cajaT <= 0 && BOTIN.filter(x => x.tipo === 'caja').length < 2) { caja(); cajaT = rnd(13, 18); }
+  for (let i = BOTIN.length - 1; i >= 0; i--) { const o = BOTIN[i]; o.t += dt; let listo = false;
+    if (o.tipo === 'jaula') { const k = Math.min(1, o.t / o.abre); o.luz.material.opacity = .35 + .25 * Math.sin(o.t * 6);
+      const v = o.p.clone().add(V3(0, 2.1, 0)).project(cam); o.tag.style.left = ((v.x + 1) / 2 * innerWidth) + 'px'; o.tag.style.top = ((1 - v.y) / 2 * innerHeight) + 'px';
+      o.tag.innerHTML = k < 1 ? `<i style="--p:${k * 100}"></i><b>${Math.ceil(o.abre - o.t)}</b>` : '<b class="ab">¡Abierta!</b>';
+      if (k >= 1 && !o.abierta) { o.abierta = 1; o.rejas.visible = false; chispas(o.p.clone().add(V3(0, .8, 0)), 0xffd45c, 26, 1.2); anillo(o.p, 0xffd45c, .4, 2.6, .5); sacude(.2); o.tapa.rotation.x = -1.1; o.tapa.position.z = -.25; o.tapa.position.y = .75; }
+      listo = o.abierta; }
+    else { const k = Math.min(1, o.t / o.cae); o.g.position.y = 13 * (1 - k * k); o.som.scale.setScalar(.4 + k * .8); o.som.material.opacity = .1 + k * .25; o.b.rotation.y += dt * 2;
+      if (k >= 1 && !o.posada) { o.posada = 1; polvo(o.p, 10, 1.3); anillo(o.p, 0x5ef0d0, .3, 1.8, .4); sacude(.15); } listo = o.posada; }
+    if (!listo) continue;
+    for (const f of todos) if (vivo(f) && Math.hypot(f.pos.x - o.p.x, f.pos.z - o.p.z) < (o.tipo === 'jaula' ? 1.25 : .95)) {
+      const k0 = sorteaCarta(o.tipo === 'jaula'); darCarta(f, k0, o.tipo === 'jaula' ? '¡Jaula!' : '¡Caja!');
+      if (o.tipo === 'caja' && Math.random() < .35) { const ks = Object.keys(OBJT), b = ks[Math.floor(Math.random() * ks.length)]; OBJT[b].f(f); numero(f.pecho().add(V3(0, 1.3, 0)), OBJT[b].n, 'tx'); }
+      chispas(o.p.clone().add(V3(0, .6, 0)), o.tipo === 'jaula' ? 0xffd45c : 0x5ef0d0, 22, 1); sc.remove(o.g); if (o.som) sc.remove(o.som); if (o.tag) o.tag.remove(); BOTIN.splice(i, 1); break; } }
+}
+/* ---------- el claro se pone feo: tormenta con rayos y lluvia de meteoros ---------- */
+const CLIMA = { t: 0, fase: 0, rayoT: 0, metT: 0 }; let lluvia = null;
+function clima(dt) {
+  CLIMA.t += dt;
+  if (CLIMA.fase === 0 && CLIMA.t > 45) { CLIMA.fase = 1; cartel('¡TORMENTA!'); lluviaOn(); }
+  if (CLIMA.fase === 1 && CLIMA.t > 80) { CLIMA.fase = 2; cartel('¡LLUVIA DE METEOROS!'); }
+  if (CLIMA.fase >= 1) { CLIMA.rayoT -= dt; if (CLIMA.rayoT <= 0) { CLIMA.rayoT = rnd(1.1, 2); const tgt = Math.random() < .55 ? [JUEGO.yo, JUEGO.el][Math.floor(Math.random() * 2)] : null;
+      const p = tgt ? tgt.pos.clone().add(V3(rnd(-1.5, 1.5), 0, rnd(-1.5, 1.5))) : V3(rnd(-9, 9), 0, rnd(-9, 9)); p.y = 0;
+      aviso3d(p, 1.6, 1.1, 0xbfe8ff, q => { rayoVisual(q.clone().add(V3(0, 12, 0)), q.clone().add(V3(0, .1, 0))); anillo(q, 0xbfe8ff, .3, 2.2, .35); chispas(q.clone().add(V3(0, .3, 0)), 0xbfe8ff, 16, 1); sacude(.3); flashCielo(); area(q, 1.6, null, 14, 'fuerte', 0xbfe8ff, { emp: 4, aturde: .6 }); }); }
+    if (lluvia) { const a = lluvia.geometry.attributes.position.array; for (let i = 0; i < a.length; i += 6) { const d = dt * 22; a[i + 1] -= d; a[i + 4] -= d; a[i] -= dt * 2.4; a[i + 3] -= dt * 2.4; if (a[i + 1] < 0) { const x = foco.x + rnd(-16, 16), y = rnd(10, 16), z = foco.z + rnd(-14, 10); a.set([x, y, z, x - .08, y + .7, z - .05], i); } } lluvia.geometry.attributes.position.needsUpdate = true; } }
+  if (CLIMA.fase >= 2) { CLIMA.metT -= dt; if (CLIMA.metT <= 0) { CLIMA.metT = rnd(1.6, 2.6); const p = V3(rnd(-9, 9), 0, rnd(-9, 9)); aviso3d(p, 2.2, 1.3, 0xff5a3a, q => meteoroCae(q, null, 20, 2.2)); } }
+}
+function lluviaOn() { const n = TOQUE || LIV ? 350 : 800, pos = new Float32Array(n * 6); for (let i = 0; i < n; i++) { const x = rnd(-16, 16), y = rnd(0, 16), z = rnd(-14, 10); pos.set([x, y, z, x - .08, y + .7, z - .05], i * 6); }
+  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(pos, 3)); lluvia = new THREE.LineSegments(g, new THREE.LineBasicMaterial({ color: 0xcfe2ff, transparent: true, opacity: .45, depthWrite: false })); sc.add(lluvia);
+  sol.intensity = 1.1; sc.fog.color.set(0x161d2e); EXPO = .88; }
+let flashT = 0, EXPO = 1.18; function flashCielo() { flashT = .12; }
+function climaReset() { CLIMA.t = 0; CLIMA.fase = 0; CLIMA.rayoT = 0; CLIMA.metT = 0; if (lluvia) { sc.remove(lluvia); lluvia = null; } sol.intensity = 2.6; sc.fog.color.set(0x2a3550); EXPO = 1.18;
+  BOTIN.splice(0).forEach(o => { sc.remove(o.g); if (o.som) sc.remove(o.som); if (o.tag) o.tag.remove(); }); AVISOS.splice(0).forEach(a => { sc.remove(a.disco); sc.remove(a.lleno); }); FUEGOS.length = 0; TORN.splice(0).forEach(t => sc.remove(t.g)); jaulaT = 4; cajaT = 13; }
+
 /* ---------- objetos del claro: aparecen cada tanto y cambian la pelea ---------- */
 const OBJT = { fruta: { n: 'Fruta de luz', c: 0x9dffb0, f: y => cura(y, 40) }, furia: { n: 'Polen de furia', c: 0xff7a5c, f: y => { y.buf.furia = 7; } },
   ala: { n: 'Ala veloz', c: 0x7fd8ff, f: y => { y.buf.veloz = 6; } }, gema: { n: 'Gema de súper', c: 0xffd45c, f: y => { y.sup = Math.min(100, y.sup + 40); } } };
@@ -378,7 +539,10 @@ function objetos(dt, todos) {
 function limpiarObjetos() { OBJS.splice(0).forEach(o => sc.remove(o.g)); objT = 6; }
 
 /* ---------- bot ---------- */
-function bot(y, r, dt) {
+function botCartas(y, r, L) { for (let i = 0; i < y.cartas.length; i++) { const c = y.cartas[i]; if (c.cd > 0) continue; const k = c.k;
+  const sirve = { espadazo: L < 6, meteoro: L < 12, rayo: L < 9, gigante: L < 5, encoger: L < 10, turbo: L > 8, ladrona: r.cartas.length > 0 || r.sup > 40, escudo: y.hp < y.hpMax * .6, tornado: L < 8, destello: L < 2.5 && y.hp < y.hpMax * .5, hielo: L < 3 }[k];
+  if (sirve && Math.random() < .5) { usarCarta(y, r, i); return; } } }
+function bot(y, r, dt) { if (JUEGO.botOff) { y.quiere = V3(); return; }
   y.piensa = (y.piensa || 0) - dt; if (!vivo(y) || !vivo(r)) return; const K = KITS[y.def.kit];
   const d = va.subVectors(r.pos, y.pos); d.y = 0; const L = d.length(), dir = d.clone().normalize(), lado = V3(-dir.z, 0, dir.x);
   y.lado = y.lado || 1; y.ladoT = (y.ladoT || 0) - dt; if (y.ladoT <= 0) { y.lado = -y.lado; y.ladoT = rnd(1.2, 2.8); }
@@ -387,20 +551,22 @@ function bot(y, r, dt) {
   if (y.st === 'libre' && y.cds.esq <= 0 && peligro) { K.esq(y, r, lado.clone().multiplyScalar(y.lado).addScaledVector(dir, K.cerca ? .2 : -.9)); return; }
   for (const b of BOMBAS) if (b.de === r && y.pos.distanceTo(b.p) < 2.6) { y.quiere = y.pos.clone().sub(b.p).setY(0).normalize(); return; }
   if (y.piensa > 0) return; y.piensa = .12;
-  { const o = OBJS.filter(o => (o.k === 'fruta' ? y.hp < y.hpMax * .65 : true) && y.pos.distanceTo(o.p) < (o.k === 'fruta' ? 11 : 5))[0]; if (o && Math.random() < .85) { y.quiere = o.p.clone().sub(y.pos).setY(0).normalize(); if (L < 9 && !K.cerca) K.atk(y, r); return; } }
+  { const o = OBJS.filter(o => (o.k === 'fruta' ? y.hp < y.hpMax * .65 : true) && y.pos.distanceTo(o.p) < (o.k === 'fruta' ? 11 : 5))[0]; if (o && Math.random() < .85) { y.quiere = o.p.clone().sub(y.pos).setY(0).normalize(); if (L < 9 && !K.cerca) usarAtk(y, r); return; } }
+  { const b = BOTIN.find(b => (b.abierta || b.posada || (b.tipo === 'jaula' && b.abre - b.t < 2.5)) && y.pos.distanceTo(b.p) < 9); if (b && Math.random() < .8) { y.quiere = b.p.clone().sub(y.pos).setY(0); y.quiere = y.quiere.length() > .4 ? y.quiere.normalize() : V3(); return; } }
+  botCartas(y, r, L);
   if (K.cerca) {   /* cuerpo a cuerpo: se acerca en zigzag y pega */
     const q = dir.clone().addScaledVector(lado, L > 4 ? y.lado * .45 : 0); y.quiere = L > 1.4 ? q.normalize() : V3();
-    if (y.sup >= 100 && L < 6) K.sup(y, r); else if (y.cds.hab <= 0 && L > 3 && L < 8 && Math.random() < .35) K.hab(y, r); else if (L < 2.2) K.atk(y, r);
+    if (y.sup >= 100 && L < 6) K.sup(y, r); else if (y.cds.hab <= 0 && L > 3 && L < 8 && Math.random() < .35) K.hab(y, r); else if (L < 2.2) usarAtk(y, r);
   } else {   /* de lejos: mantiene distancia y dispara */
     const ideal = 6.5; let q = lado.clone().multiplyScalar(y.lado * .8);
     if (L < ideal - 1.2) q.addScaledVector(dir, -1); else if (L > ideal + 1.5) q.addScaledVector(dir, 1);
     y.quiere = q.lengthSq() ? q.normalize() : q;
-    if (y.sup >= 100 && L < 10) K.sup(y, r); else if (y.cds.hab <= 0 && L < 10 && (y.def.kit !== 'sanadora' || y.hp < y.hpMax * .75) && Math.random() < .5) K.hab(y, r); else if (L < 11) K.atk(y, r);
+    if (y.sup >= 100 && L < 10) K.sup(y, r); else if (y.cds.hab <= 0 && L < 10 && (y.def.kit !== 'sanadora' || y.hp < y.hpMax * .75) && Math.random() < .5) K.hab(y, r); else if (L < 11) usarAtk(y, r);
   }
 }
 
 /* ---------- controles ---------- */
-const TEC = {}, IN = { mv: V3(), atk: 0, hab: 0, sup: 0, esq: 0, dest: null, persigue: 0 };
+const TEC = {}, IN = { mv: V3(), atk: 0, hab: 0, sup: 0, esq: 0, dest: null, persigue: 0, carta: -1 };
 /* dos formas de jugar en PC: «tec» (W A S D + J K L Espacio) o «raton» (estilo LoL: clic para moverte o atacar, Q W E R) */
 const CTL = { v: (() => { try { return localStorage.getItem('nw:duelo:ctl') || 'tec'; } catch (e) { return 'tec'; } })() };
 const ray = new THREE.Raycaster(), PLANO = new THREE.Plane(V3(0, 1, 0), 0), RATON = { x: 0, y: 0, abajo: 0 };
@@ -408,7 +574,7 @@ function piso(cx, cy) { ray.setFromCamera({ x: cx / innerWidth * 2 - 1, y: -(cy 
 function sobreRival(cx, cy) { const e = JUEGO.el; if (!vivo(e)) return false; const v = e.pecho().project(cam); return Math.hypot((v.x + 1) / 2 * innerWidth - cx, (1 - v.y) / 2 * innerHeight - cy) < 70; }
 function clicRaton(cx, cy, marca) { if (sobreRival(cx, cy)) { IN.persigue = 1; IN.dest = null; if (marca) anillo(JUEGO.el.pos, 0xff7a8e, 1.4, .5, .3); return; }
   const p = piso(cx, cy); if (!p) return; IN.persigue = 0; IN.dest = p; if (marca) anillo(p, 0x9cffc0, .7, .15, .35, .06); }
-addEventListener('keydown', e => { TEC[e.code] = 1; const R = CTL.v === 'raton';
+addEventListener('keydown', e => { TEC[e.code] = 1; const R = CTL.v === 'raton'; const m = /^(Digit|Numpad)([1-5])$/.exec(e.code); if (m) { IN.carta = +m[2] - 1; IN.cartaT = 1; }
   if (R) { if (e.code === 'KeyQ') IN.atk = 1; if (e.code === 'KeyW') IN.hab = 1; if (e.code === 'KeyE') IN.esq = 1; if (e.code === 'KeyR') IN.sup = 1; if (e.code === 'KeyS') { IN.dest = null; IN.persigue = 0; } }
   else { if (e.code === 'KeyJ') IN.atk = 1; if (e.code === 'KeyK') IN.hab = 1; if (e.code === 'KeyL') IN.sup = 1; }
   if (e.code === 'Space') { IN.esq = 1; e.preventDefault(); } });
@@ -461,7 +627,7 @@ function arrancar() {
   yo.pos.set(0, 0, 5.5); yo.cara = Math.PI; el.pos.set(0, 0, -5.5); el.cara = 0; el.cds.atk = 1.6; el.cds.hab = 4;
   const K = KITS[yo.def.kit]; $('bSkill').querySelector('small').textContent = K.nh; $('bSkill').querySelector('.ic').textContent = K.ihab; $('bAtk').querySelector('.ic').textContent = K.atkI;
   $('teclas').textContent = `W A S D mover · J ${K.cerca ? 'combo' : 'disparar'} · K ${K.nh.toLowerCase()} · L ${K.ns.toLowerCase()} · Espacio esquivar`;
-  limpiarObjetos(); IN.dest = null; IN.persigue = 0;
+  limpiarObjetos(); climaReset(); IN.dest = null; IN.persigue = 0; for (const f of [yo, el]) { f.cartas = []; f.mun = KITS[f.def.kit].mun || 3; f.escudo = 0; f.escT = 0; for (const k in f.buf) f.buf[k] = 0; f.esc = 1; } pintarCartas();
   const S = stats(), dif = clamp((S.racha || 0) / 6, 0, 1); el.dmgMul = .85 + .35 * dif;   /* cuanto más racha, más difícil la rival */
   const R = CTL.v === 'raton' && !TOQUE; document.body.classList.toggle('raton', R);
   if (R) $('teclas').textContent = `Clic: moverte · clic en la rival: atacar · Q ${K.cerca ? 'golpe' : 'disparo'} · W ${K.nh.toLowerCase()} · E esquivar · R ${K.ns.toLowerCase()}`;
@@ -493,7 +659,7 @@ async function empezar() {
     /* cada luchador necesita su propia copia del modelo (si las dos son la misma clase) */
     const copia = g => ({ scene: g.scene.parent ? cloneSk(g.scene) : g.scene });
     JUEGO.yo = new Luchador(DEF[JUEGO.elige], copia(g1), j1, true); JUEGO.el = new Luchador(DEF[rk], copia(g2), j2, false);
-    window.__duelo = JUEGO; JUEGO.scr = f => { const v = f.pecho().project(cam); return [(v.x + 1) / 2 * innerWidth, (1 - v.y) / 2 * innerHeight]; }; b.disabled = false; b.textContent = '¡Pelear!'; arrancar();
+    window.__duelo = JUEGO; JUEGO.dbg = { darCarta, usarCarta, CLIMA, jaula, caja, BOTIN, CARTAS }; JUEGO.scr = f => { const v = f.pecho().project(cam); return [(v.x + 1) / 2 * innerWidth, (1 - v.y) / 2 * innerHeight]; }; b.disabled = false; b.textContent = '¡Pelear!'; arrancar();
   } catch (e) { falla('No se pudieron bajar los modelos: ' + (e && e.message || e)); console.error(e); }
 }
 $('bIni').disabled = false; $('bIni').textContent = '¡Pelear!';
@@ -517,11 +683,12 @@ function cuadro() {
     if (JUEGO.on && !JUEGO.fin) {
       const K = KITS[yo.def.kit], R = CTL.v === 'raton' && !TOQUE;
       yo.quiere = R ? movRaton(yo, el, K) : leerMov();
-      if (IN.esq) K.esq(yo, el, R ? (haciaRaton(yo) || yo.quiere) : yo.quiere); if (IN.sup) K.sup(yo, el); if (IN.hab) K.hab(yo, el); if (IN.atk || IN.atkH) K.atk(yo, el);
+      if (IN.esq) K.esq(yo, el, R ? (haciaRaton(yo) || yo.quiere) : yo.quiere); if (IN.sup) K.sup(yo, el); if (IN.hab) K.hab(yo, el); if (IN.atk || IN.atkH) usarAtk(yo, el); if (IN.carta >= 0) { if (usarCarta(yo, el, IN.carta) || (IN.cartaT -= dt) <= 0) IN.carta = -1; }
       bot(el, yo, dt);
     } else { yo.quiere = null; el.quiere = null; }
     IN.atk = IN.hab = IN.sup = IN.esq = 0;
-    yo.actualizar(dt, el); el.actualizar(dt, yo); orbes(dt, [yo, el]); bombas(dt, [yo, el]); if (JUEGO.on && !JUEGO.fin) objetos(dt, [yo, el]);
+    yo.actualizar(dt, el); el.actualizar(dt, yo); orbes(dt, [yo, el]); bombas(dt, [yo, el]); if (JUEGO.on && !JUEGO.fin) { objetos(dt, [yo, el]); botin(dt, [yo, el]); clima(dt); } avisos(dt); grietas(dt); fuegos(dt, [yo, el]); tornados(dt); refrescaCartas();
+    { const bt = $('bAtk'), mx = KITS[yo.def.kit].mun || 3; bt.style.setProperty('--m', ((yo.mun + (yo.mun < mx ? yo.munT / (KITS[yo.def.kit].rec || 1) : 0)) / mx * 100)); bt.classList.toggle('vacio', yo.mun < 1); }
     yo.hud(); el.hud();
     /* botones: enfriamientos y súper */
     $('bSkill').querySelector('.cd').style.setProperty('--c', yo.cds.hab / KITS[yo.def.kit].cdh * 100); $('bDodge').querySelector('.cd').style.setProperty('--c', Math.min(1, yo.cds.esq / 1.1) * 100);
@@ -537,6 +704,7 @@ function cuadro() {
   temblor = Math.max(0, temblor - dt * 2.2); const s = temblor * temblor * .5;
   cam.position.copy(camPos).add(V3(rnd(-s, s), rnd(-s, s), rnd(-s, s))); cam.lookAt(foco.x, foco.y + .9, foco.z);
   sol.position.set(foco.x + 9, 18, foco.z + 10); sol.target.position.copy(foco);
+  if (flashT > 0) { flashT -= dt; R.toneMappingExposure = EXPO + flashT * 8; } else R.toneMappingExposure = EXPO;
   R.render(sc, cam);
 }
 cuadro();

@@ -1412,6 +1412,7 @@ ${[['#FFCB3D', 'Elige tu luchador', 'Hay seis y cada uno tiene su rol: Tanque, H
         ${modo('anCopa', UI('torneo'), 'Torneo', 'Copa del día', C.gano ? '¡La ganaste! Mañana hay otra' : C.out ? 'Quedaste afuera. Mañana hay otra' : C.on ? 'Te toca la ronda ' + (C.r + 1) + ' de 3' : '8 luchadores, 3 rondas, 1 copa', C.gano ? '✓' : C.out ? '' : '¡Entra!', 'co')}
         ${modo('hyJef', UI('jefe_' + J.id), 'Jefe del día', esc(J.n), J.todos ? 'Le ganaste en las 3 dificultades' : J.puede ? (J.difs.filter(x => x.gano).length || 'Ninguna') + ' de 3 dificultades' : 'Otro intento por ' + J.precio, J.todos ? '✓' : J.puede ? '¡Desafíalo!' : '', 'je')}
         ${modo('anDef', UI('jefe_avispa'), 'Aventura', 'Defensa del Tocón', 'Nivel ' + nvD + ' de 18 · tú lo manejas', YO && YO.csd ? '' : 'Desafío', 'de')}
+        ${modo('anDue', '../img/campeones/r_libelula.webp?v=g108', '3D · nuevo', 'Duelo del Claro', 'Tú la manejas en vivo · cartas de poder', '¡Nuevo!', 'du')}
       </div>
       <button type="button" class="an-tie" id="anTie"><img class="an-tp" src="${UI('tienda')}" alt=""><span><b>Tienda</b><small>Portadas, marcos, estandartes y peleas extra</small></span><span class="an-tv">${D0.map(o => `<img class="g${o.g}" src="${IPF(o.g, o.x.k)}" alt="">`).join('')}</span><i>Ver ›</i></button>
       <section class="an-ult hi"><div class="hi-hd"><h3>Historial de peleas</h3><div class="hi-tb" role="tablist">${[['todas', 'Todas'], ['liga', 'Liga'], ['copa', 'Copa y jefe'], ['reto', 'Desafíos']].map(([k, n]) => `<button type="button" data-hi="${k}" class="${HIT === k ? 'on' : ''}">${n}</button>`).join('')}</div></div><div id="hiL" class="hi-l"><p class="an-v">Cargando…</p></div></section>
@@ -1428,7 +1429,7 @@ ${[['#FFCB3D', 'Elige tu luchador', 'Hay seis y cada uno tiene su rol: Tanque, H
     $('tzPrem').innerHTML = `<div class="an-2"><div><div class="cj" id="hCaja"></div>${hoyCard(t)}${desCard(t)}</div><div>${misCard(t)}
       <div class="pap an-es"><img src="${UI('farol')}" alt=""><span><b>Estudia 10 minutos</b><small>${est ? '¡Hecho! Ya recibiste ' + t.hoy.extra + ' farolitos extra hoy.' : 'Y recibes ' + t.hoy.extra + ' farolitos más para pelear hoy.'}</small></span>${est ? '<i>✓</i>' : '<button type="button" id="anEst">Estudiar</button>'}</div>${comoCard(t)}</div></div>`;
     barra(t); if (typeof pintarCaja === 'function') pintarCaja(); if (window.INICIO) INICIO.cuenta(); histPinta(); if (RETO && !RETOV) setTimeout(retoUI, 400);
-    $('anCopa').onclick = () => cuadroUI(); $('anDef').onclick = () => { Senda.pintar(); mostrar('sSenda'); }; $('anTie').onclick = () => Tienda.abrir(); if ($('anEst')) $('anEst').onclick = () => api('estudiar').catch(() => {});
+    $('anCopa').onclick = () => cuadroUI(); if ($('anDue')) $('anDue').onclick = () => { const u = new URL('../duelo/', location.href).href; try { window.top.location.href = u; } catch (e) { location.href = u; } };   /* g139 · modo 3D en vivo */ $('anDef').onclick = () => { Senda.pintar(); mostrar('sSenda'); }; $('anTie').onclick = () => Tienda.abrir(); if ($('anEst')) $('anEst').onclick = () => api('estudiar').catch(() => {});
     $('tzPor').appendChild(porBat(150, false, t.ty));
     socPinta(); dspPinta(t);
     if ($('tzRedis')) $('tzRedis').onclick = () => creaUI();   /* g83 */
