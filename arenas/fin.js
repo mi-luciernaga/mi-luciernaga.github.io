@@ -106,7 +106,7 @@ window.TZFIN = (() => {
       const A = lu(o.yo, emp ? 'emp' : yoGana ? 'gana' : 'pierde', '#FFCB3D'), B = lu(o.riv, emp ? 'emp' : yoGana ? 'pierde' : 'gana', '#FF85B4');
       hero.innerHTML = `<div class="f2-ray"></div><div class="f2-cin" style="--c1:${T[1]};--c2:${T[2]};--c3:${T[3]}"><i class="sh"></i>${yoGanaX(o) ? '<span class="st l">✦</span><span class="st r">✦</span>' : ''}${T[0]}<small>${esc(o.tag || '')}</small></div>`;
       if (o.yo.au) { const fp = A.querySelector('.fp'); fp.classList.add('au'); fp.style.setProperty('--au', o.yo.au); }
-      if (o.h2h) { const h = o.h2h, q = document.createElement('span'); q.className = 'f2-h2'; q.innerHTML = `Entre ustedes: <b>${h.g}</b> ganadas · <b>${h.p}</b> perdidas${h.e ? ' · <b>' + h.e + '</b> empates' : ''}`; B.appendChild(q); }   /* g114 · historial cara a cara */
+      if (o.h2h) { const h = o.h2h, q = document.createElement('span'); q.className = 'f2-h2'; q.innerHTML = `Entre ustedes: <b>${h.g}</b> ganada${h.g === 1 ? '' : 's'} · <b>${h.p}</b> perdida${h.p === 1 ? '' : 's'}${h.e ? ' · <b>' + h.e + '</b> empate' + (h.e === 1 ? '' : 's') : ''}`; B.appendChild(q); }   /* g114 · historial cara a cara */
       if (o.verRiv) { const v = document.createElement('button'); v.type = 'button'; v.className = 'f2-vr'; v.textContent = 'Ver su perfil'; v.onclick = ev => { ev.stopPropagation(); o.verRiv(); }; B.appendChild(v); }
       hero.appendChild(A); hero.appendChild(B); B.style.transitionDelay = '.12s';
       F.insertBefore(hero, F.firstChild);

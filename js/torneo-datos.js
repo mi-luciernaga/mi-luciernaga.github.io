@@ -365,14 +365,14 @@
     if (DSF && Date.now() - DSF.t < 12e5) return Promise.resolve(DSF.r);
     return A.ev().then(function (l) { var r = { ok: true, l: (l || []).filter(function (x) { return x && x.from; }).slice(0, 10).map(function (x) { return { id: x.id, uid: x.from, ln: limpiaN(x.ln) || 'Luchador', gano: x.g === 'a', emp: !!x.gg, t: +x.t || 0, sd: x.sd, za: typeof x.za === 'string' ? x.za : '', zb: typeof x.zb === 'string' ? x.zb : '', k: x.k }; }) }; DSF = { t: Date.now(), r: r }; return r; }, function () { return { ok: false, l: [] }; });
   }
-  /* RANKINGS: 4 consultas (hojas, victorias, copas y rachas) guardadas 15 min; las de copas y rachas necesitan las reglas g114 (si no, se arman con lo que llegó) */
+  /* RANKINGS: 4 consultas (hojas 60, victorias, copas y rachas 25 = 135 lecturas) guardadas 30 min, por la cuota Spark; las de copas y rachas necesitan las reglas g114 (si no, se arman con lo que llegó) */
   var RK = null;
   function rankings(forzar) {
     cargar(); var A = window.NWACC && NWACC.arena, me = A && A.ok && A.ok() && A.me ? A.me() : null;
     try { if (!RK) RK = JSON.parse(localStorage.getItem('nw:rk') || 'null'); } catch (e) { RK = null; }
-    var vale = RK && RK.t && Date.now() - RK.t < 9e5 && !forzar && RK.u === (me ? me.uid : '');
+    var vale = RK && RK.t && Date.now() - RK.t < 18e5 && !forzar && RK.u === (me ? me.uid : '');
     var trae = function (f, n) { return A && A.top ? A.top(f, n).then(function (l) { return l || []; }, function () { return null; }) : Promise.resolve(null); };
-    var p = vale ? Promise.resolve(RK.d) : Promise.all([trae('th', 100), trae('w', 40), trae('cp', 40), trae('rm', 40)]).then(function (r) {
+    var p = vale ? Promise.resolve(RK.d) : Promise.all([trae('th', 60), trae('w', 25), trae('cp', 25), trae('rm', 25)]).then(function (r) {
       var d = { th: r[0], w: r[1], cp: r[2], rm: r[3] }; RK = { t: Date.now(), u: me ? me.uid : '', d: d }; try { localStorage.setItem('nw:rk', JSON.stringify(RK)); } catch (e) {} return d; });
     return p.then(function (d) {
       var todos = {}, ok = !!(d.th || d.w);

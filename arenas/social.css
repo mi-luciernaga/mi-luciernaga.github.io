@@ -85,3 +85,8 @@
 .rkp:hover .rkp-ln{transform:translateY(-3px);transition:transform .2s}
 @media(max-width:520px){.rk-pod{gap:4px}.rkp-n b{font-size:13px}.rkp1 .rkp-n b{font-size:15px}.rkp-v{font-size:13px;padding:2px 7px}.rkp-b.oro{height:70px}.rkp-b.plata{height:52px}.rkp-b.bronce{height:40px}.rk-cl{grid-template-columns:repeat(3,minmax(0,1fr))}.rk-hd{grid-template-columns:36px 1fr}.rk-hd em{grid-column:1/-1;justify-self:start}}
 @media(prefers-reduced-motion:reduce){.rk-pod::before,.rkp-co,.rkp1::after,.so-go,.so-vi{animation:none!important}}
+
+/* perfil de otra persona: historial y «Desafiar» */
+.px-dsf{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-top:8px;padding:8px 10px;border-radius:14px;background:rgba(8,14,18,.6);position:relative;z-index:2}
+.px-dsf span{font:700 12.5px 'Nunito',system-ui;color:#E6F0EA}.px-dsf b{color:#FFD866;font-family:'Bricolage Grotesque'}
+.tzcof .px-dsf button{min-width:0;min-height:40px;padding:0 16px;border:0;border-radius:12px;background:linear-gradient(180deg,#FF9BC4,#E64B86);color:#fff;font:900 15px 'Bricolage Grotesque';box-shadow:0 3px 0 #9A2453;cursor:pointer}

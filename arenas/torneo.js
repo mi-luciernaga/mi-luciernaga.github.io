@@ -1498,7 +1498,7 @@ ${[['#FFCB3D', 'Elige tu luchador', 'Hay seis y cada uno tiene su rol: Tanque, H
       B.innerHTML = `<div class="pap rk-box"><div class="rk-hd">${uii(K[2], 40)}<span><b>${K[0]}</b><small>${K[1]}</small></span>${yoTxt ? `<em>${yoTxt}</em>` : ''}</div>
         ${POS === 'clase' ? `<div class="rk-cl">${TYS.map(k => `<button type="button" data-cl="${k}" class="${k === POSC ? 'on' : ''}" style="--tc:${TIPOS[k].c}">${emblema(k, 26)}<span>${esc(CAMP.nombre(k))}</span></button>`).join('')}</div>` : ''}
         ${L.length ? podio(L, POS) + `<div class="rk-l">${L.slice(3).map(fila).join('')}</div>` : '<p class="g8s">Todavía no hay nadie aquí. ¡Puedes ser la primera persona!</p>'}
-        <p class="g8s rk-pie">${r.reales ? 'Se actualiza cada 15 minutos.' : ''} Los de «práctica» son luchadores del bosque para que el ranking nunca esté vacío.</p></div>`;
+        <p class="g8s rk-pie">${r.reales ? 'Se actualiza cada 30 minutos.' : ''} Los de «práctica» son luchadores del bosque para que el ranking nunca esté vacío.</p></div>`;
       B.querySelectorAll('[data-rp]').forEach(el => el.onclick = () => { const x = L[+el.dataset.rp]; if (!x) return; if (x.yo) perfilUI(null); else perfilUI(Object.assign({}, x, { f: Object.assign({ lv: x.lv, ty: x.ty }, x.f || {}) })); });
       B.querySelectorAll('[data-cl]').forEach(b => b.onclick = () => { POSC = b.dataset.cl; vib(6); posUI('clase'); });
       B.querySelectorAll('.rkp-ln').forEach(el => { const ty = el.dataset.pty; try { el.appendChild(porBat(el.closest('.rkp1') ? 132 : 104, false, ty)); } catch (e) {} });
@@ -1609,7 +1609,7 @@ ${[['#FFCB3D', 'Elige tu luchador', 'Hay seis y cada uno tiene su rol: Tanque, H
         <span class="px-rol">${ty ? emblema(f.ty, 46) : ''}<span><b>${esc(ty ? rolN : 'Sin elegir')}</b><small>${esc(ty ? CAMP.nombre(f.ty) : 'Todavía no eligió luchador')}</small></span></span>
         <span class="px-fig" id="tzPfPor"></span>
         ${tarjeta({ D: DC, ty: f.ty, n: nom, lv: f.lv | 0, px: 68, cls: 'gr', s: `<u>${esc(insN)}</u> · ${esc(ty ? rolN : 'sin elegir')}${yo || x.real ? '' : ' · práctica'}` })}
-        ${ty ? `<p class="px-fr">${esc(CAMP.frase(f.ty))}</p>` : ''}</section>
+        ${ty ? `<p class="px-fr">${esc(CAMP.frase(f.ty))}</p>` : ''}${!yo && !x.jefe && (x.hs || f.h || []).length ? `<div class="px-dsf"><span id="tzPfH2"></span><button type="button" data-pel="1">⚔ Desafiar</button></div>` : ''}</section>
       <section class="px-da">
       <div class="pf-ts">${(C => tile(copaImg(cps, 34), cps, C.n, C.sig ? `${C.falta} más: ${C.sigN.toLowerCase()}` : 'la más alta', C.c))(copaNivel(cps))}${lg ? `<div class="pf-t" style="--tc:${lg.c}"><img class="pf-ti" src="${LGI(lg.i)}" alt=""><b>${esc(lg.n)}${lg.divN ? ' ' + lg.divN : ''}</b><small>Liga</small><em>${lg.h} hojas</em></div>` : ''}${tile(uii('espadas'), vic, 'Victorias', 'en la arena', '#E5533D')}${tile(uii('libro'), hs.length, 'Hechizos', 'de la copa', '#9A5BD6')}</div>
       <nav class="pf-tabs">${TABS.map(([k, n]) => `<button type="button" data-tab="${k}" class="${PF.tab === k ? 'on' : ''}">${n}</button>`).join('')}</nav>
@@ -1618,10 +1618,12 @@ ${[['#FFCB3D', 'Elige tu luchador', 'Hay seis y cada uno tiene su rol: Tanque, H
     if ($('tzPfTal') && window.MOCH) MOCH.talentos($('tzPfTal'), { ty: f.ty, lv: f.lv | 0, c: colR, rol: rolN, ch: 1 });
     if ($('tzPfHec') && window.MOCH) MOCH.hechizos($('tzPfHec'), hs, { SP, ULT, RCOL, RNOM, ico });
     const pp = $('tzPfPet'); if (pp) pets.forEach(id => { const sp = document.createElement('span'); sp.className = 'pf-p'; sp.title = MASC[id].n; sp.appendChild(mini('masc', id, 56)); const sm = document.createElement('b'); sm.textContent = MASC[id].n; sp.appendChild(sm); pp.appendChild(sp); });
+    if ($('tzPfH2') && x && x.key) TZ('h2h', x.key).then(h => { const n = h.g + h.p + h.e; if ($('tzPfH2')) $('tzPfH2').innerHTML = n ? `Entre ustedes: <b>${h.g}</b> ganada${h.g === 1 ? '' : 's'} · <b>${h.p}</b> perdida${h.p === 1 ? '' : 's'}${h.e ? ' · <b>' + h.e + '</b> empate' + (h.e === 1 ? '' : 's') : ''}` : 'Todavía no se enfrentaron'; }).catch(() => {});
     const pr = $('tzPfPor'); auraEn(pr, yo ? auraYo() : ''); if (true) pr.appendChild(porBat(innerWidth >= 760 ? 300 : 190, false, f.ty)); else if (yo) { if (FF.yo) pr.appendChild(retrato('yo', 112, 112)); } else { const key = 't:' + x.key; if (FF[key] && FF[key]._av === x.av) pr.appendChild(retrato(key, 112, 112)); else registrar(key, x.av).then(() => { if (FF[key]) { FF[key]._av = x.av; pr.appendChild(retrato(key, 112, 112)); } }).catch(() => {}); }
     o.onclick = async ev => {
       if (ev.target === o || ev.target.closest('.cer')) { o.classList.remove('on'); o.onclick = null; if (yo && enInicio()) pintar(); return; }
       const tb = ev.target.closest('[data-tab]'); if (tb) { perfilUI(undefined, tb.dataset.tab); o.querySelector('.pf-body').scrollTop = 0; return; }
+      if (ev.target.closest('[data-pel]')) { o.classList.remove('on'); o.onclick = null; vib([20, 40]); pelear(Object.assign({}, x, { hs: x.hs || f.h || [], b: x.b || [], u: x.u || 'cometa', f: Object.assign({}, x.f || {}, f) }), false); return; }   /* g114 · desafiar desde el perfil (ranking, rivales) */
       const bt = ev.target.closest('[data-cos]'); if (!bt || bt.disabled) return; const [acc, g, k] = bt.dataset.cos.split(':');
       if (acc === 'usa') { const r0 = await TZ('cosPoner', g, k).catch(() => null); if (r0 && r0.ok) { T = r0.estado; vib(12); perfilUI(undefined, 'ves'); } return; }
       if (acc === 'compra') { if (PF.conf !== g + ':' + k) { PF.conf = g + ':' + k; perfilUI(undefined, 'ves'); return; }
@@ -3379,7 +3381,7 @@ ${[['#FFCB3D', 'Elige tu luchador', 'Hay seis y cada uno tiene su rol: Tanque, H
     B.innerHTML = r.l.slice(0, 5).map((x, i) => `<div class="so-it">${chipR(x.emp ? 2 : x.gano ? 0 : 1)}<span class="so-x"><b>${esc(x.ln)} te desafió</b><small>${x.k === 'entreno' ? 'Por tu link · ' : ''}${hace(x.t)}</small></span>${x.sd != null && x.za && x.zb ? `<button type="button" data-dv="${i}">▶ Ver</button>` : '<small class="so-nv">sin repetición</small>'}</div>`).join('');
     B.querySelectorAll('[data-dv]').forEach(b => b.onclick = async () => { const x = r.l[+b.dataset.dv], ya = await TZ('leer', x.za).catch(() => null), me = await TZ('miReto').catch(() => ({})), yo = await TZ('rivalDe', { uid: me.uid, ln: nombreYo(), tz: x.zb }).catch(() => null);
       if (!ya || !yo) return toast('No se puede ver esta repetición');
-      repetir({ t: x.t, sd: x.sd, yo: { ln: x.ln, av: '', b: [], hs: (ya.h || []).filter(id => SP[id]), f: ya, u: 'cometa' }, riv: yo, n: null }); });
+      repetir({ def: 1, t: x.t, sd: x.sd, yo: { ln: x.ln, av: '', b: [], hs: (ya.h || []).filter(id => SP[id]), f: ya, u: 'cometa' }, riv: yo, n: null }); });
   }
   /* cuando alguien abre tu link: cartel VS con los dos luchadores, el historial entre ustedes y «Aceptar el desafío» */
   async function retoUI() {
@@ -3392,7 +3394,7 @@ ${[['#FFCB3D', 'Elige tu luchador', 'Hay seis y cada uno tiene su rol: Tanque, H
       o.innerHTML = `<div class="so-rc vs"><span class="so-tg">DESAFÍO</span><h2>¡${esc(R0.ln)} te desafía!</h2>
         <div class="so-vs"><div class="so-lu so-a"><span class="so-pf" id="soPA"></span><b>${esc(nombreYo())}</b><small>Nivel ${me.lv}${TIPOS[me.ty] ? ' · ' + esc(CAMP.nombre(me.ty)) : ''}</small></div><span class="so-vi" aria-label="contra">VS</span><div class="so-lu so-b"><span class="so-pf" id="soPB"></span><b>${esc(R0.ln)}</b><small>Nivel ${f.lv}${TIPOS[ty] ? ' · ' + esc(CAMP.nombre(ty)) : ''}</small></div></div>
         <div class="so-sts">${fila('fu', 'Fuerza')}${fila('ag', 'Agilidad')}${fila('ra', 'Rapidez')}${fila('vi', 'Vida')}</div>
-        ${H && (H.g + H.p + H.e) ? `<p class="so-h2">Entre ustedes: <b>${H.g}</b> ganadas · <b>${H.p}</b> perdidas${H.e ? ' · <b>' + H.e + '</b> empates' : ''}</p>` : '<p class="so-h2">Primera vez que se enfrentan</p>'}
+        ${H && (H.g + H.p + H.e) ? `<p class="so-h2">Entre ustedes: <b>${H.g}</b> ganada${H.g === 1 ? '' : 's'} · <b>${H.p}</b> perdida${H.p === 1 ? '' : 's'}${H.e ? ' · <b>' + H.e + '</b> empate' + (H.e === 1 ? '' : 's') : ''}</p>` : '<p class="so-h2">Primera vez que se enfrentan</p>'}
         <button type="button" class="so-go" data-go="1">¡Aceptar el desafío!</button><div class="so-bt2"><button type="button" data-pf="1">Ver su perfil</button><button type="button" data-x="1">Ahora no</button></div></div>`;
       o.querySelector('#soPA').appendChild(porBat(118, false, me.ty)); o.querySelector('#soPB').appendChild(porBat(118, true, ty));
       o.querySelector('[data-go]').onclick = () => { o.classList.remove('on'); vib([20, 40, 60]); pelear(R0, false); };
@@ -3409,7 +3411,7 @@ ${[['#FFCB3D', 'Elige tu luchador', 'Hay seis y cada uno tiene su rol: Tanque, H
     try { if (window.TZFIN) TZFIN.limpiar(); } catch (x) {}
     const g = R.res.gana, nA = R.res.U.A0.n, nB = R.res.U.B0.n, o = R.rep, cambio = o.n != null && o.n !== R.res.ev.length;
     $('tzFt').textContent = 'REPETICIÓN'; $('tzFt').style.color = '#8FD3FF';
-    $('tzFh').textContent = g === 'E' ? '¡Empate!' : 'Ganó ' + (g === 'A' ? nA : nB);
+    $('tzFh').textContent = g === 'E' ? '¡Empate!' : o.def ? (g === 'A' ? 'Ganó ' + nA : '¡Ganaste!') : (g === 'A' ? '¡Ganaste!' : 'Ganó ' + nB);
     $('tzFp').textContent = new Date(o.t).toLocaleString('es', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }) + (cambio ? ' · las Arenas se actualizaron desde esta pelea: puede verse un poco distinta' : '');
     pintarResumen(); $('tzHoj').innerHTML = ''; $('tzFx').style.width = '0%'; $('tzFxs').textContent = '';
     const bs = $('tzFb'); bs.innerHTML = ''; const btn = (t2, cls, fn) => { const b = document.createElement('button'); b.type = 'button'; b.className = cls; b.textContent = t2; b.onclick = fn; bs.appendChild(b); };
