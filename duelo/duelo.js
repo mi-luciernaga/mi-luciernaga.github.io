@@ -25,11 +25,14 @@ const cv = $('cv');
 function falla(msg) { const b = $('bIni'); b.disabled = true; b.textContent = 'No se pudo abrir'; let p = document.getElementById('err'); if (!p) { p = document.createElement('p'); p.id = 'err'; p.className = 'err'; b.after(p); } p.textContent = msg; }
 addEventListener('error', e => falla('Error: ' + (e.message || e.error)));
 addEventListener('unhandledrejection', e => falla('Error: ' + (e.reason && e.reason.message || e.reason)));
-let R; try { R = new THREE.WebGLRenderer({ canvas: cv, antialias: true, powerPreference: 'high-performance' }); }
+/* ¿el navegador dibuja con la placa de video o por software? (Chrome sin «aceleración por hardware» va a 5 cuadros por segundo) */
+const SOFT = (() => { try { const c = document.createElement('canvas').getContext('webgl'), x = c && c.getExtension('WEBGL_debug_renderer_info'), s = x ? String(c.getParameter(x.UNMASKED_RENDERER_WEBGL)) : ''; return /swiftshader|llvmpipe|software|basic render/i.test(s); } catch (e) { return false; } })();
+let LIV = SOFT || /[?&]liviano=1/.test(location.search);
+let R; try { R = new THREE.WebGLRenderer({ canvas: cv, antialias: !LIV, powerPreference: 'high-performance' }); }
 catch (e) { falla('Tu navegador no tiene el 3D (WebGL) activado. En Chrome: Configuración › Sistema › «Usar aceleración por hardware».'); throw e; }
-R.setPixelRatio(Math.min(devicePixelRatio || 1, TOQUE ? 1.6 : 2));
+let PR = LIV ? .7 : Math.min(devicePixelRatio || 1, TOQUE ? 1.6 : 2); R.setPixelRatio(PR);
 R.outputColorSpace = THREE.SRGBColorSpace; R.toneMapping = THREE.ACESFilmicToneMapping; R.toneMappingExposure = 1.18;
-R.shadowMap.enabled = true; R.shadowMap.type = THREE.PCFSoftShadowMap;
+R.shadowMap.enabled = !LIV; R.shadowMap.type = THREE.PCFSoftShadowMap;
 const sc = new THREE.Scene();
 sc.fog = new THREE.Fog(0x2a3550, 26, 62);
 const cam = new THREE.PerspectiveCamera(40, 1, .1, 200);
@@ -195,10 +198,11 @@ class Luchador {
     this.pos.addScaledVector(this.vel, dt);
     /* mirar: hacia donde va, o hacia la rival si está quieta cerca */
     const caraAnt = this.cara, sp = this.vel.length();
-    if (this.st === 'libre') { if (sp > .6) { const ob = Math.atan2(this.vel.x, this.vel.z); this.cara += clamp(angDif(this.cara, ob), -dt * 11, dt * 11); } else if (rival && rival.st !== 'muerto') this.mirarA(rival, dt * 6); }
+    if (this.st === 'libre') { if (sp > .6) { const ob = Math.atan2(this.vel.x, this.vel.z), df = angDif(this.cara, ob); this.cara += df * Math.min(1, dt * 14); } else if (rival && rival.st !== 'muerto') this.mirarA(rival, dt * 6); }
     this.giro = angDif(caraAnt, this.cara) / Math.max(dt, 1e-4);
     /* animación de base según el estado */
-    if (this.st === 'libre') this.anim(sp > 4.2 ? this.def.corre : sp > .7 ? 'Jog_Fwd_Loop' : this.def.quieto, { vel: sp > .7 ? clamp(sp / 4.6, .8, 1.35) : 1, fade: .18 });
+    if (this.st === 'libre') { const n = sp > 4.6 ? this.def.corre : sp > .5 ? 'Jog_Fwd_Loop' : this.def.quieto; this.anim(n, { fade: .2 });
+      if (this.cur && n !== this.def.quieto) this.cur.setEffectiveTimeScale(clamp(sp / (n === 'Jog_Fwd_Loop' ? 3.6 : 5.6), .6, 1.4)); }   /* el paso acompaña la velocidad: los pies no patinan */
     /* límites: la arena, las rocas y la otra */
     const L = Math.hypot(this.pos.x, this.pos.z); if (L > ARENA) { this.pos.x *= ARENA / L; this.pos.z *= ARENA / L; }
     for (const r of ROCAS) { const dx = this.pos.x - r.x, dz = this.pos.z - r.z, d = Math.hypot(dx, dz), m = r.r + .45; if (d < m && d > 1e-4) { this.pos.x = r.x + dx / d * m; this.pos.z = r.z + dz / d * m; } }
@@ -217,7 +221,7 @@ class Luchador {
     const izq = V3(Math.cos(this.cara), 0, -Math.sin(this.cara)), up = V3(0, 1, 0);
     giraHueso(this.B.Spine02, izq, this.hs * .06); giraHueso(this.B.NeckTwist01, izq, this.hs * .04);
     if (rival && rival.st !== 'muerto' && this.st !== 'caido' && this.st !== 'muerto') {   /* torso y cabeza miran a la rival */
-      const d = va.subVectors(rival.pos, this.pos); const ob = clamp(angDif(this.cara, Math.atan2(d.x, d.z)), -.9, .9); this.mira += (ob - this.mira) * Math.min(1, dt * 8);
+      const d = va.subVectors(rival.pos, this.pos), quieto = this.st === 'libre' ? clamp(1 - sp / 1.5, 0, 1) : 1; const ob = clamp(angDif(this.cara, Math.atan2(d.x, d.z)), -.9, .9) * quieto; this.mira += (ob - this.mira) * Math.min(1, dt * 6);
       giraHueso(this.B.Waist, up, this.mira * .25); giraHueso(this.B.Spine02, up, this.mira * .25); giraHueso(this.B.Head, up, this.mira * .3); }
     this.flash = Math.max(0, this.flash - dt * 7); const fe = this.flash * this.flash;
     for (const m of this.mats) { m.emissive.setRGB(fe * .5, fe * .4, fe * .3); }
@@ -367,10 +371,16 @@ $('bIni').onclick = arrancar; $('bOtra').onclick = arrancar;
 $('bSalir').onclick = () => { location.href = '../index.html?arenas'; };
 
 /* ---------- bucle ---------- */
+const MED = { t: 0, n: 0 };
+function aviso(t) { const d = document.createElement('div'); d.className = 'aviso'; d.textContent = t; $('app').appendChild(d); setTimeout(() => d.remove(), 12000); }
 const reloj = new THREE.Clock(); let T = 0; const foco = V3(0, 0, 0), camPos = V3(0, 14, 16);
 function cuadro() {
   requestAnimationFrame(cuadro);
-  let dt = Math.min(reloj.getDelta(), 1 / 20); T += dt; luciernagas(T);
+  const dReal = reloj.getDelta(); let dt = Math.min(dReal, 1 / 20); T += dt; luciernagas(T);
+  /* calidad automática: si va lento, baja la resolución y apaga las sombras (sin que se note el corte) */
+  MED.t += dReal; MED.n++; if (MED.t > 1.5) { const fps = MED.n / MED.t; MED.t = 0; MED.n = 0;
+    if (fps < 40 && PR > .55) { PR = Math.max(.5, PR * .75); R.setPixelRatio(PR); tam(); if (R.shadowMap.enabled && fps < 30) { R.shadowMap.enabled = false; sc.traverse(o => { if (o.material) o.material.needsUpdate = true; }); } }
+    if (fps < 20 && SOFT && !MED.aviso) { MED.aviso = 1; aviso('Chrome está dibujando sin la placa de video. Para que vaya fluido: Configuración › Sistema › activa «Usar aceleración de gráficos cuando esté disponible» y reinicia Chrome.'); } }
   if (freno > 0) { freno -= dt; dt *= .06; }
   const { yo, el } = JUEGO;
   if (yo && el) {
@@ -388,9 +398,9 @@ function cuadro() {
     /* cámara estilo Brawl: sigue a tu luchador y se corre un poco hacia la rival */
     /* encuadre: si la rival se aleja, la cámara se abre para verlas a las dos (sin pasarse) */
     const sep = el.st === 'muerto' ? 0 : Math.hypot(el.pos.x - yo.pos.x, el.pos.z - yo.pos.z), zoom = clamp(.82 + sep * .07, .95, 1.55) * (JUEGO.zoom || 1);
-    const mid = yo.pos.clone().lerp(el.st === 'muerto' ? yo.pos : el.pos, sep > 7 ? .42 : .3); foco.lerp(mid, 1 - Math.exp(-dt * 4));
+    const hacia = el.st === 'muerto' ? V3() : el.pos.clone().sub(yo.pos).multiplyScalar(.3); if (hacia.length() > 2.6) hacia.setLength(2.6); const mid = yo.pos.clone().add(hacia); foco.lerp(mid, 1 - Math.exp(-dt * 6));   /* tu luchador siempre cerca del centro */
     const vert = cam.aspect < 1, off = (vert ? V3(0, 12, 9) : V3(0, 8.6, 8.2)).multiplyScalar(zoom);
-    camPos.lerp(foco.clone().add(off), 1 - Math.exp(-dt * 4));
+    camPos.lerp(foco.clone().add(off), 1 - Math.exp(-dt * 6));
   }
   efectos(dt);
   temblor = Math.max(0, temblor - dt * 2.2); const s = temblor * temblor * .5;

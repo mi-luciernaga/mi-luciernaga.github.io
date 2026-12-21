@@ -75,3 +75,4 @@ h1,h2{font-size:34px;line-height:1.05;margin:6px 0 10px;font-weight:900;backgrou
 @keyframes banIn{0%{opacity:0;transform:translate(-50%,-50%) scale(1.6)}12%{opacity:1;transform:translate(-50%,-50%) scale(1)}80%{opacity:1}100%{opacity:0;transform:translate(-50%,-62%) scale(.98)}}
 
 .err{margin-top:12px;font-size:13px;line-height:1.4;color:#FFB3B3}
+.aviso{position:absolute;left:50%;top:14px;transform:translateX(-50%);width:min(560px,92%);padding:10px 14px;border-radius:12px;background:rgba(20,30,26,.92);border:1px solid #C9A15A;color:#FFF4D6;font-size:13px;line-height:1.4;text-align:center;z-index:5}
