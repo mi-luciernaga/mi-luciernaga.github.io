@@ -75,4 +75,24 @@ h1,h2{font-size:34px;line-height:1.05;margin:6px 0 10px;font-weight:900;backgrou
 @keyframes banIn{0%{opacity:0;transform:translate(-50%,-50%) scale(1.6)}12%{opacity:1;transform:translate(-50%,-50%) scale(1)}80%{opacity:1}100%{opacity:0;transform:translate(-50%,-62%) scale(.98)}}
 
 .err{margin-top:12px;font-size:13px;line-height:1.4;color:#FFB3B3}
-.aviso{position:absolute;left:50%;top:14px;transform:translateX(-50%);width:min(560px,92%);padding:10px 14px;border-radius:12px;background:rgba(20,30,26,.92);border:1px solid #C9A15A;color:#FFF4D6;font-size:13px;line-height:1.4;text-align:center;z-index:5}
+.aviso{position:absolute;left:50%;top:62px;transform:translateX(-50%);width:min(560px,92%);padding:10px 14px;border-radius:12px;background:rgba(20,30,26,.92);border:1px solid #C9A15A;color:#FFF4D6;font-size:13px;line-height:1.4;text-align:center;z-index:5}
+
+/* elegir campeón */
+.elige{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:14px 0 8px}
+.ch{position:relative;padding:8px 4px 7px;border-radius:14px;border:1.5px solid rgba(255,255,255,.1);background:radial-gradient(circle at 50% 30%,color-mix(in srgb,var(--cc) 30%,transparent),rgba(10,24,20,.6) 70%);color:#F6EED8;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:2px;transition:transform .12s,border-color .15s,box-shadow .15s}
+.ch img{width:58px;height:58px;object-fit:contain;filter:drop-shadow(0 4px 6px rgba(0,0,0,.5))}
+.ch b{font-size:13px}.ch small{font-size:10.5px;opacity:.75}
+.ch:hover{transform:translateY(-2px)}
+.ch.on{border-color:var(--cc);box-shadow:0 0 0 1px var(--cc),0 0 18px -2px var(--cc)}
+.ch.pr{filter:grayscale(.8);opacity:.55;cursor:not-allowed}
+.eligeD{font-size:12.5px;line-height:1.45;color:#E8E1C9;min-height:38px;margin-bottom:4px}
+.eligeD span{color:#E9C468;font-weight:700}
+.ctl{margin:8px 0 12px}
+.ctl li{padding:5px 10px}
+.num.cu{color:#9dffb0}
+button.sec{background:none;border:0;cursor:pointer;font:inherit;font-weight:800;font-size:14px;color:#E9C468}
+@media (max-height:760px){.ctl{display:none}}
+.capa{overflow-y:auto}
+.capa .tarj{margin:auto}
+@media (min-width:700px){.tarj{width:min(620px,100%)}.elige{grid-template-columns:repeat(6,1fr)}}
+@media (max-height:640px){.tarj{padding:16px 18px 14px}h1,h2{font-size:26px;margin:2px 0 6px}.ch img{width:46px;height:46px}.elige{margin:8px 0 4px}}

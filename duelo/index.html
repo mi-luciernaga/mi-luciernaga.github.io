@@ -6,7 +6,7 @@
 <meta name="theme-color" content="#0d1a17">
 <title>Duelo del Claro · Mi Luciérnaga</title>
 <link rel="icon" href="data:,">
-<link rel="stylesheet" href="duelo.css?v=d3">
+<link rel="stylesheet" href="duelo.css?v=d4">
 <script type="importmap">{"imports":{"three":"../vendor/three/three.module.min.js","three/addons/":"../vendor/three/addons/"}}</script>
 </head>
 <body>
@@ -30,26 +30,28 @@
     <div class="tarj">
       <p class="pre">Arenas · modo nuevo · prueba</p>
       <h1>Duelo del Claro</h1>
-      <p class="sub">Tu <b>Tanque</b> contra una <b>Maga</b> del bosque. Muévete, esquiva sus orbes y rompe su guardia.</p>
+      <p class="sub">Elige tu campeón. La rival sale al azar.</p>
+      <div id="elige" class="elige"></div>
+      <p id="eligeD" class="eligeD"></p>
       <ul class="ctl">
         <li><b>Mover</b><span>joystick a la izquierda · W A S D</span></li>
-        <li><b>Atacar</b><span>combo de 3 golpes · J</span></li>
-        <li><b>Embestida</b><span>carga con el escudo y aturde · K</span></li>
-        <li><b>Súper</b><span>salto que aplasta · se carga peleando · L</span></li>
+        <li><b>Atacar</b><span>golpes o disparos · J</span></li>
+        <li><b>Habilidad</b><span>la de tu clase · K</span></li>
+        <li><b>Súper</b><span>se carga peleando · L</span></li>
         <li><b>Esquivar</b><span>rueda rápida, no te pegan · Espacio</span></li>
       </ul>
       <div class="carga"><i id="barra"></i></div>
-      <button type="button" id="bIni" class="cta" disabled>Cargando…</button>
+      <button type="button" id="bIni" class="cta">¡Pelear!</button>
     </div>
   </div>
   <div id="fin" class="capa" hidden>
     <div class="tarj">
       <h2 id="finT">¡Victoria!</h2>
       <p id="finS" class="sub"></p>
-      <div class="acc"><button type="button" id="bOtra" class="cta">Revancha</button><a class="sec" href="../index.html?arenas">Volver a Arenas</a></div>
+      <div class="acc"><button type="button" id="bOtra" class="cta">Revancha</button><button type="button" id="bCambia" class="sec">Cambiar de campeón</button><a class="sec" href="../index.html?arenas">Volver a Arenas</a></div>
     </div>
   </div>
 </div>
-<script type="module" src="duelo.js?v=d3"></script>
+<script type="module" src="duelo.js?v=d4"></script>
 </body>
 </html>
