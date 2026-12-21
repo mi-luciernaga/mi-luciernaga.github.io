@@ -1,15 +1,10 @@
 /* =====================================================================
    g126 · KIT DE UI de GPT (5 hojas de Pablo) aplicado a todo Arenas.
-   Marcos: img/kit/marco_madera.webp (9 partes armadas por código).
+   g134: tarjetas y botones ya son CSS puro; quedan del kit pintado las coronas, cintas, VS y barras de vida.
    Botones: kit.js mira el color de cada botón y le pone k-v/k-a/k-m/k-p/k-r/k-n;
    acá cada clase usa su píldora pintada (border-image), así no hay que tocar cada pantalla.
    ===================================================================== */
 :root{--kit:url(../img/kit/)}
-/* ---------- tarjetas de pergamino → marco de madera con hojas ---------- */
-#phone .pap,#phone .so-card,#phone .lgc,#phone .fx,#phone .an-m,#phone .an-tie,#phone .cj-w,#phone .tj{border:0 solid transparent!important;border-image:url(../img/kit/marco_madera.webp?v=g126) 130 140 130 140 / 40px 42px / 12px 12px stretch!important;border-radius:12px!important;
-  box-shadow:0 10px 24px rgba(0,0,0,.38)!important}
-#phone .pap::before{opacity:.0}
-#sTzPos .pap{border-image:none!important}
 
 /* ---------- g133 · BOTONES modernos hechos en CSS (Pablo: las píldoras de GPT «se sienten pegadas, antiguas»): relieve limpio, borde fino dorado, luz que pasa al tocar ---------- */
 .kb{position:relative;isolation:isolate;overflow:hidden;border-image:none!important;border:1px solid var(--kb-bd)!important;border-radius:14px!important;padding-inline:18px!important;
@@ -53,17 +48,7 @@ html body button.k-x.k-x.k-x.k-x>*{opacity:1!important}
 .rkp-cr svg{display:none}
 .rkp1 .rkp-cr::after{content:"";position:absolute;left:50%;bottom:-40%;width:260%;height:260%;translate:-50% 0;z-index:-1;background:url(../img/kit/rayo_luz.webp?v=g126) 50% 100%/contain no-repeat;opacity:.85;pointer-events:none;mix-blend-mode:screen}
 
-/* ---------- inicio: el escenario del héroe también con marco ---------- */
-#phone .an-go{border:0 solid transparent!important;border-image:url(../img/kit/marco_madera.webp?v=g126) 130 140 130 140 / 44px 46px / 13px 13px stretch!important}
 
-/* ---------- vestidor y tienda: marco de rareza pintado ---------- */
-#phone .vs-i.gi{border:0 solid transparent!important;box-shadow:none!important;border-image:url(../img/kit/r_plata.webp?v=g126b) 40 / 22px / 5px stretch!important}
-#phone .vs-i.gi.q2{border-image-source:url(../img/kit/r_verde.webp?v=g126b)!important}
-#phone .vs-i.gi.q3,#phone .vs-i.gi.q4{border-image-source:url(../img/kit/r_azul.webp?v=g126b)!important}
-#phone .vs-i.gi.q5{border-image-source:url(../img/kit/r_morado.webp?v=g126b)!important}
-#phone .vs-i.gi.q6{border-image-source:url(../img/kit/r_oro.webp?v=g126b)!important}
-#phone .vs-i.gi.q7{border-image-source:url(../img/kit/r_arcoiris.webp?v=g126b)!important}
-#phone .vs-i.gi.on{filter:drop-shadow(0 0 10px rgba(255,212,90,.75))}
 
 /* ---------- pantalla final: cintas pintadas de victoria y derrota ---------- */
 .f3-cin.k-gana,.f3-cin.k-pierde,.f3-cin.k-empate{background:url(../img/kit/cinta_oro.webp?v=g126) 50% 50%/100% 100% no-repeat!important;border:0!important;border-radius:0!important;box-shadow:none!important;padding:16px 78px 26px!important;color:#4A2600!important;text-shadow:0 1px 0 rgba(255,245,200,.8)!important;filter:drop-shadow(0 6px 10px rgba(0,0,0,.5))}
@@ -74,5 +59,79 @@ html body button.k-x.k-x.k-x.k-x>*{opacity:1!important}
 /* VS pintado entre los dos en la pantalla final */
 .f3-vs{font-size:0!important;width:86px;height:58px;background:url(../img/kit/vs.webp?v=g126) 50% 50%/contain no-repeat;-webkit-text-stroke:0!important;text-shadow:none!important;filter:drop-shadow(0 4px 8px rgba(0,0,0,.6))}
 @media(max-width:520px){.f3-cin.k-gana,.f3-cin.k-pierde,.f3-cin.k-empate{padding:13px 56px 22px!important}.f3-vs{width:60px;height:42px}}
-#tzRes.f3-card,#phone .f3-card{border:0 solid transparent!important;border-image:url(../img/kit/marco_madera.webp?v=g126) 130 140 130 140 / 34px 36px / 10px 10px stretch!important}
 .f3-cin.k-gana,.f3-cin.k-pierde,.f3-cin.k-empate{padding-top:20px!important}
+
+/* ===== g134 · Copa del día: botón para mirar cualquier pelea del cuadro ===== */
+.ab-m{position:relative}
+/* g134 · «Mirar la pelea»: medallón del mundo luciérnaga. Vidrio verde noche, aro de oro pulido que gira su brillo,
+   triángulo de luz cálida (no un ▶ de texto) y una luciernaguita que orbita al pasar el cursor. Todo CSS, sin imágenes. */
+.ab-ver{--o1:#FFF4C8;--o2:#F2C75B;--o3:#9C6A1E;position:relative;z-index:3;flex:none;align-self:center;margin:2px auto;width:30px;height:30px;padding:0;border-radius:50%;cursor:pointer;
+  border:2px solid transparent;color:transparent;font-size:0;isolation:isolate;
+  background:radial-gradient(circle at 34% 28%,#3F7566 0,#1C3F37 45%,#0B1E1A 100%) padding-box,
+    conic-gradient(from var(--av,200deg),#FFF2C2,#D9A440 22%,#7E5315 38%,#E9C468 55%,#FFF2C2 70%,#B07A26 86%,#FFF2C2) border-box;
+  box-shadow:0 0 0 1px rgba(30,18,4,.55),0 4px 10px -2px rgba(0,0,0,.55),0 0 14px -2px rgba(255,214,110,.45),inset 0 1px 1px rgba(255,255,255,.25),inset 0 -6px 10px rgba(0,0,0,.35);
+  transition:transform .18s cubic-bezier(.3,1.6,.5,1),box-shadow .2s,filter .2s;animation:abvGir 7s linear infinite}
+@property --av{syntax:'<angle>';inherits:false;initial-value:200deg}
+@keyframes abvGir{to{--av:560deg}}
+.ab-ver i{position:absolute;inset:0;margin:auto;width:11px;height:12px;translate:1.5px 0;
+  background:linear-gradient(160deg,var(--o1),var(--o2) 60%,#E59B2E);
+  -webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 22 24'%3E%3Cpath d='M4 2.6C4 1.1 5.6.2 6.9 1l13 8.9c1.2.8 1.2 2.6 0 3.4L6.9 22.9C5.6 23.8 4 22.9 4 21.4z'/%3E%3C/svg%3E") center/contain no-repeat;
+          mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 22 24'%3E%3Cpath d='M4 2.6C4 1.1 5.6.2 6.9 1l13 8.9c1.2.8 1.2 2.6 0 3.4L6.9 22.9C5.6 23.8 4 22.9 4 21.4z'/%3E%3C/svg%3E") center/contain no-repeat;
+  filter:drop-shadow(0 0 3px rgba(255,210,110,.9))}
+.ab-ver::before{content:'';position:absolute;inset:-7px;border-radius:50%;z-index:-1;background:radial-gradient(circle,rgba(255,220,120,.35),rgba(255,220,120,0) 65%);opacity:.55;transition:opacity .2s}
+.ab-ver::after{content:'';position:absolute;left:50%;top:50%;width:4px;height:4px;margin:-2px;border-radius:50%;background:#FFF6C9;
+  box-shadow:0 0 4px 1px #FFE07A,0 0 10px 3px rgba(255,200,80,.55);opacity:0;offset-path:circle(19px at 50% 50%);offset-rotate:0deg;animation:abvLuz 1.6s linear infinite paused}
+@keyframes abvLuz{from{offset-distance:0%}to{offset-distance:100%}}
+.ab-ver:hover{transform:translateY(-2px) scale(1.12);filter:brightness(1.08);box-shadow:0 0 0 1px rgba(30,18,4,.55),0 8px 16px -4px rgba(0,0,0,.6),0 0 20px 0 rgba(255,214,110,.6),inset 0 1px 1px rgba(255,255,255,.3),inset 0 -6px 10px rgba(0,0,0,.3)}
+.ab-ver:hover::before{opacity:1}.ab-ver:hover::after{opacity:1;animation-play-state:running}
+.ab-ver:active{transform:scale(.94);transition-duration:.06s}
+.ab-ver:focus-visible{outline:2px solid #FFE38A;outline-offset:3px}
+/* pista del cuadro, con el mismo medallón en chiquito */
+.ab-hint{display:flex!important;flex-wrap:wrap;align-items:center;justify-content:center;gap:6px 8px}
+.ab-h2{display:inline-flex;align-items:center;gap:7px;white-space:nowrap}
+@media (max-width:560px){.ab-sep{display:none}}
+.ab-sep{width:4px;height:4px;border-radius:50%;background:#C9A15A;margin:0 4px}
+.ab-ver.mini{display:inline-block;margin:0;width:20px;height:20px;border-width:1.5px;flex:none;cursor:default;pointer-events:none}
+.ab-ver.mini i{width:8px;height:9px;translate:1px 0}.ab-ver.mini::before,.ab-ver.mini::after{display:none}
+@media (hover:none){.ab-ver::after{opacity:.9;animation-play-state:running;animation-duration:2.6s}}
+@media (prefers-reduced-motion:reduce){.ab-ver,.ab-ver::after{animation:none}}
+
+/* ===== g134 · TARJETAS con marcos hechos en código (los marcos de madera de GPT se sentían pegados): filete dorado doble, esquinas con una gema chica, sombra suave ===== */
+#phone .pap{border:1px solid rgba(176,128,62,.55)!important;border-radius:18px!important;border-image:none!important;
+  box-shadow:inset 0 0 0 3px rgba(255,250,236,.85),inset 0 0 0 4px rgba(201,160,92,.45),0 1px 0 rgba(255,255,255,.06),0 12px 26px -10px rgba(0,0,0,.55)!important;
+  background-image:radial-gradient(circle at 9px 9px,#E8B65A 0 2.2px,transparent 2.8px),radial-gradient(circle at calc(100% - 9px) 9px,#E8B65A 0 2.2px,transparent 2.8px),radial-gradient(circle at 9px calc(100% - 9px),#E8B65A 0 2.2px,transparent 2.8px),radial-gradient(circle at calc(100% - 9px) calc(100% - 9px),#E8B65A 0 2.2px,transparent 2.8px),var(--pap-bg)!important}
+#sTzPos .pap{box-shadow:none!important;border:0!important;background:none!important}
+#phone .fx,#phone .an-m,#phone .an-tie,#phone .cj-w,#phone .tj,#phone .an-go,#phone .so-card,#tzRes.f3-card,#phone .f3-card{border:1px solid rgba(255,214,130,.42)!important;border-image:none!important;border-radius:18px!important;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.07),inset 0 0 0 1px rgba(0,0,0,.35),0 12px 26px -10px rgba(0,0,0,.6)!important}
+#phone .an-m:hover,#phone .an-tie:hover{border-color:rgba(255,226,150,.75)!important;transform:translateY(-1px)}
+/* vestidor y tienda: el color de la rareza como filete luminoso */
+#phone .vs-i.gi{border:0!important;border-image:none!important;box-shadow:inset 0 0 0 2px var(--rc,#C9A86A),inset 0 0 18px -6px var(--rc,#C9A86A),0 8px 16px -10px var(--rc,#000)!important;border-radius:16px!important}
+#phone .vs-i.gi.on{box-shadow:inset 0 0 0 3px var(--rc,#C9A86A),0 0 0 2px #FFD45A,0 0 18px rgba(255,212,90,.5)!important}
+/* las pantallas aparecen con un fundido corto (solo opacidad: no rompe nada fijo) */
+@keyframes kScr{from{opacity:0}to{opacity:1}}
+#phone>.scr.on,#phone .scr.on{animation:kScr .2s ease-out}
+@media(prefers-reduced-motion:reduce){#phone .scr.on{animation:none}}
+
+/* g134 · Tienda ordenada. Antes «Cofres» y «Para pelear» caían en la misma celda y sus textos se encimaban.
+   PC: izquierda = Para lucirte + vestidor; derecha = Cofres, sus cofres, Para pelear, sus ayudas (una columna que fluye). */
+@media(min-width:900px){
+  #sTienda.on{grid-template-rows:auto auto auto auto auto 1fr!important}
+  #sTienda h3.sec:nth-of-type(1){grid-column:1!important;grid-row:3!important}
+  #sTienda #tiVes{grid-column:1!important;grid-row:4/7!important}
+  #sTienda h3.sec:nth-of-type(2){grid-column:2!important;grid-row:3!important}
+  #sTienda #tiCof{grid-column:2!important;grid-row:4!important;min-width:0}
+  #sTienda h3.sec:nth-of-type(3){grid-column:2!important;grid-row:5!important;margin-top:6px!important}
+  #sTienda #tiList{grid-column:2!important;grid-row:6!important}
+}
+#sTienda h3.sec{max-width:100%;white-space:normal}
+#sTienda h3.sec .ti-sub{display:block;line-height:1.25}
+/* cabecera de puntos: en celular, saldo arriba y los 3 pasos en una tira de tres columnas (antes quedaba un hueco vacío a la izquierda) */
+@media(max-width:620px){
+  #sTienda .ti-hd{display:flex!important;flex-direction:column;align-items:stretch;gap:10px;padding:12px!important;min-height:0!important}
+  #sTienda .ti-sal{align-self:center}
+  #sTienda .ti-pasos{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:0!important;padding:0!important}
+  #sTienda .ti-pasos li{display:flex;flex-direction:column;align-items:center;text-align:center;gap:4px;font-size:11.5px;line-height:1.3;margin:0!important}
+}
+/* pestañas del vestidor: nunca encimadas; en celular se deslizan de costado */
+#tiVes .vs-g{display:flex;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;gap:6px}
+#tiVes .vs-g>*{flex:none;margin:0!important}

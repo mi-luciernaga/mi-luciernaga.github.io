@@ -1,6 +1,6 @@
 /* g126 · kit de UI: le pone a cada botón la píldora pintada que corresponde a su color original. */
 (function () {
-  const SALTA = /(^|\s)(cen|pt|fx-s|tc-n|rk|rkp|ds-b|hy|an-m|an-tie|an-pel|ab-chip|tzds|so-x|entb|cz-lk|tzgo|tzmok|back|ib)(\s|$)/;
+  const SALTA = /(^|\s)(cen|pt|fx-s|tc-n|rk|rkp|ds-b|hy|an-m|an-tie|an-pel|ab-chip|tzds|so-x|entb|cz-lk|tzgo|tzmok|back|ib|ab-ver)(\s|$)/;
   const rgb = s => { const m = /rgba?\(([\d.]+),\s*([\d.]+),\s*([\d.]+)(?:,\s*([\d.]+))?/.exec(s || ''); return m ? [+m[1], +m[2], +m[3], m[4] == null ? 1 : +m[4]] : null; };
   function tipo(b) {
     const cs = getComputedStyle(b); let c = rgb(cs.backgroundImage); if (!c || cs.backgroundImage === 'none') c = rgb(cs.backgroundColor); if (!c || c[3] < .3) return '';
