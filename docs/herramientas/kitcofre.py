@@ -15,7 +15,6 @@ with sync_playwright() as p:
     g.goto(f'http://127.0.0.1:{P}/index.html?arenas'); W(9000)
     f=[x for x in g.frames if 'arenas/index.html' in x.url][0]; E=f.evaluate
     E("document.querySelectorAll('.sheet.on [data-x=ok]').forEach(b=>b.click())"); W(500)
-    E("window.__snd={};const p0=SND.play;SND.play=(n,o)=>{__snd[n]=(__snd[n]||0)+1;return p0(n,o)}")
     E("document.querySelector('#anav [data-tab=sPrem]').click()"); W(1800)
     E("document.querySelector('[data-des]')?.click()"); W(1800)
     print('tiers:',E("[...document.querySelectorAll('.cf3-t')].map(x=>x.dataset.cv+':'+(x.querySelector('[data-ab]:not([disabled])')?1:0))"))
@@ -25,5 +24,4 @@ with sync_playwright() as p:
     E("document.querySelector('[data-ab]:not([disabled])').click()")
     for i,ms in enumerate([350,500,500,450,350,500,900,1500]):
         W(ms); g.screenshot(path=O+f'cof{i}.png')
-    print('sonidos:',E("JSON.stringify(window.__snd)"))
     print('ERR',errs); b.close()
