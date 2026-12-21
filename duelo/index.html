@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#0d1a17">
+<title>Duelo del Claro · Mi Luciérnaga</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="duelo.css?v=d1">
+<script type="importmap">{"imports":{"three":"../vendor/three/three.module.min.js","three/addons/":"../vendor/three/addons/"}}</script>
+</head>
+<body>
+<!-- Duelo del Claro (prueba): modo 3D en vivo de Arenas. Manejas a tu campeón; el rival es un bot. -->
+<div id="app">
+  <canvas id="cv"></canvas>
+  <div id="hud" hidden>
+    <div id="tags"></div>
+    <div id="nums"></div>
+    <div id="joy" aria-hidden="true"><i></i></div>
+    <div id="btns">
+      <button type="button" id="bSuper" class="bt sup" aria-label="Súper"><span class="ic">✦</span><small>Súper</small></button>
+      <button type="button" id="bSkill" class="bt hab" aria-label="Habilidad"><span class="ic">⛨</span><small>Embestida</small><b class="cd"></b></button>
+      <button type="button" id="bDodge" class="bt esq" aria-label="Esquivar"><span class="ic">➶</span><small>Esquivar</small><b class="cd"></b></button>
+      <button type="button" id="bAtk" class="bt atk" aria-label="Atacar"><span class="ic">✊</span><small>Atacar</small></button>
+    </div>
+    <div id="teclas">W A S D mover · J atacar · K embestida · L súper · Espacio esquivar</div>
+    <button type="button" id="bSalir" class="salir" aria-label="Salir">✕</button>
+  </div>
+  <div id="ini" class="capa">
+    <div class="tarj">
+      <p class="pre">Arenas · modo nuevo · prueba</p>
+      <h1>Duelo del Claro</h1>
+      <p class="sub">Tu <b>Tanque</b> contra una <b>Maga</b> del bosque. Muévete, esquiva sus orbes y rompe su guardia.</p>
+      <ul class="ctl">
+        <li><b>Mover</b><span>joystick a la izquierda · W A S D</span></li>
+        <li><b>Atacar</b><span>combo de 3 golpes · J</span></li>
+        <li><b>Embestida</b><span>carga con el escudo y aturde · K</span></li>
+        <li><b>Súper</b><span>salto que aplasta · se carga peleando · L</span></li>
+        <li><b>Esquivar</b><span>rueda rápida, no te pegan · Espacio</span></li>
+      </ul>
+      <div class="carga"><i id="barra"></i></div>
+      <button type="button" id="bIni" class="cta" disabled>Cargando…</button>
+    </div>
+  </div>
+  <div id="fin" class="capa" hidden>
+    <div class="tarj">
+      <h2 id="finT">¡Victoria!</h2>
+      <p id="finS" class="sub"></p>
+      <div class="acc"><button type="button" id="bOtra" class="cta">Revancha</button><a class="sec" href="../index.html?arenas">Volver a Arenas</a></div>
+    </div>
+  </div>
+</div>
+<script type="module" src="duelo.js?v=d1"></script>
+</body>
+</html>

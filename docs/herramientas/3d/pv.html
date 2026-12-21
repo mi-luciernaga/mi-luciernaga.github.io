@@ -1,0 +1,32 @@
+<!DOCTYPE html><html><head><style>html,body{margin:0;background:transparent}</style>
+<script type="importmap">{"imports":{"three":"./node_modules/three/build/three.module.js","three/addons/":"./node_modules/three/examples/jsm/"}}</script></head>
+<body><script type="module">
+/* Vista previa: aplica los clips adaptados a un modelo de Tripo y saca cuadros. */
+import * as THREE from 'three';
+import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+const Q = new URLSearchParams(location.search), S = 768;
+const r = new THREE.WebGLRenderer({ antialias: true, alpha: true, preserveDrawingBuffer: true });
+r.setSize(S, S); r.setClearColor(0, 0); r.outputColorSpace = THREE.SRGBColorSpace; r.toneMapping = THREE.ACESFilmicToneMapping; r.toneMappingExposure = 1.2;
+document.body.appendChild(r.domElement);
+const sc = new THREE.Scene();
+sc.add(new THREE.HemisphereLight(0xfff6e4, 0x40523f, 2.2));
+const key = new THREE.DirectionalLight(0xfff0d6, 3); key.position.set(2.5, 4, 3.5); sc.add(key);
+const rim = new THREE.DirectionalLight(0xbff4ff, 2); rim.position.set(-2.5, 3, -3.5); sc.add(rim);
+const cam = new THREE.OrthographicCamera(-1, 1, 1, -1, .01, 100);
+let M, mixer, clips = {}, H = 1;
+export function mk(J) { const o = {}; for (const c of J) { if (c.err) continue; const times = Array.from({ length: c.n }, (_, i) => i / c.fps), tr = [];
+  for (const b in c.q) tr.push(new THREE.QuaternionKeyframeTrack(b + '.quaternion', times, c.q[b]));
+  tr.push(new THREE.VectorKeyframeTrack('Hip.position', times, c.hp)); o[c.name] = new THREE.AnimationClip(c.name, c.d, tr); } return o; }
+new GLTFLoader().load(Q.get('m'), g => {
+  const w = new THREE.Group(); w.add(g.scene); sc.add(w); M = w; let sk; g.scene.traverse(o => { if (o.isMesh) o.frustumCulled = false; if (o.isSkinnedMesh && !sk) sk = o.skeleton; });
+  const B = {}; sk.bones.forEach(b => B[b.name] = b); sk.pose(); w.updateMatrixWorld(true);
+  const a = new THREE.Vector3(), b = new THREE.Vector3(); B.L_Foot.getWorldPosition(a); B.L_ToeBase.getWorldPosition(b); const d = b.sub(a); w.rotation.y = -Math.atan2(d.x, d.z);
+  w.updateMatrixWorld(true); const box = new THREE.Box3().setFromObject(w, true); H = box.max.y - box.min.y; w.position.y = -box.min.y;
+  mixer = new THREE.AnimationMixer(g.scene); window.ok = 1;
+});
+window.load = J => { clips = mk(J); return Object.keys(clips); };
+window.shot = (name, t, ang) => { mixer.stopAllAction(); const a = mixer.clipAction(clips[name]); a.reset().play(); mixer.setTime(t);
+  const h = H * 1.05; cam.left = -h; cam.right = h; cam.top = h * 1.35; cam.bottom = -h * .65; cam.updateProjectionMatrix();
+  const an = ang ?? -.7; cam.position.set(Math.sin(an) * 10, H * .6 + 2, Math.cos(an) * 10); cam.lookAt(0, H * .6, 0);
+  r.render(sc, cam); return r.domElement.toDataURL('image/png'); };
+</script></body></html>

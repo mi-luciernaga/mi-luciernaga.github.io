@@ -1,0 +1,79 @@
+<!DOCTYPE html><html><head><style>html,body{margin:0;background:transparent}</style>
+<script type="importmap">{"imports":{"three":"./node_modules/three/build/three.module.js","three/addons/":"./node_modules/three/examples/jsm/"}}</script></head>
+<body><script type="module">
+/* Adapta animaciones de captura de movimiento (Quaternius UAL1/UAL2, CC0) al esqueleto de Tripo.
+   Método: rotación en el mundo de cada hueso de la fuente, relativa a su pose de descanso, corregida por la
+   diferencia de dirección de los huesos en descanso (la fuente está en T, Tripo en A). La cadera se mueve
+   escalada por la altura. Salida: clips por nombre de hueso de Tripo (sirven para los 6 campeones). */
+import * as THREE from 'three';
+import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+const Q = new URLSearchParams(location.search);
+const MAPS = {
+  ual1: { 'DEF-hips': 'Hip', 'DEF-spine.001': 'Waist', 'DEF-spine.002': 'Spine01', 'DEF-spine.003': 'Spine02', 'DEF-neck': 'NeckTwist01', 'DEF-head': 'Head',
+    'DEF-shoulder.L': 'L_Clavicle', 'DEF-upper_arm.L': 'L_Upperarm', 'DEF-forearm.L': 'L_Forearm', 'DEF-hand.L': 'L_Hand',
+    'DEF-shoulder.R': 'R_Clavicle', 'DEF-upper_arm.R': 'R_Upperarm', 'DEF-forearm.R': 'R_Forearm', 'DEF-hand.R': 'R_Hand',
+    'DEF-thigh.L': 'L_Thigh', 'DEF-shin.L': 'L_Calf', 'DEF-foot.L': 'L_Foot', 'DEF-toe.L': 'L_ToeBase',
+    'DEF-thigh.R': 'R_Thigh', 'DEF-shin.R': 'R_Calf', 'DEF-foot.R': 'R_Foot', 'DEF-toe.R': 'R_ToeBase' },
+  ual2: { pelvis: 'Hip', spine_01: 'Waist', spine_02: 'Spine01', spine_03: 'Spine02', neck_01: 'NeckTwist01', Head: 'Head',
+    clavicle_l: 'L_Clavicle', upperarm_l: 'L_Upperarm', lowerarm_l: 'L_Forearm', hand_l: 'L_Hand',
+    clavicle_r: 'R_Clavicle', upperarm_r: 'R_Upperarm', lowerarm_r: 'R_Forearm', hand_r: 'R_Hand',
+    thigh_l: 'L_Thigh', calf_l: 'L_Calf', foot_l: 'L_Foot', ball_l: 'L_ToeBase', thigh_r: 'R_Thigh', calf_r: 'R_Calf', foot_r: 'R_Foot', ball_r: 'R_ToeBase' } };
+/* dedos: misma idea */
+for (const s of ['L', 'R']) { const l = s.toLowerCase();
+  [['index', 'Index'], ['middle', 'Mid'], ['ring', 'Ring'], ['pinky', 'Pinky']].forEach(([a, b]) => { for (let i = 1; i <= 3; i++) { MAPS.ual1[`DEF-f_${a}.0${i}.${s}`] = `${s}_${b}${i}`; MAPS.ual2[`${a}_0${i}_${l}`] = `${s}_${b}${i}`; } });
+  for (let i = 1; i <= 3; i++) { MAPS.ual1[`DEF-thumb.0${i}.${s}`] = `${s}_Thumb${i}`; MAPS.ual2[`thumb_0${i}_${l}`] = `${s}_Thumb${i}`; } }
+const SN = THREE.PropertyBinding.sanitizeNodeName; for (const L in MAPS) { const o = {}; for (const k in MAPS[L]) o[SN(k)] = MAPS[L][k]; MAPS[L] = o; }
+const load = u => new Promise((ok, no) => new GLTFLoader().load(u, ok, undefined, no));
+const sc = new THREE.Scene();
+function prep(g) {   /* envuelve, pone la pose de unión y gira para que mire a +Z (según pie → punta) */
+  const w = new THREE.Group(); w.add(g.scene); sc.add(w);
+  let sk = null; g.scene.traverse(o => { if (o.isSkinnedMesh && !sk) sk = o.skeleton; });
+  sk.pose(); w.updateMatrixWorld(true);
+  const B = {}; sk.bones.forEach(b => B[b.name] = b);
+  return { w, sk, B, g };
+}
+function facing(P, foot, toe) { const a = new THREE.Vector3(), b = new THREE.Vector3(); P.B[foot].getWorldPosition(a); P.B[toe].getWorldPosition(b); const d = b.sub(a); d.y = 0; return Math.atan2(d.x, d.z); }
+window.go = async (tgtUrl, lib, names) => {
+  const T = prep(await load(tgtUrl)), S = prep(await load(lib === 'ual1' ? './ual1.glb' : './ual2.glb')), M = MAPS[lib];
+  const sFoot = lib === 'ual1' ? [SN('DEF-foot.L'), SN('DEF-toe.L')] : ['foot_l', 'ball_l'];
+  T.w.rotation.y = -facing(T, 'L_Foot', 'L_ToeBase'); S.w.rotation.y = -facing(S, sFoot[0], sFoot[1]);
+  T.sk.pose(); S.sk.pose(); T.w.updateMatrixWorld(true); S.w.updateMatrixWorld(true);
+  const tB = T.B, inv = {}; for (const k in M) if (tB[M[k]] && S.B[k]) inv[M[k]] = k;
+  const wq = o => o.getWorldQuaternion(new THREE.Quaternion()), wp = o => o.getWorldPosition(new THREE.Vector3());
+  const sRest = {}, tRest = {}, C = {};
+  for (const tn in inv) { const sn = inv[tn]; sRest[sn] = wq(S.B[sn]); tRest[tn] = wq(tB[tn]); }
+  /* dirección de descanso de cada hueso hacia su hijo mapeado */
+  for (const tn in inv) { const tb = tB[tn], sb = S.B[inv[tn]]; const tc = tb.children.find(c => inv[c.name]) || tb.children.find(c => c.isBone && c.children.some(cc => inv[cc.name]));
+    let ch = tc && (inv[tc.name] ? tc : tc.children.find(cc => inv[cc.name])); if (!ch) { C[tn] = new THREE.Quaternion(); continue; }
+    const sd = wp(S.B[inv[ch.name]]).sub(wp(sb)).normalize(), td = wp(ch).sub(wp(tb)).normalize();
+    C[tn] = new THREE.Quaternion().setFromUnitVectors(sd, td); }
+  const sH = wp(S.B[lib === 'ual1' ? SN('DEF-hips') : 'pelvis']), tH = wp(tB.Hip), k = tH.y / sH.y;
+  const tRestLocal = new Map(); T.sk.bones.forEach(b => tRestLocal.set(b, b.quaternion.clone()));
+  const rootW = new THREE.Quaternion(); T.w.getWorldQuaternion(rootW);
+  const order = []; T.sk.bones[0].parent.traverse(o => { if (o.isBone) order.push(o); });
+  const mixer = new THREE.AnimationMixer(S.g.scene), out = [], FPS = 30;
+  for (const nm of names) {
+    const clip = S.g.animations.find(a => a.name === nm); if (!clip) { out.push({ name: nm, err: 'no' }); continue; }
+    mixer.stopAllAction(); const act = mixer.clipAction(clip); act.reset().play();
+    const n = Math.max(2, Math.round(clip.duration * FPS) + 1), tr = {}, hp = [];
+    for (let f = 0; f < n; f++) {
+      mixer.setTime(Math.min(clip.duration, f / FPS)); S.w.updateMatrixWorld(true);
+      const W = new Map();
+      for (const b of order) {
+        const pw = b.parent && W.has(b.parent) ? W.get(b.parent) : (b.parent ? wq(b.parent) : new THREE.Quaternion());
+        let w;
+        if (inv[b.name]) { const sn = inv[b.name], R = wq(S.B[sn]).multiply(sRest[sn].clone().invert()); w = R.multiply(C[b.name].clone().invert()).multiply(tRest[b.name]); }
+        else w = pw.clone().multiply(tRestLocal.get(b));
+        W.set(b, w);
+        if (inv[b.name]) { const l = pw.clone().invert().multiply(w); (tr[b.name] = tr[b.name] || []).push(+l.x.toFixed(4), +l.y.toFixed(4), +l.z.toFixed(4), +l.w.toFixed(4)); }
+      }
+      /* cadera: desplazamiento escalado, pasado al espacio del padre del hueso Hip */
+      const d = wp(S.B[lib === 'ual1' ? SN('DEF-hips') : 'pelvis']).sub(sH).multiplyScalar(k), pos = tH.clone().add(d);
+      const par = tB.Hip.parent; par.updateMatrixWorld(true); const lp = par.worldToLocal(pos.clone()); hp.push(+lp.x.toFixed(4), +lp.y.toFixed(4), +lp.z.toFixed(4));
+    }
+    act.stop();
+    out.push({ name: nm, d: clip.duration, n, fps: FPS, q: tr, hp });
+  }
+  return out;
+};
+</script></body></html>
