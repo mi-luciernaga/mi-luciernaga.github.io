@@ -137,9 +137,9 @@ const Torneo = (() => {
   };
   const dspDe = (ty, v) => { const L = DESP[ty] || DESP.domadora; return L[v === 'b' ? 1 : 0]; };
   const dspTy = k => { for (const ty in DESP) if (DESP[ty].some(x => x.k === k)) return ty; return 'guardiana'; };
-  const DSPP = ['sombra', 'muralla', 'torrente', 'fantasma', 'rompe', 'instinto', 'vida'], DSP4 = ['sombra', 'muralla'], AUN = { sombra: 4, muralla: 4, arcano: 6, torrente: 6 };   /* g123 · cuadros del aura animada */
+  const DSPP = ['sombra', 'muralla', 'torrente', 'fantasma', 'rompe', 'instinto', 'vida'], DSP4 = ['sombra', 'muralla'], AUN = { sombra: 4, muralla: 4, arcano: 6, torrente: 6, danza: 6, fantasma: 6, titan: 1, rompe: 1, bendicion: 1, vida: 1, manada: 1, instinto: 1 };   /* g123 · cuadros del aura animada */
   const DPT = { sombra: [0, 7], muralla: [5, 1], arcano: [0, 8], torrente: [9, 8, 0], danza: [4, 6], fantasma: [6, 11, 1], titan: [10, 2], rompe: [10, 2], bendicion: [8, 3, 2], vida: [3, 8], manada: [2, 10], instinto: [4, 2] }, PTI = [];   /* g123 · partículas pintadas por despertar (img/despertar/pt0–11) */   /* g121 · los que ya tienen arte propio; el resto usa el de su clase hasta que llegue el suyo */
-  const DIMG = k => { const b = '../img/despertar/', o = DSPP.includes(k), n = o ? k : dspTy(k), q = '.webp?v=g123';
+  const DIMG = k => { const b = '../img/despertar/', o = DSPP.includes(k), n = o ? k : dspTy(k), q = '.webp?v=g124';
     return { e: b + n + '_e' + q, p: b + n + '_p' + q, f: b + n + '_f' + q, r: b + n + '_r' + q, x: b + n + (DSP4.includes(k) ? '_x' : '_r') + q, em: b + n + '_r' + q, boom: b + n + '_boom' + q, au: AUN[k] ? [...Array(AUN[k]).keys()].map(i => b + k + '_a' + i + q) : [b + n + '_a0' + q] }; };
   const dspPt = i => { if (!PTI[i]) { PTI[i] = new Image(); PTI[i].src = '../img/despertar/pt' + i + '.webp?v=g123'; } return PTI[i]; };
   const dspIco = (k, cl, p) => { const I = DIMG(k), X = dspK(k) || {}; return `<span class="tzds ${cl || ''}" data-dk="${k}" style="--dc:${X.c};--dc2:${X.c2};--p:${p | 0}"><img class="ie" src="${I.e}" alt=""><img class="ip" src="${I.p}" alt=""><img class="if" src="${I.f}" alt=""><img class="ir" src="${I.r}" alt=""><img class="ix" src="${I.x}" alt=""><i class="o"></i></span>`; };
