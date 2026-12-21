@@ -84,7 +84,7 @@ const TALC = (() => {
   const valores = (ty, lv) => { const o = {}; for (const x of D[ty] || []) { const r = rango(x, lv); if (r) o[x.id] = x.v[r - 1]; } return o; };
   const uno = (ty, id) => (D[ty] || []).find(x => x.id === id);
   const nuevos = (ty, lv) => (D[ty] || []).filter(x => x.nv === lv || x.nv + 10 === lv || x.nv + 20 === lv).map(x => ({ x, r: rango(x, lv) }));
-  const AJ = { agil: [1.064, 1.01], fuerte: [.881, .918], maga: [1.103, 1.381], domadora: [1.043, .908], guardiana: [.958, 1.037], sanadora: [.96, .805] };   /* [nivel 1, nivel 30 o más] */
+  const AJ = { agil: [1.03, .98], fuerte: [.91, .95], maga: [1.11, 1.39], domadora: [1.043, .908], guardiana: [.975, 1.055], sanadora: [.935, .78] };   /* [nivel 1, nivel 30 o más] · g119 · reajustado tras más básicos y menos turnos de compañeros */
   const aj = (ty, lv) => { const a = AJ[ty]; return a ? a[0] + (a[1] - a[0]) * Math.min(1, (lv - 1) / 29) : 1; };
   return { D, NIV, ROM, rango, lista, valores, uno, nuevos, AJ, aj, ic: x => '../img/hechizos/ic/' + x.ic + '.webp' };
 })();

@@ -133,9 +133,9 @@
   function unirse() { cargar(); if (!cuenta()) return Promise.resolve({ ok: false, no: 'cuenta' }); st.liga = 1; st.rv.d = ''; guardar(); return publicar(true).then(function (ok) { if (!ok) { st.liga = 0; guardar(); } return { ok: ok }; }); }
   function salir() { cargar(); if (!cuenta()) { st.liga = 0; guardar(); return Promise.resolve({ ok: true }); } return A().del().then(function () { st.liga = 0; st.pubh = ''; guardar(); return { ok: true }; }, function () { return { ok: false }; }); }
 
-  /* ---------- caja del día: atributo 45 · puntos 22 · farolitos 12 · dos atributos 7 · hechizo 14 (%).
-     Si pasan 8 cajas sin hechizo, la novena trae uno sí o sí. La primera de la vida también. ---------- */
-  var TAB = [['stat', 45], ['pb', 22], ['far', 12], ['stat2', 7], ['hech', 14]], SEGURO = 9, FAR = 3;
+  /* ---------- caja del día: atributo 48 · puntos 24 · farolitos 12 · dos atributos 9 · hechizo 7 (%).
+     Si pasan 13 cajas sin hechizo, la 14.ª trae uno sí o sí. La primera de la vida también. ---------- */
+  var TAB = [['stat', 48], ['pb', 24], ['far', 12], ['stat2', 9], ['hech', 7]], SEGURO = 14, FAR = 3;   /* g119 · pedido de Pablo: salían demasiados hechizos (lo más fuerte del juego): 14 % → 7 %, seguro cada 14 */
   var STATS = { fu: 'Fuerza', ag: 'Agilidad', ra: 'Rapidez', vi: 'Vida' }, SK = ['fu', 'ag', 'ra', 'vi'];
   function sortear(tab) { var tot = 0; tab.forEach(function (x) { tot += x[1]; }); var r = Math.random() * tot; for (var i = 0; i < tab.length; i++) { r -= tab[i][1]; if (r <= 0) return tab[i][0]; } return tab[0][0]; }
   function uno() { return SK[Math.floor(Math.random() * 4)]; }
