@@ -165,6 +165,7 @@
   }
   /* ===== g51 · Llaves y cofres ===== 1 llave por victoria (máx. 6 por día); 3 llaves abren un cofre. */
   var LL_DIA = 6, LL_COFRE = 3;
+  var PB_GANA = 5, PB_TOPE = 12;   /* g112 · cada victoria da puntos de batalla para la tienda (las primeras 12 del día) */
   var COF = { madera: { p: 60, pb: [8, 12], st: .2, raro: 0 }, plata: { p: 28, pb: [15, 22], st: .45, raro: .06 }, oro: { p: 10, pb: [28, 40], st: .8, raro: .18 }, leyenda: { p: 2, pb: [55, 70], st: 1, raro: .6 } };
   function llaves() { var l = st.ll && typeof st.ll === 'object' ? st.ll : (st.ll = { n: 0, d: '', hoy: 0 }); if (l.d !== hoy()) { l.d = hoy(); l.hoy = 0; } return l; }
   function paga(n, txt) { try { return window.NW_ARENA && window.NW_ARENA.pagar ? window.NW_ARENA.pagar(n, txt) : 0; } catch (e) { return 0; } }
@@ -368,6 +369,7 @@
     if (cuenta) res.hojas = hojas(gano, emp);   /* g48 */
     res.mis = avanzar(gano, o);   /* g49 */
     if (gano && !o.jefe) { var L = llaves(); if (L.hoy < LL_DIA) { L.hoy++; L.n++; res.llave = L.n; } }   /* g51 */
+    if (gano && !o.jefe) { if (!st.pbd || st.pbd.d !== hoy()) st.pbd = { d: hoy(), n: 0 }; if (st.pbd.n < PB_TOPE) { st.pbd.n++; res.pb = paga(PB_GANA + (o.copa ? 3 : 0), o.copa ? 'Ganaste una ronda de la Copa' : 'Ganaste una pelea'); } res.pbQ = PB_TOPE - st.pbd.n; }
     if (o.jefe) { var jj = jefeSt(), dk = JDIF[o.jefe] ? o.jefe : 'normal', DD = JDIF[dk]; jj.n++; if (gano && !jj.g[dk]) { jj.g[dk] = 1; jj.gano = 1; res.jefe = premio(DD.ley && Math.random() < DD.ley ? 'leyenda' : DD.pr); res.jefe.extraPb = DD.pb; res.jefe.dif = DD.n; paga(DD.pb, 'Le ganaste al jefe del día (' + DD.n + ')'); } }
     st.hist.unshift({ ln: String(o.ln || '').slice(0, 20), g: gano ? 1 : emp ? 2 : 0, t: Date.now(), c: o.copa ? 1 : 0 }); st.hist = st.hist.slice(0, 8);
     if (st.xp >= necesita(st.lv) && st.lv < 50) { st.xp -= necesita(st.lv); st.lv++; res.sube = true; st.pend = opciones(); st.pendR = 0; }

@@ -149,3 +149,21 @@ html.emb:not(.full) #phone.tabs#phone.tabs#phone.tabs{max-width:min(1360px,97vw)
 #sTienda .sec{grid-row:3!important}#sTienda .sec:first-of-type{grid-column:1!important}#sTienda .sec:last-of-type{grid-column:2!important}
 #sTienda #tiVes{grid-column:1;grid-row:4!important}#sTienda #tiList{grid-column:2;grid-row:4!important}
 }
+/* g112 · MENÚ: la pestaña donde estás se marca con una barra dorada; PELEAR es un botón gema que invita a tocarlo
+   (antes, al pasar el mouse o tocar, la regla :hover le borraba el verde y quedaba negro con borde verde) */
+#anav button:not(.cen).on{color:#FFE38A;background:linear-gradient(180deg,#FFD45A26,#FFD45A0D)}
+#anav button:not(.cen).on::before{content:"";position:absolute;left:22%;right:22%;bottom:3px;height:4px;border-radius:4px;background:#FFD45A;box-shadow:0 0 10px #FFD45A}
+#anav .cen,#anav .cen:hover,#anav .cen:active,#anav .cen:focus{color:#0F2408!important;background:radial-gradient(120% 90% at 50% 10%,#D9FF8E 0,#8EDB45 38%,#3E9A1C 100%)!important;
+  box-shadow:inset 0 2px 0 #F1FFC8,inset 0 -4px 0 #2B6E10,0 5px 0 #1E4C0B,0 0 0 3px #0D1A15,0 0 22px #7EE04A55!important;border-radius:24px 24px 18px 18px!important;overflow:visible}
+#anav .cen::after{content:"";position:absolute;inset:-5px;border-radius:28px 28px 22px 22px;border:2px solid #B8F27A;opacity:0;animation:pelPul 2.4s ease-out infinite;pointer-events:none}
+#anav .cen:hover img{transform:translateY(-3px) rotate(-8deg) scale(1.08)}
+#anav .cen:active{transform:translateY(3px)}#anav .cen:active{box-shadow:inset 0 2px 0 #F1FFC8,inset 0 -2px 0 #2B6E10,0 2px 0 #1E4C0B,0 0 0 3px #0D1A15!important}
+#anav .cen span{font-weight:900;letter-spacing:.04em;text-transform:uppercase;text-shadow:0 1px 0 #E9FFB8}
+#anav .cen.on{box-shadow:inset 0 2px 0 #F1FFC8,inset 0 -4px 0 #2B6E10,0 5px 0 #1E4C0B,0 0 0 3px #FFD45A,0 0 26px #FFD45A88!important}
+#anav .cen.on::before{content:"";position:absolute;left:30%;right:30%;bottom:-9px;height:4px;border-radius:4px;background:#FFD45A;box-shadow:0 0 10px #FFD45A}
+#anav .cen.on::after{animation:none}
+@keyframes pelPul{0%{opacity:.85;transform:scale(.96)}70%,100%{opacity:0;transform:scale(1.12)}}
+@media(prefers-reduced-motion:reduce){#anav .cen::after{animation:none}}
+.mis-todo{display:flex;align-items:center;justify-content:center;gap:6px;width:100%;min-height:48px;margin:4px 0 10px;border:0;border-radius:16px;background:linear-gradient(180deg,#9BE25A,#4FA82A);color:#0F2408;font:900 16px 'Bricolage Grotesque';box-shadow:inset 0 2px 0 #E2FFB0,0 4px 0 #2B6A12;cursor:pointer;animation:misB 1.8s ease-in-out infinite}
+.mis-todo:active{transform:translateY(3px);box-shadow:inset 0 2px 0 #E2FFB0,0 1px 0 #2B6A12}.mis-todo:disabled{opacity:.6}
+@keyframes misB{0%,100%{transform:scale(1)}50%{transform:scale(1.02)}}@media(prefers-reduced-motion:reduce){.mis-todo{animation:none}}

@@ -60,3 +60,13 @@ html.emb:not(.full) #phone:has(#sTzRiv.on),html.emb:not(.full) #phone:has(#sTzPo
 .czb-id .pf-ty{color:#33210B!important}
 #phone .lgc{box-sizing:border-box;max-width:100%}
 @media(min-width:900px){#goTienda+.sec{grid-column:2;grid-row:5}#menu>#goTienda{grid-column:1;grid-row:7;align-self:start}#menu>#hCofre{grid-row:8}#menu>#hMis{grid-row:7/9}}
+/* g112 · fila de rival: estadísticas con nombre y barrita (como la ficha de El Bruto) y «Ver perfil» */
+.rl-s{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px 10px;max-width:280px;margin-top:4px}
+.rl-s i{display:grid!important;grid-template-columns:1fr auto;align-items:center;gap:1px 6px;padding:0!important;min-width:0!important;background:none!important;text-align:left!important}
+.rl-s i em{font:700 11.5px 'Nunito',system-ui;font-style:normal;color:#E9F1EC;text-shadow:0 1px 3px #000;opacity:.9}
+.rl-s i b{font:900 14px "Bricolage Grotesque"!important;color:#fff!important;text-shadow:0 1px 3px #000!important}
+.rl-s i u{grid-column:1/-1;display:block;height:5px;border-radius:4px;background:rgba(0,0,0,.45);overflow:hidden;text-decoration:none}
+.rl-s i u s{display:block;height:100%;border-radius:4px;background:var(--ac);text-decoration:none}
+.rl-bt{display:flex;flex-direction:column;gap:6px;flex:none;align-self:center}
+.tzr .rl-bt .rl-pf{min-height:36px!important;padding:0 12px!important;font-size:13.5px!important;background:rgba(14,26,31,.72)!important;color:#FFF3DC!important;border:1.5px solid rgba(255,255,255,.45)!important;box-shadow:none!important}
+.tzr .rl-bt .rl-pf:hover{background:rgba(14,26,31,.9)!important}
