@@ -21,7 +21,7 @@ window.CAMP = (() => {
   const IM = {}, BL = {};
   const de = ty => POR[ty] || 'luciernaga';
   function im(ty) { const k = de(ty); let i = IM[k]; if (!i) { i = IM[k] = new Image(); i.decoding = 'async'; i.src = '../img/campeones/' + k + '.webp' + V; } return i.complete && i.naturalWidth ? i : null; }
-  const ok = ty => !!im(ty);
+  const ok = ty => !!im(ty) || !!d3(ty);
   /* cuadros de siempre → poses nuevas */
   const c_ = { quieta0: 'quieta', quieta1: 'quieta', paso0: 'paso0', paso1: 'paso1', prepara: 'prepara', golpe: 'golpe', duele: 'duele', duele2: 'duele', cae: 'cae', hechizo: 'lanza', esquiva: 'esquiva', esquiva2: 'esquiva', festeja: 'festeja', fest2: 'festeja',
     hcarga: 'carga', hlanza: 'lanza', hgolpe: 'lanza', hinvoca: 'invoca', hsuelo: 'prepara', hdefensa: 'cubre', hcura: 'cura', hdef: 'invoca', ale: 'vuela', aliento: 'carga' };
@@ -34,12 +34,27 @@ window.CAMP = (() => {
     return c_[k.replace(/^c_/, '')] || 'quieta'; }
   function pz(ty, pose) { const P = C[de(ty)].p; return P[pose] || (pose === 'paso1' ? P.quieta : null) || P.quieta; }   /* polilla y luciérnaga: un solo paso, se alterna con la quieta */
   function silueta(ty, pose, i, q) { const k = de(ty) + pose; if (BL[k]) return BL[k]; const c = document.createElement('canvas'); c.width = q[2]; c.height = q[3]; const x = c.getContext('2d'); x.drawImage(i, q[0], q[1], q[2], q[3], 0, 0, q[2], q[3]); x.globalCompositeOperation = 'source-in'; x.fillStyle = '#fff'; x.fillRect(0, 0, q[2], q[3]); return BL[k] = c; }
+  /* g135 · MODELOS 3D (prueba de Pablo): el campeón hecho en 3D (Tripo) con animaciones propias, renderizado a una lámina
+     img/campeones/3d/<k>.webp + <k>.json ({pose: [[x, y, ancho, alto, anclaX, anclaY], ...]}). Se prende con ?3d=1 en la
+     dirección (queda guardado) y se apaga con ?3d=0. Si la lámina no bajó todavía, se dibuja la pintada de siempre. */
+  const D3K = { escarabajo: 1 }, D3 = {}, EST = {}, FPS3 = 14, MAP3 = { paso0: 'paso', paso1: 'paso' }, LOOP3 = { quieta: 1, paso: 1, carga: 1, festeja: 1, vuela: 1 };
+  const on3d = (() => { try { const s = (window.top && window.top.location.search) || location.search || ''; if (/[?&]3d=1\b/.test(s)) localStorage.setItem('nw3d', '1'); if (/[?&]3d=0\b/.test(s)) localStorage.removeItem('nw3d'); return localStorage.getItem('nw3d') === '1'; } catch (e) { return false; } })();
+  function d3(ty) { const k = de(ty); if (!on3d || !D3K[k]) return null; let d = D3[k];
+    if (!d) { d = D3[k] = { im: new Image(), A: null }; d.im.decoding = 'async'; d.im.src = '../img/campeones/3d/' + k + '.webp?v=g135'; fetch('../img/campeones/3d/' + k + '.json?v=g135').then(r => r.json()).then(j => { d.A = j; }).catch(() => {}); }
+    return d.A && d.im.complete && d.im.naturalWidth ? d : null; }
+  function cuadro3(d, k, pose, flip) {   /* cada lado lleva su reloj: al cambiar de pose, la animación arranca de cero */
+    const a = d.A[MAP3[pose] || pose] ? (MAP3[pose] || pose) : 'quieta', F = d.A[a], key = k + (flip ? 1 : 0), now = performance.now();
+    let st = EST[key]; if (!st || st.a !== a) st = EST[key] = { a, t0: now };
+    let n = Math.floor((now - st.t0) / 1000 * FPS3); n = LOOP3[a] ? n % F.length : Math.min(F.length - 1, n); return [F[n], '3' + a + n]; }
   function dib(g, ty, pose, x, y, h, o = {}) {
-    const i = im(ty); if (!i) return false; const q = pz(ty, pose), f = h * C[de(ty)].alto / REF, hc = h * .45;
+    const d = d3(ty); let i, q, sk;
+    if (d) { const c = cuadro3(d, de(ty), pose, !!o.flip); i = d.im; q = c[0]; sk = c[1]; }
+    else { i = im(ty); if (!i) return false; q = pz(ty, pose); sk = pose; }
+    const f = h * C[de(ty)].alto / REF, hc = h * .45;
     g.save(); g.translate(x, y); if (o.rot) { g.translate(0, -hc); g.rotate(o.rot); g.translate(0, hc); }   /* gira sobre el centro del cuerpo */
     g.scale((o.flip ? -1 : 1) * (o.sx || 1), o.sy || 1); if (o.a != null) g.globalAlpha *= o.a;
     g.drawImage(i, q[0], q[1], q[2], q[3], -q[4] * f, -q[5] * f, q[2] * f, q[3] * f);
-    if (o.flash > .02) { g.globalCompositeOperation = 'lighter'; g.globalAlpha *= Math.min(1, o.flash); g.drawImage(silueta(ty, pose, i, q), -q[4] * f, -q[5] * f, q[2] * f, q[3] * f); }
+    if (o.flash > .02) { g.globalCompositeOperation = 'lighter'; g.globalAlpha *= Math.min(1, o.flash); g.drawImage(silueta(ty, sk, i, q), -q[4] * f, -q[5] * f, q[2] * f, q[3] * f); }
     g.restore(); return true; }
   /* la mano que lanza, medida en la pose «lanza»: de ahí salen los disparos y los hechizos (fracción del alto) */
   const mano = ty => { const c = C[de(ty)]; return [c.mano[0] * c.alto, c.mano[1] * c.alto]; };

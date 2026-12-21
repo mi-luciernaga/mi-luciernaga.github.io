@@ -1,0 +1,52 @@
+<!DOCTYPE html><html><head><style>html,body{margin:0;background:transparent}</style>
+<script type="importmap">{"imports":{"three":"./node_modules/three/build/three.module.js","three/addons/":"./node_modules/three/examples/jsm/"}}</script></head>
+<body><script type="module">
+/* Renderizador de poses propias: carga un modelo con esqueleto de Tripo y lo pone en poses definidas
+   como giros en el espacio del personaje (mira a +Z, arriba +Y, su izquierda +X). Sin animaciones de Tripo. */
+import * as THREE from 'three';
+import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+const Q = new URLSearchParams(location.search), S = +(Q.get('s') || 1024);
+const r = new THREE.WebGLRenderer({ antialias: true, alpha: true, preserveDrawingBuffer: true });
+r.setSize(S, S); r.setClearColor(0, 0); r.outputColorSpace = THREE.SRGBColorSpace; r.toneMapping = THREE.ACESFilmicToneMapping; r.toneMappingExposure = 1.25;
+document.body.appendChild(r.domElement);
+const sc = new THREE.Scene();
+sc.add(new THREE.HemisphereLight(0xfff6e4, 0x40523f, 2.3));
+const key = new THREE.DirectionalLight(0xfff0d6, 3.0); key.position.set(2.5, 4, 3.5); sc.add(key);
+const fill = new THREE.DirectionalLight(0xd8ecff, 0.9); fill.position.set(-3, 1.5, 2.5); sc.add(fill);
+const rim = new THREE.DirectionalLight(0xbff4ff, 2.2); rim.position.set(-2.5, 3, -3.5); sc.add(rim);
+const cam = new THREE.OrthographicCamera(-1, 1, 1, -1, .01, 100);
+const root = new THREE.Group(); sc.add(root);
+let M, rest = new Map(), H = 1;
+new GLTFLoader().load(Q.get('m'), g => {
+  const tw = new THREE.Group(); tw.add(g.scene); tw.rotation.y = (+(Q.get('r') || 0)) * Math.PI / 180; root.add(tw); M = tw;
+  M.traverse(o => { if (o.isMesh) o.frustumCulled = false; if (o.isBone) rest.set(o, o.quaternion.clone()); });
+  M.updateMatrixWorld(true);
+  const box = new THREE.Box3().setFromObject(M, true), sz = box.getSize(new THREE.Vector3());
+  H = sz.y; M.position.set(-(box.min.x + box.max.x) / 2, -box.min.y, -(box.min.z + box.max.z) / 2);   /* pies en el origen */
+  window.info = { bones: rest.size, H, sz: sz.toArray() };
+}, undefined, e => { window.info = { err: String(e) }; });
+const qp = new THREE.Quaternion(), qw = new THREE.Quaternion();
+function pose(P) {
+  for (const [b, q] of rest) b.quaternion.copy(q);
+  const d = Math.PI / 180;
+  root.position.set(0, (P._y || 0) * H, (P._z || 0) * H); root.rotation.set((P._rx || 0) * d, (P._ry || 0) * d, (P._rz || 0) * d);
+  root.updateMatrixWorld(true);
+  const order = []; M.traverse(o => { if (o.isBone && P[o.name]) order.push(o); });
+  const rq = root.quaternion.clone(), rqi = rq.clone().invert();
+  for (const b of order) {
+    const [gx, gy, gz] = P[b.name];
+    const delta = new THREE.Quaternion().setFromEuler(new THREE.Euler(gx * d, gy * d, gz * d, 'YXZ'));
+    const dw = rq.clone().multiply(delta).multiply(rqi);   /* giro pedido en el espacio del personaje → mundo */
+    b.getWorldQuaternion(qw); b.parent.getWorldQuaternion(qp);
+    b.quaternion.copy(qp.invert().multiply(dw).multiply(qw));
+    b.updateMatrixWorld(true);
+  }
+}
+window.render = (P, ang, zoom) => {
+  pose(P || {}); const h = H * (zoom || 1.15), cy = H * .5;
+  cam.left = -h; cam.right = h; cam.top = h; cam.bottom = -h; cam.updateProjectionMatrix();
+  const a = ang ?? -.62; cam.position.set(Math.sin(a) * 10, cy + 2.2, Math.cos(a) * 10); cam.lookAt(0, cy, 0); cam.updateMatrixWorld(true);
+  r.render(sc, cam); const o = new THREE.Vector3(0, 0, 0).project(cam);
+  return { u: r.domElement.toDataURL('image/png'), ox: (o.x + 1) / 2 * S, oy: (1 - o.y) / 2 * S };
+};
+</script></body></html>
