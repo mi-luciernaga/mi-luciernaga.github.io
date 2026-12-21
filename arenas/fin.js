@@ -140,6 +140,12 @@ window.TZFIN = (() => {
 #tzFin.f2 #tzFb{max-width:560px!important;flex-direction:row!important;flex-wrap:wrap}
 #tzFin.f2 #tzFb .btn{flex:1 1 200px;min-height:52px;border-radius:16px;font:900 17px 'Bricolage Grotesque'}
 #tzFin.f2 #tzFb .btn.alt{flex:0 1 160px}
+.f3-gn{position:absolute;top:-10px;left:50%;transform:translateX(-50%);padding:2px 9px;border-radius:999px;background:linear-gradient(180deg,#FFE88A,#E7A91F);color:#3A2400;font:900 9.5px 'Bricolage Grotesque';letter-spacing:.14em;font-style:normal;box-shadow:0 2px 6px rgba(0,0,0,.4);white-space:nowrap}
+.f3-pl{padding-top:9px}
+.f3-sg{display:flex;flex-direction:column;gap:8px;padding-top:4px}.f3-sg p{margin:0;font:700 12.5px 'Nunito',system-ui;color:#9FB3A9;text-align:center}
+.f3-sg div{display:flex;justify-content:center;gap:10px;flex-wrap:wrap}
+.f3-sg span{flex:1 1 0;min-width:78px;max-width:120px;display:flex;flex-direction:column;align-items:center;gap:2px;padding:10px 6px 8px;border-radius:14px;border:1.5px dashed rgba(255,255,255,.18);background:rgba(255,255,255,.03);opacity:.7}
+.f3-sg img,.f3-sg .f2-pbi{width:36px;height:36px;object-fit:contain;filter:grayscale(.6)}.f3-sg b{font:900 17px 'Bricolage Grotesque';color:#DDE8E2}.f3-sg small{font:800 10px 'Bricolage Grotesque';color:#9FB3A9;text-transform:uppercase;letter-spacing:.05em;text-align:center}
 @media(max-width:520px){#tzFin.f2 #tzFb .btn,#tzFin.f2 #tzFb .btn.alt{flex:1 1 100%}.f3-st{height:246px;grid-template-columns:1fr 38px 1fr;padding:0 6px 10px}.f3-vs{font-size:19px}.f3-cin{font-size:26px;padding:7px 28px 9px}.f3-pl b{font-size:13px;max-width:130px}.f3-cr{width:50px;height:42px;margin-left:-25px}#tzFin.f2 .f2-pr .pz{min-width:72px}}
 @media(prefers-reduced-motion:reduce){.f3-cr,.f3-lu.gana .fp::before,.f3-cin i.sh::after{animation:none}}`;
   let css = false;
@@ -159,7 +165,7 @@ window.TZFIN = (() => {
       /* g116 · escenario: las dos luchadoras paradas en el lugar donde pelearon; la ganadora con corona y luz, la otra en sombra */
       const emp = o.tipo === 'empate', yoGana = o.tipo === 'gana', chico = innerWidth <= 520;
       const hero = document.createElement('div'); hero.className = 'f3';
-      const lu = (x, lado, cl) => { const d = document.createElement('div'); d.className = 'f3-lu ' + lado + ' ' + cl; d.innerHTML = `${cl === 'gana' && window.TZCOR ? `<span class="f3-cr">${TZCOR('oro')}</span>` : ''}<span class="fp"></span><span class="f3-pl"><b>${esc(x.n)}</b>${x.s ? `<small>${esc(x.s)}</small>` : ''}</span>`;
+      const lu = (x, lado, cl) => { const d = document.createElement('div'); d.className = 'f3-lu ' + lado + ' ' + cl; d.innerHTML = `<span class="fp"></span><span class="f3-pl">${cl === 'gana' ? '<em class="f3-gn">GANADOR</em>' : ''}<b>${esc(x.n)}</b>${x.s ? `<small>${esc(x.s)}</small>` : ''}</span>`;
         const z = cl === 'gana' ? (chico ? 150 : 180) : cl === 'emp' ? (chico ? 130 : 156) : (chico ? 118 : 140); if (x.por) d.querySelector('.fp').appendChild(x.por(z)); return d; };
       const A = lu(o.yo, 'a', emp ? 'emp' : yoGana ? 'gana' : 'pierde'), B = lu(o.riv, 'b', emp ? 'emp' : yoGana ? 'pierde' : 'gana');
       if (o.yo.au) { A.classList.add('au'); A.style.setProperty('--au', o.yo.au); }
@@ -176,7 +182,9 @@ window.TZFIN = (() => {
       (o.premios || []).forEach((x, i) => { const d = document.createElement('div'); d.className = 'pz' + (x.big ? ' big' : ''); d.style.setProperty('--pc', rgb(x.c || '#FFE38A')); d.innerHTML = `${x.img ? `<img src="${x.img}" alt="">` : x.html || ''}<b>${x.txt != null ? esc(x.txt) : ''}</b><small>${esc(x.t)}</small>`; pr.appendChild(d);
         setTimeout(() => { d.classList.add('v'); if (x.txt == null) cuenta(d.querySelector('b'), x.v | 0, x.pre, 700); }, 450 + i * 170); });
       const cp = document.createElement('div'); cp.className = 'f3-card f3-pr'; cp.innerHTML = `<h3>Recompensas${o.pbQ != null && o.tipo === 'gana' ? `<small>${o.pbQ > 0 ? 'Hoy te quedan ' + o.pbQ + ' victorias con puntos' : 'Puntos de victoria de hoy: completos'}</small>` : ''}</h3>`; cp.appendChild(pr);
-      if (pr.children.length) hero.after(cp);
+      /* g117 · si no ganaste, se ve lo que daba la victoria (apagado), así siempre sabes qué te llevas */
+      if (o.tipo !== 'gana' && o.siGana && o.siGana.length) { const sg = document.createElement('div'); sg.className = 'f3-sg'; sg.innerHTML = `<p>${pr.children.length ? 'Ganando también te llevabas' : 'Esta vez no hubo premio. Ganando te llevabas'}</p><div>${o.siGana.map(x => `<span>${x.img ? `<img src="${x.img}" alt="">` : x.html || ''}<b>${esc(x.txt)}</b><small>${esc(x.t)}</small></span>`).join('')}</div>`; cp.appendChild(sg); }
+      if (pr.children.length || cp.querySelector('.f3-sg')) hero.after(cp);
       /* g116 · lo de los puntos de hoy va en el título de «Recompensas» */
       if (o.liga) { const L = o.liga, g = document.createElement('div'); g.className = 'f2-lg';
         g.innerHTML = `${L.img ? `<img src="${L.img}" alt="">` : '<span></span>'}<b>Liga ${esc(L.n)}<span class="${L.d < 0 ? 'n' : ''}">${L.d > 0 ? '+' + L.d : L.d < 0 ? '−' + Math.abs(L.d) : '±0'} hojas</span></b><span class="bar"><i class="la" style="width:${Math.min(L.a, L.b)}%"></i><i class="lb" style="width:${Math.min(L.a, L.b)}%"></i></span>
