@@ -22,7 +22,11 @@ const angDif = (a, b) => { let d = b - a; while (d > Math.PI) d -= 2 * Math.PI; 
 
 /* ---------- motor ---------- */
 const cv = $('cv');
-const R = new THREE.WebGLRenderer({ canvas: cv, antialias: true, powerPreference: 'high-performance' });
+function falla(msg) { const b = $('bIni'); b.disabled = true; b.textContent = 'No se pudo abrir'; let p = document.getElementById('err'); if (!p) { p = document.createElement('p'); p.id = 'err'; p.className = 'err'; b.after(p); } p.textContent = msg; }
+addEventListener('error', e => falla('Error: ' + (e.message || e.error)));
+addEventListener('unhandledrejection', e => falla('Error: ' + (e.reason && e.reason.message || e.reason)));
+let R; try { R = new THREE.WebGLRenderer({ canvas: cv, antialias: true, powerPreference: 'high-performance' }); }
+catch (e) { falla('Tu navegador no tiene el 3D (WebGL) activado. En Chrome: Configuración › Sistema › «Usar aceleración por hardware».'); throw e; }
 R.setPixelRatio(Math.min(devicePixelRatio || 1, TOQUE ? 1.6 : 2));
 R.outputColorSpace = THREE.SRGBColorSpace; R.toneMapping = THREE.ACESFilmicToneMapping; R.toneMappingExposure = 1.18;
 R.shadowMap.enabled = true; R.shadowMap.type = THREE.PCFSoftShadowMap;
@@ -351,14 +355,14 @@ function arrancar() {
 
 /* ---------- carga ---------- */
 const GL = new GLTFLoader(); GL.setMeshoptDecoder(MeshoptDecoder);
-const prog = {}; const barra = () => { const v = Object.values(prog); $('barra').style.width = (v.reduce((a, b) => a + b, 0) / 4 * 100) + '%'; };
+const prog = {}; const barra = () => { const v = Object.values(prog), p = v.reduce((a, b) => a + b, 0) / 4 * 100; $('barra').style.width = p + '%'; const b = $('bIni'); if (b.disabled && b.textContent.startsWith('Cargando')) b.textContent = 'Cargando… ' + Math.floor(p) + ' %'; };
 const cargaGLB = (u, k) => new Promise((ok, no) => GL.load(u, ok, e => { if (e.total) { prog[k] = e.loaded / e.total; barra(); } }, no));
 const cargaJ = (u, k) => fetch(u).then(r => r.json()).then(j => { prog[k] = 1; barra(); return j; });
 Promise.all([cargaGLB(DEF.escarabajo.glb, 'a'), cargaJ(DEF.escarabajo.an, 'b'), cargaGLB(DEF.mariposa.glb, 'c'), cargaJ(DEF.mariposa.an, 'd')]).then(([g1, j1, g2, j2]) => {
   JUEGO.yo = new Luchador(DEF.escarabajo, g1, j1, true); JUEGO.el = new Luchador(DEF.mariposa, g2, j2, false);
   JUEGO.yo.pos.set(0, 0, 5.5); JUEGO.yo.cara = Math.PI; JUEGO.el.pos.set(0, 0, -5.5);
   const b = $('bIni'); b.disabled = false; b.textContent = '¡Pelear!'; window.__duelo = JUEGO;
-}).catch(e => { $('bIni').textContent = 'No se pudo cargar'; console.error(e); });
+}).catch(e => { falla('No se pudieron bajar los modelos: ' + (e && e.message || e)); console.error(e); });
 $('bIni').onclick = arrancar; $('bOtra').onclick = arrancar;
 $('bSalir').onclick = () => { location.href = '../index.html?arenas'; };
 

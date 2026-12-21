@@ -73,3 +73,5 @@ h1,h2{font-size:34px;line-height:1.05;margin:6px 0 10px;font-weight:900;backgrou
 #fin.pierde h2{background-image:linear-gradient(180deg,#FFD8D8,#E05A5A)}
 .ban{position:absolute;left:50%;top:30%;transform:translate(-50%,-50%);font-weight:900;font-size:clamp(26px,6vw,46px);letter-spacing:.02em;white-space:nowrap;background:linear-gradient(180deg,#FFF6D8,#F2C75B);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 3px 0 rgba(80,40,0,.7)) drop-shadow(0 0 14px rgba(255,200,90,.45));animation:banIn 1.4s ease-out forwards}
 @keyframes banIn{0%{opacity:0;transform:translate(-50%,-50%) scale(1.6)}12%{opacity:1;transform:translate(-50%,-50%) scale(1)}80%{opacity:1}100%{opacity:0;transform:translate(-50%,-62%) scale(.98)}}
+
+.err{margin-top:12px;font-size:13px;line-height:1.4;color:#FFB3B3}
