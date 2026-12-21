@@ -68,3 +68,23 @@
 .ds-c .ds-b em{position:absolute;top:-8px;right:10px;font:800 10px/1 var(--fn,system-ui);font-style:normal;letter-spacing:.08em;text-transform:uppercase;padding:4px 8px;border-radius:99px;background:var(--dc);color:#0A0612}
 .ds-c .ds-b:not(.on) .tzds{filter:saturate(.6) brightness(.8)}
 
+
+/* ===== g131 · BARRA DE VIDA PINTADA (hoja de Pablo): marco con gema según el estado; la vida real va encima de la cápsula pintada ===== */
+.tzpl .hp{width:69.6%!important;margin-left:21%;height:14px!important;overflow:visible!important;background:none!important;box-shadow:none!important;border-radius:8px!important;isolation:isolate;margin-top:9px;margin-bottom:9px}
+.tzpl .r .hp{margin-left:9.4%}
+.tzpl .hp::before{content:"";position:absolute;z-index:-2;left:-30.17%;top:-126.5%;width:143.7%;height:294%;background:url(../img/kit/hp_verde.webp?v=g131) 0 0/100% 100% no-repeat;pointer-events:none;filter:drop-shadow(0 2px 3px rgba(0,0,0,.5));transition:filter .3s}
+.tzpl .r .hp::before{left:-13.53%;transform:scaleX(-1)}
+.tzpl .hp::after{content:"";position:absolute;z-index:-1;inset:0;border-radius:8px;background:linear-gradient(180deg,#0B0710,#1B1322);box-shadow:inset 0 2px 3px rgba(0,0,0,.8)}
+.tzpl .hp i{border-radius:8px}
+.tzpl .hp i:not(.gh){background:linear-gradient(180deg,#C8FF8A 0,#6FE03A 38%,#2E9E1A 100%)!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.6),inset 0 -2px 3px rgba(0,60,0,.45)}
+.tzpl .hp i.baja:not(.gh){background:linear-gradient(180deg,#FFB08A 0,#FF4A2A 40%,#A3150A 100%)!important}
+.tzpl .hp i.gh{background:linear-gradient(180deg,#FFF3D6,#FFB199)!important;opacity:.9}
+.tzpl .hp[data-st=fuego]::before{background-image:url(../img/kit/hp_fuego.webp?v=g131);animation:hpLat 1s ease-in-out infinite}
+.tzpl .hp[data-st=hielo]::before{background-image:url(../img/kit/hp_hielo.webp?v=g131)}
+.tzpl .hp[data-st=oro]::before{background-image:url(../img/kit/hp_oro.webp?v=g131);filter:drop-shadow(0 0 8px rgba(255,210,90,.7))}
+.tzpl .hp.golpe::before{filter:brightness(1.8) drop-shadow(0 0 6px #fff)}
+.tzpl .hp.cura::before{filter:drop-shadow(0 0 10px #7CFF6A) brightness(1.3)}
+.tzpl .hp.cura i:not(.gh){filter:brightness(1.35)}
+@keyframes hpLat{50%{filter:drop-shadow(0 0 7px rgba(255,70,40,.8)) brightness(1.15)}}
+.tzpl .hp .hpn{font-size:10px!important}
+@media(max-width:640px){.tzpl .hp{height:9px!important;margin-top:6px;margin-bottom:6px}}

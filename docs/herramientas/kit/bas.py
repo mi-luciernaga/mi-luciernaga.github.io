@@ -12,7 +12,9 @@ def strip(name,frames,maxd=200):
     ys,xs=np.where(m); y0,y1,x0,x1=ys.min(),ys.max()+1,xs.min(),xs.max()+1
     fr=[f[y0:y1,x0:x1] for f in frames]; h,w=fr[0].shape[:2]; k=min(1,maxd/max(h,w)); W,H=max(1,round(w*k)),max(1,round(h*k))
     out=np.zeros((H,W*len(fr),4),np.uint8)
-    for i,f in enumerate(fr): out[:,i*W:(i+1)*W]=alpha(cv2.resize(f,(W,H),interpolation=cv2.INTER_AREA))
+    fx=np.clip(np.minimum(np.arange(W),W-1-np.arange(W))/(W*.14),0,1); fy=np.clip(np.minimum(np.arange(H),H-1-np.arange(H))/(H*.14),0,1); FE=(np.outer(fy,fx)**1.2)
+    for i,f in enumerate(fr):
+        a=alpha(cv2.resize(f,(W,H),interpolation=cv2.INTER_AREA)); a[...,3]=(a[...,3]*FE).astype(np.uint8); out[:,i*W:(i+1)*W]=a   # g131 · bordes que se desvanecen: nunca se ve el recorte cuadrado
     cv2.imwrite(O+name+'.webp',cv2.cvtColor(out,cv2.COLOR_RGBA2BGRA),[cv2.IMWRITE_WEBP_QUALITY,82]); META[name]=[W,H,len(fr)]
 G=[('6268bb7a','chispa','impacto'),('db36414b','choque','rebote'),('85c828d1','dash','polvo'),('019ff86a','tajo','puno'),('bc08ef3d','aletazo','critico'),('07f451fc','rayos','ganador')]
 for f,a,b in G:
