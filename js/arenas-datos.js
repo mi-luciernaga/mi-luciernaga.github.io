@@ -113,15 +113,19 @@
     var d = { name: me.name, ln: miLn(), av: miAv(), lv: miLv(), b: ['rayo', 'hongo', 'confeti', 'abrazo'], u: st.u || 'cometa', tr: th, w: int(e && e.w, 0, 1000000), t: Date.now() };
     try { var tz = TZ() && TZ().codigo(); if (tz && tz.length <= 120) d.tz = tz; } catch (x) {}
     if (TZ() && !(st.sinTH && Date.now() - st.sinTH < 864e5)) d.th = th;
+    if (TZ() && e && !(st.sinCR && Date.now() - st.sinCR < 864e5)) { d.cp = int(e.copas, 0, 100000); d.rm = int(e.rmax, 0, 100000); }   /* g114 · para los rankings de copas y rachas (reglas g114) */
     return d;
   }
   function publicar(forzar) {
     cargar(); if (!cuenta() || !st.liga) return Promise.resolve(false);
     var d = docMio(); if (!d) return Promise.resolve(false);
-    var h = JSON.stringify([d.name, d.ln, d.av, d.lv, d.u, d.tr, d.w, d.tz || '', d.th == null ? -1 : d.th]);
+    var h = JSON.stringify([d.name, d.ln, d.av, d.lv, d.u, d.tr, d.w, d.tz || '', d.th == null ? -1 : d.th, d.cp == null ? -1 : d.cp, d.rm == null ? -1 : d.rm]);
     if (!forzar && h === st.pubh) return Promise.resolve(true);
     return A().put(d).then(function () { st.pubh = h; guardar(); return true; }, function (e) {
       /* si las reglas de Firestore todavía no aceptan «th», se publica sin las hojas y se reintenta mañana */
+      /* g114 · si las reglas todavía no aceptan «cp» y «rm» (copas y racha), se publica sin ellas y se reintenta mañana */
+      if (d.cp != null && e && e.code === 'permission-denied') { st.sinCR = Date.now(); delete d.cp; delete d.rm; guardar(); return A().put(d).then(function () { st.pubh = ''; guardar(); return true; }, function (e2) {
+        if (d.th != null && e2 && e2.code === 'permission-denied') { st.sinTH = Date.now(); delete d.th; guardar(); return A().put(d).then(function () { st.pubh = ''; guardar(); return true; }, function () { return false; }); } return false; }); }
       if (d.th != null && e && e.code === 'permission-denied') { st.sinTH = Date.now(); delete d.th; guardar(); return A().put(d).then(function () { st.pubh = ''; guardar(); return true; }, function () { return false; }); }
       return false; });
   }

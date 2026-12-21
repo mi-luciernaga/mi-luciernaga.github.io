@@ -83,6 +83,7 @@ window.TZFIN = (() => {
 .f2-lg small{grid-column:2;font-size:11.5px;color:#CFE3D2}
 .f2-vr{display:inline-flex;align-items:center;gap:6px;margin-top:2px;padding:6px 12px;border-radius:999px;border:1.5px solid rgba(255,255,255,.4);background:rgba(14,26,31,.6);color:#FFF3DC;font:800 12.5px 'Bricolage Grotesque';cursor:pointer;pointer-events:auto;position:relative;z-index:5}
 .f2-vr:hover{background:rgba(14,26,31,.85)}
+.f2-h2{display:block;margin-top:4px;padding:3px 10px;border-radius:999px;background:rgba(14,26,31,.7);color:#E6F0EA;font:700 11.5px 'Nunito',system-ui;white-space:nowrap;position:relative;z-index:5}.f2-h2 b{color:#FFD866;font-family:'Bricolage Grotesque'}
 .f2-pq{font-size:11.5px;color:rgba(255,246,226,.6);text-align:center;margin-top:-4px}
 @media(prefers-reduced-motion:reduce){.f2-ray,.f2-lu.gana .cor{animation:none}}`;
   let css = false;
@@ -105,6 +106,7 @@ window.TZFIN = (() => {
       const A = lu(o.yo, emp ? 'emp' : yoGana ? 'gana' : 'pierde', '#FFCB3D'), B = lu(o.riv, emp ? 'emp' : yoGana ? 'pierde' : 'gana', '#FF85B4');
       hero.innerHTML = `<div class="f2-ray"></div><div class="f2-cin" style="--c1:${T[1]};--c2:${T[2]};--c3:${T[3]}"><i class="sh"></i>${yoGanaX(o) ? '<span class="st l">✦</span><span class="st r">✦</span>' : ''}${T[0]}<small>${esc(o.tag || '')}</small></div>`;
       if (o.yo.au) { const fp = A.querySelector('.fp'); fp.classList.add('au'); fp.style.setProperty('--au', o.yo.au); }
+      if (o.h2h) { const h = o.h2h, q = document.createElement('span'); q.className = 'f2-h2'; q.innerHTML = `Entre ustedes: <b>${h.g}</b> ganadas · <b>${h.p}</b> perdidas${h.e ? ' · <b>' + h.e + '</b> empates' : ''}`; B.appendChild(q); }   /* g114 · historial cara a cara */
       if (o.verRiv) { const v = document.createElement('button'); v.type = 'button'; v.className = 'f2-vr'; v.textContent = 'Ver su perfil'; v.onclick = ev => { ev.stopPropagation(); o.verRiv(); }; B.appendChild(v); }
       hero.appendChild(A); hero.appendChild(B); B.style.transitionDelay = '.12s';
       F.insertBefore(hero, F.firstChild);

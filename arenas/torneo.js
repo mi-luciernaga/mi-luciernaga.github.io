@@ -1298,7 +1298,7 @@ ${[['#FFCB3D', 'Elige tu luchador', 'Hay seis y cada uno tiene su rol: Tanque, H
   scr('sTzEnt', `<div class="hd"><button type="button" class="back glass" data-go="sTorneo" aria-label="Volver">${BACK}</button><h1 style="font-size:24px">Entrenamiento</h1></div><div class="g8" id="tzEntB"></div>`);
   scr('sTzLiga', `<div class="hd"><button type="button" class="back glass" data-go="sTorneo" aria-label="Volver">${BACK}</button><h1 style="font-size:24px">Ligas del Tocón</h1></div><div class="g8" id="tzLigaB"></div>`);
   scr('sTzCrea', `<div class="hd"><button type="button" class="back glass" data-go="sTorneo" aria-label="Volver">${BACK}</button><h1 style="font-size:24px">Mi luchador</h1></div><div id="tzCreaB"></div>`);   /* g83 */
-  scr('sTzPos', `${TITU('Ranking')}<div id="tzPosL"></div><div class="tzseg2" role="tablist" id="tzPosT"><button type="button" role="tab" data-t="liga" class="on">Mi liga</button><button type="button" role="tab" data-t="copas">Copas</button><button type="button" role="tab" data-t="ley">Leyendas</button></div><div class="g8" id="tzPosB"></div>`);
+  scr('sTzPos', `${TITU('Ranking')}<div id="tzPosL"></div><div class="rk-tabs" role="tablist" id="tzPosT"><button type="button" role="tab" data-t="global" class="on"><img class="uii" src="../img/ui/ranking.webp?v=g60" alt="" aria-hidden="true" style="width:22px;height:22px">Global</button><button type="button" role="tab" data-t="copas"><img class="uii" src="../img/ui/copa.webp?v=g60" alt="" aria-hidden="true" style="width:22px;height:22px">Copas</button><button type="button" role="tab" data-t="vic"><img class="uii" src="../img/ui/espadas.webp?v=g60" alt="" aria-hidden="true" style="width:22px;height:22px">Victorias</button><button type="button" role="tab" data-t="rachas"><img class="uii" src="../img/ui/racha.webp?v=g60" alt="" aria-hidden="true" style="width:22px;height:22px">Rachas</button><button type="button" role="tab" data-t="clase"><img class="uii" src="../img/ui/corona.webp?v=g60" alt="" aria-hidden="true" style="width:22px;height:22px">Por clase</button><button type="button" role="tab" data-t="liga"><img class="uii" src="../img/ui/hojas.webp?v=g60" alt="" aria-hidden="true" style="width:22px;height:22px">Mi liga</button></div><div class="g8" id="tzPosB"></div>`);
   scr('sTzCam', `<div class="hd"><button type="button" class="back glass" data-go="sTorneo" aria-label="Volver">${BACK}</button><h1 style="font-size:24px">Camino de temporada</h1></div><div class="g8" id="tzCamB"></div>`);
   scr('sTzCdr', `<div class="hd"><button type="button" class="back glass" data-go="sTorneo" aria-label="Volver">${BACK}</button><h1 style="font-size:24px">Copa del día</h1></div><div class="g8" id="tzCdrB"></div>`);
   const pel = document.createElement('div'); pel.id = 'sTzPel'; pel.className = 'scr';
@@ -1370,14 +1370,15 @@ ${[['#FFCB3D', 'Elige tu luchador', 'Hay seis y cada uno tiene su rol: Tanque, H
         <div class="an-bt"><button type="button" id="tzTyBox">Cambiar luchador</button><button type="button" id="tzVerPf">${uii('perfil', 20)} Mi perfil</button><button type="button" id="tzVest" class="an-ves">${uii('tienda', 20)} Vestidor: portadas, marcos, títulos y auras</button></div></div>
       <div class="pap"><div class="an-h"><b>Atributos</b><small>♥ ${vida(t)} de vida</small></div>
         <div class="cz-st">${['fu', 'ag', 'ra', 'vi'].map(k => { const ex = ty && ty.at === k ? ty.mas : 0, eb = t.ent ? t.ent.b[k] : 0; return `<div style="--sc:${SC[k]}"><span>${STN[k][0]}</span>${SEGS2(t[k] + ex, eb)}<b>${t[k] + ex + eb}${ex ? `<i class="tyx">+${ex}</i>` : ''}${eb ? `<i class="enx">+${eb}</i>` : ''}</b></div>`; }).join('')}</div>
-        ${t.ent ? `<button type="button" class="entb" id="tzEnt">${ICE}<span class="tx"><b>Entrenamiento</b><small>${t.ent.quedan ? 'Te quedan ' + t.ent.quedan + ' puntos por repartir' : 'Cambia cómo reparte sus ' + t.ent.tot + ' puntos'}</small></span><span class="fl">›</span></button>` : ''}</div></div>
+        ${t.ent ? `<button type="button" class="entb" id="tzEnt">${ICE}<span class="tx"><b>Entrenamiento</b><small>${t.ent.quedan ? 'Te quedan ' + t.ent.quedan + ' puntos por repartir' : 'Cambia cómo reparte sus ' + t.ent.tot + ' puntos'}</small></span><span class="fl">›</span></button>` : ''}</div>${socCard()}</div>
       <div><div id="tzTal"></div><div id="tzMoch"></div><div class="cz-row"><button type="button" class="cz-lk" id="tzComo">${IC.q('#5A2E10').replace('<svg', '<svg style="width:20px;height:20px"')} Cómo se juega</button></div></div></div>`;
     /* ---------- PREMIOS ---------- */
     $('tzPrem').innerHTML = `<div class="an-2"><div><div class="cj" id="hCaja"></div>${hoyCard(t)}${desCard(t)}</div><div>${misCard(t)}
       <div class="pap an-es"><img src="${UI('farol')}" alt=""><span><b>Estudia 10 minutos</b><small>${est ? '¡Hecho! Ya recibiste ' + t.hoy.extra + ' farolitos extra hoy.' : 'Y recibes ' + t.hoy.extra + ' farolitos más para pelear hoy.'}</small></span>${est ? '<i>✓</i>' : '<button type="button" id="anEst">Estudiar</button>'}</div>${comoCard(t)}</div></div>`;
-    barra(t); if (typeof pintarCaja === 'function') pintarCaja(); if (window.INICIO) INICIO.cuenta();
+    barra(t); if (typeof pintarCaja === 'function') pintarCaja(); if (window.INICIO) INICIO.cuenta(); if (RETO && !RETOV) setTimeout(retoUI, 400);
     $('anCopa').onclick = () => cuadroUI(); $('anDef').onclick = () => { Senda.pintar(); mostrar('sSenda'); }; $('anTie').onclick = () => Tienda.abrir(); if ($('anEst')) $('anEst').onclick = () => api('estudiar').catch(() => {});
     $('tzPor').appendChild(porBat(150, false, t.ty));
+    socPinta();
     if ($('tzRedis')) $('tzRedis').onclick = () => creaUI();   /* g83 */
     if ($('tzPor')) { $('tzPor').style.cursor = 'pointer'; $('tzPor').title = 'Ver mi perfil'; $('tzPor').onclick = () => perfilUI(null); }   /* g90 */
     if ($('tzVerPf')) $('tzVerPf').onclick = () => perfilUI(null);   /* g95 */
@@ -1453,7 +1454,7 @@ ${[['#FFCB3D', 'Elige tu luchador', 'Hay seis y cada uno tiene su rol: Tanque, H
       <div class="pap"><p class="g8h">Cómo se juega</p><div class="rgl"><i class="g">+${R.gana}</i><span>hojas por victoria, <b>+${R.racha} más</b> por cada victoria seguida (hasta +${R.rachaMax}).</span><i class="p">−${R.pierde}</i><span>por derrota. En ${L.ligas.slice(0, R.sinPerder).map(x => x.n).join(', ').replace(/, ([^,]*)$/, ' y $1')} <b>no pierdes</b> nada.</span><i>III</i><span>Cada liga tiene 3 divisiones de ${R.div} hojas: III, II y I.</span><i>✓</i><span>Una liga que alcanzaste no se pierde en toda la temporada.</span><i>⚔</i><span>Suman los combates con experiencia del día.</span></div></div>
       <div class="lgl">${L.ligas.map((x, i) => ({ x, i })).reverse().map(({ x, i }) => `<div class="lgi ${i === L.i ? 'yo' : i > L.i ? 'no' : ''}" style="--lc:${x.c}"><img src="${LGI(i)}" alt="" loading="lazy"><span class="tx"><b>Liga ${esc(x.n)}</b><small>${i === 9 ? 'desde ' + x.min + ' hojas · ranking de las mejores' : 'desde ' + x.min + ' hojas'} · cofre ${x.cofre}</small></span><span class="e ${i < L.i ? 'ok' : ''}">${i === L.i ? 'Estás aquí' + (L.divN ? ' · ' + L.divN : '') : i < L.i ? 'Alcanzada' : 'Por subir'}</span></div>`).join('')}</div>`;
   }
-  let POS = 'liga';
+  let POS = 'global', POSC = '';
   /* g81 · cosméticos: color del marco y nombre del título (vienen en el estado de la Copa) */
   const cosDe = (g, k) => (k && T && T.cos && T.cos.cat[g] || []).find(x => x.k === k) || null;
   const IPF = (g, k) => '../img/perfil/' + g + '_' + k + '.webp?v=g106';   /* g93 · marcos, portadas y estandartes pintados */
@@ -1476,10 +1477,34 @@ ${[['#FFCB3D', 'Elige tu luchador', 'Hay seis y cada uno tiene su rol: Tanque, H
   /* g111 · el aura puesta se ve detrás del luchador (Luchador, perfil y pelea) */
   const auraYo = () => (T && T.cos && T.cos.a) ? cosCol('a', T.cos.a) : '';
   function auraEn(el, c) { if (!el) return; el.classList.toggle('au-on', !!c); if (c) el.style.setProperty('--au', c); else el.style.removeProperty('--au'); }
+  /* ===== g114 · RANKINGS con PODIO: global (hojas), copas (torneos ganados), victorias, rachas y top 15 por clase. «Mi liga» sigue como antes ===== */
+  const RKT = { global: ['Ranking global', 'Los luchadores con más hojas de la temporada', 'hojas'], copas: ['Más copas', 'Cada copa es un torneo del día ganado', 'copa'], vic: ['Más victorias', 'Peleas ganadas en total', 'espadas'], rachas: ['Mayores rachas', 'La mayor cantidad de victorias seguidas', 'racha'], clase: ['Top 15 por clase', 'Los mejores de cada clase, por hojas', 'corona'] };
+  const rkVal = (q, x) => q === 'copas' ? `${uii('copa', 22)}<b>${x.cp | 0}</b>` : q === 'vic' ? `${uii('espadas', 22)}<b>${x.w | 0}</b>` : q === 'rachas' ? `${uii('racha', 22)}<b>${x.rm | 0}</b><small>seguidas</small>` : `<img src="${LGI(x.liga.i)}" alt="" style="width:24px;height:24px"><b>${x.h | 0}</b><small>hojas</small>`;
+  function podio(L, q) {
+    const P = [L[1], L[0], L[2]].filter(Boolean), M = ['', 'oro', 'plata', 'bronce'];
+    return `<div class="rk-pod">${P.map(x => { const D = decoDe(x.yo ? null : x), ty = TIPOS[x.ty] ? x.ty : '', tit = cosTit(D.t);
+      return `<button type="button" class="rkp rkp${x.pos}" data-rp="${x.pos - 1}" style="--yc:${ty ? TIPOS[ty].c : '#5AD594'};${D.p ? `--pf:url(${IPF('p', D.p)})` : ''}">${x.pos === 1 ? '<span class="rkp-co" aria-hidden="true">♛</span>' : ''}<span class="rkp-c"><span class="rkp-ln" data-pty="${ty}"></span>${avat(D, ty, x.lv, 40)}</span>
+        <span class="rkp-n"><b>${esc(x.yo ? nombreYo() + ' (tú)' : x.ln)}</b>${tit ? `<i>${esc(tit)}</i>` : ''}<small>${ty ? esc(CAMP.nombre(ty)) + ' · ' : ''}Nivel ${x.lv}${x.bot ? ' · práctica' : ''}</small></span><span class="rkp-v">${rkVal(q, x)}</span><span class="rkp-b ${M[x.pos]}">${x.pos}</span></button>`; }).join('')}</div>`;
+  }
   async function posUI(que) {
-    if (!T) await cargar(); POS = que || POS; mostrar('sTzPos'); barra(T);
+    if (!T) await cargar(); POS = que || POS; if (POS === 'ley') POS = 'global'; mostrar('sTzPos'); barra(T);
+    if (POS !== 'liga') { $('tzPosL').innerHTML = ligaCard(T); if ($('tzLgc')) $('tzLgc').onclick = () => ligasUI(); $('tzPosT').querySelectorAll('button').forEach(b => { b.classList.toggle('on', b.dataset.t === POS); b.onclick = () => { vib(6); posUI(b.dataset.t); }; });
+      const B = $('tzPosB'); B.innerHTML = '<div class="pap"><p class="g8s">Cargando el ranking…</p></div>'; const r = await TZ('rankings').catch(() => null);
+      if (!r) { B.innerHTML = '<div class="pap"><p class="g8s">No se pudo cargar el ranking. Prueba en un rato.</p></div>'; return; }
+      const TYS = ['agil', 'fuerte', 'maga', 'domadora', 'guardiana', 'sanadora']; if (POS === 'clase' && !TYS.includes(POSC)) POSC = TIPOS[T.ty] ? T.ty : 'agil';
+      const D0 = POS === 'clase' ? r.clase[POSC] : r[POS], L = D0.rows, K = RKT[POS];
+      const fila = x => { const ty = TIPOS[x.ty] ? x.ty : '', D = decoDe(x.yo ? null : x); return `<button type="button" class="rk${x.yo ? ' yo' : ''}${D.p ? ' con' : ''}" style="--lc:${x.liga.c};--yc:${ty ? TIPOS[ty].c : '#5AD594'};${fondoP(D.p)}" data-rp="${x.pos - 1}" title="Ver perfil"><span class="rk-p">${x.pos}</span>${avat(D, ty, x.lv, 48)}<span class="rk-x"><b>${esc(x.yo ? nombreYo() + ' (tú)' : x.ln)}</b>${cosTit(D.t) ? '<i>' + esc(cosTit(D.t)) + '</i>' : ''}<small>${ty ? esc(CAMP.nombre(ty)) + ' · ' : ''}Nivel ${x.lv}${x.bot ? ' · práctica' : ''}</small></span><span class="rk-h">${rkVal(POS, x)}</span></button>`; };
+      const yoEn = L.some(x => x.yo), yoTxt = D0.yoPos ? (yoEn ? 'Estás en el puesto #' + D0.yoPos : 'Tu puesto: #' + D0.yoPos + ' · ¡sube para entrar al top!') : POS === 'clase' && POSC !== T.ty ? 'Esta no es tu clase' : '';
+      B.innerHTML = `<div class="pap rk-box"><div class="rk-hd">${uii(K[2], 40)}<span><b>${K[0]}</b><small>${K[1]}</small></span>${yoTxt ? `<em>${yoTxt}</em>` : ''}</div>
+        ${POS === 'clase' ? `<div class="rk-cl">${TYS.map(k => `<button type="button" data-cl="${k}" class="${k === POSC ? 'on' : ''}" style="--tc:${TIPOS[k].c}">${emblema(k, 26)}<span>${esc(CAMP.nombre(k))}</span></button>`).join('')}</div>` : ''}
+        ${L.length ? podio(L, POS) + `<div class="rk-l">${L.slice(3).map(fila).join('')}</div>` : '<p class="g8s">Todavía no hay nadie aquí. ¡Puedes ser la primera persona!</p>'}
+        <p class="g8s rk-pie">${r.reales ? 'Se actualiza cada 15 minutos.' : ''} Los de «práctica» son luchadores del bosque para que el ranking nunca esté vacío.</p></div>`;
+      B.querySelectorAll('[data-rp]').forEach(el => el.onclick = () => { const x = L[+el.dataset.rp]; if (!x) return; if (x.yo) perfilUI(null); else perfilUI(Object.assign({}, x, { f: Object.assign({ lv: x.lv, ty: x.ty }, x.f || {}) })); });
+      B.querySelectorAll('[data-cl]').forEach(b => b.onclick = () => { POSC = b.dataset.cl; vib(6); posUI('clase'); });
+      B.querySelectorAll('.rkp-ln').forEach(el => { const ty = el.dataset.pty; try { el.appendChild(porBat(el.closest('.rkp1') ? 132 : 104, false, ty)); } catch (e) {} });
+      return; }
     $('tzPosL').innerHTML = ligaCard(T); if ($('tzLgc')) $('tzLgc').onclick = () => ligasUI();
-    $('tzPosT').querySelectorAll('button').forEach(b => { b.classList.toggle('on', b.dataset.t === POS); b.onclick = () => posUI(b.dataset.t); });
+    $('tzPosT').querySelectorAll('button').forEach(b => { b.classList.toggle('on', b.dataset.t === POS); b.onclick = () => { vib(6); posUI(b.dataset.t); }; });
     const B = $('tzPosB'); B.innerHTML = '<div class="pap"><p class="g8s">Buscando rivales…</p></div>';
     const r = await TZ('tabla', POS).catch(() => null); if (!r) { B.innerHTML = '<div class="pap"><p class="g8s">No se pudo cargar la tabla. Prueba en un rato.</p></div>'; return; }
     const L = r.liga, yoN = nombreYo();
@@ -2102,10 +2127,10 @@ ${[['#FFCB3D', 'Elige tu luchador', 'Hay seis y cada uno tiene su rol: Tanque, H
     const sP = HL() * .46 / 50, hP = 50 * sP;   /* el «quieta» del compañero mide 46 % de la luciérnaga */
     return { x: W < 600 ? W * (A ? .065 : .935) + dir * (i % 2) * W * .04 + dir * Math.floor(i / 2) * W * .015 : W * (A ? .15 : .85) - dir * (i % 2) * W * .045 + dir * Math.floor(i / 2) * W * .02,   /* g55 · en el celu, en los bordes */ y: piso + H * .045 + (i % 3) * H * .025 - hP * .5, dir, s: sP };
   }
-  async function pelear(rival, enCopa) {
+  async function pelear(rival, enCopa, rep) {   /* g114 · rep = repetición guardada (mismas luchadoras, misma semilla y escenario: la pelea sale igual) */
     const t = T || await cargar(); const key = 't:' + rival.key;   /* g105 · ya no se arma la luciérnaga de estudio de cada una: pelean los insectos y la pelea empieza antes */
-    const yoD = { ln: nombreYo(), av: YO.yo.av, b: [], hs: (t.hs || t.ficha.hs || []).filter(id => SP[id]), f: t.ficha, u: (YO && YO.u) || 'cometa' };   /* H1: en la Copa salen todos sus hechizos, al azar · g38: u = su Definitivo (Despertar de la Mantis) */
-    const seed = hs(rival.key + ':' + Date.now()), escK = Object.keys(ESC)[seed % 6];   /* g45 · un escenario al azar en cada pelea */
+    const yoD = rep ? rep.yo : { ln: nombreYo(), av: YO.yo.av, b: [], hs: (t.hs || t.ficha.hs || []).filter(id => SP[id]), f: t.ficha, u: (YO && YO.u) || 'cometa' };   /* H1: en la Copa salen todos sus hechizos, al azar · g38: u = su Definitivo (Despertar de la Mantis) */
+    const seed = rep ? rep.sd >>> 0 : hs(rival.key + ':' + Date.now()), escK = rep && ESC[rep.esc] ? rep.esc : Object.keys(ESC)[seed % 6];   /* g45 · un escenario al azar en cada pelea */
     await escListo(escK, 2500);
     const res = simular(yoD, rival, seed);
     try { if (typeof SENSA !== 'undefined') SENSA.limpia(); if (typeof VFX !== 'undefined' && VFX.pedirSQ) VFX.pedirSQ(['bom_orbe', 'ort_proy', 'inf_met2']); if (typeof AESP !== 'undefined') { AESP.reset(); AESP.pedir([...new Set(res.ev.filter(x => x.k === 'ae').map(x => x.ae))]); } } catch (e) {}   /* g70 · g79: piezas pintadas de los disparos básicos */
@@ -2114,13 +2139,15 @@ ${[['#FFCB3D', 'Elige tu luchador', 'Hay seis y cada uno tiene su rol: Tanque, H
     try { if (typeof VFX !== 'undefined' && VFX.pedirSQ && res.ev.some(e => e.tajo || (e.k === 'choca' && (e.t === 'tajos' || e.t === 'tajoHech')))) VFX.pedirSQ(['tajo_estela', 'tajo_corte', 'tajo_polvo']); } catch (x) {}   /* g57c */
     try { if (typeof VFXR !== 'undefined' && VFXR.pedir) VFXR.pedir(res.ev.map(e => e.sp).concat(res.ev.map(e => e.sp2), res.ev.map(e => e.invPone))); } catch (x) {}   /* g56 · se bajan solo las hojas de los poderes de esta pelea */
     if (window.CAMP) { CAMP.pide(res.U.A0.ty); if (!rival.jefe) CAMP.pide(res.U.B0.ty); } if (PELEA && PELEA.pidePet) Object.values(res.U).forEach(u => { if (!u.main && u.pet) PELEA.pidePet(u.pet); });   /* g103 */
-    R = { jefe: rival.jefe || '', esc: escK, escD: ESC[escK], res, i: -1, t: 0, dur: 0, vel: 1, rival, key, enCopa, hp: res.ev.length ? Object.assign({}, res.ev[0].hp) : {}, anim: {}, txt: [], fin: false, ko: '', w: { A: '', B: '' }, shake: 0, nums: [], tt: 0 };
+    if (!rep) repGuarda({ t: Date.now(), sd: seed, esc: escK, yo: yoD, riv: repRiv(rival), copa: !!enCopa, jefe: rival.jefe ? 1 : 0, gana: res.gana, n: res.ev.length });
+    R = { rep: rep || null, jefe: rival.jefe || '', esc: escK, escD: ESC[escK], res, i: -1, t: 0, dur: 0, vel: 1, rival, key, enCopa, hp: res.ev.length ? Object.assign({}, res.ev[0].hp) : {}, anim: {}, txt: [], fin: false, ko: '', w: { A: '', B: '' }, shake: 0, nums: [], tt: 0 };
     for (const id in res.U) R.hp[id] = res.U[id].max;
     const tyL = (k, lv) => 'Nivel ' + lv + (TIPOS[k] ? ` · <span class="tzlt" style="color:${TIPOS[k].c}">${emblema(k, 18)}${esc(CAMP.nombre(k))}</span>` : '');   /* g45 · tipo en la pelea */
-    $('tzAn').textContent = yoD.ln; $('tzAl').innerHTML = tyL(t.ty || (t.ficha && t.ficha.ty), t.lv); $('tzBn').textContent = rival.ln; $('tzBl').innerHTML = tyL(rival.f.ty, rival.f.lv);
+    $('tzAn').textContent = yoD.ln; $('tzAl').innerHTML = rep ? tyL(yoD.f.ty, yoD.f.lv) : tyL(t.ty || (t.ficha && t.ficha.ty), t.lv); $('tzBn').textContent = rival.ln; $('tzBl').innerHTML = tyL(rival.f.ty, rival.f.lv);
     hudPelea(res);
     $('tzLog').innerHTML = ''; $('tzVel').textContent = '×1'; $('tzFin').classList.remove('on'); $('tzNiv').classList.remove('on');
     await full(true); mostrar('sTzPel'); ({ g, w: W, h: H } = setupCanvas(cv)); BG = null; P.a = []; await rigPrep(rival, key);
+    if (rep) log('<b style="color:#8FD3FF">▶ Repetición</b>');
     log(rival.jefe ? `<b style="color:#B48BFF">¡Jefe del día: ${esc(rival.ln)}! · ${({ facil: 'Fácil', normal: 'Normal', dificil: 'Difícil' })[rival.dif] || ''}</b>` : enCopa ? `<b style="color:#FFCB3D">Copa del día · ronda ${(COPA ? COPA.r : 0) + 1}</b>` : `¡Empieza la pelea en el Tocón!`);
     on = true; last = performance.now(); cancelAnimationFrame(raf); raf = requestAnimationFrame(loop);
   }
@@ -3316,12 +3343,88 @@ ${[['#FFCB3D', 'Elige tu luchador', 'Hay seis y cada uno tiene su rol: Tanque, H
       + (h.sube ? `<div class="tzasc" style="--lc:${L.c}"><span class="tg">${h.sube === 'liga' ? '¡SUBISTE DE LIGA!' : '¡SUBISTE DE DIVISIÓN!'}</span><img src="${LGI(L.i)}" alt=""><b>${ligaTxt(L)}</b><small>${L.i === 9 ? '¡Estás entre las leyendas del Tocón!' : L.en + ' de 300 · faltan ' + L.falta + ' para ' + (L.div > 1 ? L.n + ' ' + ['', '', 'I', 'II'][L.div] : L.sig)}</small></div>` : `<small style="color:var(--ink2)">${ligaTxt(L)} · ${L.en} de 300 hojas</small>`);
     if (h.sube) { vib([30, 50, 30, 50, 90]); for (let i = 0; i < 60; i++) P.add({ x: W / 2 + rnd(-30, 30), y: H * .45, vx: rnd(-280, 280), vy: rnd(-420, -120), g: 520, life: rnd(1, 1.8), size: rnd(4, 7), color: [L.c, '#FFE38A', '#FFFFFF'][i % 3], drag: .6 }); }
   }
+  /* ===== g114 · DESAFÍO POR LINK: «combate con quien quieras pasándole el link de tu luchador» ===== */
+  const b64e = x => btoa(unescape(encodeURIComponent(x))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+  const b64d = x => { try { return decodeURIComponent(escape(atob(String(x).replace(/-/g, '+').replace(/_/g, '/')))); } catch (e) { return ''; } };
+  var RETO = null, RETOV = false, SOCT = 'mias';
+  try { const P0 = parent.location, q = new URLSearchParams(P0.search), z = q.get('reto') || sessionStorage.getItem('nw:reto');
+    if (z) { const p = b64d(z).split('~'); if (p.length >= 3 && p[2]) RETO = { uid: p[0] || '', ln: p[1] || '', tz: p[2], th: +p[3] || 0 }; sessionStorage.setItem('nw:reto', z);
+      if (q.has('reto')) { q.delete('reto'); parent.history.replaceState(null, '', P0.pathname + (q.toString() ? '?' + q.toString().replace(/=(&|$)/g, '$1') : '') + P0.hash); } } } catch (e) {}
+  async function miLink() { const m = await TZ('miReto').catch(() => null); if (!m || !m.tz) return ''; let base = ''; try { base = parent.location.origin + parent.location.pathname; } catch (e) { base = 'https://mi-luciernaga.github.io/'; } return base + '?arenas&reto=' + b64e([m.uid, m.ln || nombreYo(), m.tz, m.th | 0].join('~')); }
+  async function copiar(txt) { try { await (parent.navigator.clipboard || navigator.clipboard).writeText(txt); return true; } catch (e) {}
+    try { const ta = document.createElement('textarea'); ta.value = txt; ta.style.cssText = 'position:fixed;opacity:0'; document.body.appendChild(ta); ta.select(); const ok = document.execCommand('copy'); ta.remove(); return ok; } catch (e) { return false; } }
+  function socCard() {
+    return `<div class="pap so-lk"><div class="so-hd"><img src="${UI('espadas')}" alt=""><span><b>Desafía a quien quieras</b><small>Combate con quien quieras pasándole el link de tu luchador. Lo abre, acepta el desafío y pelean.</small></span></div>
+      <div class="so-bt"><button type="button" id="soCom">${uii('regalo', 20)} Compartir mi luchador</button><button type="button" id="soCop" class="alt">Copiar link</button></div><input class="so-in" id="soIn" readonly hidden aria-label="Link de tu luchador"></div>
+      <div class="pap so-rp"><div class="so-hd"><img src="${UI('vs')}" alt=""><span><b>Repeticiones</b><small>Vuelve a ver tus 5 últimas peleas y las de quienes te desafiaron.</small></span></div>
+      <div class="so-tb" role="tablist"><button type="button" data-st="mias" class="${SOCT === 'mias' ? 'on' : ''}">Tus peleas</button><button type="button" data-st="ellos" class="${SOCT === 'ellos' ? 'on' : ''}">Te desafiaron</button></div><div id="soRL" class="so-rl"></div></div>`;
+  }
+  const hace = t => { const m = Math.round((Date.now() - t) / 6e4); return m < 1 ? 'recién' : m < 60 ? 'hace ' + m + ' min' : m < 1440 ? 'hace ' + Math.round(m / 60) + ' h' : 'hace ' + Math.round(m / 1440) + ' d'; };
+  async function socPinta() {
+    const c = $('soCom'), k = $('soCop'), I = $('soIn'); if (!c) return;
+    c.onclick = async () => { const u = await miLink(); if (!u) return toast('Elige tu luchador primero'); const tx = '¡Te desafío en Mi Luciérnaga! Pelea contra mi luchador:'; try { const N = parent.navigator.share ? parent.navigator : navigator; if (N.share) { await N.share({ title: 'Mi Luciérnaga · Arenas', text: tx, url: u }); return; } } catch (e) { if (e && e.name === 'AbortError') return; } const ok = await copiar(u); I.value = u; I.hidden = false; toast(ok ? '¡Link copiado! Pégalo en un chat' : 'Copia el link de abajo'); if (!ok) I.select(); };
+    k.onclick = async () => { const u = await miLink(); if (!u) return; const ok = await copiar(u); I.value = u; I.hidden = false; vib(10); toast(ok ? '¡Link copiado! Pégalo en un chat' : 'Copia el link de abajo'); if (!ok) { I.focus(); I.select(); } };
+    $('tzLuch').querySelectorAll('[data-st]').forEach(b => b.onclick = () => { SOCT = b.dataset.st; $('tzLuch').querySelectorAll('[data-st]').forEach(x => x.classList.toggle('on', x === b)); vib(6); socLista(); });
+    socLista();
+  }
+  const chipR = g => g === 1 ? '<span class="so-r g">Ganaste</span>' : g === 2 ? '<span class="so-r e">Empate</span>' : g === 0 ? '<span class="so-r p">Perdiste</span>' : '<span class="so-r">—</span>';
+  async function socLista() {
+    const B = $('soRL'); if (!B) return;
+    if (SOCT === 'mias') { const L = REPS();
+      B.innerHTML = L.length ? L.map((o, i) => { const ty = o.riv && o.riv.f && o.riv.f.ty, H = o.riv && !o.riv.jefe ? null : null; return `<div class="so-it">${chipR(o.g)}<span class="so-x"><b>${esc(o.riv ? o.riv.ln : '')}</b><small>${o.copa ? 'Copa del día · ' : o.jefe ? 'Jefe del día · ' : o.riv && o.riv.tipo === 'reto' ? 'Desafío por link · ' : ''}${hace(o.t)}${ty && TIPOS[ty] ? ' · ' + esc(CAMP.nombre(ty)) : ''}</small></span><button type="button" data-rp="${i}" aria-label="Ver la repetición">▶ Ver</button></div>`; }).join('') : '<p class="so-v">Todavía no peleaste. Tus 5 últimas peleas aparecerán aquí.</p>';
+      B.querySelectorAll('[data-rp]').forEach(b => b.onclick = () => repetir(REPS()[+b.dataset.rp])); return; }
+    B.innerHTML = '<p class="so-v">Buscando…</p>'; const r = await TZ('desafiaron').catch(() => null);
+    if (!r || !r.ok) { B.innerHTML = '<p class="so-v">Para ver quién te desafió necesitas tu cuenta y estar en la liga de las Arenas.</p>'; return; }
+    if (!r.l.length) { B.innerHTML = '<p class="so-v">Nadie te desafió todavía. ¡Comparte tu link!</p>'; return; }
+    B.innerHTML = r.l.slice(0, 5).map((x, i) => `<div class="so-it">${chipR(x.emp ? 2 : x.gano ? 0 : 1)}<span class="so-x"><b>${esc(x.ln)} te desafió</b><small>${x.k === 'entreno' ? 'Por tu link · ' : ''}${hace(x.t)}</small></span>${x.sd != null && x.za && x.zb ? `<button type="button" data-dv="${i}">▶ Ver</button>` : '<small class="so-nv">sin repetición</small>'}</div>`).join('');
+    B.querySelectorAll('[data-dv]').forEach(b => b.onclick = async () => { const x = r.l[+b.dataset.dv], ya = await TZ('leer', x.za).catch(() => null), me = await TZ('miReto').catch(() => ({})), yo = await TZ('rivalDe', { uid: me.uid, ln: nombreYo(), tz: x.zb }).catch(() => null);
+      if (!ya || !yo) return toast('No se puede ver esta repetición');
+      repetir({ t: x.t, sd: x.sd, yo: { ln: x.ln, av: '', b: [], hs: (ya.h || []).filter(id => SP[id]), f: ya, u: 'cometa' }, riv: yo, n: null }); });
+  }
+  /* cuando alguien abre tu link: cartel VS con los dos luchadores, el historial entre ustedes y «Aceptar el desafío» */
+  async function retoUI() {
+    if (!RETO || RETOV) return; if (!T || !T.ty) return; RETOV = true; const z = await TZ('retoRival', RETO).catch(() => null); try { sessionStorage.removeItem('nw:reto'); } catch (e) {}
+    const o = ovCof(); o.className = 'tzcof so-rt';
+    if (!z || !z.ok) { o.innerHTML = `<div class="so-rc"><h2>Link de desafío</h2><p>Este link no funciona o está incompleto. Pídele a quien te lo pasó que lo copie otra vez.</p><button type="button" class="so-ok" data-x="1">Entendido</button></div>`; }
+    else if (z.yo) { o.innerHTML = `<div class="so-rc"><h2>Este es tu propio link</h2><p>Pásaselo a un amigo o una amiga: cuando lo abra, va a poder pelear contra tu luchador.</p><button type="button" class="so-ok" data-x="1">Entendido</button></div>`; }
+    else { const R0 = z.rival, f = R0.f, ty = f.ty, H = z.h2h, me = T, dif = (a, b) => a > b ? 'mas' : a < b ? 'menos' : '';
+      const fila = (k, n) => { const a = me[k] + (TIPOS[me.ty] && TIPOS[me.ty].at === k ? TIPOS[me.ty].mas : 0), b = f[k]; return `<div class="so-st"><b class="${dif(a, b)}">${a}</b><span>${n}</span><b class="${dif(b, a)}">${b}</b></div>`; };
+      o.innerHTML = `<div class="so-rc vs"><span class="so-tg">DESAFÍO</span><h2>¡${esc(R0.ln)} te desafía!</h2>
+        <div class="so-vs"><div class="so-lu so-a"><span class="so-pf" id="soPA"></span><b>${esc(nombreYo())}</b><small>Nivel ${me.lv}${TIPOS[me.ty] ? ' · ' + esc(CAMP.nombre(me.ty)) : ''}</small></div><span class="so-vi" aria-label="contra">VS</span><div class="so-lu so-b"><span class="so-pf" id="soPB"></span><b>${esc(R0.ln)}</b><small>Nivel ${f.lv}${TIPOS[ty] ? ' · ' + esc(CAMP.nombre(ty)) : ''}</small></div></div>
+        <div class="so-sts">${fila('fu', 'Fuerza')}${fila('ag', 'Agilidad')}${fila('ra', 'Rapidez')}${fila('vi', 'Vida')}</div>
+        ${H && (H.g + H.p + H.e) ? `<p class="so-h2">Entre ustedes: <b>${H.g}</b> ganadas · <b>${H.p}</b> perdidas${H.e ? ' · <b>' + H.e + '</b> empates' : ''}</p>` : '<p class="so-h2">Primera vez que se enfrentan</p>'}
+        <button type="button" class="so-go" data-go="1">¡Aceptar el desafío!</button><div class="so-bt2"><button type="button" data-pf="1">Ver su perfil</button><button type="button" data-x="1">Ahora no</button></div></div>`;
+      o.querySelector('#soPA').appendChild(porBat(118, false, me.ty)); o.querySelector('#soPB').appendChild(porBat(118, true, ty));
+      o.querySelector('[data-go]').onclick = () => { o.classList.remove('on'); vib([20, 40, 60]); pelear(R0, false); };
+      o.querySelector('[data-pf]').onclick = () => { o.classList.remove('on'); perfilUI(R0); }; }
+    o.querySelectorAll('[data-x]').forEach(b => b.onclick = () => o.classList.remove('on')); o.classList.add('on');
+  }
+  /* ===== g114 · REPETICIONES: se guardan las 5 últimas peleas (las luchadoras, la semilla y el escenario; la pelea se vuelve a calcular igual) ===== */
+  const REPK = 'a1:nw:rep', REPS = () => { try { const L = JSON.parse(localStorage.getItem(REPK) || '[]'); return Array.isArray(L) ? L : []; } catch (e) { return []; } };
+  const repRiv = r => ({ key: r.key, uid: r.uid || '', ln: r.ln, p: r.p || '', av: r.av || '', b: r.b || [], u: r.u || 'cometa', hs: r.hs || null, tipo: r.tipo || '', f: r.f, jefe: r.jefe || '', dif: r.dif || '', tz: r.tz || '', real: !!r.real });
+  function repGuarda(o) { try { const L = REPS(); L.unshift(o); localStorage.setItem(REPK, JSON.stringify(L.slice(0, 5))); } catch (e) {} }
+  function repFin(g) { try { const L = REPS(); if (L[0] && L[0].g == null) { L[0].g = g; localStorage.setItem(REPK, JSON.stringify(L)); } } catch (e) {} }
+  async function repetir(o) { if (!o || !o.yo || !o.riv || !o.riv.f) { toast('No se puede ver esta repetición'); return; } vib(10); await pelear(o.riv, !!o.copa, o); }
+  function finRep() {
+    try { if (window.TZFIN) TZFIN.limpiar(); } catch (x) {}
+    const g = R.res.gana, nA = R.res.U.A0.n, nB = R.res.U.B0.n, o = R.rep, cambio = o.n != null && o.n !== R.res.ev.length;
+    $('tzFt').textContent = 'REPETICIÓN'; $('tzFt').style.color = '#8FD3FF';
+    $('tzFh').textContent = g === 'E' ? '¡Empate!' : 'Ganó ' + (g === 'A' ? nA : nB);
+    $('tzFp').textContent = new Date(o.t).toLocaleString('es', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }) + (cambio ? ' · las Arenas se actualizaron desde esta pelea: puede verse un poco distinta' : '');
+    pintarResumen(); $('tzHoj').innerHTML = ''; $('tzFx').style.width = '0%'; $('tzFxs').textContent = '';
+    const bs = $('tzFb'); bs.innerHTML = ''; const btn = (t2, cls, fn) => { const b = document.createElement('button'); b.type = 'button'; b.className = cls; b.textContent = t2; b.onclick = fn; bs.appendChild(b); };
+    btn('Ver otra vez', 'btn', () => { $('tzFin').classList.remove('on'); repetir(o); }); btn('Volver', 'btn alt', () => salir());
+    $('tzFin').classList.add('on');
+  }
   async function terminar() {
     if (R.fin) return; R.fin = true;
+    if (R.rep) { setTimeout(finRep, R.koT != null ? 1600 : 700); return; }   /* g114 · una repetición no da ni quita nada */
     const emp = R.res.gana === 'E', porDano = emp && R.enCopa, empate = emp && !R.enCopa && !R.jefe;   /* g57c · empates (en la Copa del día gana la que hizo más daño) */
     const gano = R.enCopa ? (R.res.ganaT || R.res.gana) === 'A' : R.res.gana === 'A', dm = R.res.dmg || [0, 0];
     setTimeout(async () => {
-      const r = await TZ('resultado', { gano, empate, ln: R.rival.ln, copa: R.enCopa, jefe: R.jefe ? (R.rival.dif || 'normal') : '', st: statsPelea() }).catch(() => null);
+      const r = await TZ('resultado', { gano, empate, ln: R.rival.ln, key: R.rival.key, copa: R.enCopa, jefe: R.jefe ? (R.rival.dif || 'normal') : '', st: statsPelea() }).catch(() => null);
+      repFin(gano ? 1 : empate ? 2 : 0);   /* g114 */
+      if (R.rival.uid && !R.enCopa && !R.jefe) { const L0 = REPS()[0]; TZ('avisar', { uid: R.rival.uid, gano, emp: empate, tr: r && r.hojas ? Math.max(0, (r.hojas.base | 0) + (r.hojas.racha | 0)) : 0, sd: L0 && L0.sd, za: await TZ('codigo').catch(() => ''), zb: R.rival.tz || '', amistoso: R.rival.tipo === 'reto' }).catch(() => {}); }
       try { if (window.TZFIN) TZFIN.limpiar(); } catch (x) {}   /* g99 */
       $('tzFt').textContent = R.enCopa ? 'COPA DEL DÍA' : 'COPA DEL TOCÓN'; $('tzFt').style.color = empate ? '#FFE9A0' : gano ? '#FFCB3D' : '#FF85B4';
       $('tzFh').textContent = empate ? '¡Empate!' : porDano ? (gano ? '¡Ganaste por daño!' : 'Perdiste por daño') : gano ? '¡Victoria!' : 'Esta vez no';
@@ -3369,7 +3472,7 @@ ${[['#FFCB3D', 'Elige tu luchador', 'Hay seis y cada uno tiene su rol: Tanque, H
     TZFIN.pintar({ tipo: empate ? 'empate' : gano ? 'gana' : 'pierde', tag: R.jefe ? 'Jefe del Tocón' : R.enCopa ? 'Copa del día' : 'Copa del Tocón',
       yo: { n: U.A0.n, s: 'Nivel ' + st.lv, por: z => porBat(z, false, U.A0.ty), au: auraYo() },   /* g112 · sin el marco encima del cuerpo (quedaba roto); el aura brilla atrás */
       riv: { n: U.B0.n, s: lvR ? 'Nivel ' + lvR : '', por: z => { if (!R.jefe) return porBat(z, true, U.B0.ty); const im = new Image(); im.src = '../img/ui/jefe/' + R.jefe + '_quieto.webp' + OBJV; im.alt = ''; im.style.cssText = `width:${z}px;height:${z}px;object-fit:contain;position:relative;z-index:1`; return im; } }   /* g103 · el jefe, con su dibujo */,
-      premios: P, stats, liga, pbQ: r && r.pbQ, verRiv: R.rival && !R.jefe ? () => perfilUI(R.rival) : null, jug: jug && jug.d ? { d: jug.d, quien: jx[0] || '', n: jx.slice(1).join(' · ') } : null });
+      premios: P, stats, liga, pbQ: r && r.pbQ, h2h: r && r.h2h && (r.h2h.g + r.h2h.p + r.h2h.e) > 1 ? r.h2h : null, verRiv: R.rival && !R.jefe ? () => perfilUI(R.rival) : null, jug: jug && jug.d ? { d: jug.d, quien: jx[0] || '', n: jx.slice(1).join(' · ') } : null });
   }
   function salir(otra) { if ($('tzPop')) $('tzPop').classList.remove('on'); if (window.MOCH) MOCH.cerrar(); on = false; cancelAnimationFrame(raf); full(false); $('tzFin').classList.remove('on'); $('tzNiv').classList.remove('on'); if (otra) elegirRival(); else { mostrar('sTorneo'); pintar(); } }
 

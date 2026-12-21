@@ -72,6 +72,7 @@ window.NWDOM={watch:watch,attr:attr,text:text,hidden:hidden,cls:cls,html:html,st
 (function(){try{var L=localStorage,f=/[?&#]portal\b/.test(location.search+location.hash),
  nu=!L.getItem('a1:acc:meta')&&!L.getItem('a1:portal:v1')&&!L.getItem('a1:wallet:v1')&&!L.getItem('a1:v26-learning')&&!L.getItem('a1:nicosweg:course:v38')&&!L.getItem('a1:prog')&&!L.getItem('a1:v76:wardrobe');
  if(nu){L.setItem('a1:v76:wardrobe',JSON.stringify({ro:['atardecer','miel','lunita','cardigan','natural'],rp:'atardecer'}))}
+ if(nu&&!f&&/[?&]reto=/.test(location.search)){L.setItem('a1:portal:v1',JSON.stringify({t:Date.now(),via:'reto'}));return}   /* g114 · quien llega por un link de desafío entra directo a las Arenas */
  if(!nu&&!f)return;var h=document.documentElement;h.classList.add('nw-pw');setTimeout(function(){h.classList.remove('nw-pw')},4000);
  document.addEventListener('DOMContentLoaded',function(){var s=document.createElement('script');s.id='nw-portal-js';s.src='js/portal.js?v=g108';s.onerror=function(){h.classList.remove('nw-pw')};document.body.appendChild(s)})}catch(e){}})();
 </script>
@@ -5636,6 +5637,7 @@ function real(){var M=null;
    async delArena(uid){var m=await init();await m.Fs.deleteDoc(m.Fs.doc(m.db,'arena',uid))},
    async listArena(tr,n){var m=await init(),F=m.Fs,c=F.collection(m.db,'arena'),r=await Promise.all([F.getDocs(F.query(c,F.where('tr','>=',tr),F.orderBy('tr','asc'),F.limit(n))),F.getDocs(F.query(c,F.where('tr','<',tr),F.orderBy('tr','desc'),F.limit(n)))]),o=[];r.forEach(function(q){q.docs.forEach(function(d){var x=d.data();x.uid=d.id;o.push(x)})});return o},
    async listArenaTh(a,b,n){var m=await init(),F=m.Fs,q=await F.getDocs(F.query(F.collection(m.db,'arena'),F.where('th','>=',a),F.where('th','<',b),F.orderBy('th','desc'),F.limit(n)));return q.docs.map(function(d){var x=d.data();x.uid=d.id;return x})},
+   async listArenaBy(f,n){var m=await init(),F=m.Fs,q=await F.getDocs(F.query(F.collection(m.db,'arena'),F.orderBy(f,'desc'),F.limit(n||30)));return q.docs.map(function(d){var x=d.data();x.uid=d.id;return x})},   /* g114 · rankings: th, w, cp, rm */
    async getArenas(uids){var m=await init(),F=m.Fs,r=await Promise.all(uids.map(function(u){return F.getDoc(F.doc(m.db,'arena',u)).then(function(s){if(!s.exists())return null;var x=s.data();x.uid=u;return x}).catch(function(){return null})}));return r.filter(Boolean)},
    async listArenaEv(uid){var m=await init(),F=m.Fs,s=await F.getDocs(F.query(F.collection(m.db,'arena',uid,'ev'),F.orderBy('t','desc'),F.limit(30)));return s.docs.map(function(d){var x=d.data();x.id=d.id;return x})},
    async putArenaEv(to,id,o){var m=await init();await m.Fs.setDoc(m.Fs.doc(m.db,'arena',to,'ev',id),o)},
@@ -6508,7 +6510,7 @@ NWACC.cursos=(function(){function ok(){return !!(meta&&!meta.exp&&meta.uid&&API.
 NWACC.arena=(function(){function ok(){return !!(meta&&!meta.exp&&meta.uid&&API.getArena)}function no(){return Promise.reject(new Error('sin cuenta'))}
  return{ok:ok,me:function(){return ok()?{uid:meta.uid,name:meta.name,id:meta.id}:null},
   friends:function(){return((fr&&fr.list)||[]).map(function(f){return{uid:f.uid,name:f.name}})},
-  get:function(u){return ok()?API.getArena(u||meta.uid):no()},put:function(o){return ok()?API.putArena(meta.uid,o):no()},tabla:function(a,b,n){return ok()&&API.listArenaTh?API.listArenaTh(a,b,n):no()},del:function(){return ok()?API.delArena(meta.uid):no()},
+  get:function(u){return ok()?API.getArena(u||meta.uid):no()},put:function(o){return ok()?API.putArena(meta.uid,o):no()},tabla:function(a,b,n){return ok()&&API.listArenaTh?API.listArenaTh(a,b,n):no()},top:function(f,n){return ok()&&API.listArenaBy&&['th','w','cp','rm'].indexOf(f)>=0?API.listArenaBy(f,n):no()},del:function(){return ok()?API.delArena(meta.uid):no()},
   list:function(tr,n){return ok()?API.listArena(tr,n||8):no()},many:function(us){return ok()?API.getArenas(us):no()},
   ev:function(){return ok()?API.listArenaEv(meta.uid):no()},send:function(to,id,o){return ok()?API.putArenaEv(to,id,o):no()},delEv:function(ids){return ok()&&ids.length?API.delArenaEv(meta.uid,ids):Promise.resolve()},
   hadd:function(n){try{return hAdd(n)}catch(e){return 0}}}})();
@@ -9050,7 +9052,7 @@ NWDOM.watch('gv',put);setInterval(function(){if(!D.hidden)run()},20000);setTimeo
 <script id="nw-cj" src="js/cuaderno-juegos.js?v=g110b"></script>
 <script id="nw-cam" src="js/camino.js?v=g110"></script>
 <script id="nw-cu" src="js/cursos.js?v=o3"></script>
-<script id="nw-arenas" src="js/arenas-entrada.js?v=g113"></script>
+<script id="nw-arenas" src="js/arenas-entrada.js?v=g114"></script>
 <script id="nw-orden" src="js/orden-app.js?v=o1"></script>
 <link id="nw-d4-css" rel="stylesheet" href="css/cuadernos-hoy.css?v=d4">
 <script id="nw-d4" src="js/cuadernos-hoy.js?v=o1"></script>

@@ -322,6 +322,75 @@
   }
   function yoFicha() { cargar(); if (st.lv >= 5) { var h64 = prueba64(st.hs, azar(hash('p64:' + st.hs.join(','))), 1); if (h64.length !== st.hs.length) { st.hs = h64; guardar(); } } return { lv: st.lv, fu: efec('fu'), ag: efec('ag'), ra: efec('ra'), vi: efec('vi'), arm: st.arm.slice(), ae: st.ae.slice(), pet: st.pet.slice(), tal: st.tal.slice(), hs: st.hs.slice(), ty: st.ty || '' }; }
 
+  /* ===== g114 · SOCIAL: historial cara a cara, desafío por link y rankings ===== */
+  function h2hMapa() { return st.h2h && typeof st.h2h === 'object' ? st.h2h : (st.h2h = {}); }
+  function h2hSuma(key, ln, r) {
+    key = String(key || '').slice(0, 40); if (!key) return null; var m = h2hMapa(), x = m[key] || (m[key] = { g: 0, p: 0, e: 0, n: '', t: 0 });
+    if (r === 1) x.g++; else if (r === 2) x.e++; else x.p++; x.n = String(ln || x.n || '').slice(0, 20); x.t = Date.now();
+    var K = Object.keys(m); if (K.length > 80) { K.sort(function (a, b) { return m[a].t - m[b].t; }); K.slice(0, K.length - 80).forEach(function (k) { delete m[k]; }); }
+    return { g: x.g, p: x.p, e: x.e, n: x.n };
+  }
+  function h2h(key) { cargar(); var x = h2hMapa()[String(key || '')]; return x ? { g: x.g, p: x.p, e: x.e, n: x.n, t: x.t } : { g: 0, p: 0, e: 0, n: '', t: 0 }; }
+  /* un rival armado desde un código público (link de desafío o el ranking): igual que los de la liga */
+  function rivalDe(o) {
+    o = o || {}; var t = leer(o.tz); if (!t) return null; var key = o.uid ? 'u:' + String(o.uid).slice(0, 40) : 'l:' + hash(String(o.tz) + String(o.ln));
+    if (t.lv >= 5 && t.h && t.h.length) t.h = prueba64(t.h, azar(hash(key + ':p64')));
+    return { key: key, uid: o.uid ? String(o.uid).slice(0, 40) : '', ln: limpiaN(o.ln) || 'Luchador', p: '', av: String(o.av || '').slice(0, 60), b: [], u: 'cometa', hs: t.h && t.h.length ? t.h : null, tipo: 'reto', tz: String(o.tz), f: t, real: true, liga: ligaDe(o.th != null ? o.th | 0 : 0), cp: t.cp | 0, w: t.w | 0 };
+  }
+  /* el rival de un link: si hay sesión se trae su foto actual (1 lectura); si no, vale el código que vino en el link */
+  function retoRival(o) {
+    cargar(); o = o || {}; var A = window.NWACC && NWACC.arena, me = A && A.ok && A.ok() && A.me ? A.me() : null, mio = codigo();
+    var base = { yo: !!((me && o.uid && o.uid === me.uid) || (o.tz && o.tz === mio)), h2h: null };
+    var arma = function (x) { var r = rivalDe(x); if (!r) return Object.assign(base, { ok: false }); base.h2h = h2h(r.key); return Object.assign(base, { ok: true, rival: r }); };
+    if (me && o.uid && A.get && !base.yo) return A.get(o.uid).then(function (d) { return arma(d && d.tz ? { uid: o.uid, ln: d.ln || o.ln, av: d.av, tz: d.tz, th: d.th } : o); }, function () { return arma(o); });
+    return Promise.resolve(arma(o));
+  }
+  /* mi link: el código público va dentro, así se puede pelear aunque el otro no tenga cuenta */
+  function miReto() { cargar(); var A = window.NWACC && NWACC.arena, me = A && A.ok && A.ok() && A.me ? A.me() : null; return { uid: me ? me.uid : '', ln: st.nom || '', tz: codigo(), th: temporada().h }; }
+  /* AVISO A QUIEN DESAFIASTE: arena/{uid}/ev (máx. 10 por día por persona). Con las reglas g114 lleva la semilla y los dos códigos (sd, za, zb) para ver la repetición; si no, va solo el resultado */
+  function avisar(o) {
+    cargar(); var A = window.NWACC && NWACC.arena, me = A && A.ok && A.ok() && A.me ? A.me() : null; if (!me || !o || !o.uid || o.uid === me.uid || !A.send) return Promise.resolve(false);
+    var d = hoy(), cn = st.avd && st.avd.d === d ? st.avd : (st.avd = { d: d, n: {} }), n = cn.n[o.uid] | 0; if (n > 9) return Promise.resolve(false); cn.n[o.uid] = n + 1; guardar();
+    var ev = { from: me.uid, name: me.name, ln: limpiaN(st.nom) || 'Luchador', av: '', g: o.gano ? 'a' : 'd', tr: int(o.tr, 0, 40), gg: !!o.emp, t: Date.now(), d: d, k: o.amistoso ? 'entreno' : 'liga' };
+    var id = 'e_' + me.uid + '_' + d + '_' + n, con = !(st.sinEv && Date.now() - st.sinEv < 864e5) && o.sd != null && o.za && o.zb;
+    var manda = function (x) { return A.send(o.uid, id, x); };
+    if (!con) return manda(ev).then(function () { return true; }, function () { return false; });
+    return manda(Object.assign({}, ev, { sd: o.sd >>> 0, za: String(o.za).slice(0, 120), zb: String(o.zb).slice(0, 120) })).then(function () { return true; }, function (e) {
+      if (e && e.code === 'permission-denied') { st.sinEv = Date.now(); guardar(); return manda(ev).then(function () { return true; }, function () { return false; }); } return false; });
+  }
+  /* QUIÉN TE DESAFIÓ: lo que llegó a arena/{tu uid}/ev (1 lectura de hasta 30 avisos, guardada 20 min) */
+  var DSF = null;
+  function desafiaron() {
+    var A = window.NWACC && NWACC.arena; if (!A || !A.ok || !A.ok() || !A.ev) return Promise.resolve({ ok: false, l: [] });
+    if (DSF && Date.now() - DSF.t < 12e5) return Promise.resolve(DSF.r);
+    return A.ev().then(function (l) { var r = { ok: true, l: (l || []).filter(function (x) { return x && x.from; }).slice(0, 10).map(function (x) { return { id: x.id, uid: x.from, ln: limpiaN(x.ln) || 'Luchador', gano: x.g === 'a', emp: !!x.gg, t: +x.t || 0, sd: x.sd, za: typeof x.za === 'string' ? x.za : '', zb: typeof x.zb === 'string' ? x.zb : '', k: x.k }; }) }; DSF = { t: Date.now(), r: r }; return r; }, function () { return { ok: false, l: [] }; });
+  }
+  /* RANKINGS: 4 consultas (hojas, victorias, copas y rachas) guardadas 15 min; las de copas y rachas necesitan las reglas g114 (si no, se arman con lo que llegó) */
+  var RK = null;
+  function rankings(forzar) {
+    cargar(); var A = window.NWACC && NWACC.arena, me = A && A.ok && A.ok() && A.me ? A.me() : null;
+    try { if (!RK) RK = JSON.parse(localStorage.getItem('nw:rk') || 'null'); } catch (e) { RK = null; }
+    var vale = RK && RK.t && Date.now() - RK.t < 9e5 && !forzar && RK.u === (me ? me.uid : '');
+    var trae = function (f, n) { return A && A.top ? A.top(f, n).then(function (l) { return l || []; }, function () { return null; }) : Promise.resolve(null); };
+    var p = vale ? Promise.resolve(RK.d) : Promise.all([trae('th', 100), trae('w', 40), trae('cp', 40), trae('rm', 40)]).then(function (r) {
+      var d = { th: r[0], w: r[1], cp: r[2], rm: r[3] }; RK = { t: Date.now(), u: me ? me.uid : '', d: d }; try { localStorage.setItem('nw:rk', JSON.stringify(RK)); } catch (e) {} return d; });
+    return p.then(function (d) {
+      var todos = {}, ok = !!(d.th || d.w);
+      ['th', 'w', 'cp', 'rm'].forEach(function (f) { (d[f] || []).forEach(function (x) { if (!x || !x.uid || !x.tz || (me && x.uid === me.uid)) return; var t = leer(x.tz); if (!t) return; todos[x.uid] = { key: 'u:' + x.uid, uid: x.uid, real: 1, ln: String(x.ln || 'Luchador').slice(0, 20), av: String(x.av || '').slice(0, 60), lv: t.lv, ty: t.ty, h: Math.max(0, x.th | 0), w: Math.max(0, x.w | 0), cp: Math.max(t.cp | 0, x.cp | 0), rm: Math.max(0, x.rm | 0), f: t, cm: t.cm, ct: t.ct, cpo: t.cpo, ces: t.ces, ci: t.ci, tz: x.tz }; }); });
+      var L = Object.keys(todos).map(function (k) { return todos[k]; }), c = cos();
+      var yo = { yo: 1, key: 'yo', ln: st.nom || '', lv: st.lv, ty: st.ty || '', h: temporada().h, w: st.w | 0, cp: st.copas | 0, rm: st.rmax | 0, cm: c.m, ct: c.t, cpo: c.p, ces: c.e, ci: c.i };
+      /* si todavía hay poca gente, se completa con luchadores de práctica (marcados) para que el ranking no quede vacío */
+      var NB = ['Lumi', 'Farolita', 'Destello', 'Candil', 'Brillito', 'Lucero', 'Centella', 'Rayita', 'Bruma', 'Pabilo', 'Ámbar', 'Cocuyo', 'Chispa', 'Titila', 'Faro', 'Nube', 'Pipo', 'Kiwi', 'Musgo', 'Sauce', 'Rocío', 'Trébol', 'Ceibo', 'Junco'], TYS = ['agil', 'fuerte', 'maga', 'domadora', 'guardiana', 'sanadora'];
+      if (L.length < 18) NB.forEach(function (n, j) { var hs = hash(n + ':rk:' + mes()), lvB = clamp(4 + hs % 30, 1, 50), fB = decoBot(armar(hs, lvB), hs); fB.ty = TYS[j % 6];
+        L.push({ key: 'bot:' + n, bot: 1, ln: n, av: '', lv: lvB, ty: TYS[j % 6], h: 40 * lvB + hs % 300, w: lvB * 6 + hs % 40, cp: Math.floor(lvB / 6 + hs % 4), rm: 2 + hs % (4 + Math.floor(lvB / 4)), f: fB, cm: fB.cm, ct: fB.ct, cpo: fB.cpo, ces: fB.ces, ci: fB.ci }); });
+      L.push(yo);
+      var orden = function (f, lista, n) { var R = lista.slice().sort(function (a, b) { return (b[f] - a[f]) || (b.h - a.h) || (b.lv - a.lv); }).slice(0, n); var mio = lista.indexOf(yo) >= 0 ? lista.slice().sort(function (a, b) { return (b[f] - a[f]) || (b.h - a.h) || (b.lv - a.lv); }).indexOf(yo) + 1 : 0; return { rows: R.map(function (x, i) { return Object.assign({ pos: i + 1, v: x[f], liga: ligaDe(x.h) }, x); }), yoPos: mio }; };
+      var out = { ok: ok, reales: Object.keys(todos).length, nuevas: !!(d.cp || d.rm), global: orden('h', L, 50), copas: orden('cp', L, 30), vic: orden('w', L, 30), rachas: orden('rm', L, 30), clase: {} };
+      TYS.forEach(function (ty) { out.clase[ty] = orden('h', L.filter(function (x) { return x.ty === ty; }), 15); });
+      return out;
+    });
+  }
+
   /* ---------- rivales: los mismos de la liga (sin consultas nuevas) ---------- */
   function pool() {
     var A = window.NW_ARENA; if (!A) return Promise.resolve([]);
@@ -340,7 +409,7 @@
         if (t.lv >= 5 && t.h && t.h.length) t.h = prueba64(t.h, azar(hash(x.key + ':p64')));   /* g64 · nivel 5 o más */
         if (!(x.uid && tzDe[x.uid])) decoBot(t, hash(x.key + ':deco'));   /* g93 · las de práctica también se decoran */
         var real = !!(x.uid && tzDe[x.uid]), hh = hash(x.key + ':perfil'), th = x.th != null ? Math.max(0, x.th | 0) : Math.max(0, ((st.lg && st.lg.h) || 0) + (hh % 240) - 120);   /* g90 · datos del perfil */
-        return { key: x.key, ln: x.ln, p: x.p, av: x.av, b: x.b, u: x.u, hs: t.h && t.h.length ? t.h : null, tipo: x.tipo, f: t, real: real, liga: ligaDe(th), cp: real ? (t.cp | 0) : Math.floor((hh % 9) * t.lv / 12), w: real ? (t.w | 0) : t.lv * 4 + hh % 25 };
+        return { key: x.key, uid: real ? x.uid : '', tz: real ? tzDe[x.uid] : '', ln: x.ln, p: x.p, av: x.av, b: x.b, u: x.u, hs: t.h && t.h.length ? t.h : null, tipo: x.tipo, f: t, real: real, liga: ligaDe(th), cp: real ? (t.cp | 0) : Math.floor((hh % 9) * t.lv / 12), w: real ? (t.w | 0) : t.lv * 4 + hh % 25 };
       });
     });
   }
@@ -409,6 +478,7 @@
     if (gano && !o.jefe) { if (!st.pbd || st.pbd.d !== hoy()) st.pbd = { d: hoy(), n: 0 }; if (st.pbd.n < PB_TOPE) { st.pbd.n++; res.pb = paga(PB_GANA + (o.copa ? 3 : 0), o.copa ? 'Ganaste una ronda de la Copa' : 'Ganaste una pelea'); } res.pbQ = PB_TOPE - st.pbd.n; }
     if (o.jefe) { var jj = jefeSt(), dk = JDIF[o.jefe] ? o.jefe : 'normal', DD = JDIF[dk]; jj.n++; if (gano && !jj.g[dk]) { jj.g[dk] = 1; jj.gano = 1; res.jefe = premio(DD.ley && Math.random() < DD.ley ? 'legendario' : DD.pr); st.jefN = (st.jefN | 0) + 1; res.jefe.extraPb = DD.pb; res.jefe.dif = DD.n; paga(DD.pb, 'Le ganaste al jefe del día (' + DD.n + ')'); } }
     st.hist.unshift({ ln: String(o.ln || '').slice(0, 20), g: gano ? 1 : emp ? 2 : 0, t: Date.now(), c: o.copa ? 1 : 0 }); st.hist = st.hist.slice(0, 8);
+    if (o.key && !o.jefe) res.h2h = h2hSuma(o.key, o.ln, gano ? 1 : emp ? 2 : 0);   /* g114 · historial cara a cara */
     if (st.xp >= necesita(st.lv) && st.lv < 50) { st.xp -= necesita(st.lv); st.lv++; res.sube = true; st.pend = opciones(); st.pendR = 0; }
     res.lv = st.lv;
     if (o.copa) {
@@ -533,5 +603,5 @@
   /* g42 · elegir el tipo (la primera vez, o cambiarlo una vez por semana) */
   function elegirTipo(t) { cargar(); if (!iTY[TY[t]]) return { ok: false }; if (st.ty && Date.now() - (st.tyT || 0) < 7 * 864e5) return { ok: false, no: 'semana' }; st.ty = t; st.tyT = Date.now(); guardar(); return { ok: true, estado: estado() }; }
   function resetVisto() { cargar(); delete st.reset; guardar(); return true; }   /* g39 */
-  window.NW_TORNEO = { crear: crear, abrirCaja: abrirCaja, fundir: fundir, comprarCofre: comprarCofre, cobrarDesafio: cobrarDesafio, cosComprar: cosComprar, cosPoner: cosPoner, comprarStat: comprarStat, abrirCofre: abrirCofre, reclamarDia: reclamarDia, jefe: jefe, reclamarCamino: reclamarCamino, cobrarMision: cobrarMision, entrenar: entrenar, entVisto: entVisto, tabla: tabla, hojasPub: hojasPub, tieneHech: tieneHech, darHech: darHech, faltanHech: faltanHech, hechAzar: hechAzar, darFarol: darFarol, darCajas: darCajas, defensa: defensa, cofreTemporada: cofreTemporada, sumar: sumar, bits: bitsDe, deBits: deBits, HB: HB, petOk: petOk, estado: estado, rivales: rivales, resultado: resultado, talVisto: talVisto, elegir: elegir, comprar: comprar, copa: copa, porKey: porKey, codigo: codigo, leer: leer, visto: visto, resetVisto: resetVisto, elegirTipo: elegirTipo, hash: hash, _st: function () { return cargar(); } };
+  window.NW_TORNEO = { crear: crear, abrirCaja: abrirCaja, fundir: fundir, comprarCofre: comprarCofre, cobrarDesafio: cobrarDesafio, cosComprar: cosComprar, cosPoner: cosPoner, comprarStat: comprarStat, abrirCofre: abrirCofre, reclamarDia: reclamarDia, jefe: jefe, reclamarCamino: reclamarCamino, cobrarMision: cobrarMision, entrenar: entrenar, entVisto: entVisto, tabla: tabla, hojasPub: hojasPub, tieneHech: tieneHech, darHech: darHech, faltanHech: faltanHech, hechAzar: hechAzar, darFarol: darFarol, darCajas: darCajas, defensa: defensa, cofreTemporada: cofreTemporada, sumar: sumar, bits: bitsDe, deBits: deBits, HB: HB, petOk: petOk, estado: estado, rivales: rivales, resultado: resultado, talVisto: talVisto, elegir: elegir, comprar: comprar, copa: copa, porKey: porKey, codigo: codigo, leer: leer, h2h: h2h, rivalDe: rivalDe, miReto: miReto, retoRival: retoRival, rankings: rankings, avisar: avisar, desafiaron: desafiaron, visto: visto, resetVisto: resetVisto, elegirTipo: elegirTipo, hash: hash, _st: function () { return cargar(); } };
 })();
