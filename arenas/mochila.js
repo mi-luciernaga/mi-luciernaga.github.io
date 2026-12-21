@@ -34,7 +34,11 @@
 .tc-n.si{color:var(--fc);font-size:13.5px;letter-spacing:.04em}.tc-n:hover .tc-o,.tc-n:focus-visible .tc-o{transform:scale(1.08)}.tc-n:focus-visible{outline:none}.tc-n[aria-pressed=true] .tc-o{box-shadow:inset 0 0 0 3px #fff,0 0 20px color-mix(in srgb,var(--rc) 70%,transparent)}.tc-n.sg .tc-o{box-shadow:inset 0 0 0 2px #2E4650,0 0 0 3px color-mix(in srgb,var(--fc) 45%,transparent)}
 .fx.ch{padding:12px;gap:9px}.fx.ch .fx-d{min-height:0;grid-template-columns:58px minmax(0,1fr);padding:10px 12px}.fx.ch .fx-i{width:58px;height:58px;border-radius:16px}.fx.ch .fx-n b{font-size:17px}.fx.ch .fx-t{font-size:14px}
 @media(max-width:700px){.tc{grid-template-columns:repeat(5,minmax(0,1fr));row-gap:12px}.tc::before{display:none}.fx{padding:13px;border-radius:20px}.fx-d{grid-template-columns:62px minmax(0,1fr);gap:3px 12px;padding:11px 12px}.fx-i{width:62px;height:62px;border-radius:17px}.fx-n b{font-size:17px}.fx-t{font-size:14.5px}.fx-g{grid-template-columns:repeat(auto-fill,minmax(54px,1fr))}}
-@media(prefers-reduced-motion:reduce){.fx-s,.tc-o{transition:none}}`;
+@media(prefers-reduced-motion:reduce){.fx-s,.tc-o{transition:none}}
+/* g111 · en el celular la ficha se queda arriba mientras bajas por la lista: tocar un hechizo siempre muestra qué hace */
+.fx-rama{margin:2px 0 10px;padding:9px 12px;border-radius:14px;background:linear-gradient(90deg,rgba(255,203,61,.16),rgba(255,203,61,.04));border:1px solid rgba(255,203,61,.35);color:#D9E5DF;font-size:13.5px;line-height:1.4}.fx-rama span{display:block;font:800 14.5px 'Bricolage Grotesque';color:#FFD866;margin-bottom:2px}.fx-rama b{color:#FFD866;white-space:nowrap}
+.fx-s.rm{box-shadow:0 0 0 2px #FFCB3D inset}.fx-s.rm::before{content:"★";position:absolute;top:3px;right:6px;font-size:11px;color:#FFD866;z-index:2}.fx-c.rm{background:#FFCB3D;color:#3A2A00}
+@media(pointer:coarse){.fx-d{position:sticky;top:var(--fxtop,6px);z-index:5;box-shadow:0 10px 22px rgba(0,0,0,.45)}}`;
   let ok = false; function estilo() { if (ok) return; ok = true; const s = document.createElement('style'); s.id = 'fxCSS'; s.textContent = CSS; document.head.appendChild(s); }
   /* una ficha: o = { ic (html o nodo), n, chips: [[texto, clase]], t, e, eNo, rc, no } */
   function ficha(d, o) {
@@ -56,19 +60,22 @@
   let PEST = 'h';
   function pintar(box, o) {
     estilo(); const { t, SP, ULT, MASC, PAS, RCOL, RNOM, ico, mini, tengo } = o;
-    const ids = Object.keys(SP), mH = ids.filter(i => tengo.has(i)).sort((a, b) => SP[b].q - SP[a].q), fH = ids.filter(i => !tengo.has(i)).sort((a, b) => SP[a].q - SP[b].q);
+    const RA = window.NW_RAMAS, tyR = t.ty || '', mia = i => !!(RA && RA.esDe(i, tyR));   /* g111 · la rama de tu clase va primero */
+    const ids = Object.keys(SP), mH = ids.filter(i => tengo.has(i)).sort((a, b) => (mia(b) - mia(a)) || SP[b].q - SP[a].q), fH = ids.filter(i => !tengo.has(i)).sort((a, b) => (mia(b) - mia(a)) || SP[a].q - SP[b].q);
+    const nR = RA && tyR ? RA.ids(tyR).filter(i => SP[i]) : [], tR = nR.filter(i => tengo.has(i)).length;
     const pets = Object.keys(MASC), mP = pets.filter(i => t.pet.includes(i)).sort((a, b) => MASC[b].q - MASC[a].q), fP = pets.filter(i => !t.pet.includes(i)).sort((a, b) => MASC[a].q - MASC[b].q);
-    const kH = (id, on) => `<button type="button" class="fx-s${on ? '' : ' no'}" data-fx="h:${id}" style="--rc:${RCOL[SP[id].q]}" aria-pressed="false" aria-label="${esc(SP[id].n)}${on ? '' : ', todavía no lo tienes'}">${ico(id, SP[id].c)}</button>`;
+    const kH = (id, on) => `<button type="button" class="fx-s${on ? '' : ' no'}${mia(id) ? ' rm' : ''}" data-fx="h:${id}" style="--rc:${RCOL[SP[id].q]}" aria-pressed="false" aria-label="${esc(SP[id].n)}${on ? '' : ', todavía no lo tienes'}">${ico(id, SP[id].c)}</button>`;
     const kP = (id, on) => `<button type="button" class="fx-s${on ? '' : ' no'}" data-fx="m:${id}" style="--rc:${RCOL[MASC[id].q]}" aria-pressed="false" aria-label="${on ? esc(MASC[id].n) : 'Compañero por descubrir'}"></button>`;
     const sec = (mio, falta, k, sin) => `${mio.length ? `<div class="fx-g${k === kP ? ' p' : ''}">${mio.map(i => k(i, 1)).join('')}</div>` : `<p class="fx-v">${sin}</p>`}${falta.length ? `<details class="fx-m"><summary>Por descubrir <small>${falta.length} · se ganan al subir de nivel, en la caja del día y en los cofres</small></summary><div class="fx-g${k === kP ? ' p' : ''}">${falta.map(i => k(i, 0)).join('')}</div></details>` : ''}`;
     box.innerHTML = `<div class="fx" style="--fc:#FFCB3D"><div class="fx-h"><h3>Mochila</h3><small>Pasa el cursor o toca cualquiera</small></div>
       <div class="fx-tb" role="tablist"><button type="button" role="tab" data-p="h" aria-selected="${PEST === 'h'}">Hechizos<b>${mH.length}/${ids.length}</b></button><button type="button" role="tab" data-p="m" aria-selected="${PEST === 'm'}">Compañeros<b>${mP.length}/${pets.length}</b></button></div>
-      <div class="fx-d"></div><div data-q="h" ${PEST === 'h' ? '' : 'hidden'}>${sec(mH, fH, kH, 'Todavía no tienes hechizos: la caja del día trae uno seguro.')}</div><div data-q="m" ${PEST === 'm' ? '' : 'hidden'}>${sec(mP, fP, kP, 'Pelea sola, sin compañeros: el primero llega en el nivel 2.')}</div>
+      <div class="fx-d"></div><div data-q="h" ${PEST === 'h' ? '' : 'hidden'}>${nR.length ? `<p class="fx-rama"><span>Rama de tu clase · ${esc(RA.nombre(tyR))}</span>${esc(RA.desc(tyR))} Salen más seguido y rinden un 10 % más. <b>${tR} de ${nR.length}</b></p>` : ''}${sec(mH, fH, kH, 'Todavía no tienes hechizos: la caja del día trae uno seguro.')}</div><div data-q="m" ${PEST === 'm' ? '' : 'hidden'}>${sec(mP, fP, kP, 'Pelea sola, sin compañeros: el primero llega en el nivel 2.')}</div>
       <p class="fx-v" style="font-size:13px">En cada pelea usa hasta 5 de sus hechizos, al azar; sus compañeros pelean a su lado.</p></div>`;
     box.querySelectorAll('[data-fx^="m:"]').forEach(b => { const id = b.dataset.fx.slice(2); b.appendChild(mini('masc', id, 56, !t.pet.includes(id))); });
     const D = box.querySelector('.fx-d');
+    try { const ab = document.getElementById('abar'); const fijo = ab && !box.closest('.pf-body,.pf') && /fixed|sticky/.test(getComputedStyle(ab).position); D.style.setProperty('--fxtop', (fijo ? Math.round(ab.getBoundingClientRect().bottom) + 6 : 6) + 'px'); } catch (e) {}
     const ver = b => { const [k, id] = b.dataset.fx.split(':'), on = !b.classList.contains('no');
-      if (k === 'h') { const s = SP[id] || ULT[id]; ficha(D, { rc: RCOL[s.q], no: !on, ic: ico(id, s.c), n: s.n, chips: [[RNOM[s.q]], ['Hechizo', 'os']], t: esc(s.d), e: on ? '✓ Lo tienes: sale solo en tus peleas.' : 'Todavía no lo tienes.', eNo: !on }); return; }
+      if (k === 'h') { const s = SP[id] || ULT[id], rr = RA && RA.de(id); ficha(D, { rc: RCOL[s.q], no: !on, ic: ico(id, s.c), n: s.n, chips: [[RNOM[s.q]], mia(id) ? ['Tu clase · +10 %', 'rm'] : rr ? ['Rama ' + RA.nombre(rr), 'os'] : ['Hechizo', 'os']], t: esc(s.d), e: on ? '✓ Lo tienes: sale solo en tus peleas.' : 'Todavía no lo tienes.', eNo: !on }); return; }
       const m = MASC[id]; ficha(D, { rc: RCOL[m.q], no: !on, ic: mini('masc', id, 64, !on), n: on ? m.n : 'Compañero por descubrir', chips: [[RNOM[m.q]], [on ? m.t || 'Compañero' : 'Compañero', 'os']], t: on ? esc(m.d) + (PAS[id] ? ` <b style="color:#FFE38A">Ayuda «${esc(PAS[id].n)}»:</b> ${esc(PAS[id].d)}.` : '') : 'Puede aparecer al subir de nivel o en un cofre. Es lo más difícil de conseguir.', e: on ? '✓ Pelea a tu lado.' : '', eNo: !on }); };
     const elige = vivo(box.querySelector('.fx'), '[data-fx]', ver);
     const prim = () => { const q = box.querySelector(`[data-q="${PEST}"]`); return q.querySelector('.fx-s:not(.no)') || q.querySelector('.fx-s'); };
@@ -83,6 +90,7 @@
     box.innerHTML = `<div class="fx${o.ch ? ' ch' : ''}" style="--fc:${o.c}"><div class="fx-h"><h3>Talentos de <i>${esc(o.rol)}</i></h3><small>${n} de 10${sg ? ` · el próximo en el nivel ${sg.x.nv}` : ' · todos abiertos'}</small></div>
       <div class="fx-d"></div><div class="tc" style="--av:${av}%">${L.map((z, i) => `<button type="button" class="tc-n ${z.r ? 'si' : 'no'}${z === sg ? ' sg' : ''}" data-tc="${i}" aria-pressed="false" aria-label="${esc(z.x.n)}${z.r ? ', rango ' + z.rom : ', se abre en el nivel ' + z.x.nv}"><span class="tc-o"><img src="${T.ic(z.x)}" alt=""></span>${z.r ? z.rom : 'nv ' + z.x.nv}</button>`).join('')}</div></div>`;
     const D = box.querySelector('.fx-d');
+    try { const ab = document.getElementById('abar'); const fijo = ab && !box.closest('.pf-body,.pf') && /fixed|sticky/.test(getComputedStyle(ab).position); D.style.setProperty('--fxtop', (fijo ? Math.round(ab.getBoundingClientRect().bottom) + 6 : 6) + 'px'); } catch (e) {}
     const ver = b => { const z = L[+b.dataset.tc]; ficha(D, { rc: o.c, no: !z.r, ic: `<img src="${T.ic(z.x)}" alt="">`, n: z.x.n, chips: z.r ? [['Rango ' + z.rom], ['Nivel ' + z.x.nv, 'os']] : [['Nivel ' + z.x.nv, 'os']], t: esc(z.txt),
       e: !z.r ? `Se abre en el nivel ${z.x.nv}. Sube a rango II en el ${z.x.nv + 10} y a III en el ${z.x.nv + 20}.` : z.sig ? `En el nivel ${z.sig} sube a rango ${T.ROM[z.r]}: ${esc(z.sigTxt)}` : '✓ Rango máximo.', eNo: !z.r }); };
     const elige = vivo(box.querySelector('.fx'), '[data-tc]', ver);

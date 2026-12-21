@@ -140,3 +140,12 @@ html.emb:not(.full) #phone.tabs#phone.tabs#phone.tabs{max-width:min(1360px,97vw)
 .tzty#tzTipo{background:linear-gradient(180deg,rgba(7,12,18,.74),rgba(7,12,18,.88) 45%,rgba(7,12,18,.95)),url(../img/arenas/fondo_eleccion.webp?v=g107) 50% 30%/cover no-repeat #0B1220!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
 .tzty#tzTipo .acc{position:sticky;bottom:-20px;z-index:3;margin:0 -16px -20px;padding:14px 16px 20px;background:linear-gradient(180deg,rgba(7,12,18,0),rgba(7,12,18,.92) 38%)}
 .tzty#tzTipo .fx.ch .fx-e{display:none}.tzty#tzTipo .tc-n{font-size:11.5px}.tzty#tzTipo .fx-d{min-height:0}
+/* g111 · botón Vestidor a lo ancho, debajo de Cambiar luchador y Mi perfil */
+.an-bt .an-ves{grid-column:1/-1;background:linear-gradient(180deg,#FFD866,#F2B630);color:#4A2A0C;box-shadow:0 3px 0 #B98112}
+/* g111 · tienda en PC: saldo y pasos arriba a lo ancho; «Para lucirte» a la izquierda y «Para pelear» a la derecha, cada uno con su título */
+@media(min-width:900px){
+#sTienda.on{grid-template-rows:auto auto auto 1fr!important}
+#sTienda #tiHead{grid-column:1/-1;grid-row:2}
+#sTienda .sec{grid-row:3!important}#sTienda .sec:first-of-type{grid-column:1!important}#sTienda .sec:last-of-type{grid-column:2!important}
+#sTienda #tiVes{grid-column:1;grid-row:4!important}#sTienda #tiList{grid-column:2;grid-row:4!important}
+}

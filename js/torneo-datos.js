@@ -446,7 +446,9 @@
   function tieneHech(id) { cargar(); return st.hs.indexOf(id) >= 0; }
   function darHech(id) { cargar(); if (HB.indexOf(id) < 0 || NO_COPA[id]) return false; if (st.hs.indexOf(id) < 0) { st.hs.push(id); guardar(); publicar(); } return true; }
   function faltanHech() { cargar(); return hechizosQueFaltan().length; }
-  function hechAzar() { cargar(); var H = hechizosQueFaltan(), t = 0; if (!H.length) return ''; H.forEach(function (h) { t += PESO[h.q] || .3; }); var y = Math.random() * t, j = 0; for (; j < H.length - 1; j++) { y -= PESO[H[j].q] || .3; if (y <= 0) break; } darHech(H[j].id); return H[j].id; }
+  /* g111 · los hechizos de la rama de tu clase salen 3 veces más seguido (NW_RAMAS) */
+  function pesoH(h) { var w = PESO[h.q] || .3; return window.NW_RAMAS && st.ty && NW_RAMAS.esDe(h.id, st.ty) ? w * NW_RAMAS.PESO : w; }
+  function hechAzar() { cargar(); var H = hechizosQueFaltan(), t = 0; if (!H.length) return ''; H.forEach(function (h) { t += pesoH(h); }); var y = Math.random() * t, j = 0; for (; j < H.length - 1; j++) { y -= pesoH(H[j]); if (y <= 0) break; } darHech(H[j].id); return H[j].id; }
   function darFarol(n) { cargar(); farol().n += int(n, 0, 20); guardar(); return true; }
   function darCajas(k, n) { cargar(); if (CAJ.indexOf(k) < 0) return false; cajas()[k] += int(n || 1, 1, 20); guardar(); return true; }
   var DEF_CAJA = { 6: 'plata', 12: 'oro', 18: 'leyenda' };

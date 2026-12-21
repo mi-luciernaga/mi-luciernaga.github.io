@@ -8,9 +8,14 @@
 const Tienda = (() => {
   let ocupado = false;
   const scr = document.createElement('div'); scr.id = 'sTienda'; scr.className = 'scr pg';
-  scr.innerHTML = `${TITU('Tienda', 'Todo con puntos de batalla, los que ganas peleando.')}<div id="tiVes"></div><h3 class="sec">Para pelear</h3><div id="tiList"></div>`;
+  scr.innerHTML = `${TITU('Tienda', 'Todo con puntos de batalla, los que ganas peleando.')}<div id="tiHead"></div><h3 class="sec">Para lucirte <small class="ti-sub">se ve en tu tarjeta, tu perfil y el ranking</small></h3><div id="tiVes"></div><h3 class="sec">Para pelear <small class="ti-sub">ayudas para hoy y para siempre</small></h3><div id="tiList"></div>`;
   PH.appendChild(scr);
-  { const st2 = document.createElement('style'); st2.textContent = `.ti-b.off,.ti-b:disabled{background:#4A4238!important;color:#CDBFA6!important;box-shadow:none!important;cursor:default;font-size:12px}.ti-b.seg{background:linear-gradient(180deg,#FFE27A,#F2B630)!important;color:#4A2A00!important}
+  { const st2 = document.createElement('style'); st2.textContent = `.ti-hd{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin:4px 0 12px;padding:12px 14px;border-radius:18px;background:linear-gradient(120deg,rgba(255,203,61,.18),rgba(255,203,61,.05));border:1px solid rgba(255,203,61,.35)}
+.ti-sal{display:flex;align-items:baseline;gap:6px;flex:none;padding:6px 14px;border-radius:14px;background:#2A1C0C;color:#FFE9B8}.ti-sal img{width:22px;height:22px;align-self:center}.ti-sal b{font:800 26px 'Bricolage Grotesque';color:#FFD866}.ti-sal small{font-size:13px;font-weight:700}
+.ti-pasos{display:flex;gap:10px;flex:1;min-width:260px;margin:0;padding:0;list-style:none}.ti-pasos li{flex:1;display:flex;gap:8px;align-items:flex-start;font-size:13px;line-height:1.35;color:#E8DDC6}.ti-pasos li b{flex:none;width:22px;height:22px;border-radius:50%;display:grid;place-items:center;background:#FFCB3D;color:#3A2A00;font:800 12px 'Bricolage Grotesque'}
+.sec .ti-sub{display:block;margin-top:2px;font:600 12.5px 'Nunito',system-ui;letter-spacing:0;text-transform:none;opacity:.75}
+@media(max-width:700px){.ti-pasos{flex-direction:column;gap:6px;min-width:0}}
+.ti-b.off,.ti-b:disabled{background:#4A4238!important;color:#CDBFA6!important;box-shadow:none!important;cursor:default;font-size:12px}.ti-b.seg{background:linear-gradient(180deg,#FFE27A,#F2B630)!important;color:#4A2A00!important}
 .ti-ves{display:flex;align-items:center;gap:12px;width:100%;padding:12px 14px;border:0;border-radius:18px;background:linear-gradient(120deg,#3B2A6E,#6E3FA8 60%,#B48BFF);color:#fff;text-align:left;cursor:pointer;box-shadow:0 5px 0 #2A1A50,0 0 18px rgba(180,139,255,.35);margin-bottom:6px}.tv-im{display:flex;flex:none}.tv-im img{width:54px;height:54px;object-fit:contain;filter:drop-shadow(0 3px 4px rgba(0,0,0,.4))}.tv-im img+img{margin-left:-14px;width:44px}.tv-tx{flex:1;display:flex;flex-direction:column;gap:2px}.tv-tx b{font:900 16px 'Bricolage Grotesque'}.tv-tx small{font:600 12px/1.25 'Bricolage Grotesque';color:#EADCFF}.ti-ves em{font:900 14px 'Bricolage Grotesque';font-style:normal;background:#FFD45A;color:#4A2A00;padding:6px 12px;border-radius:999px}
 .ti-st{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;margin-top:6px}.ti-st .ti-b{font-size:12.5px;padding:7px 6px;width:100%}.ti-st .ti-sb:not(.off){background:#fff;color:var(--sc);box-shadow:0 0 0 2px var(--sc),0 3px 0 var(--sc);font-weight:900}
 .ti-cos{display:flex;flex-direction:column;gap:3px;padding:10px 12px;border-radius:16px;background:rgba(255,255,255,.06);border:2px solid rgba(255,255,255,.1)}.ti-cos>b{font:800 15px 'Bricolage Grotesque';color:#FFF3DC}.ti-cos>small{color:#CFE3D2;font-size:12px}
@@ -34,6 +39,9 @@ const Tienda = (() => {
   async function pintar() {
     let t = null; try { t = window.TZVEST ? await TZVEST.cargar() : await api('torneo', 'estado'); } catch (e) {}
     ves(); const saldo = (t && t.tienda && t.tienda.saldo) || 0, ti = (t && t.tienda) || null, L = [];
+    /* g111 · arriba, en una línea: cuánto tienes, de dónde salen y qué puedes hacer (sin leer toda la página) */
+    $('tiHead').innerHTML = `<div class="ti-hd"><span class="ti-sal">${window.PBI}<b>${saldo}</b><small>puntos de batalla</small></span>
+      <ol class="ti-pasos"><li><b>1</b>Gánalos peleando: Pelea, Copa, Jefe y Defensa.</li><li><b>2</b>Cámbialos por algo para lucirte o para pelear.</li><li><b>3</b>Lo que compras se pone solo y lo ven todos.</li></ol></div>`;
     if (ti) {
       const pq = ti.peleas, falta = pq.p > saldo;
       L.push(item({ k: 'peleas', ic: 'peleas', q: 4, ec: '#FFE7B0', n: pq.n + ' peleas más', d: 'Suman experiencia hoy, aunque ya hayas usado las del día.', est: 'Hoy: ' + pq.hoy + ' de ' + pq.de + (t.hoy ? ' · te quedan ' + t.hoy.quedan + ' peleas con experiencia' : ''), p: pq.p, no: pq.hoy >= pq.de ? 'Mañana hay más' : falta ? 'Te faltan § ' + (pq.p - saldo) : '' }));

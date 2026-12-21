@@ -238,7 +238,8 @@ const Torneo = (() => {
       if (t === 'atrapa') { if (en.quieta > 0) return null; en.quieta = 1; return { k: 'apoyo', t, a: a.id, b: en.id }; }
       return null;
     }
-    const rarX = id => BAL.hRar[(typeof SP !== 'undefined' && SP[id] && SP[id].q) || 3] || 1;   /* g56c */
+    let AF = 1;   /* g111 · afinidad: el hechizo de la rama de tu clase rinde un 10 % más (NW_RAMAS.AFIN) */
+    const rarX = id => (BAL.hRar[(typeof SP !== 'undefined' && SP[id] && SP[id].q) || 3] || 1) * AF;   /* g56c */
     const baseDe = fx => fx.d ? BAL.hMin + fx.d * BAL.hMult : fx.m ? BAL.hEstado : BAL.hMin;
     const dmgH = (c, base) => base * (c.rep || 1) * (1 + c.lv * .02) * (1 + Math.max(0, c.fu - 3) * BAL.hFu) * (.9 + r() * .2) * (c.aliento ? BAL.alientoX : 1);
     const pesoC = (x, y) => { const e1 = VIAJA[x], e2 = VIAJA[y]; let p = (SP[x] || {}).q || 3; if (GANA_E[e1] === e2) p += 2; if (e1 === 'fuego' && e2 === 'viento') p += 2; return p; };
@@ -311,7 +312,7 @@ const Torneo = (() => {
     }
     for (const sd of ['A', 'B']) if (tv(M[sd], 'luz')) { const s2 = Math.round(M[sd].max * tv(M[sd], 'luz') / 100); M[sd].sh += s2; push({ k: 'escudo', a: '', b: M[sd].id, sh: s2, luz: 1 }); }   /* g42 · escudo de luz */
     for (const sd of ['A', 'B']) { const v = pas(sd, 'escIni'); if (v) { const s2 = Math.round(M[sd].max * v); M[sd].sh += s2; push({ k: 'escudo', a: petDe(sd, 'mariquita'), b: M[sd].id, sh: s2 }); } }   /* g38 · Caparazón de fuego */
-    for (let paso = 0; paso < 260; paso++) {   /* g39: más vida → más pasos */
+    for (let paso = 0; paso < 260; paso++) { AF = 1;   /* g39: más vida → más pasos */
       if (M.A.hp <= 0 || M.B.hp <= 0) break;
       if (!frenHecho && paso >= frenAt) { frenHecho = 1; push({ k: 'frenesi', ini: 1 }); frenOn = 1; frenN = BAL.frenN; }   /* g57h */
       const vs = vivos('A').concat(vivos('B')); vs.sort((x, y) => x.t - y.t); const a = vs[0]; a.t += 10 / vel(a); if (a.main) a.turnoM = (a.turnoM || 0) + 1;   /* g57c */
@@ -396,7 +397,7 @@ const Torneo = (() => {
         const faltan = sinUsar(a), ap = faltan ? apuro(a) : 0;
         if (quedan(a).length && (a.eco || a.prisa || (segH() < (ap > 1.2 ? 3 : 2) && paso >= BAL.hIni * 2 && a.cdS <= 0 && (a.nb || 0) >= (faltan ? (ap > 2 ? 1 : 2) : BAL.hGolpes) && r() < (faltan ? Math.min(.8, .25 + ap * .35) : BAL.hProb * (a.ty === 'maga' ? 1.3 : 1))))) {
           a.cdS = BAL.hCd; const id = sacar(a), fx = efecto(id); let b = M[a.side === 'A' ? 'B' : 'A'];
-          const e = { k: 'hech', a: a.id, b: b.id, sp: id }; a.nb = 0; a.hN = (a.hN || 0) + 1;
+          const e = { k: 'hech', a: a.id, b: b.id, sp: id }; a.nb = 0; a.hN = (a.hN || 0) + 1; AF = typeof NW_RAMAS !== 'undefined' && a.main && NW_RAMAS.esDe(id, a.ty) ? NW_RAMAS.AFIN : 1; if (AF > 1) e.afin = 1;
           if (tv(a, 'violeta') && a.hp < a.max) { const c = Math.round(Math.min(a.max - a.hp, a.max * tv(a, 'violeta') / 100)); a.hp += c; e.nectar = c; }   /* g107 · Néctar violeta */
           { const pr0 = a.prisa; a.prisa = 0; if (pr0) e.prisa = 1; const f2 = sinUsar(a), fr = Math.min(a.hp / a.max, b.hp / b.max); if (!pr0 && !a.eco && b.hp > 0 && f2 >= 3 && f2 / (1 + fr * 4) > 3) { a.prisa = 1; a.t -= 10 / vel(a) * .7; } }   /* g64 · le quedan muchos hechizos sin usar y la pelea avanza: encadena otro enseguida («¡Conjuro encadenado!») */ a.malAct = a.mald > 0 ? 1 : 0; if (a.mald > 0) { a.mald--; e.mald = 1; } if (a.eco) { a.eco = 0; e.eco = 1; }
           if (a.apaga) { a.apaga = 0; e.apagado = 1; push(e); continue; }   /* g45 · un Chasquido le apagó este hechizo */
@@ -1210,7 +1211,12 @@ canvas.dzc{position:static!important;inset:auto!important;transform:none!importa
 .vs-g{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;padding-bottom:2px}:is(.tzcof,#phone) .ves .vs-g button{flex:none;border:2px solid #E2CFA0;border-radius:999px;padding:7px 14px;background:#fff;font:800 13px 'Bricolage Grotesque';color:#7A5A30;cursor:pointer}:is(.tzcof,#phone) .ves .vs-g button.on{background:#7A4A26;border-color:#7A4A26;color:#fff}
 .vs-l{display:grid;grid-template-columns:repeat(auto-fill,minmax(118px,1fr));gap:8px}.vs-i{display:flex;flex-direction:column;align-items:center;gap:6px;padding:10px 8px;border-radius:16px;background:#F7EDD6;text-align:center}.vs-i.ya{background:#EFF8E6}.vs-i.on{background:#FFF6D2;box-shadow:inset 0 0 0 3px #F2B630}
 .vs-i.gp{grid-column:span 2}.vs-i b{font:800 12.5px/1.15 'Bricolage Grotesque';min-height:28px;display:flex;align-items:center}
-.vs-v.m{width:80px;height:80px;object-fit:contain}.vs-v.e{width:62px;height:80px;object-fit:contain}.vs-v.p{width:100%;height:56px;object-fit:cover;border-radius:10px}.vs-v.a{width:56px;height:56px;border-radius:50%;background:radial-gradient(circle,#fff 0 16%,var(--cc) 40%,transparent 72%);box-shadow:0 0 16px var(--cc)}
+.vs-v.m{width:80px;height:80px;object-fit:contain}.vs-v.e{width:62px;height:80px;object-fit:contain}.vs-v.p{width:100%;height:56px;object-fit:cover;border-radius:10px}.vs-v.a{position:relative;display:grid;place-items:center;width:84px;height:84px;border-radius:50%;background:radial-gradient(circle,color-mix(in srgb,var(--cc) 60%,#fff) 0 12%,var(--cc) 30%,color-mix(in srgb,var(--cc) 45%,transparent) 50%,transparent 72%);animation:auPul 2.6s ease-in-out infinite}.vs-v.a img{width:70px;height:70px;object-fit:contain;position:relative}
+.vs-b.l small{font-size:11px;font-weight:700;opacity:.85;margin-left:4px}
+.au-on{position:relative;isolation:isolate}.au-on::before{content:"";position:absolute;left:50%;top:52%;width:min(92%,340px);aspect-ratio:1;transform:translate(-50%,-50%);border-radius:50%;background:radial-gradient(circle,color-mix(in srgb,var(--au) 55%,#fff) 0 8%,var(--au) 26%,color-mix(in srgb,var(--au) 50%,transparent) 46%,transparent 70%);z-index:-1;animation:auPul 2.6s ease-in-out infinite;pointer-events:none}
+@keyframes auPul{0%,100%{opacity:.75;transform:translate(-50%,-50%) scale(.94)}50%{opacity:1;transform:translate(-50%,-50%) scale(1.04)}}
+.vs-v.a{animation-name:auPul2}@keyframes auPul2{0%,100%{opacity:.8;transform:scale(.95)}50%{opacity:1;transform:scale(1.04)}}
+@media(prefers-reduced-motion:reduce){.au-on::before,.vs-v.a{animation:none}}
 .vs-v.t{padding:8px 10px;border-radius:10px;background:linear-gradient(90deg,#7E55D6,#B48BFF);color:#fff;font:800 12px 'Bricolage Grotesque'}.vs-i.gt b{display:none}
 :is(.tzcof,#phone) .ves .vs-b{width:100%;border:0;border-radius:12px;padding:8px 6px;font:800 13px 'Bricolage Grotesque';cursor:pointer;display:flex;align-items:center;justify-content:center;gap:4px}:is(.tzcof,#phone) .ves .vs-b.u{background:#4FA83A;color:#fff;box-shadow:0 3px 0 #2E6A22}:is(.tzcof,#phone) .ves .vs-b.q{background:#fff;color:#7A4A26;box-shadow:inset 0 0 0 2px #C9A86A}
 :is(.tzcof,#phone) .ves .vs-b.c{background:linear-gradient(180deg,#8FE06A,#4FA83A);color:#10300A;box-shadow:0 3px 0 #2E6A22}:is(.tzcof,#phone) .ves .vs-b.c.seg{background:linear-gradient(180deg,#FFE27A,#F2B630);color:#4A2A00;box-shadow:0 3px 0 #A86A10}:is(.tzcof,#phone) .ves .vs-b.l{background:#E6DCC6;color:#8A7A5A;cursor:default;font-size:12px}
@@ -1351,7 +1357,7 @@ ${[['#FFCB3D', 'Elige tu luchador', 'Hay seis y cada uno tiene su rol: Tanque, H
     /* ---------- LUCHADOR ---------- */
     $('tzLuch').innerHTML = `<div class="an-2"><div>
       <div class="pap an-fi" style="--tc:${ty ? ty.c : '#5AD594'}"><span class="an-fp" id="tzPor"></span><div class="an-fx">${ty ? emblema(t.ty, 40) : ''}<b>${esc(ty ? CAMP.rol(t.ty) : 'Sin elegir')}</b><small>${esc(ty ? CAMP.nombre(t.ty) : 'Elige tu luchador')}</small><p>${esc(ty ? CAMP.frase(t.ty) : '')}</p></div>
-        <div class="an-bt"><button type="button" id="tzTyBox">Cambiar luchador</button><button type="button" id="tzVerPf">${uii('perfil', 20)} Mi perfil</button></div></div>
+        <div class="an-bt"><button type="button" id="tzTyBox">Cambiar luchador</button><button type="button" id="tzVerPf">${uii('perfil', 20)} Mi perfil</button><button type="button" id="tzVest" class="an-ves">${uii('tienda', 20)} Vestidor: portadas, marcos, títulos y auras</button></div></div>
       <div class="pap"><div class="an-h"><b>Atributos</b><small>♥ ${vida(t)} de vida</small></div>
         <div class="cz-st">${['fu', 'ag', 'ra', 'vi'].map(k => { const ex = ty && ty.at === k ? ty.mas : 0, eb = t.ent ? t.ent.b[k] : 0; return `<div style="--sc:${SC[k]}"><span>${STN[k][0]}</span>${SEGS2(t[k] + ex, eb)}<b>${t[k] + ex + eb}${ex ? `<i class="tyx">+${ex}</i>` : ''}${eb ? `<i class="enx">+${eb}</i>` : ''}</b></div>`; }).join('')}</div>
         ${t.ent ? `<button type="button" class="entb" id="tzEnt">${ICE}<span class="tx"><b>Entrenamiento</b><small>${t.ent.quedan ? 'Te quedan ' + t.ent.quedan + ' puntos por repartir' : 'Cambia cómo reparte sus ' + t.ent.tot + ' puntos'}</small></span><span class="fl">›</span></button>` : ''}</div></div>
@@ -1365,6 +1371,8 @@ ${[['#FFCB3D', 'Elige tu luchador', 'Hay seis y cada uno tiene su rol: Tanque, H
     if ($('tzRedis')) $('tzRedis').onclick = () => creaUI();   /* g83 */
     if ($('tzPor')) { $('tzPor').style.cursor = 'pointer'; $('tzPor').title = 'Ver mi perfil'; $('tzPor').onclick = () => perfilUI(null); }   /* g90 */
     if ($('tzVerPf')) $('tzVerPf').onclick = () => perfilUI(null);   /* g95 */
+    if ($('tzVest')) $('tzVest').onclick = () => perfilUI(null, 'ves');   /* g111 · lo tuyo para equipar, a un toque */
+    auraEn($('tzPor'), auraYo());
     if (t.reset) TZ('resetVisto').catch(() => {});
     if (window.MOCH && ty) MOCH.talentos($('tzTal'), { ty: t.ty, lv: t.lv, c: ty.c, rol: CAMP.rol(t.ty) });
     if (t.talUni && !pintar.talAv) { pintar.talAv = 1; setTimeout(() => talAviso(t), 300); }
@@ -1452,6 +1460,9 @@ ${[['#FFCB3D', 'Elige tu luchador', 'Hay seis y cada uno tiene su rol: Tanque, H
   const icoUrl = k => icoOk(k) ? IPF('i', k) : '';
   const cosTit = k => { const x = cosDe('t', k); return x ? x.n : ''; };
   const cosCol = (g, k) => { const x = cosDe(g, k); return x ? x.c : ''; };
+  /* g111 · el aura puesta se ve detrás del luchador (Luchador, perfil y pelea) */
+  const auraYo = () => (T && T.cos && T.cos.a) ? cosCol('a', T.cos.a) : '';
+  function auraEn(el, c) { if (!el) return; el.classList.toggle('au-on', !!c); if (c) el.style.setProperty('--au', c); else el.style.removeProperty('--au'); }
   async function posUI(que) {
     if (!T) await cargar(); POS = que || POS; mostrar('sTzPos'); barra(T);
     $('tzPosL').innerHTML = ligaCard(T); if ($('tzLgc')) $('tzLgc').onclick = () => ligasUI();
@@ -1569,7 +1580,7 @@ ${[['#FFCB3D', 'Elige tu luchador', 'Hay seis y cada uno tiene su rol: Tanque, H
     if ($('tzPfTal') && window.MOCH) MOCH.talentos($('tzPfTal'), { ty: f.ty, lv: f.lv | 0, c: colR, rol: rolN, ch: 1 });
     if ($('tzPfHec') && window.MOCH) MOCH.hechizos($('tzPfHec'), hs, { SP, ULT, RCOL, RNOM, ico });
     const pp = $('tzPfPet'); if (pp) pets.forEach(id => { const sp = document.createElement('span'); sp.className = 'pf-p'; sp.title = MASC[id].n; sp.appendChild(mini('masc', id, 56)); const sm = document.createElement('b'); sm.textContent = MASC[id].n; sp.appendChild(sm); pp.appendChild(sp); });
-    const pr = $('tzPfPor'); if (true) pr.appendChild(porBat(innerWidth >= 760 ? 300 : 190, false, f.ty)); else if (yo) { if (FF.yo) pr.appendChild(retrato('yo', 112, 112)); } else { const key = 't:' + x.key; if (FF[key] && FF[key]._av === x.av) pr.appendChild(retrato(key, 112, 112)); else registrar(key, x.av).then(() => { if (FF[key]) { FF[key]._av = x.av; pr.appendChild(retrato(key, 112, 112)); } }).catch(() => {}); }
+    const pr = $('tzPfPor'); auraEn(pr, yo ? auraYo() : ''); if (true) pr.appendChild(porBat(innerWidth >= 760 ? 300 : 190, false, f.ty)); else if (yo) { if (FF.yo) pr.appendChild(retrato('yo', 112, 112)); } else { const key = 't:' + x.key; if (FF[key] && FF[key]._av === x.av) pr.appendChild(retrato(key, 112, 112)); else registrar(key, x.av).then(() => { if (FF[key]) { FF[key]._av = x.av; pr.appendChild(retrato(key, 112, 112)); } }).catch(() => {}); }
     o.onclick = async ev => {
       if (ev.target === o || ev.target.closest('.cer')) { o.classList.remove('on'); o.onclick = null; if (yo && enInicio()) pintar(); return; }
       const tb = ev.target.closest('[data-tab]'); if (tb) { perfilUI(undefined, tb.dataset.tab); o.querySelector('.pf-body').scrollTop = 0; return; }
@@ -1593,14 +1604,14 @@ ${[['#FFCB3D', 'Elige tu luchador', 'Hay seis y cada uno tiene su rol: Tanque, H
   function vestidor(tda) {
     const C = T.cos || { cat: {} }, saldo = (T.tienda && T.tienda.saldo) | 0, G = [['i', 'Íconos'], ['m', 'Marcos'], ['p', 'Portadas'], ['e', 'Estandartes'], ['t', 'Títulos'], ['a', 'Auras']];
     const L = (C.cat[VG] || []).slice().sort((a, b) => (b.tiene - a.tiene) || (a.copas - b.copas) || (a.p - b.p));
-    const vista = x => VG === 'p' ? tarjeta({ D: Object.assign(decoDe(null), { p: x.k }), ty: T.ty, n: nombreYo(), lv: T.lv, px: 46, s: esc(CAMP.nombre(T.ty)), cls: 'ch' }) : VG === 'i' ? `<img class="vs-v i" src="${IPF('i', x.k)}" alt="" loading="lazy">` : 'mpe'.includes(VG) ? `<img class="vs-v ${VG}" src="${IPF(VG, x.k)}" alt="" loading="lazy">` : VG === 'a' ? `<span class="vs-v a" style="--cc:${x.c}"></span>` : `<span class="vs-v t">${esc(x.n)}</span>`;
+    const vista = x => VG === 'p' ? tarjeta({ D: Object.assign(decoDe(null), { p: x.k }), ty: T.ty, n: nombreYo(), lv: T.lv, px: 46, s: esc(CAMP.nombre(T.ty)), cls: 'ch' }) : VG === 'i' ? `<img class="vs-v i" src="${IPF('i', x.k)}" alt="" loading="lazy">` : 'mpe'.includes(VG) ? `<img class="vs-v ${VG}" src="${IPF(VG, x.k)}" alt="" loading="lazy">` : VG === 'a' ? `<span class="vs-v a" style="--cc:${x.c}"><img src="../img/campeones/r_${CAMP.de(T.ty)}.webp?v=g108" alt="" loading="lazy"></span>` : `<span class="vs-v t">${esc(x.n)}</span>`;
     const accion = x => x.puesto ? `<button type="button" class="vs-b q" data-cos="usa:${VG}:${x.k}">Quitar</button>` : x.tiene ? `<button type="button" class="vs-b u" data-cos="usa:${VG}:${x.k}">Usar</button>`
-      : x.copas ? `<span class="vs-b l" title="No se gasta: se desbloquea gratis al llegar a ${x.copas} copas">${uii('copa', 16)} Gratis con ${x.copas} copas</span>` : x.p > saldo ? `<span class="vs-b l">Faltan ${x.p - saldo}</span>`
+      : x.copas ? `<span class="vs-b l" title="No se gasta: se desbloquea gratis al llegar a ${x.copas} copas">${uii('copa', 16)} Gratis con ${x.copas} copas</span>` : x.p > saldo ? `<span class="vs-b l" title="Cuesta ${x.p} puntos de batalla: te faltan ${x.p - saldo}">${window.PBI} ${x.p}<small>· te faltan ${x.p - saldo}</small></span>`
       : `<button type="button" class="vs-b c${PF.conf === VG + ':' + x.k ? ' seg' : ''}" data-cos="compra:${VG}:${x.k}">${PF.conf === VG + ':' + x.k ? '¿Comprar? Toca de nuevo' : window.PBI + ' ' + x.p}</button>`;
     return `<div class="pf-sec ves">${tda ? '' : ''}<div class="vs-top"><h3>Vestidor</h3><span class="vs-saldo">${window.PBI} ${saldo} puntos de batalla</span></div>
       <div class="vs-g">${G.map(([k, n]) => `<button type="button" data-vg="${k}" class="${VG === k ? 'on' : ''}">${n}</button>`).join('')}</div>
       <div class="vs-l">${L.map(x => `<div class="vs-i${x.puesto ? ' on' : ''}${x.tiene ? ' ya' : ''} g${VG}${x.q ? ' q' + x.q : ''}"${x.q ? ` style="--rc:${RCOL[x.q] || '#C9A86A'}"` : ''}>${vista(x)}<b>${esc(x.n)}</b>${x.q ? `<small class="vs-q">${esc(RNOM[x.q] || '')}</small>` : ''}${accion(x)}</div>`).join('')}</div>
-      <p class="pf-v" style="text-align:center">${VG === 'a' ? 'El aura se ve en la pelea: un halo de luz alrededor de tu luciérnaga.' : 'Lo que te pones lo ven todas en tu perfil, en el cuadro y en el ranking.'}</p>
+      <p class="pf-v" style="text-align:center">${VG === 'a' ? 'El aura es una luz que brilla detrás de tu luchador: se ve en Luchador, en tu perfil y durante toda la pelea.' : 'Lo que te pones lo ven todas en tu perfil, en el cuadro y en el ranking.'}</p>
       <button type="button" class="vs-tie" data-vtie="1">${uii('tienda', 22)} Ir a la tienda: peleas extra, entrenamiento y más ›</button></div>`;
   }
   document.addEventListener('click', ev => { const t2 = ev.target.closest && ev.target.closest('[data-vtie]'); if (t2) { ev.stopPropagation(); ovCof().classList.remove('on'); if (typeof Tienda !== 'undefined') Tienda.abrir(); return; } const b = ev.target.closest && ev.target.closest('[data-vg]'); if (!b || b.closest('#sTienda')) return; ev.stopPropagation(); VG = b.dataset.vg; PF.conf = ''; perfilUI(undefined, 'ves'); }, true);
