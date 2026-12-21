@@ -186,8 +186,8 @@ const Torneo = (() => {
         if (a.main) { const q = b.hp / b.max; if (a.sedN) d *= 1 + a.sedN * tv(a, 'sed') / 100; if (q < .5) d *= 1 + tv(a, 'caza') / 100; if (q < .25) d *= 1 + tv(a, 'ejec') / 100; if (a.fmH) d *= 1 + tv(a, 'furiam') / 100; }
         if (b.main) { d *= 1 - tv(b, 'capa') / 100; if (tv(b, 'vinculo') && vivos(b.side).length > 1) d *= 1 - tv(b, 'vinculo') / 100; }
         /* g120 · despertar activo */
-        const dA = M[a.side].dsA, dB = b.main && b.dsA; if (dA) { const k = dA.k; if (a.main) d *= k === 'titan' ? 1.8 : k === 'arcano' ? 1.15 : k === 'instinto' ? 1.4 : k === 'fantasma' ? 1.4 : k === 'rompe' ? 1.15 : 1; else d *= k === 'manada' ? 2.1 : k === 'instinto' ? 1.4 : 1; if (k === 'rompe' && a.main && b.main) b.vul = Math.max(b.vul || 0, 2); }
-        if (dB) { if (dB.k === 'sombra') { d *= .8; b.dsRef = 1; } else if (dB.k === 'muralla') d *= .65; }
+        const dA = M[a.side].dsA, dB = b.main && b.dsA; if (dA) { const k = dA.k; if (a.main) d *= k === 'titan' ? 1.65 : k === 'arcano' ? 1.15 : k === 'instinto' ? 1.4 : k === 'fantasma' ? 1.4 : k === 'rompe' ? 1.15 : 1; else d *= k === 'manada' ? 2.7 : k === 'instinto' ? 1.4 : 1; if (k === 'rompe' && a.main && b.main) b.vul = Math.max(b.vul || 0, 2); }
+        if (dB) { if (dB.k === 'sombra') { d *= .8; b.dsRef = 1; } else if (dB.k === 'muralla') d *= .6; }
       }
       if (a.malAct) d *= BAL.maldX;   /* g62 · maldita: sus hechizos pegan menos */
       /* g33 · empuje: la que va perdiendo pega un poco más y la que va ganando un poco menos (peleas parejas hasta el final) */
@@ -203,7 +203,7 @@ const Torneo = (() => {
       if (a.side !== b.side) {   /* g120 · la barra de despertar: se llena al pegar y al recibir */
         const pa = M[a.side]; if (!pa.dsH) pa.dsP = (pa.dsP || 0) + (a.main ? BAL.dspDa : 1) + d / b.max * BAL.dspDx; if (b.main && !b.dsH) b.dsP = (b.dsP || 0) + d / b.max * BAL.dspRx;
         if (b.dsRef) { b.dsRef = 0; if (a.hp > 0) { const rd = Math.max(1, Math.round(d * .4)); a.hp -= rd; DMG[b.side] += rd; } }
-        if (pa.dsA && pa.dsA.k === 'vida' && a.main) pa.hp = Math.min(pa.max, pa.hp + Math.round(d * .55)); }
+        if (pa.dsA && pa.dsA.k === 'vida' && a.main) pa.hp = Math.min(pa.max, pa.hp + Math.round(d * .45)); }
       return d;
     }
     /* mazo: los hechizos salen sin repetirse hasta usarlos todos (después se mezcla otra vez) */
@@ -225,6 +225,16 @@ const Torneo = (() => {
     }
     /* último aliento: con poca vida pega más fuerte y esquiva más (las peleas se dan vuelta) */
     function aliento(b) { if (b.main && !b.aliento && b.hp > 0 && b.hp < b.max * BAL.aliento) { b.aliento = true; push({ k: 'aliento', a: b.id }); } }
+    function dspFirma(a, b) {   /* g127 · cada despertar hace algo que se VE al activarse (Pablo: «la ágil explota y no hace nada») */
+      const k = a.dsK; if (!b || b.hp <= 0) return;
+      if (k === 'bendicion' || k === 'vida') { const c = Math.round(a.max * (k === 'bendicion' ? .1 : .08)); a.hp = Math.min(a.max, a.hp + c); push({ k: 'cura', a: a.id, b: a.id, d: c }); if (k === 'bendicion') return; }
+      if (k === 'muralla') return;
+      const F = { danza: [7, .75], fantasma: [4, 1.05], titan: [3, 1.1], rompe: [4, .85], arcano: [3, 1.3], torrente: [2, .8], sombra: [3, 1.05], manada: [4, 1.6], instinto: [4, .95], vida: [3, .8] }[k] || [3, 1];
+      const hits = [], tipos = [], T3 = a.w ? ['arma'] : ['ala', 'puno', 'bola'];
+      for (let j = 0; j < F[0] && b.hp > 0; j++) { tipos.push(a.w ? 'arma' : T3[j % 3]); if (b.muro) { b.muro--; hits.push(-1); continue; } if (r() < .05) { hits.push(0); continue; }
+        if (k === 'rompe') b.vul = Math.max(b.vul || 0, 3);
+        const d = (a.w ? 4 + a.fu * 1.3 + ARMAS[a.w].dmg : 3.5 + a.fu * 1.2) * BAL.comboX * F[1] * (.9 + r() * .2) * (1 + a.lv * .015) * (1 + pas(a.side, 'dano')); hits.push(herir(a, b, d)); }
+      push({ k: 'combo', a: a.id, b: b.id, hits, tipos, el: a.el, arma: a.w, d: hits.reduce((x, y) => x + Math.max(0, y), 0), dsp: k }); despues(b); }
     function despues(b) {
       aliento(b);
       if (b.main && b.aire && b.hp > 0 && b.hp < b.max * .25) { b.aire = false; const c = Math.round(b.max * .25); b.hp += c; push({ k: 'aire', a: b.id, d: c }); }
@@ -350,10 +360,10 @@ const Torneo = (() => {
       if (a.main && a.esp && --a.espN <= 0) { a.esp = 0; push({ k: 'espFin', a: a.id }); }   /* g45 · la esponja se seca */
       if (a.main && a.tpN && --a.tpT <= 0) a.tpN = 0;
       if (a.main && a.vul) a.vul--;   /* g46 */
-      if (a.main && a.dsA) { if (--a.dsA.n <= 0) { push({ k: 'despFin', a: a.id, t: a.dsA.k }); a.dsA = null; } else if (a.dsA.k === 'bendicion' && a.hp > 0) a.hp = Math.min(a.max, a.hp + Math.round(a.max * .07)); }
+      if (a.main && a.dsA) { if (--a.dsA.n <= 0) { push({ k: 'despFin', a: a.id, t: a.dsA.k }); a.dsA = null; } else if (a.dsA.k === 'bendicion' && a.hp > 0) a.hp = Math.min(a.max, a.hp + Math.round(a.max * .055)); }
       if (a.main && !a.dsH && (a.dsP || 0) >= 100 && a.hp > 0 && M[a.side === 'A' ? 'B' : 'A'].hp > 0 && !(M[a.side === 'A' ? 'B' : 'A'].dsA && M[a.side === 'A' ? 'B' : 'A'].dsA.n > BAL.dspN - 3)) {   /* g122 · nunca los dos a la vez: espera 3 turnos del rival */   /* g120 · ¡DESPIERTA! gasta el turno en el estallido */
-        a.dsH = 1; a.dsP = 100; a.dsA = { k: a.dsK, n: BAL.dspN }; if (a.dsK === 'muralla') a.sh += Math.round(a.max * .3); if (a.dsK === 'torrente') a.cdSp = {};
-        push({ k: 'despierta', a: a.id, t: a.dsK }); continue; }
+        a.dsH = 1; a.dsP = 100; a.dsA = { k: a.dsK, n: BAL.dspN }; if (a.dsK === 'muralla') a.sh += Math.round(a.max * .36); if (a.dsK === 'torrente') a.cdSp = {};
+        push({ k: 'despierta', a: a.id, t: a.dsK }); dspFirma(a, M[a.side === 'A' ? 'B' : 'A']); continue; }
       if (a.main && a.muroT && --a.muroT <= 0) { a.muroT = 0; if (a.muro) { a.muro = 0; push({ k: 'muroFin', a: a.id }); } }   /* g64 · pasan los 30 s: el muro se desmorona */
       if (a.main && a.inv && a.inv.n > 0) {   /* g46 · la planta o la torreta atacan solas (no gasta el turno) */
         const b0 = M[a.side === 'A' ? 'B' : 'A']; if (b0.hp > 0 && a.inv.pulso) {   /* g64 · Torreta de cristal · Pulso de la vida: onda que pega a todas las rivales, les baja la defensa y cura a toda la familia */
@@ -430,7 +440,7 @@ const Torneo = (() => {
             continue; } }
         a.cdS--;
         const faltan = sinUsar(a), ap = faltan ? apuro(a) : 0;
-        if (quedan(a).length && (a.eco || a.prisa || (a.dsA && a.dsA.k === 'torrente' && (a.nb || 0) >= 1 && r() < .35) || (segH() < (ap > 1.2 ? 3 : 2) && paso >= BAL.hIni * 2 && a.cdS <= 0 && (a.nb || 0) >= (faltan ? (ap > 2 ? 1 : 2) : BAL.hGolpes) && r() < (faltan ? Math.min(.8, .25 + ap * .35) : BAL.hProb * (a.ty === 'maga' ? 1.3 : 1))))) {
+        if (quedan(a).length && (a.eco || a.prisa || (a.dsA && a.dsA.k === 'torrente' && r() < .45) || (segH() < (ap > 1.2 ? 3 : 2) && paso >= BAL.hIni * 2 && a.cdS <= 0 && (a.nb || 0) >= (faltan ? (ap > 2 ? 1 : 2) : BAL.hGolpes) && r() < (faltan ? Math.min(.8, .25 + ap * .35) : BAL.hProb * (a.ty === 'maga' ? 1.3 : 1))))) {
           a.cdS = BAL.hCd; const id = sacar(a), fx = efecto(id); let b = M[a.side === 'A' ? 'B' : 'A'];
           const e = { k: 'hech', a: a.id, b: b.id, sp: id }; a.nb = 0; a.hN = (a.hN || 0) + 1; AF = typeof NW_RAMAS !== 'undefined' && a.main && NW_RAMAS.esDe(id, a.ty) ? NW_RAMAS.AFIN : 1; if (AF > 1) e.afin = 1;
           if (tv(a, 'violeta') && a.hp < a.max) { const c = Math.round(Math.min(a.max - a.hp, a.max * tv(a, 'violeta') / 100)); a.hp += c; e.nectar = c; }   /* g107 · Néctar violeta */
@@ -543,8 +553,8 @@ const Torneo = (() => {
         push({ k: 'tiros', a: a.id, b: b.id, nA, nB, S, el: a.el, el2: b.el, d: sum('a', 'pega'), dB: sum('b', 'pega') }); despues(b); despues(a); continue;
       }
       /* g46 · COMBO de básicos (pedido de Pablo): 3 a 5 golpes rápidos con alas, puños y bolas de luz (o con su arma) */
-      if (!tajoYa && a.main && b.main && b.hp > 0 && paso > 2 && r() < Math.min(BAL.comboMax, BAL.combo + Math.max(0, a.ra - 3) * .008)) {
-        const n = 3 + (r() < .45 ? 1 : 0) + (r() < .2 ? 1 : 0), hits = [], tipos = [], pE = Math.max(.04, Math.min(.3, (BAL.esqB + (b.ag - a.ag) * BAL.esqP + tv(b, 'alas') / 100) * .55)); a.nb = (a.nb || 0) + 2;
+      if (!tajoYa && a.main && b.main && b.hp > 0 && paso > 2 && r() < (a.dsA && (a.dsA.k === 'danza' || a.dsA.k === 'fantasma' || a.dsA.k === 'instinto') ? (a.dsA.k === 'danza' ? .8 : .55) : Math.min(BAL.comboMax, BAL.combo + Math.max(0, a.ra - 3) * .008))) {
+        const n = 3 + (r() < .45 ? 1 : 0) + (r() < .2 ? 1 : 0) + (a.dsA && a.dsA.k === 'danza' ? 2 : 0), hits = [], tipos = [], pE = Math.max(.04, Math.min(.3, (BAL.esqB + (b.ag - a.ag) * BAL.esqP + tv(b, 'alas') / 100) * .55)); a.nb = (a.nb || 0) + 2;
         const T3 = a.w ? ['arma'] : ['ala', 'puno', 'bola'];
         for (let j = 0; j < n && b.hp > 0; j++) { const tp = a.w ? 'arma' : T3[(j + (paso % 3)) % 3]; tipos.push(tp);
           if (b.muro) { b.muro--; hits.push(-1); continue; } if (b.tpN) { b.tpN--; hits.push(-2); continue; } if (b.cl > 0) { b.cl--; hits.push(-3); continue; } if (r() < pE) { hits.push(0); continue; }
@@ -3333,7 +3343,7 @@ ${[['#FFCB3D', 'Elige tu luchador', 'Hay seis y cada uno tiene su rol: Tanque, H
   /* g116 · HUD: sus hechizos con un contador de usos; al pasar el cursor (o tocar) cada uno muestra una ficha con qué hace y si todavía lo tiene. Tocar el nombre muestra sus atributos. Nada se despliega dentro de la barra */
   /* ===== g120 · DESPERTAR en la reproducción: orbe que se llena, estallido al despertar y aura de la clase mientras dura ===== */
   function dspHud(ds) { [['A', 0, 2], ['B', 1, 3]].forEach(([k, i, j]) => { const o = $('tz' + k + 'ds'); if (!o) return; const p = Math.min(100, ds[i] | 0), n = ds[j] | 0;
-    o.style.setProperty('--p', p); o.style.setProperty('--q', n ? n / BAL.dspN * 100 : 0); if (n > 0) o.classList.add('usd');
+    o.style.setProperty('--p', p); o.style.setProperty('--q', n ? n / BAL.dspN * 100 : 0); o.style.setProperty('--cp', (1 - Math.min(p, 60) / 60) * 100 + '%'); o.style.setProperty('--cf', (1 - Math.max(p - 50, 0) / 50) * 100 + '%'); o.style.setProperty('--ln', 12 + (1 - p / 100) * 76 + '%'); o.style.setProperty('--lo', p > 2 && p < 100 ? .9 : 0); if (n > 0) o.classList.add('usd');
     o.classList.toggle('mid', p >= 34 && !n); o.classList.toggle('full', p >= 100 && !n && !o.classList.contains('usd')); o.classList.toggle('on', n > 0);
     if (!n && o.classList.contains('usd')) { o.classList.remove('full'); o.classList.add('gast'); } }); }
   function dspBoom(e) { const X = dspK(e.t), c = X ? X.c : '#FFD24A'; R.dsK[e.a] = e.t; R.shake = Math.max(R.shake || 0, 6); R.dsCin = { id: e.a, k: e.t, c, c2: X ? X.c2 : '#140A20', b: 0 };   /* g125 · carga (0–.45 s) → ESTALLIDO → poder */
