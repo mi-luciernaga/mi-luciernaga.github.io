@@ -1337,7 +1337,7 @@ ${[['#FFCB3D', 'Elige tu luchador', 'Hay seis y cada uno tiene su rol: Tanque, H
   window.TZPOR = (px, flip, ty) => porBat(px, flip, ty); window.MASCNOM = Object.fromEntries(Object.keys(MASC).map(k => [k, MASC[k].n]));
   /* la barra de arriba (quién eres, farolitos, puntos) y los puntos rojos del menú */
   function barra(t) {
-    const D = decoDe(null), pct = Math.min(100, t.xp / t.need * 100), nCj = t.cj ? (t.cj.madera | 0) + (t.cj.plata | 0) + (t.cj.oro | 0) + (t.cj.leyenda | 0) : 0, K = t.camino;
+    const D = decoDe(null), pct = Math.min(100, t.xp / t.need * 100), nCj = t.cj ? Object.values(t.cj).reduce((a, b) => a + (b | 0), 0) : 0, K = t.camino;
     $('abPerf').innerHTML = `${avat(D, TIPOS[t.ty] ? t.ty : '', t.lv, 46)}<span class="ab-x"><b>${esc(nombreYo())}</b><span class="ab-xp" role="img" aria-label="${t.xp} de ${t.need} para el nivel ${t.lv + 1}"><i style="width:${pct}%"></i></span></span>`; $('abPerf').onclick = () => perfilUI(null);
     $('abFar').innerHTML = `<img src="${UI(t.hoy.quedan ? 'farol' : 'farol_off')}" alt=""><b>${t.hoy.quedan}</b>`; $('abFar').title = farolTxt(t); $('abFar').onclick = () => toast(farolTxt(t));
     $('abPb').innerHTML = `${window.PBI}<b>${((t.tienda && t.tienda.saldo) | 0).toLocaleString('es-AR')}</b>`;
@@ -1373,8 +1373,8 @@ ${[['#FFCB3D', 'Elige tu luchador', 'Hay seis y cada uno tiene su rol: Tanque, H
         ${t.ent ? `<button type="button" class="entb" id="tzEnt">${ICE}<span class="tx"><b>Entrenamiento</b><small>${t.ent.quedan ? 'Te quedan ' + t.ent.quedan + ' puntos por repartir' : 'Cambia cómo reparte sus ' + t.ent.tot + ' puntos'}</small></span><span class="fl">›</span></button>` : ''}</div></div>
       <div><div id="tzTal"></div><div id="tzMoch"></div><div class="cz-row"><button type="button" class="cz-lk" id="tzComo">${IC.q('#5A2E10').replace('<svg', '<svg style="width:20px;height:20px"')} Cómo se juega</button></div></div></div>`;
     /* ---------- PREMIOS ---------- */
-    $('tzPrem').innerHTML = `<div class="an-2"><div><div class="cj" id="hCaja"></div>${hoyCard(t)}</div><div>${misCard(t)}
-      <div class="pap an-es"><img src="${UI('farol')}" alt=""><span><b>Estudia 10 minutos</b><small>${est ? '¡Hecho! Ya recibiste ' + t.hoy.extra + ' farolitos extra hoy.' : 'Y recibes ' + t.hoy.extra + ' farolitos más para pelear hoy.'}</small></span>${est ? '<i>✓</i>' : '<button type="button" id="anEst">Estudiar</button>'}</div></div></div>`;
+    $('tzPrem').innerHTML = `<div class="an-2"><div><div class="cj" id="hCaja"></div>${hoyCard(t)}${desCard(t)}</div><div>${misCard(t)}
+      <div class="pap an-es"><img src="${UI('farol')}" alt=""><span><b>Estudia 10 minutos</b><small>${est ? '¡Hecho! Ya recibiste ' + t.hoy.extra + ' farolitos extra hoy.' : 'Y recibes ' + t.hoy.extra + ' farolitos más para pelear hoy.'}</small></span>${est ? '<i>✓</i>' : '<button type="button" id="anEst">Estudiar</button>'}</div>${comoCard(t)}</div></div>`;
     barra(t); if (typeof pintarCaja === 'function') pintarCaja(); if (window.INICIO) INICIO.cuenta();
     $('anCopa').onclick = () => cuadroUI(); $('anDef').onclick = () => { Senda.pintar(); mostrar('sSenda'); }; $('anTie').onclick = () => Tienda.abrir(); if ($('anEst')) $('anEst').onclick = () => api('estudiar').catch(() => {});
     $('tzPor').appendChild(porBat(150, false, t.ty));
@@ -1398,8 +1398,10 @@ ${[['#FFCB3D', 'Elige tu luchador', 'Hay seis y cada uno tiene su rol: Tanque, H
     if ($('tzEnt')) $('tzEnt').onclick = () => entUI();
     if (t.liga && t.liga.cofreT) cofreT(t, m);   /* g48 · cofre de la temporada pasada */
     if ($('hyCal')) $('hyCal').onclick = () => calUI(); if ($('hyCof')) $('hyCof').onclick = () => cofreUI(); if ($('hyJef')) $('hyJef').onclick = () => jefeUI(); if ($('hyCam')) $('hyCam').onclick = () => caminoUI();   /* g51 */
-    m.querySelectorAll('[data-mistodo]').forEach(b => b.onclick = async () => { b.disabled = true; let tot = 0; for (const x of [...m.querySelectorAll('[data-mis]')].map(e => e.dataset.mis)) { const r = await TZ('cobrarMision', x).catch(() => null); if (r && r.ok) { tot += r.p | 0; T = r.estado; } } if (tot) { vib([20, 30, 50, 30, 80]); toast('¡+' + tot + ' puntos de batalla!'); } pintar(); });
-    m.querySelectorAll('[data-mis]').forEach(b => b.onclick = async () => { b.disabled = true; const r = await TZ('cobrarMision', b.dataset.mis).catch(() => null); if (r && r.ok) { vib([20, 30, 50]); toast('¡+' + r.p + ' puntos de batalla!'); T = r.estado; } pintar(); });
+    m.querySelectorAll('[data-mistodo]').forEach(b => b.onclick = async () => { b.disabled = true; let tot = 0, ll = 0; const cf = []; for (const x of [...m.querySelectorAll('[data-mis]')].map(e => e.dataset.mis)) { const r = await TZ('cobrarMision', x).catch(() => null); if (r && r.ok) { tot += r.p | 0; ll += r.ll | 0; if (r.cofre) cf.push(r.cofre); T = r.estado; } } if (tot) { vib([20, 30, 50, 30, 80]); toast('¡+' + tot + ' puntos de batalla' + (ll ? ', +' + ll + ' llave' + (ll > 1 ? 's' : '') : '') + (cf.length ? ' y ' + cf.map(c => cofNom(c).toLowerCase()).join(', ') + ' (en Premios › Cofres)' : '') + '!'); } pintar(); });
+    m.querySelectorAll('[data-desmas]').forEach(b => b.onclick = () => { DESTODO = !DESTODO; vib(6); pintar(); });
+    m.querySelectorAll('[data-des]').forEach(b => b.onclick = async () => { b.disabled = true; const r = await TZ('cobrarDesafio', b.dataset.des).catch(() => null); if (r && r.ok) { T = r.estado; vib([30, 40, 80]); const k = cofK(r.cofre); toast('¡Desafío «' + r.n + '» cumplido! Ganaste un ' + cofNom(k).toLowerCase()); COFV2 = k; pintar(); cofreUI(); } else pintar(); });
+    m.querySelectorAll('[data-mis]').forEach(b => b.onclick = async () => { b.disabled = true; const r = await TZ('cobrarMision', b.dataset.mis).catch(() => null); if (r && r.ok) { vib([20, 30, 50]); T = r.estado; if (r.cofre) { toast('¡+' + r.p + ' puntos de batalla y un ' + cofNom(r.cofre).toLowerCase() + '!'); COFV2 = cofK(r.cofre); pintar(); cofreUI(); return; } toast('¡+' + r.p + ' puntos de batalla' + (r.ll ? ' y +1 llave' : '') + '!'); } pintar(); });
     if (t.hoy.prox) { clearTimeout(window.__tzFT); window.__tzFT = setTimeout(() => { if (enInicio()) pintar(); }, Math.min(t.hoy.prox + 1500, 600000)); }
     if ($('tzTyBox')) $('tzTyBox').onclick = () => elegirTipoUI(t);
     if (!t.ty) setTimeout(() => elegirTipoUI(t), 250);   /* g42 · primero, elegir el tipo */
@@ -1501,16 +1503,16 @@ ${[['#FFCB3D', 'Elige tu luchador', 'Hay seis y cada uno tiene su rol: Tanque, H
     const slot = (k, i) => { const id = C[k][i]; if (id === null) return `<div class="bk-s vac"><span class="bk-p"></span><span class="bk-n">¿?</span></div>`;
       const l = pierde(k, i), w = k === 3 || (fin > k && !l), y = id === 'yo';
       return `<div class="bk-s${l ? ' l' : ''}${w ? ' w' : ''}${y ? ' yo' : ''}" data-id="${id}"><span class="bk-p" data-p="${id}"></span><span class="bk-n"><b>${esc(nm(id))}</b><small>${y ? 'tú · ' : ''}Nv ${lv(id)}</small></span>${l ? '<i class="bk-x">✕</i>' : ''}</div>`; };
-    const baner = gano ? `<div class="bk-ban ok"><span class="bk-p g" data-p="yo"></span><div><b>¡Ganaste la Copa del Tocón!</b><small>+1 copa · caja de oro · 30 puntos de batalla</small></div></div>`
-      : out ? `<div class="bk-ban x"><span class="bk-p g" data-p="${riv}"></span><div><b>Te eliminó ${esc(nm(riv))}</b><small>en ${RL[r]}${r >= 1 ? ' · te llevas una caja de ' + (r >= 2 ? 'plata' : 'madera') : ''} · la copa se la llevó <b>${esc(nm(fw))}</b></small></div></div>`
+    const baner = gano ? `<div class="bk-ban ok"><span class="bk-p g" data-p="yo"></span><div><b>¡Ganaste la Copa del Tocón!</b><small>+1 copa · cofre épico · 30 puntos de batalla</small></div></div>`
+      : out ? `<div class="bk-ban x"><span class="bk-p g" data-p="${riv}"></span><div><b>Te eliminó ${esc(nm(riv))}</b><small>en ${RL[r]}${r >= 1 ? ' · te llevas un cofre ' + (r >= 2 ? 'raro' : 'común') : ''} · la copa se la llevó <b>${esc(nm(fw))}</b></small></div></div>`
       : `<div class="bk-ban go"><span class="bk-p g" data-p="${riv}"></span><div><b>${c.on ? 'Te toca pelear ' + RL[r] : 'La copa de hoy te espera'}</b><small>${c.on ? 'contra ' + esc(nm(riv)) + ' · ' : ''}siguen en carrera: ${C[Math.min(fin, 3)].filter(x => x !== null).map(x => esc(nm(x))).join(', ')}</small></div></div>`;
     /* g87 · como en El Bruto: escalones (cuartos → semifinal → final), tarjetas VS, podio con copas e historial */
     const MES = ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre'], hoyD = new Date();
-    const ESC = [['Escalón 1', 'Cuartos de final', 'cofre_madera', 'llegar a semifinal: caja de madera'], ['Escalón 2', 'Semifinal', 'cofre_plata', 'llegar a la final: caja de plata'], ['Escalón 3', 'Gran final', 'cofre_oro', 'campeona: copa + caja de oro + 30 puntos']];
+    const ESC = [['Escalón 1', 'Cuartos de final', '§comun', 'llegar a semifinal: cofre común'], ['Escalón 2', 'Semifinal', '§raro', 'llegar a la final: cofre raro'], ['Escalón 3', 'Gran final', '§epico', 'campeona: copa + cofre épico + 30 puntos']];
     const ficha = (id, k, i) => { if (id === null) return `<div class="vs-f vac"><span class="bk-p"></span><b>¿?</b></div>`; const l = pierde(k, i), w = fin > k && !l, y = id === 'yo';
       return `<div class="vs-f${l ? ' l' : ''}${w ? ' w' : ''}${y ? ' yo' : ''}"><span class="bk-p" data-p="${id}"></span><b>${esc(nm(id))}</b><small>Nv ${lv(id)}</small>${l ? '<i class="vs-x">✕</i>' : ''}${w && k === 2 ? '<i class="vs-cp">🏆</i>' : ''}</div>`; };
     const ronda = k => { const col = C[k], n = col.length / 2, actual = !gano && !out && r === k;
-      return `<section class="eb-r${actual ? ' act' : ''}${fin > k ? ' hecha' : ''}" style="--esc:${k}"><header><span class="eb-n">${ESC[k][0]}</span><b>${ESC[k][1]}</b><img src="${UI(ESC[k][2])}" alt="" title="${ESC[k][3]}">${actual ? '<em>¡Te toca!</em>' : fin > k ? '<em class="ok">Jugada</em>' : '<em class="pr">Por jugar</em>'}</header>
+      return `<section class="eb-r${actual ? ' act' : ''}${fin > k ? ' hecha' : ''}" style="--esc:${k}"><header><span class="eb-n">${ESC[k][0]}</span><b>${ESC[k][1]}</b><img src="${COFI(ESC[k][2].slice(1), 1)}" alt="" title="${ESC[k][3]}">${actual ? '<em>¡Te toca!</em>' : fin > k ? '<em class="ok">Jugada</em>' : '<em class="pr">Por jugar</em>'}</header>
         <div class="eb-vs${k === 2 ? ' fin' : ''}">${Array.from({ length: n }, (_, i) => `<div class="vs">${ficha(col[2 * i], k, 2 * i)}<span class="vs-t">VS</span>${ficha(col[2 * i + 1], k, 2 * i + 1)}</div>`).join('')}</div></section>`; };
     const sub = fin >= 3 ? (C[2][0] === fw ? C[2][1] : C[2][0]) : null, ter = fin >= 2 ? C[1].filter((x, i) => C[2][i >> 1] !== x) : [];
     const podio = fin >= 3 ? `<div class="eb-pod"><div class="pd p2"><span class="bk-p g" data-p="${sub}"></span><b>${esc(nm(sub))}</b><i>2</i></div><div class="pd p1"><span class="pd-cp">🏆</span><span class="bk-p g" data-p="${fw}"></span><b>${esc(nm(fw))}</b><i>1</i></div><div class="pd p3"><div class="pd-2">${ter.map(x => `<span class="bk-p" data-p="${x}"></span>`).join('')}</div><b>${ter.map(x => esc(nm(x))).join(' · ')}</b><i>3</i></div></div>`
@@ -1529,7 +1531,7 @@ ${[['#FFCB3D', 'Elige tu luchador', 'Hay seis y cada uno tiene su rol: Tanque, H
       </div>
       <p class="ab-tip">👆 Toca a cualquiera para ver su perfil</p>
       <div class="ab-rn"><span>Cuartos</span><span>Semifinal</span><span>Final</span><span>Semifinal</span><span>Cuartos</span></div></div>
-      <div class="bk-pr"><span><img src="${UI('cofre_madera')}" alt="">Semifinal: caja de madera</span><span><img src="${UI('cofre_plata')}" alt="">Final: caja de plata</span><span><img src="${UI('cofre_oro')}" alt="">Campeona: copa, caja de oro y 30 puntos</span></div>`;
+      <div class="bk-pr"><span><img src="${COFI('comun', 1)}" alt="">Semifinal: cofre común</span><span><img src="${COFI('raro', 1)}" alt="">Final: cofre raro</span><span><img src="${COFI('epico', 1)}" alt="">Campeona: copa, cofre épico y 30 puntos</span></div>`;
     const hist = []; for (let k = 0; k < Math.min(3, fin); k++) { const rv = [0, 1, 2][k]; if (C[k].indexOf('yo') < 0) break; if (pierde(k, C[k].indexOf('yo'))) hist.push(`<li class="m">💥 ${esc(yo)} fue aplastada por <b>${esc(nm(rv))}</b> · ${ESC[k][1].toLowerCase()}</li>`); else hist.push(`<li class="b">✌️ ${esc(yo)} sobrevivió a <b>${esc(nm(rv))}</b> · ${ESC[k][1].toLowerCase()}</li>`); }
     if (gano) hist.push(`<li class="c">🏆 ¡${esc(yo)} ganó la Copa del Tocón! +1 copa</li>`);
     B.innerHTML = `<div class="eb"><div class="eb-top"><span>Torneo del ${hoyD.getDate()} de ${MES[hoyD.getMonth()]}</span><button type="button" class="eb-rk" id="tzCdrRk">${uii('copa', 22)} ${T.copas | 0} copa${(T.copas | 0) === 1 ? '' : 's'} · Ranking de copas</button></div>
@@ -1642,11 +1644,30 @@ ${[['#FFCB3D', 'Elige tu luchador', 'Hay seis y cada uno tiene su rol: Tanque, H
   function farolTxt(t) { const h = t.hoy, q = h.quedan; if (q) return q + ' farolito' + (q === 1 ? '' : 's') + ' · cada pelea usa 1' + (h.prox ? ' · +1 en ' + mins(h.prox) : ''); return 'Sin farolitos: el próximo en ' + mins(h.prox) + ' · igual puedes pelear por diversión'; }
   const FAROL = on => `<svg viewBox="0 0 20 26" aria-hidden="true"><path d="M7 2h6M10 2v3" stroke="#6E4020" stroke-width="2" stroke-linecap="round"/><rect x="4" y="5" width="12" height="16" rx="5" fill="${on ? '#FFD84D' : '#E2D3AE'}" stroke="#6E4020" stroke-width="1.6"/>${on ? '<circle cx="10" cy="13" r="3.4" fill="#FFF6C8"/>' : ''}<path d="M6 21h8v3H6z" fill="#6E4020"/></svg>`;
   function farolRow(t) { const h = t.hoy, n = Math.max(h.max, h.quedan); return `<div class="farol" role="img" aria-label="${h.quedan} de ${h.max} farolitos">${Array.from({ length: n }, (_, i) => `<i class="${i < h.quedan ? 'on' : ''}${i >= h.max ? ' x' : ''}"><img src="../img/ui/${i < h.quedan ? 'farol' : 'farol_off'}.webp?v=g50" alt=""></i>`).join('')}</div>`; }
-  const MISI = { gana3: 'medalla', pelea5: 'mision', combo5: 'racha', mitico: 'estrella', remonta: 'corona', pet: 'regalo', copa: 'medalla', crit: 'racha', esq: 'estrella', racha: 'racha', semana: 'mision_sem' };
+  const MISI = { gana3: 'medalla', pelea5: 'mision', combo5: 'racha', mitico: 'estrella', remonta: 'corona', pet: 'regalo', copa: 'medalla', crit: 'racha', esq: 'estrella', racha: 'racha', racha3: 'racha', racha5: 'racha', gana5: 'medalla', semana: 'mision_sem', semana2: 'racha' };
+  /* g113 · DESAFÍOS: metas largas por escalones; cada escalón da un cofre mejor (los altos, Divino/Astral/Celestial, solo salen de acá). Primero los listos para cobrar */
+  let DESTODO = false;
+  function desCard(t) {
+    if (!t.des) return ''; const L = t.des.slice().sort((a, b) => (b.listo - a.listo) || (a.hecho - b.hecho) || ((b.v - b.ant) / Math.max(1, b.meta - b.ant) - (a.v - a.ant) / Math.max(1, a.meta - a.ant))), n = L.filter(x => x.listo).length, V = DESTODO ? L : L.slice(0, 4);
+    return `<div class="pap tzdes"><div class="h"><b>Desafíos</b>${n ? `<span class="chip n">¡${n} para cobrar!</span>` : '<small>premios para siempre</small>'}</div>
+      ${V.map(x => { const pc = x.hecho ? 100 : Math.max(0, Math.min(100, (x.v - x.ant) / Math.max(1, x.meta - x.ant) * 100));
+        return `<div class="ds${x.listo ? ' ok' : ''}${x.hecho ? ' fin' : ''}"><img src="${UI(x.ic)}" alt=""><span><b>${esc(x.n)}</b><small>${x.hecho ? '¡Completaste todos los escalones!' : esc(x.d) + ' · ' + (x.metaN ? 'llega a ' + esc(x.metaN) : Math.min(x.v, x.meta) + ' de ' + x.meta)}</small><small>Escalón ${Math.min(x.paso + 1, x.de)} de ${x.de}</small><span class="br"><i style="width:${pc}%"></i></span></span>
+          <span class="rw">${x.hecho ? '<small>✓</small>' : `<img src="${COFI(x.cofre, 1)}" alt=""><small>${COFN[cofK(x.cofre)][0]}</small>${x.listo ? `<button type="button" data-des="${x.id}">Reclamar</button>` : ''}`}</span></div>`; }).join('')}
+      <button type="button" class="mas" data-desmas="1">${DESTODO ? 'Ver menos' : 'Ver los ' + L.length + ' desafíos'}</button></div>`;
+  }
+  /* g113 · CÓMO FUNCIONA, en corto: farolitos, puntos, llaves y cofres */
+  function comoCard(t) {
+    const L = t.ll || {};
+    return `<details class="pap tzcomo"><summary class="h"><b>¿Cómo funcionan los farolitos, las llaves y los cofres?</b></summary>
+      <div class="cm"><img src="${UI('farol')}" alt=""><span><b>Farolitos</b><span>Son tu energía para pelear: cada pelea gasta uno. Se recargan cada día, y si estudias 10 minutos recibes más.</span></span></div>
+      <div class="cm"><span class="ck-pb" style="width:40px;height:40px">${window.PBI || '🛡'}</span><span><b>Puntos de batalla</b><span>Cada victoria da 5 (8 en la Copa), las primeras 12 del día. También dan misiones y cofres. Se gastan en la Tienda.</span></span></div>
+      <div class="cm"><img src="${UI('llave')}" alt=""><span><b>Llaves</b><span>Cada victoria da 1 llave y cada misión diaria otra. Con ${L.cofre || 3} llaves abres un cofre de llaves (hasta ${L.abMax || 5} por día).</span></span></div>
+      <div class="cm"><img src="${COFI('epico', 1)}" alt=""><span><b>Cofres</b><span>Hay 8, de Común a Celestial. Los de abajo traen puntos y algún hechizo; desde Mítico pueden traer cosméticos de la tienda, y los Divinos, Astrales y Celestiales salen de los desafíos. Tres iguales se unen en uno mejor.</span></span></div></details>`;
+  }
   function misCard(t) {
-    if (!t.mis) return ''; const L = t.mis.l.concat([t.mis.w]), hay = L.some(x => x.v >= x.de && !x.cob);
+    if (!t.mis) return ''; const L = t.mis.l.concat([t.mis.w], t.mis.w2 ? [t.mis.w2] : []), hay = L.some(x => x.v >= x.de && !x.cob);
     const porC = L.filter(x => x.v >= x.de && !x.cob), sumC = porC.reduce((a, x) => a + (x.p | 0), 0);   /* g112 · «Reclamar todo» */
-    return `<div class="pap tzmis"><div class="h"><b>Misiones</b>${hay ? '<span class="chip n">¡Para cobrar!</span>' : '<small>se renuevan cada día</small>'}</div>${porC.length > 1 ? `<button type="button" class="mis-todo" data-mistodo="1">Reclamar todo · ${window.PBI || '§'} ${sumC}</button>` : ''}${L.map(x => { const ok = x.v >= x.de; return `<div class="mi${x.cob ? ' cob' : ok ? ' ok' : ''}${x.id === 'semana' ? ' w' : ''}"><span class="ic"><img src="../img/ui/${MISI[x.id] || 'mision'}.webp?v=g50" alt=""></span><span class="tx"><b>${esc(x.n)}</b><span class="br"><i style="width:${Math.min(100, x.v / x.de * 100)}%"></i></span><small>${Math.min(x.v, x.de)} de ${x.de}${x.id === 'semana' ? ' · semanal' : ''}</small></span>${x.cob ? '<span class="pr hecho">✓</span>' : ok ? `<button type="button" class="pr cob" data-mis="${x.id}">Cobrar ${window.PBI || '§'} ${x.p}</button>` : `<span class="pr">${window.PBI || '§'} ${x.p}</span>`}</div>`; }).join('')}</div>`;
+    return `<div class="pap tzmis"><div class="h"><b>Misiones</b>${hay ? '<span class="chip n">¡Para cobrar!</span>' : '<small>se renuevan cada día</small>'}</div>${porC.length > 1 ? `<button type="button" class="mis-todo" data-mistodo="1">Reclamar todo · ${window.PBI || '§'} ${sumC}</button>` : ''}${L.map(x => { const ok = x.v >= x.de; return `<div class="mi${x.cob ? ' cob' : ok ? ' ok' : ''}${x.cofre ? ' w' : ''}"><span class="ic"><img src="../img/ui/${MISI[x.id] || 'mision'}.webp?v=g50" alt=""></span><span class="tx"><b>${esc(x.n)}</b><span class="br"><i style="width:${Math.min(100, x.v / x.de * 100)}%"></i></span><small>${Math.min(x.v, x.de)} de ${x.de}${x.cofre ? ' · semanal · + ' + cofNom(x.cofre).toLowerCase() : ' · + 1 llave'}</small></span>${x.cofre ? `<img class="mi-cf" src="${COFI(x.cofre, 1)}" alt="" title="${cofNom(x.cofre)}">` : ''}${x.cob ? '<span class="pr hecho">✓</span>' : ok ? `<button type="button" class="pr cob" data-mis="${x.id}">Cobrar ${window.PBI || '§'} ${x.p}</button>` : `<span class="pr">${window.PBI || '§'} ${x.p}</span>`}</div>`; }).join('')}</div>`;
   }
   /* estadísticas de la pelea que usan las misiones */
   function statsPelea() {
@@ -1669,57 +1690,90 @@ ${[['#FFCB3D', 'Elige tu luchador', 'Hay seis y cada uno tiene su rol: Tanque, H
   }
   /* ===================== g51 · Hoy en el Tocón: calendario, cofres, jefe del día, camino ===================== */
   const UI = n => '../img/ui/' + n + '.webp?v=g60';   /* g60 · cofres nuevos */
+  /* g113 · OCHO COFRES con el arte de Pablo (img/cofres/<tier>.webp, _m = chico). Los nombres viejos se traducen solos. */
+  const COFV = { madera: 'comun', plata: 'raro', oro: 'epico', leyenda: 'legendario' }, cofK = k => COFV[k] || k || 'comun';
+  const COFN = { comun: ['Común', '#9BE07A', '155,224,122'], raro: ['Raro', '#6FC8FF', '111,200,255'], epico: ['Épico', '#C57BFF', '197,123,255'], mitico: ['Mítico', '#FFB347', '255,179,71'], legendario: ['Legendario', '#FFD84D', '255,216,77'], divino: ['Divino', '#A8C4FF', '168,196,255'], astral: ['Astral', '#B48BFF', '180,139,255'], celestial: ['Celestial', '#E6F2FF', '230,242,255'] };
+  const COFI = (k, m) => '../img/cofres/' + cofK(k) + (m ? '_m' : '') + '.webp?v=g113';
+  const cofNom = k => 'Cofre ' + (COFN[cofK(k)] || COFN.comun)[0].toLowerCase();
+  window.TZCOF = { COFI: (k, m) => COFI(k, m), COFN, cofNom: k => cofNom(k), mostrar: (pr, t, x) => mostrarCofre(pr, t, x) };
   function uii(n, px) { return `<img class="uii" src="${UI(n)}" alt="" aria-hidden="true"${px ? ` style="width:${px}px;height:${px}px"` : ''}>`; }   /* g91 · íconos pintados del menú */
   function hoyCard(t) {
-    if (!t.ll) return ''; const nCj = t.cj ? (t.cj.madera | 0) + (t.cj.plata | 0) + (t.cj.oro | 0) + (t.cj.leyenda | 0) : 0, L = t.ll, C = t.cal, J = t.jefe, K = t.camino, pc = Math.min(100, ((K.gan - K.cam * K.paso) / K.paso) * 100), camOk = K.cam < K.lista.length && K.gan >= (K.cam + 1) * K.paso;
+    if (!t.ll) return ''; const nCj = t.cj ? Object.values(t.cj).reduce((a, b) => a + (b | 0), 0) : 0, L = t.ll, C = t.cal, J = t.jefe, K = t.camino, pc = Math.min(100, ((K.gan - K.cam * K.paso) / K.paso) * 100), camOk = K.cam < K.lista.length && K.gan >= (K.cam + 1) * K.paso;
     return `<div class="pap tzhoy"><div class="h"><b>Regalos y cofres</b><small style="font-size:12px;color:#7A5A30">vuelve cada día</small></div>
       <button type="button" class="hy${C.listo ? ' on' : ''}" id="hyCal"><img src="${UI('calendario')}" alt=""><b>Calendario</b><small>${C.listo ? '¡Regalo del día ' + (C.n + 1) + ' listo!' : 'Mañana: día ' + (C.n + 1) + ' de 7'}</small></button>
-      <button type="button" class="hy${L.n >= L.cofre || nCj ? ' on' : ''}" id="hyCof"><img src="${UI(L.n >= L.cofre || nCj ? 'cofre_oro' : 'cofre_madera')}" alt=""><b>${nCj ? '¡' + nCj + ' caja' + (nCj > 1 ? 's' : '') + ' para abrir!' : L.n >= L.cofre ? '¡Abre un cofre!' : 'Cofres'}</b><span class="ll">${Array.from({ length: L.cofre }, (_, i) => `<i class="${i < L.n ? 'on' : ''}"><img src="${UI('llave')}" alt=""></i>`).join('')}</span><small>${L.n >= L.cofre ? 'Tienes ' + L.n + ' llaves' : 'Cada victoria da 1 llave · ' + L.hoy + ' de ' + L.max + ' hoy'}</small></button>
+      <button type="button" class="hy${L.n >= L.cofre || nCj ? ' on' : ''}" id="hyCof"><img src="${COFI(L.n >= L.cofre || nCj ? 'epico' : 'comun', 1)}" alt=""><b>${nCj ? '¡' + nCj + ' cofre' + (nCj > 1 ? 's' : '') + ' para abrir!' : L.n >= L.cofre ? '¡Abre un cofre!' : 'Cofres'}</b><span class="ll">${Array.from({ length: L.cofre }, (_, i) => `<i class="${i < L.n ? 'on' : ''}"><img src="${UI('llave')}" alt=""></i>`).join('')}</span><small>${L.n >= L.cofre ? 'Tienes ' + L.n + ' llaves' : 'Cada victoria da 1 llave · ' + L.hoy + ' de ' + L.max + ' hoy'}</small></button>
       <button type="button" class="hy${camOk ? ' on' : ''}" id="hyCam"><img src="${UI('mision_sem')}" alt=""><b>Camino de temporada</b><span class="bar"><i style="width:${K.cam >= K.lista.length ? 100 : pc}%"></i></span><small>${K.cam >= K.lista.length ? '¡Completo!' : camOk ? '¡Premio para reclamar!' : 'Paso ' + (K.cam + 1) + ' de ' + K.lista.length + ' · ' + K.gan + ' hojas'}</small></button></div>`;
   }
   function premioLineas(o) {
     const L = []; if (!o) return L;
     if (o.pb) L.push(`+${o.pb} puntos de batalla`); if (o.ll) L.push(`+${o.ll} llave${o.ll > 1 ? 's' : ''}`); if (o.far) L.push(`+${o.far} farolitos`);
     if (o.extraPb) L.push(`+${o.extraPb} puntos de batalla por ganarle al jefe`);
-    if (o.stat) L.push(`+1 de ${STN[o.stat][0]}`); if (o.hech && SP[o.hech]) L.push(`¡Hechizo nuevo: ${esc(SP[o.hech].n)}!`); if (o.arma && ARMAS[o.arma]) L.push(`¡Arma nueva: ${esc(ARMAS[o.arma].n)}!`); if (o.ae && AE[o.ae]) L.push(`¡Arma espiritual: ${esc(AE[o.ae].n)}!`);
+    if (o.stat) L.push(`+1 de ${STN[o.stat][0]}`); if (o.hech && SP[o.hech]) L.push(`¡Hechizo nuevo: ${esc(SP[o.hech].n)}!`); if (o.hech2 && SP[o.hech2]) L.push(`¡Hechizo nuevo: ${esc(SP[o.hech2].n)}!`);
+    if (o.pet && MASC[o.pet]) L.push(`¡Compañero nuevo: ${esc(MASC[o.pet].n)}!`); if (o.cos) L.push(`¡Cosmético: ${esc(o.cos.n)}!`);
+    if (o.arma && ARMAS[o.arma]) L.push(`¡Arma nueva: ${esc(ARMAS[o.arma].n)}!`); if (o.ae && AE[o.ae]) L.push(`¡Arma espiritual: ${esc(AE[o.ae].n)}!`);
     return L;
   }
-  const TIERN = { madera: ['Cofre de madera', '#C9A06A'], plata: ['Cofre de plata', '#BFD6E6'], oro: ['Cofre de oro', '#FFD84D'], leyenda: ['¡Cofre legendario!', '#FF8AD0'] };
   function ovCof() { let o = $('tzCof'); if (!o) { o = document.createElement('div'); o.id = 'tzCof'; o.className = 'tzcof'; document.body.appendChild(o); } return o; }
-  /* abre un cofre con animación: tiembla, se abre con rayos y muestra los premios uno por uno */
-  function mostrarCofre(pr, titulo, extra) {   /* g60 · tiembla cada vez más, se aplasta… y se abre con destello, rayos suaves, chispas y hojas */
-    const o = ovCof(), tn = TIERN[pr.tier] || TIERN.madera, lines = premioLineas(pr).concat(extra || []), CC = { madera: '255,190,110', plata: '205,228,255', oro: '255,214,110', leyenda: '255,140,220' };
-    o.innerHTML = `<span class="tg" style="color:${tn[1]}">${esc(titulo || 'COPA DEL TOCÓN')}</span><div class="cf sac" style="--cc:${CC[pr.tier] || CC.oro}"><i class="halo"></i><i class="ray"></i><img src="${UI('cofre_' + pr.tier)}" alt=""><i class="cfl"></i></div><h2 style="color:${tn[1]};opacity:0;transition:opacity .4s">${tn[0]}</h2><div class="pr"></div><button type="button" style="visibility:hidden">¡Genial!</button>`;
-    o.classList.add('on'); vib([20, 30, 20, 30]);
-    const ab = new Image(); ab.src = UI('cofre_' + pr.tier + '_ab');   /* que el abierto ya esté cargado al abrir */
-    setTimeout(() => { const cf = o.querySelector('.cf'); if (!cf) return; cf.classList.remove('sac'); cf.classList.add('ab'); cf.querySelector('img').src = ab.src; vib([40, 30, 80]); o.querySelector('h2').style.opacity = 1;
-      const col = ['rgb(' + (CC[pr.tier] || CC.oro) + ')', '#FFFFFF', '#FFF3C4'];
-      for (let i = 0; i < 34; i++) { const p = document.createElement('i'), hj = i % 5 === 0, a = Math.random() * 6.283, v = 70 + Math.random() * 120, sz = hj ? 9 + Math.random() * 6 : 3 + Math.random() * 5;
-        p.className = 'pt' + (hj ? ' hj' : ''); p.style.cssText = `--x:${(Math.cos(a) * v).toFixed(0)}%;--y:${(Math.sin(a) * v * .8 - 30).toFixed(0)}%;--s:${sz.toFixed(1)}px;--c:${hj ? (i % 2 ? '#7CC45A' : '#A8D86A') : col[i % 3]};--d:${(.9 + Math.random() * .8).toFixed(2)}s;--r:${(Math.random() * 540 - 270).toFixed(0)}deg`;
-        cf.appendChild(p); }
-      lines.forEach((x, i) => setTimeout(() => { const d = document.createElement('div'); d.innerHTML = x; o.querySelector('.pr').appendChild(d); vib(10); }, 380 + i * 280));
-      setTimeout(() => { const b = o.querySelector('button'); b.style.visibility = 'visible'; b.style.animation = 'tzpop .45s cubic-bezier(.2,1.6,.4,1) both'; b.onclick = () => { o.classList.remove('on'); pintar(); }; }, 450 + lines.length * 280); }, 1100);
+  /* g113 · CARTAS DE PREMIO: cada cosa que trae el cofre es una carta con su color de rareza; las mejores brillan y dicen ¡NUEVO! */
+  const CGN = { comun: 0, raro: 1, epico: 2, mitico: 3, legendario: 4, divino: 5, astral: 6, celestial: 7 };
+  function cartasDe(o) {
+    const C = [], ICS = { fu: 'pesa', ag: 'estrella', ra: 'racha', vi: 'corona' };
+    if (o.pb) C.push({ q: 1, ic: `<span class="ck-pb">${window.PBI || '🛡'}</span>`, n: '+' + o.pb, s: 'puntos de batalla' });
+    if (o.stat) C.push({ q: 3, ic: `<img src="${UI(ICS[o.stat] || 'pesa')}" alt="">`, n: '+1 ' + STN[o.stat][0], s: 'para siempre' });
+    for (const h of [o.hech, o.hech2]) if (h && SP[h]) C.push({ q: SP[h].q || 3, ic: ico(h, SP[h].c), n: SP[h].n, s: 'hechizo · ' + (RNOM[SP[h].q] || ''), nuevo: 1, rama: window.NW_RAMAS && NW_RAMAS.esDe(h, T && T.ty) });
+    if (o.pet && MASC[o.pet]) C.push({ q: MASC[o.pet].q || 4, ic: '', node: () => mini('masc', o.pet, 64), n: MASC[o.pet].n, s: 'compañero', nuevo: 1 });
+    if (o.cos) C.push({ q: 6, ic: o.cos.g === 'a' ? `<span class="ck-au"></span>` : 'impe'.includes(o.cos.g) ? `<img src="${IPF(o.cos.g, o.cos.k)}" alt="">` : `<img src="${UI('titulo')}" alt="">`, n: o.cos.n, s: ({ i: 'ícono', m: 'marco', p: 'portada', e: 'estandarte', t: 'título', a: 'aura' })[o.cos.g] + ' · ya es tuyo', nuevo: 1, cos: 1 });
+    if (o.ll) C.push({ q: 2, ic: `<img src="${UI('llave')}" alt="">`, n: '+' + o.ll, s: 'llaves' }); if (o.far) C.push({ q: 2, ic: `<img src="${UI('farol')}" alt="">`, n: '+' + o.far, s: 'farolitos' });
+    if (o.extraPb) C.push({ q: 4, ic: `<span class="ck-pb">${window.PBI || '🛡'}</span>`, n: '+' + o.extraPb, s: 'por ganarle al jefe' });
+    return C;
   }
-  async function cofreUI() {   /* g81 · tus cajas: las de llaves y las ganadas en la Copa; 3 iguales se funden en una mejor */
-    if (!T) await cargar(); const L = T.ll, J = T.cj || {}, o = ovCof(), NB = { madera: 'Madera', plata: 'Plata', oro: 'Oro', leyenda: 'Leyenda' }, SIG = { madera: 'plata', plata: 'oro', oro: 'leyenda' };
-    const hay = Object.keys(NB).some(k => J[k] > 0);
-    o.innerHTML = `<img src="${UI('cofre_oro')}" alt="" style="width:76px;height:76px"><h2>Tus cajas</h2>
-      <div class="tzcj">${Object.keys(NB).map(k => `<div class="${J[k] ? 'si' : ''}"><img src="${UI('cofre_' + k)}" alt=""><b>${NB[k]}</b><span>× ${J[k] | 0}</span>
-        <button type="button" data-ab="${k}" ${J[k] ? '' : 'disabled'}>Abrir</button>${SIG[k] ? `<button type="button" class="fu" data-fu="${k}" ${J[k] >= 3 ? '' : 'disabled'} title="3 de ${NB[k].toLowerCase()} = 1 de ${NB[SIG[k]].toLowerCase()}">3 → 1 ${NB[SIG[k]]}</button>` : ''}</div>`).join('')}</div>
-      <p style="margin:0;font-size:12.5px;color:#CFE3D2;max-width:360px">${hay ? '' : 'Las cajas se ganan en la Copa del día: semifinal = madera, final = plata, campeona = oro. '}Llaves: ${L.n} de ${L.cofre} para un cofre (cada victoria da 1).</p>
-      <button type="button" data-ll="1" ${L.n >= L.cofre ? '' : 'disabled'}>Abrir cofre con ${L.cofre} llaves</button><button type="button" class="cer" style="background:rgba(255,255,255,.12);color:#FFF6E2;box-shadow:none">Cerrar</button>`;
+  /* g113 · ABRIR UN COFRE: cae, tiembla cada vez más (más tiempo cuanto mejor es), se carga de luz, estalla en un destello y salen las cartas una por una. Tocar adelanta. */
+  function mostrarCofre(pr, titulo, extra) {
+    const k = cofK(pr.tier), N = COFN[k] || COFN.comun, g = CGN[k] | 0, o = ovCof(), cartas = cartasDe(pr), RM = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const carga = RM ? 300 : 1300 + g * 170;
+    o.className = 'tzcof cf3 q' + g; o.style.setProperty('--cc', N[2]); o.style.setProperty('--cg', N[1]);
+    o.innerHTML = `<span class="cf3-tg">${esc(titulo || 'COFRE')}</span><h2 class="cf3-n">${esc(cofNom(k))}</h2>
+      <div class="cf3-sc"><i class="cf3-rays"></i><i class="cf3-ring"></i><i class="cf3-ring r2"></i><img class="cf3-c" src="${COFI(k)}" alt=""><i class="cf3-fl"></i></div>
+      <p class="cf3-hint">Toca para abrirlo ya</p><div class="cf3-cs"></div><div class="cf3-x">${(extra || []).map(x => `<p>${x}</p>`).join('')}</div><button type="button" class="cf3-ok" hidden>¡Genial!</button>`;
+    o.classList.add('on'); vib([20, 30, 20]);
+    let abierto = false, t1 = 0;
+    const abrir = () => { if (abierto) return; abierto = true; clearTimeout(t1); const sc = o.querySelector('.cf3-sc'); sc.classList.add('boom'); o.classList.add('cf3ab'); vib(g >= 4 ? [60, 40, 120, 40, 200] : [40, 30, 80]);
+      for (let i = 0; i < 26 + g * 6; i++) { const q = document.createElement('i'), a = Math.random() * 6.283, v = 90 + Math.random() * (120 + g * 14); q.className = 'cf3-p'; q.style.cssText = `--x:${(Math.cos(a) * v).toFixed(0)}px;--y:${(Math.sin(a) * v * .8 - 40).toFixed(0)}px;--s:${(3 + Math.random() * 6).toFixed(1)}px;--d:${(.8 + Math.random() * .9).toFixed(2)}s;--c:${i % 3 ? N[1] : '#fff'}`; sc.appendChild(q); }
+      const cs = o.querySelector('.cf3-cs'); o.querySelector('.cf3-hint').hidden = true;
+      cartas.forEach((c, i) => setTimeout(() => { const d = document.createElement('div'); d.className = 'cf3-k' + (c.nuevo ? ' nv' : '') + (c.q >= 6 ? ' top' : ''); d.style.setProperty('--rc', RCOL[Math.min(7, c.q)] || '#C9A86A');
+        d.innerHTML = `${c.nuevo ? '<em>¡NUEVO!</em>' : ''}<span class="ic">${c.ic}</span><b>${esc(c.n)}</b><small>${esc(c.s)}${c.rama ? ' · ★ tu rama' : ''}</small>`; if (c.node) try { d.querySelector('.ic').appendChild(c.node()); } catch (x) {} cs.appendChild(d); vib(c.q >= 5 ? [30, 30, 60] : 12); }, 500 + i * (RM ? 60 : 380)));
+      setTimeout(() => { const b = o.querySelector('.cf3-ok'); b.hidden = false; b.onclick = () => { o.classList.remove('on', 'cf3ab'); o.className = 'tzcof'; pintar(); }; }, 700 + cartas.length * (RM ? 60 : 380)); };
+    o.onclick = ev => { if (!abierto && !ev.target.closest('.cf3-ok')) abrir(); };
+    t1 = setTimeout(abrir, carga);
+  }
+  /* g113 · TUS COFRES: los ocho, cuántos tienes y qué puede traer cada uno (con sus probabilidades: es justo saberlas) + el cofre de llaves */
+  let COFV2 = '';
+  async function cofreUI() {
+    if (!T) await cargar(); const L = T.ll, J = T.cj || {}, o = ovCof(), K = Object.keys(COFN), hay = K.some(k => J[k] > 0), sig = { comun: 'raro', raro: 'epico', epico: 'mitico', mitico: 'legendario' };
+    const tabla = k => { const c = (T.cofT || []).find(x => x.k === k); if (!c) return ''; const pc = x => Math.round(x * 100) + ' %';
+      return `<ul class="cf3-tb"><li><b>${c.pb[0]}–${c.pb[1]}</b> puntos de batalla</li>${c.h ? `<li><b>${pc(c.h)}</b> hechizo nuevo${c.hq > 1 ? ' (desde ' + (RNOM[c.hq] || '').toLowerCase() + ')' : ''}${c.h2 ? ` · <b>${pc(c.h2)}</b> un segundo` : ''}</li>` : ''}${c.st ? `<li><b>${pc(c.st)}</b> +1 atributo para siempre</li>` : ''}${c.pet ? `<li><b>${pc(c.pet)}</b> compañero nuevo</li>` : ''}${c.cos ? `<li class="cs"><b>${pc(c.cos)}</b> cosmético de la tienda</li>` : '<li class="no">Sin cosméticos (salen desde Mítico)</li>'}</ul>`; };
+    const sel = COFV2 && K.includes(COFV2) ? COFV2 : (K.find(k => J[k] > 0) || 'comun');
+    o.className = 'tzcof cf3l'; o.style.removeProperty('--cc');
+    o.innerHTML = `<div class="cf3l-in"><div class="cf3l-h"><h2>Tus cofres</h2><button type="button" class="cer" aria-label="Cerrar">✕</button></div>
+      <div class="cf3-ll"><img src="${COFI('comun', 1)}" alt=""><span><b>Cofre de llaves</b><span class="ll">${Array.from({ length: L.cofre }, (_, i) => `<i class="${i < Math.min(L.n, L.cofre) ? 'on' : ''}"><img src="${UI('llave')}" alt=""></i>`).join('')}<em>${L.n} llave${L.n === 1 ? '' : 's'}</em></span><small>Cada victoria da 1 llave · 3 llaves = 1 cofre (casi siempre común o raro; a veces épico o mítico) · hoy abriste ${L.ab | 0} de ${L.abMax || 5}</small></span>
+        <button type="button" data-ll="1" ${L.n >= L.cofre && (L.ab | 0) < (L.abMax || 5) ? '' : 'disabled'}>${(L.ab | 0) >= (L.abMax || 5) ? 'Mañana más' : 'Abrir'}</button></div>
+      <div class="cf3-g">${K.map(k => `<button type="button" class="cf3-t${J[k] ? ' si' : ''}${k === sel ? ' sel' : ''}" data-cv="${k}" style="--cg:${COFN[k][1]};--cc:${COFN[k][2]}"><img src="${COFI(k, 1)}" alt="" loading="lazy"><b>${COFN[k][0]}</b><span>${J[k] ? '× ' + J[k] : '—'}</span></button>`).join('')}</div>
+      <div class="cf3-det" style="--cg:${COFN[sel][1]}"><img src="${COFI(sel)}" alt=""><div><h3>${cofNom(sel)} <small>tienes ${J[sel] | 0}</small></h3>${tabla(sel)}
+        <div class="cf3-bt"><button type="button" data-ab="${sel}" ${J[sel] ? '' : 'disabled'}>${J[sel] ? 'Abrir ' + cofNom(sel).toLowerCase() : 'No tienes este cofre'}</button>${sig[sel] ? `<button type="button" class="fu" data-fu="${sel}" ${J[sel] >= 3 ? '' : 'disabled'}>Unir 3 → 1 ${COFN[sig[sel]][0].toLowerCase()}</button>` : ''}</div></div></div>
+      <p class="cf3-de">${hay ? '' : 'Todavía no tienes cofres guardados. '}Se ganan en los desafíos, las misiones de la semana, la Copa (semifinal común, final raro, campeona épico), el jefe del día, la Defensa, el camino de la temporada y la tienda.</p></div>`;
     o.classList.add('on');
-    o.onclick = async ev => { const b = ev.target.closest('button'); if (!b || b.disabled) return;
+    o.onclick = async ev => { const b = ev.target.closest('button'); if (!b) { if (ev.target === o) { o.classList.remove('on'); o.onclick = null; pintar(); } return; } if (b.disabled) return;
       if (b.classList.contains('cer')) { o.classList.remove('on'); o.onclick = null; pintar(); return; }
+      if (b.dataset.cv) { COFV2 = b.dataset.cv; vib(6); cofreUI(); return; }
       o.onclick = null;
-      if (b.dataset.ab) { const r = await TZ('abrirCaja', b.dataset.ab).catch(() => null); if (!r || !r.ok) { toast('No se pudo abrir'); o.classList.remove('on'); return; } T = r.estado; mostrarCofre(r.premio, 'CAJA DE ' + NB[b.dataset.ab].toUpperCase()); return; }
-      if (b.dataset.fu) { const r = await TZ('fundir', b.dataset.fu).catch(() => null); if (r && r.ok) { T = r.estado; vib([20, 40, 80]); toast('¡Fundiste 3 cajas en una de ' + NB[r.a].toLowerCase() + '!'); } cofreUI(); return; }
-      if (b.dataset.ll) { const r = await TZ('abrirCofre').catch(() => null); if (!r || !r.ok) { toast('No se pudo abrir'); o.classList.remove('on'); return; } T = r.estado; mostrarCofre(r.premio); } };
+      if (b.dataset.ab) { const r = await TZ('abrirCaja', b.dataset.ab).catch(() => null); if (!r || !r.ok) { toast('No se pudo abrir'); o.classList.remove('on'); return; } T = r.estado; mostrarCofre(r.premio, 'TUS COFRES'); return; }
+      if (b.dataset.fu) { const r = await TZ('fundir', b.dataset.fu).catch(() => null); if (r && r.ok) { T = r.estado; vib([20, 40, 80]); toast('¡Uniste 3 cofres en uno ' + COFN[r.a][0].toLowerCase() + '!'); COFV2 = r.a; } cofreUI(); return; }
+      if (b.dataset.ll) { const r = await TZ('abrirCofre').catch(() => null); if (!r || !r.ok) { toast(r && r.no === 'hoy' ? 'Por hoy ya abriste 5 cofres de llaves' : 'No se pudo abrir'); o.classList.remove('on'); return; } T = r.estado; mostrarCofre(r.premio, 'COFRE DE LLAVES'); } };
   }
   async function calUI() {
-    if (!T) await cargar(); const C = T.cal, o = ovCof(), IC = x => x.cofre ? 'cofre_oro' : x.ll ? 'llave' : x.far ? 'farol' : 'medalla', TX = x => x.cofre ? 'Cofre de oro' : x.ll ? '+' + x.ll + ' llave' + (x.ll > 1 ? 's' : '') : x.far ? '+' + x.far + ' farolitos' : '+' + x.pb + ' puntos';
+    if (!T) await cargar(); const C = T.cal, o = ovCof(), IC = x => x.cofre ? '§' + x.cofre : x.ll ? 'llave' : x.far ? 'farol' : 'medalla', TX = x => x.cofre ? cofNom(x.cofre) : x.ll ? '+' + x.ll + ' llave' + (x.ll > 1 ? 's' : '') : x.far ? '+' + x.far + ' farolitos' : '+' + x.pb + ' puntos';
     o.innerHTML = `<img src="${UI('calendario')}" alt="" style="width:76px;height:76px"><h2>Calendario de 7 días</h2><p style="margin:0;font-size:13px;color:#CFE3D2;max-width:340px">Un regalo por cada día que entras. Si faltas un día no pierdes lo avanzado.</p>
-      <div class="tzcal">${C.dias.map((x, i) => `<div class="${i < C.n ? 'ya' : i === C.n && C.listo ? 'hoy' : ''}${i === 6 ? ' d7' : ''}"><span>Día ${i + 1}</span><img src="${UI(IC(x))}" alt=""><span>${TX(x)}</span>${i < C.n ? '<span>✓</span>' : ''}</div>`).join('')}</div>
+      <div class="tzcal">${C.dias.map((x, i) => `<div class="${i < C.n ? 'ya' : i === C.n && C.listo ? 'hoy' : ''}${i === 6 ? ' d7' : ''}"><span>Día ${i + 1}</span><img src="${(IC(x)[0] === '§' ? COFI(IC(x).slice(1), 1) : UI(IC(x)))}" alt=""><span>${TX(x)}</span>${i < C.n ? '<span>✓</span>' : ''}</div>`).join('')}</div>
       <button type="button">${C.listo ? 'Reclamar el día ' + (C.n + 1) : 'Cerrar'}</button><button type="button" class="cer" style="background:rgba(255,255,255,.12);color:#FFF6E2;box-shadow:none;${C.listo ? '' : 'display:none'}">Después</button>`;
     o.classList.add('on');
     o.querySelector('.cer').onclick = () => o.classList.remove('on');
@@ -1727,17 +1781,17 @@ ${[['#FFCB3D', 'Elige tu luchador', 'Hay seis y cada uno tiene su rol: Tanque, H
       if (r.premio.cofre) { mostrarCofre(r.premio.cofre, 'CALENDARIO · DÍA 7'); return; } o.classList.remove('on'); vib([20, 40]); toast('¡Día ' + r.dia + '! ' + premioLineas(r.premio).join(' · ')); pintar(); };
   }
   async function caminoUI() {
-    if (!T) await cargar(); const K = T.camino, IC = x => x.cofre ? 'cofre_' + x.cofre : x.ll ? 'llave' : x.far ? 'farol' : 'medalla', TX = x => x.cofre ? TIERN[x.cofre][0] : x.ll ? '+' + x.ll + ' llave' + (x.ll > 1 ? 's' : '') : x.far ? '+' + x.far + ' farolitos' : '+' + x.pb + ' puntos de batalla';
+    if (!T) await cargar(); const K = T.camino, IC = x => x.cofre ? '§' + x.cofre : x.ll ? 'llave' : x.far ? 'farol' : 'medalla', TX = x => x.cofre ? cofNom(x.cofre) : x.ll ? '+' + x.ll + ' llave' + (x.ll > 1 ? 's' : '') : x.far ? '+' + x.far + ' farolitos' : '+' + x.pb + ' puntos de batalla';
     mostrar('sTzCam');
     $('tzCamB').innerHTML = `<div class="tmp"><div class="r"><b>Camino de temporada</b><em>${K.gan} hojas este mes</em></div><p>Cada ${K.paso} hojas que ganas en el mes se libera un premio. El camino empieza de nuevo con cada temporada.</p></div>
-      <div class="cam">${K.lista.map((x, i) => { const ya = i < K.cam, ok = !ya && i === K.cam && K.gan >= (i + 1) * K.paso; return `<div class="st ${ya ? 'ya' : ok ? 'ok' : K.gan >= (i + 1) * K.paso ? '' : 'no'}"><img src="${UI(IC(x))}" alt=""><span class="tx"><b>${TX(x)}</b><small>Paso ${i + 1} · ${(i + 1) * K.paso} hojas</small></span>${ya ? '<span class="e">✓</span>' : ok ? '<button type="button" data-cam="1">Reclamar</button>' : (K.gan >= (i + 1) * K.paso ? '<span class="e" style="color:#2F8A1F">¡Listo!</span>' : `<span class="e">${(i + 1) * K.paso - K.gan} más</span>`)}</div>`; }).join('')}</div>`;
+      <div class="cam">${K.lista.map((x, i) => { const ya = i < K.cam, ok = !ya && i === K.cam && K.gan >= (i + 1) * K.paso; return `<div class="st ${ya ? 'ya' : ok ? 'ok' : K.gan >= (i + 1) * K.paso ? '' : 'no'}"><img src="${(IC(x)[0] === '§' ? COFI(IC(x).slice(1), 1) : UI(IC(x)))}" alt=""><span class="tx"><b>${TX(x)}</b><small>Paso ${i + 1} · ${(i + 1) * K.paso} hojas</small></span>${ya ? '<span class="e">✓</span>' : ok ? '<button type="button" data-cam="1">Reclamar</button>' : (K.gan >= (i + 1) * K.paso ? '<span class="e" style="color:#2F8A1F">¡Listo!</span>' : `<span class="e">${(i + 1) * K.paso - K.gan} más</span>`)}</div>`; }).join('')}</div>`;
     const b = $('tzCamB').querySelector('[data-cam]'); if (b) b.onclick = async () => { b.disabled = true; const r = await TZ('reclamarCamino').catch(() => null); if (r && r.ok) { T = r.estado; if (r.premio.cofre) mostrarCofre(r.premio.cofre, 'CAMINO DE TEMPORADA'); else { toast('¡' + premioLineas(r.premio).join(' · ') + '!'); vib([20, 40]); } } caminoUI(); };
     if (K.cam < K.lista.length) setTimeout(() => { const el = $('tzCamB').querySelectorAll('.st')[K.cam]; if (el) el.scrollIntoView({ block: 'center', behavior: 'smooth' }); }, 200);
   }
   async function jefeUI() {
-    const j = await TZ('jefe', false).catch(() => null); if (!j) return; const o = ovCof(), TN = { plata: 'Cofre de plata', oro: 'Cofre de oro' }, DC = { facil: '#7CC45A', normal: '#FFCB3D', dificil: '#FF6B8A' };
+    const j = await TZ('jefe', false).catch(() => null); if (!j) return; const o = ovCof(), TN = new Proxy({}, { get: (o, k) => cofNom(k) }), DC = { facil: '#7CC45A', normal: '#FFCB3D', dificil: '#FF6B8A' };
     o.innerHTML = `<span class="tg" style="color:#B48BFF">JEFE DEL DÍA</span><img src="${UI('jefe/' + j.id + '_quieto')}" alt="" style="width:min(240px,60vw);height:min(190px,46vw);object-fit:contain;filter:drop-shadow(0 0 24px rgba(180,139,255,.55))"><h2>${esc(j.n)}</h2><p style="margin:0;color:#CFE3D2;max-width:340px">${esc(j.d)}</p>
-      <div style="display:flex;flex-direction:column;gap:8px;width:min(360px,100%)">${j.difs.map(d => `<button type="button" data-dif="${d.id}" ${d.gano ? 'disabled' : ''} style="display:flex;align-items:center;gap:10px;justify-content:space-between;min-height:56px;padding:8px 14px;border-radius:16px;border:2px solid ${DC[d.id]};background:rgba(255,255,255,.06);box-shadow:none;color:#FFF6E2;text-align:left;opacity:${d.gano ? .55 : 1}"><span style="display:flex;flex-direction:column"><b style="font:800 17px 'Bricolage Grotesque';color:${DC[d.id]}">${d.n}${d.gano ? ' ✓' : ''}</b><small style="font-size:12px;color:#CFE3D2">${TN[d.pr]}${d.ley ? ' (a veces legendario)' : ''} + ${d.pb} puntos</small></span><img src="${UI('cofre_' + d.pr)}" alt="" style="width:40px;height:40px"></button>`).join('')}</div>
+      <div style="display:flex;flex-direction:column;gap:8px;width:min(360px,100%)">${j.difs.map(d => `<button type="button" data-dif="${d.id}" ${d.gano ? 'disabled' : ''} style="display:flex;align-items:center;gap:10px;justify-content:space-between;min-height:56px;padding:8px 14px;border-radius:16px;border:2px solid ${DC[d.id]};background:rgba(255,255,255,.06);box-shadow:none;color:#FFF6E2;text-align:left;opacity:${d.gano ? .55 : 1}"><span style="display:flex;flex-direction:column"><b style="font:800 17px 'Bricolage Grotesque';color:${DC[d.id]}">${d.n}${d.gano ? ' ✓' : ''}</b><small style="font-size:12px;color:#CFE3D2">${TN[d.pr]}${d.ley ? ' (a veces legendario)' : ''} + ${d.pb} puntos</small></span><img src="${COFI(d.pr, 1)}" alt="" style="width:40px;height:40px"></button>`).join('')}</div>
       <p style="margin:0;font-size:12.5px;color:#CFE3D2">${j.puede ? 'Intentos de hoy: ' + (j.libres - j.intentos) + ' de ' + j.libres : 'Sin intentos por hoy'}</p>
       ${!j.puede && !j.extra && !j.todos ? `<button type="button" class="mas">Otro intento · ${window.PBI || '§'} ${j.precio}</button>` : ''}<button type="button" class="cer" style="background:rgba(255,255,255,.12);color:#FFF6E2;box-shadow:none">Ahora no</button>`;
     o.classList.add('on'); o.querySelector('.cer').onclick = () => o.classList.remove('on');
@@ -3278,7 +3332,7 @@ ${[['#FFCB3D', 'Elige tu luchador', 'Hay seis y cada uno tiene su rol: Tanque, H
       $('tzFp').textContent = p; pintarResumen();   /* g47 */
       pintarHojas(r && r.hojas, st);   /* g48 */
       if (r && r.llave) $('tzHoj').insertAdjacentHTML('beforeend', `<div class="tzmok" style="display:flex;align-items:center;gap:6px"><img src="${UI('llave')}" alt="" style="width:22px;height:22px"> +1 llave · tienes ${r.llave}${r.llave >= 3 ? ' · ¡puedes abrir un cofre!' : ''}</div>`);   /* g51 */
-      if (r && r.caja) $('tzHoj').insertAdjacentHTML('beforeend', `<div class="tzmok" style="display:flex;align-items:center;gap:6px"><img src="${UI('cofre_' + r.caja)}" alt="" style="width:26px;height:26px"> +1 caja de ${({ madera: 'madera', plata: 'plata', oro: 'oro' })[r.caja]} · ábrela en «Cofres»</div>`);   /* g81 */
+      if (r && r.caja) $('tzHoj').insertAdjacentHTML('beforeend', `<div class="tzmok" style="display:flex;align-items:center;gap:6px"><img src="${COFI(r.caja, 1)}" alt="" style="width:26px;height:26px"> +1 ${cofNom(r.caja).toLowerCase()} · ábrelo en Premios › Cofres</div>`);   /* g81 */
       if (r && r.jefe) setTimeout(() => mostrarCofre(r.jefe, '¡LE GANASTE AL JEFE · ' + (r.jefe.dif || '').toUpperCase() + '!'), 900);
       if (r && r.mis && r.mis.length) $('tzHoj').insertAdjacentHTML('beforeend', r.mis.map(n => `<div class="tzmok mi-ok">✓ Misión cumplida: <b>${esc(n)}</b> · cóbrala en la portada</div>`).join(''));   /* g49 */
       $('tzFx').style.width = '0%'; requestAnimationFrame(() => { $('tzFx').style.width = Math.min(100, st.xp / st.need * 100) + '%'; });
@@ -3299,7 +3353,7 @@ ${[['#FFCB3D', 'Elige tu luchador', 'Hay seis y cada uno tiene su rol: Tanque, H
     const U = R.res.U, P = [], NB = { madera: 'madera', plata: 'plata', oro: 'oro', leyenda: 'leyenda' };
     if (r) {
       if (r.copa && r.copa.gano) P.push({ img: UI('copa'), txt: '+1', t: 'Copa', c: '#FFD45A', big: 1 });
-      if (r.caja) P.push({ img: UI('cofre_' + r.caja), txt: '+1', t: 'Caja de ' + (NB[r.caja] || r.caja), c: '#FFD45A', big: 1 });
+      if (r.caja) P.push({ img: COFI(r.caja, 1), txt: '+1', t: cofNom(r.caja), c: (COFN[cofK(r.caja)] || COFN.comun)[1], big: 1 });
       if (r.diam || r.pb) P.push({ html: `<span class="f2-pbi">${window.PBI || '🛡'}</span>`, v: (r.diam | 0) + (r.pb | 0), pre: '+', t: 'Puntos de batalla', c: '#FFD45A', big: !!r.diam });
       if (r.vic && gano) P.push({ img: UI('espadas'), txt: '+1', t: 'Victoria', c: '#FFE38A' }); else if (r.xp) P.push({ img: UI('estrella'), v: r.xp, pre: '+', t: 'Experiencia', c: '#FFE38A' });
       /* g112 · las hojas se ven abajo, en la barra de la liga */
@@ -3311,7 +3365,7 @@ ${[['#FFCB3D', 'Elige tu luchador', 'Hay seis y cada uno tiene su rol: Tanque, H
     const kr = 't:' + (R.rival && R.rival.key), lvR = R.rival && R.rival.f && R.rival.f.lv;
     /* g112 · la liga: cuánto te falta para la siguiente, con la barra que avanza */
     let liga = null; try { if (r && r.hojas && r.hojas.liga) { const h = r.hojas, Lg = h.liga, sig = Lg.falta ? Lg.h + Lg.falta : 0, base = sig ? sig - 100 : 0, pc = x => sig ? Math.max(0, Math.min(100, (x - base) / 100 * 100)) : 100;
-      liga = { n: (Lg.n || '') + (Lg.divN ? ' ' + Lg.divN : ''), a: pc(h.antes), b: pc(h.despues), d: h.d | 0, h: h.despues, falta: Lg.falta | 0, sigN: Lg.divN && Lg.divN !== 'I' ? Lg.n + ' ' + ['', '', 'I', 'II'][['', 'I', 'II', 'III'].indexOf(Lg.divN)] : Lg.sig, sube: h.sube, baja: h.baja, racha: h.rachaN | 0, img: Lg.i != null ? LGI(Lg.i) : '' }; } } catch (x) {}
+      liga = { n: (Lg.n || '') + (Lg.divN ? ' ' + Lg.divN : ''), a: pc(h.antes), b: pc(h.despues), d: h.d | 0, h: h.despues, falta: Lg.falta | 0, sigN: Lg.divN && Lg.divN !== 'I' ? Lg.n + ' ' + ['', '', 'I', 'II'][['', 'I', 'II', 'III'].indexOf(Lg.divN)] : Lg.sig, sube: h.sube, baja: h.baja, racha: (r && r.racha | 0) || (h.rachaN | 0), img: Lg.i != null ? LGI(Lg.i) : '' }; } } catch (x) {}
     TZFIN.pintar({ tipo: empate ? 'empate' : gano ? 'gana' : 'pierde', tag: R.jefe ? 'Jefe del Tocón' : R.enCopa ? 'Copa del día' : 'Copa del Tocón',
       yo: { n: U.A0.n, s: 'Nivel ' + st.lv, por: z => porBat(z, false, U.A0.ty), au: auraYo() },   /* g112 · sin el marco encima del cuerpo (quedaba roto); el aura brilla atrás */
       riv: { n: U.B0.n, s: lvR ? 'Nivel ' + lvR : '', por: z => { if (!R.jefe) return porBat(z, true, U.B0.ty); const im = new Image(); im.src = '../img/ui/jefe/' + R.jefe + '_quieto.webp' + OBJV; im.alt = ''; im.style.cssText = `width:${z}px;height:${z}px;object-fit:contain;position:relative;z-index:1`; return im; } }   /* g103 · el jefe, con su dibujo */,

@@ -1,0 +1,99 @@
+/* Arenas · g113 · COFRES (arte de Pablo en img/cofres/): apertura con carga de luz, destello y cartas; pantalla «Tus cofres»; desafíos; cómo funciona */
+
+/* ---------- apertura ---------- */
+.tzcof.cf3,.tzcof.cf3l{backdrop-filter:none;-webkit-backdrop-filter:none}
+.tzcof.cf3{gap:8px;padding:18px 14px calc(18px + env(safe-area-inset-bottom));overflow-y:auto;justify-content:safe center;background:radial-gradient(circle at 50% 38%,rgba(var(--cc),.32),rgba(8,12,20,.96) 58%),#070B12;cursor:pointer}
+.cf3-tg{font:900 12px 'Bricolage Grotesque';letter-spacing:.18em;color:var(--cg);opacity:.85}
+.cf3-n{margin:0;font:900 clamp(26px,6vw,40px)/1.05 'Bricolage Grotesque';color:#fff;text-shadow:0 0 18px rgba(var(--cc),.8),0 3px 0 rgba(0,0,0,.4);opacity:0;transform:scale(.8);animation:cf3in .5s cubic-bezier(.2,1.5,.4,1) .2s forwards}
+@keyframes cf3in{to{opacity:1;transform:none}}
+.cf3-sc{position:relative;width:min(300px,72vw);aspect-ratio:1;display:grid;place-items:center;flex:none}
+.cf3-c{position:relative;z-index:3;width:92%;height:auto;animation:cf3cae .55s cubic-bezier(.3,1.6,.5,1) both,cf3tie 1.6s ease-in .55s infinite;filter:drop-shadow(0 12px 20px rgba(0,0,0,.6))}
+.q3 .cf3-c,.q4 .cf3-c{animation:cf3cae .55s cubic-bezier(.3,1.6,.5,1) both,cf3tie 1.2s ease-in .55s infinite}
+.q5 .cf3-c,.q6 .cf3-c,.q7 .cf3-c{animation:cf3cae .7s cubic-bezier(.3,1.6,.5,1) both,cf3tie .9s ease-in .7s infinite}
+@keyframes cf3cae{0%{transform:translateY(-120%) scale(.6);opacity:0}70%{transform:translateY(4%) scale(1.05,.94);opacity:1}100%{transform:none}}
+@keyframes cf3tie{0%,100%{transform:rotate(0)}10%{transform:rotate(-2deg) translateX(-2px)}20%{transform:rotate(2deg) translateX(2px)}30%{transform:rotate(-3deg)}40%{transform:rotate(3deg) scale(1.02)}50%{transform:rotate(-4deg) scale(1.03)}60%{transform:rotate(4deg) scale(1.04)}70%{transform:rotate(0) scale(.97,1.04)}}
+.cf3-rays{position:absolute;inset:-40%;z-index:1;border-radius:50%;background:repeating-conic-gradient(from 0deg,rgba(var(--cc),.55) 0deg 6deg,transparent 6deg 22deg);-webkit-mask:radial-gradient(circle,#000 5%,transparent 62%);mask:radial-gradient(circle,#000 5%,transparent 62%);opacity:.25;animation:cf3gira 10s linear infinite;transition:opacity .5s}
+@keyframes cf3gira{to{transform:rotate(360deg)}}
+.cf3-ring{position:absolute;inset:6%;z-index:2;border-radius:50%;border:2px solid rgba(var(--cc),.8);box-shadow:0 0 22px rgba(var(--cc),.8),inset 0 0 22px rgba(var(--cc),.5);opacity:0;animation:cf3ring 1.4s ease-out infinite}
+.cf3-ring.r2{animation-delay:.7s}
+@keyframes cf3ring{0%{transform:scale(1.25);opacity:0}40%{opacity:.8}100%{transform:scale(.55);opacity:0}}
+.cf3-fl{position:absolute;inset:-20%;z-index:4;border-radius:50%;background:radial-gradient(circle,#fff 0 18%,rgba(var(--cc),.9) 36%,transparent 66%);opacity:0;pointer-events:none}
+.cf3-sc.boom .cf3-fl{animation:cf3fl .9s ease-out forwards}
+@keyframes cf3fl{0%{opacity:0;transform:scale(.3)}18%{opacity:1;transform:scale(1.1)}100%{opacity:0;transform:scale(1.9)}}
+.cf3-sc.boom .cf3-c{animation:cf3ab .8s cubic-bezier(.2,1.4,.4,1) forwards}
+@keyframes cf3ab{0%{transform:scale(1)}30%{transform:scale(1.25);filter:brightness(2.2) drop-shadow(0 0 40px rgba(var(--cc),1))}100%{transform:scale(.62) translateY(-10%);filter:drop-shadow(0 0 26px rgba(var(--cc),.9))}}
+.cf3-sc.boom .cf3-rays{opacity:1;animation-duration:5s}
+.cf3-sc.boom .cf3-ring{animation:none;opacity:0}
+.cf3-p{position:absolute;left:50%;top:50%;z-index:5;width:var(--s);height:var(--s);margin:calc(var(--s)/-2);border-radius:50%;background:var(--c);box-shadow:0 0 8px var(--c);animation:cf3p var(--d) cubic-bezier(.1,.7,.3,1) forwards;pointer-events:none}
+@keyframes cf3p{to{transform:translate(var(--x),var(--y)) scale(.2);opacity:0}}
+.cf3-hint{margin:0;font-size:12.5px;color:rgba(255,255,255,.55)}
+.cf3-cs{display:flex;flex-wrap:wrap;justify-content:center;gap:10px;width:min(560px,100%);margin-top:-4px}
+.cf3-k{position:relative;width:118px;min-height:146px;padding:12px 8px 10px;border-radius:18px;display:flex;flex-direction:column;align-items:center;gap:4px;text-align:center;
+  background:radial-gradient(circle at 50% 30%,color-mix(in srgb,var(--rc) 38%,#1A2630),#0F1820 78%);border:2px solid var(--rc);box-shadow:0 0 16px color-mix(in srgb,var(--rc) 60%,transparent),inset 0 0 14px color-mix(in srgb,var(--rc) 25%,transparent);
+  animation:cf3k .55s cubic-bezier(.2,1.5,.4,1) both;transform-origin:50% 80%}
+@keyframes cf3k{0%{opacity:0;transform:translateY(40px) rotateY(90deg) scale(.6)}100%{opacity:1;transform:none}}
+.cf3-k .ic{width:62px;height:62px;display:grid;place-items:center}.cf3-k .ic img,.cf3-k .ic canvas,.cf3-k .ic svg{width:62px!important;height:62px!important;object-fit:contain;position:static!important}
+.cf3-k b{font:900 15px/1.15 'Bricolage Grotesque';color:#fff}.cf3-k small{font-size:11px;color:#C9D8D1;line-height:1.25}
+.cf3-k em{position:absolute;top:-10px;left:50%;transform:translateX(-50%) rotate(-4deg);padding:2px 9px;border-radius:999px;background:linear-gradient(180deg,#FFE27A,#F2B630);color:#3A2400;font:900 10.5px 'Bricolage Grotesque';letter-spacing:.06em;font-style:normal;box-shadow:0 2px 6px rgba(0,0,0,.4);white-space:nowrap}
+.cf3-k.top{box-shadow:0 0 30px var(--rc),inset 0 0 18px color-mix(in srgb,var(--rc) 40%,transparent);animation:cf3k .55s cubic-bezier(.2,1.5,.4,1) both,cf3top 1.6s ease-in-out .6s infinite}
+@keyframes cf3top{50%{box-shadow:0 0 44px var(--rc),inset 0 0 24px var(--rc)}}
+.ck-pb{display:grid;place-items:center;width:62px;height:62px}.ck-pb .pbi{width:52px!important;height:52px!important}
+.ck-au{display:block;width:56px;height:56px;border-radius:50%;background:radial-gradient(circle,#fff 0 14%,var(--rc) 40%,transparent 72%)}
+.cf3-x p{margin:4px 0 0;color:#FFE9B8;font-size:13px;text-align:center}
+.cf3 .cf3-ok{min-width:200px;min-height:50px;margin-top:6px;border:0;border-radius:16px;background:linear-gradient(180deg,#FFE27A,#F2B630);color:#3A2400;font:900 17px 'Bricolage Grotesque';box-shadow:0 4px 0 #A6740E;cursor:pointer;animation:cf3in .45s cubic-bezier(.2,1.6,.4,1) both}
+@media(prefers-reduced-motion:reduce){.cf3-c,.cf3-rays,.cf3-ring,.cf3-k.top{animation:none!important}}
+
+/* ---------- tus cofres ---------- */
+.tzcof.cf3l{justify-content:safe center;overflow-y:auto;padding:16px 12px calc(16px + env(safe-area-inset-bottom));background:rgba(6,10,16,.92)}
+.cf3l .cf3l-in{width:min(720px,100%);display:flex;flex-direction:column;gap:12px;padding:16px;border-radius:24px;background:linear-gradient(180deg,#152430,#0E1820);border:1px solid rgba(255,255,255,.1);box-shadow:0 20px 60px rgba(0,0,0,.5)}
+.cf3l .cf3l-h{display:flex;align-items:center;justify-content:space-between}.cf3l .cf3l-h h2{margin:0;font:900 24px 'Bricolage Grotesque';color:#FFF6E2}
+.cf3l .cf3l-h .cer{min-width:0;min-height:0;box-shadow:none;padding:0;width:42px;height:42px;border-radius:50%;border:0;background:rgba(255,255,255,.1);color:#fff;font-size:18px;cursor:pointer}
+.cf3l .cf3-ll{text-align:left;display:grid;grid-template-columns:64px 1fr auto;gap:12px;align-items:center;padding:10px 12px;border-radius:18px;background:rgba(155,224,122,.08);border:1px solid rgba(155,224,122,.3)}
+.cf3l .cf3-ll>img{width:64px;height:64px;object-fit:contain;border-radius:14px}.cf3l .cf3-ll b{font:900 16px 'Bricolage Grotesque';color:#FFF6E2}
+.cf3l .cf3-ll .ll{display:flex;align-items:center;gap:4px;margin:3px 0}.cf3l .cf3-ll .ll i{width:26px;height:26px;opacity:.3;filter:grayscale(1)}.cf3l .cf3-ll .ll i.on{opacity:1;filter:none}.cf3l .cf3-ll .ll img{width:100%;height:100%}.cf3l .cf3-ll .ll em{margin-left:6px;font-style:normal;font-weight:800;color:#FFD866;font-size:13px}
+.cf3l .cf3-ll small{display:block;font-size:12px;color:#B9CBBF;line-height:1.35}
+.cf3l .cf3-ll button,.cf3l .cf3-bt button{min-width:0;min-height:44px;padding:0 18px;border:0;border-radius:14px;background:linear-gradient(180deg,#9BE25A,#4FA82A);color:#0F2408;font:900 15px 'Bricolage Grotesque';box-shadow:0 3px 0 #2B6A12;cursor:pointer}
+.cf3l .cf3-ll button:disabled,.cf3l .cf3-bt button:disabled{background:#2B3B44;color:#8FA39A;box-shadow:none;cursor:default}
+.cf3l .cf3-g{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:6px}
+.cf3l .cf3-t{min-width:0;min-height:0;box-shadow:none;position:relative;display:flex;flex-direction:column;align-items:center;gap:2px;padding:6px 2px 6px;border-radius:14px;border:2px solid transparent;background:rgba(255,255,255,.04);color:#C9D8D1;cursor:pointer;font:800 11.5px 'Bricolage Grotesque'}
+.cf3l .cf3-t img{width:100%;max-width:74px;aspect-ratio:1;object-fit:contain;filter:grayscale(.85) brightness(.6);transition:filter .2s,transform .2s}
+.cf3l .cf3-t.si img{filter:none}.cf3l .cf3-t.si{color:#fff}.cf3l .cf3-t span{font-size:11px;color:var(--cg)}
+.cf3l .cf3-t.sel{border-color:var(--cg);background:rgba(var(--cc),.14);box-shadow:0 0 14px rgba(var(--cc),.35)}.cf3l .cf3-t.sel img{filter:none;transform:scale(1.06)}
+.cf3l .cf3-t:hover img{filter:none}
+.cf3l .cf3-det{text-align:left;display:grid;grid-template-columns:170px 1fr;gap:14px;align-items:center;padding:12px;border-radius:20px;background:radial-gradient(circle at 0% 50%,color-mix(in srgb,var(--cg) 22%,transparent),transparent 60%),rgba(255,255,255,.04);border:1px solid color-mix(in srgb,var(--cg) 45%,transparent)}
+.cf3l .cf3-det>img{width:170px;height:170px;object-fit:contain;animation:cf3flota 3s ease-in-out infinite}
+@keyframes cf3flota{50%{transform:translateY(-6px)}}
+.cf3l .cf3-det h3{margin:0 0 6px;font:900 20px 'Bricolage Grotesque';color:var(--cg)}.cf3l .cf3-det h3 small{font:700 13px 'Nunito',system-ui;color:#B9CBBF;margin-left:6px}
+.cf3l .cf3-tb{margin:0 0 10px;padding:0;list-style:none;display:flex;flex-direction:column;gap:4px;font-size:13.5px;color:#DDE8E2}.cf3l .cf3-tb b{color:#fff}.cf3l .cf3-tb .cs b{color:#FFD866}.cf3l .cf3-tb .no{color:#8FA39A;font-size:12.5px}
+.cf3l .cf3-bt{display:flex;gap:8px;flex-wrap:wrap}.cf3l .cf3-bt .fu{background:rgba(255,255,255,.1);color:#FFF3DC;box-shadow:none;border:1.5px solid rgba(255,255,255,.3)}
+.cf3l .cf3-de{margin:0;font-size:12.5px;color:#9FB3A9;line-height:1.4}
+@media(max-width:640px){.cf3l .cf3-g{grid-template-columns:repeat(4,minmax(0,1fr))}.cf3l .cf3-det{grid-template-columns:1fr;justify-items:center;text-align:center}.cf3l .cf3-det>img{width:150px;height:150px}.cf3l .cf3-tb{align-items:center}.cf3l .cf3-bt{justify-content:center}.cf3l .cf3-ll{grid-template-columns:52px 1fr}.cf3l .cf3-ll>img{width:52px;height:52px}.cf3l .cf3-ll button{grid-column:1/-1}}
+
+/* ---------- desafíos ---------- */
+.tzdes .h{display:flex;justify-content:space-between;align-items:baseline}
+.ds{display:grid;grid-template-columns:48px 1fr auto;gap:10px;align-items:center;padding:9px 10px;border-radius:16px;background:rgba(90,46,16,.06);border:1px solid rgba(90,46,16,.12);margin-top:8px}
+.ds>img{width:48px;height:48px;object-fit:contain}
+.ds b{font:800 14.5px 'Bricolage Grotesque';color:#4A2A0C}.ds small{display:block;font-size:12px;color:#7A5A30}
+.ds .br{display:block;height:7px;margin-top:4px;border-radius:5px;background:rgba(90,46,16,.15);overflow:hidden}.ds .br i{display:block;height:100%;border-radius:5px;background:linear-gradient(90deg,#F2B630,#FFD866)}
+.ds .rw{display:flex;flex-direction:column;align-items:center;gap:2px;min-width:74px}
+.ds .rw img{width:46px;height:46px;object-fit:contain;filter:drop-shadow(0 2px 4px rgba(0,0,0,.25))}.ds .rw small{font:800 10.5px 'Bricolage Grotesque';color:#7A5A30;text-align:center}
+.ds .rw button{min-height:34px;padding:0 10px;border:0;border-radius:12px;background:linear-gradient(180deg,#9BE25A,#4FA82A);color:#0F2408;font:900 13px 'Bricolage Grotesque';box-shadow:0 3px 0 #2B6A12;cursor:pointer;animation:misB 1.6s ease-in-out infinite}
+.ds.ok{background:rgba(155,224,122,.16);border-color:rgba(79,168,42,.45)}.ds.fin{opacity:.6}
+.tzdes .mas{display:block;width:100%;margin-top:8px;min-height:38px;border:0;border-radius:12px;background:rgba(90,46,16,.1);color:#5A2E10;font:800 13.5px 'Bricolage Grotesque';cursor:pointer}
+
+/* ---------- cómo funciona (farolitos, llaves, cofres) ---------- */
+.tzcomo{display:flex;flex-direction:column;gap:8px}
+.tzcomo .h b{font:800 16px 'Bricolage Grotesque';color:#4A2A0C}
+.tzcomo .cm{display:grid;grid-template-columns:40px 1fr;gap:10px;align-items:center}.tzcomo .cm img{width:40px;height:40px;object-fit:contain}
+.tzcomo .cm b{font:800 14px 'Bricolage Grotesque';color:#4A2A0C}.tzcomo .cm span{display:block;font-size:12.5px;color:#6A4A22;line-height:1.35}
+
+/* misiones con cofre */
+.tzmis .mi .mi-cf{width:52px;height:52px;object-fit:contain;flex:none;margin-left:auto;filter:drop-shadow(0 3px 5px rgba(0,0,0,.3))}
+/* al abrirse, el cofre se achica para dejar lugar a las cartas (pantallas bajas como 1265×599) */
+.tzcof.cf3 .cf3-sc{transition:width .6s cubic-bezier(.2,1,.3,1)}
+.tzcof.cf3.cf3ab .cf3-sc{width:min(240px,34vh,60vw)}
+@media(max-height:700px){.tzcof.cf3 .cf3-sc{width:min(260px,48vh)}.cf3-n{font-size:28px}}
+.tzdes .h b{font:800 16px 'Bricolage Grotesque';color:#4A2A0C}
+.tzdes .ds{padding:8px 10px}.tzdes .ds .rw img{width:40px;height:40px}.tzdes .ds .rw{gap:1px}
+.tzcomo{gap:10px}.tzcomo summary{cursor:pointer;list-style:none;display:flex;align-items:center;gap:8px}.tzcomo summary::-webkit-details-marker{display:none}
+.tzcomo summary::after{content:'▾';margin-left:auto;color:#7A5A30;font-size:16px;transition:transform .2s}.tzcomo[open] summary::after{transform:rotate(180deg)}

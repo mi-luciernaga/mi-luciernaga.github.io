@@ -8,13 +8,16 @@
 const Tienda = (() => {
   let ocupado = false;
   const scr = document.createElement('div'); scr.id = 'sTienda'; scr.className = 'scr pg';
-  scr.innerHTML = `${TITU('Tienda', 'Todo con puntos de batalla, los que ganas peleando.')}<div id="tiHead"></div><h3 class="sec">Para lucirte <small class="ti-sub">se ve en tu tarjeta, tu perfil y el ranking</small></h3><div id="tiVes"></div><h3 class="sec">Para pelear <small class="ti-sub">ayudas para hoy y para siempre</small></h3><div id="tiList"></div>`;
+  scr.innerHTML = `${TITU('Tienda', 'Todo con puntos de batalla, los que ganas peleando.')}<div id="tiHead"></div><h3 class="sec">Para lucirte <small class="ti-sub">se ve en tu tarjeta, tu perfil y el ranking</small></h3><div id="tiVes"></div><h3 class="sec">Cofres <small class="ti-sub">caros y con tope semanal: la forma principal de ganarlos sigue siendo pelear</small></h3><div id="tiCof"></div><h3 class="sec">Para pelear <small class="ti-sub">ayudas para hoy y para siempre</small></h3><div id="tiList"></div>`;
   PH.appendChild(scr);
   { const st2 = document.createElement('style'); st2.textContent = `.ti-hd{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin:4px 0 12px;padding:12px 14px;border-radius:18px;background:linear-gradient(120deg,rgba(255,203,61,.18),rgba(255,203,61,.05));border:1px solid rgba(255,203,61,.35)}
 .ti-sal{display:flex;align-items:baseline;gap:6px;flex:none;padding:6px 14px;border-radius:14px;background:#2A1C0C;color:#FFE9B8}.ti-sal img{width:22px;height:22px;align-self:center}.ti-sal b{font:800 26px 'Bricolage Grotesque';color:#FFD866}.ti-sal small{font-size:13px;font-weight:700}
 .ti-pasos{display:flex;gap:10px;flex:1;min-width:260px;margin:0;padding:0;list-style:none}.ti-pasos li{flex:1;display:flex;gap:8px;align-items:flex-start;font-size:13px;line-height:1.35;color:#E8DDC6}.ti-pasos li b{flex:none;width:22px;height:22px;border-radius:50%;display:grid;place-items:center;background:#FFCB3D;color:#3A2A00;font:800 12px 'Bricolage Grotesque'}
 .sec .ti-sub{display:block;margin-top:2px;font:600 12.5px 'Nunito',system-ui;letter-spacing:0;text-transform:none;opacity:.75}
 @media(max-width:700px){.ti-pasos{flex-direction:column;gap:6px;min-width:0}}
+.ti-cf{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-bottom:6px}.ti-cf1{display:flex;flex-direction:column;align-items:center;gap:4px;padding:10px 8px 12px;border-radius:18px;text-align:center;background:radial-gradient(circle at 50% 30%,rgba(var(--cc),.28),rgba(0,0,0,.2) 70%);border:2px solid rgba(var(--cc),.55)}
+.ti-cf1 img{width:min(120px,100%);aspect-ratio:1;object-fit:contain;animation:cf3flota 3s ease-in-out infinite}.ti-cf1 b{font:900 15px 'Bricolage Grotesque';color:var(--cg)}.ti-cf1 small{font-size:11.5px;color:#D9E6DE;min-height:28px}.ti-cf1 .ti-b{width:100%}.ti-cf1.apag img{filter:grayscale(.7) brightness(.7);animation:none}
+@media(max-width:520px){.ti-cf{gap:6px}.ti-cf1{padding:8px 4px 10px}.ti-cf1 b{font-size:13px}.ti-cf1 .ti-b{font-size:12px;padding:6px 4px}}
 .ti-b.off,.ti-b:disabled{background:#4A4238!important;color:#CDBFA6!important;box-shadow:none!important;cursor:default;font-size:12px}.ti-b.seg{background:linear-gradient(180deg,#FFE27A,#F2B630)!important;color:#4A2A00!important}
 .ti-ves{display:flex;align-items:center;gap:12px;width:100%;padding:12px 14px;border:0;border-radius:18px;background:linear-gradient(120deg,#3B2A6E,#6E3FA8 60%,#B48BFF);color:#fff;text-align:left;cursor:pointer;box-shadow:0 5px 0 #2A1A50,0 0 18px rgba(180,139,255,.35);margin-bottom:6px}.tv-im{display:flex;flex:none}.tv-im img{width:54px;height:54px;object-fit:contain;filter:drop-shadow(0 3px 4px rgba(0,0,0,.4))}.tv-im img+img{margin-left:-14px;width:44px}.tv-tx{flex:1;display:flex;flex-direction:column;gap:2px}.tv-tx b{font:900 16px 'Bricolage Grotesque'}.tv-tx small{font:600 12px/1.25 'Bricolage Grotesque';color:#EADCFF}.ti-ves em{font:900 14px 'Bricolage Grotesque';font-style:normal;background:#FFD45A;color:#4A2A00;padding:6px 12px;border-radius:999px}
 .ti-st{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;margin-top:6px}.ti-st .ti-b{font-size:12.5px;padding:7px 6px;width:100%}.ti-st .ti-sb:not(.off){background:#fff;color:var(--sc);box-shadow:0 0 0 2px var(--sc),0 3px 0 var(--sc);font-weight:900}
@@ -57,12 +60,16 @@ const Tienda = (() => {
     }
     if (!t) L.push('<p class="vacio">No se pudo cargar la tienda. Prueba de nuevo en un rato.</p>');
     $('tiList').innerHTML = L.join('');
+    /* g113 · cofres a la venta: se compran y se abren en el momento */
+    const TC = window.TZCOF, tc = t && t.tcof;
+    $('tiCof').innerHTML = TC && tc ? `<div class="ti-cf">${tc.map(c => { const N = TC.COFN[c.k], lleno = c.ya >= c.sem, nf = c.p > saldo;
+      return `<div class="ti-cf1${lleno ? ' apag' : ''}" style="--cg:${N[1]};--cc:${N[2]}"><img src="${TC.COFI(c.k)}" alt="" loading="lazy"><b>${TC.cofNom(c.k)}</b><small>${c.ya} de ${c.sem} esta semana${c.k !== 'epico' ? ' · puede traer cosméticos' : ''}</small>${lleno ? '<button type="button" class="ti-b off" disabled>La semana que viene</button>' : nf ? `<button type="button" class="ti-b off" disabled>${window.PBI} ${c.p} · te faltan ${c.p - saldo}</button>` : `<button type="button" class="ti-b" data-k="cof:${c.k}" data-p="${c.p}">${window.PBI} ${c.p}</button>`}</div>`; }).join('')}</div>` : '';
   }
   async function comprar(k, b) {
     if (ocupado) return;
     /* primer toque: pide confirmar */
     if (!b.dataset.ok) {
-      document.querySelectorAll('#tiList .ti-b.seg').forEach(x => { delete x.dataset.ok; x.classList.remove('seg'); x.innerHTML = x.dataset.h || window.PBI + ' ' + x.dataset.p; });
+      document.querySelectorAll('#tiList .ti-b.seg, #tiCof .ti-b.seg').forEach(x => { delete x.dataset.ok; x.classList.remove('seg'); x.innerHTML = x.dataset.h || window.PBI + ' ' + x.dataset.p; });
       b.dataset.h = b.innerHTML; b.dataset.ok = 1; b.classList.add('seg'); b.textContent = '¿Comprar? Toca otra vez';
       setTimeout(() => { if (b.isConnected && b.dataset.ok) { delete b.dataset.ok; b.classList.remove('seg'); b.innerHTML = b.dataset.h || window.PBI + ' ' + b.dataset.p; } }, 3200);
       return;
@@ -72,6 +79,7 @@ const Tienda = (() => {
     try {
       if (k === 'peleas' || k === 'revancha' || k === 'otros') r = await api('torneo', 'comprar', k);
       else if (k.startsWith('stat:')) r = await api('torneo', 'comprarStat', k.slice(5));
+      else if (k.startsWith('cof:')) { r = await api('torneo', 'comprarCofre', k.slice(4)); if (r && r.ok) { const r2 = await api('torneo', 'abrirCaja', k.slice(4)).catch(() => null); ocupado = false; await refrescar(); pintar(); if (r2 && r2.ok && window.TZCOF) TZCOF.mostrar(r2.premio, 'TIENDA'); return; } }
       else if (k.startsWith('cos:')) { const [, g, x] = k.split(':'); r = await api('torneo', 'cosComprar', g, x); }
     } catch (e) {}
     ocupado = false;
@@ -83,6 +91,7 @@ const Tienda = (() => {
     b.disabled = false; delete b.dataset.ok; b.classList.remove('seg'); b.innerHTML = b.dataset.h || window.PBI + ' ' + b.dataset.p;
     toast(r && r.falta ? 'Te faltan § ' + r.falta : r && r.no === 'hoy' ? 'Por hoy ya está' : 'No se pudo comprar');
   }
+  $('tiCof').addEventListener('click', e => { const b = e.target.closest('[data-k]'); if (b && !b.disabled) comprar(b.dataset.k, b); });
   $('tiList').addEventListener('click', e => { const b = e.target.closest('[data-k]'); if (b && !b.disabled) comprar(b.dataset.k, b); });
   $('tiVes').addEventListener('click', async e => { const g = e.target.closest('[data-vg]'); if (g) { TZVEST.cat(g.dataset.vg); ves(); return; } const b = e.target.closest('[data-cos]'); if (!b || b.disabled || ocupado) return; ocupado = true; await TZVEST.tocar(b.dataset.cos); ocupado = false; const y = scr.scrollTop; ves(); scr.scrollTop = y; });
   function abrir() { mostrar('sTienda'); pintar(); }

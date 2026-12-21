@@ -358,7 +358,7 @@ const Canto = (() => {
     api('canto', { pts: S.score, nivel: cf.n || 0, est, gano, des: !!cf.des, fin: !!cf.sinfin }).then(r => {
       r = r || {}; YO && YO.cs && cf.n && gano && (YO.cs[cf.n] = Math.max(YO.cs[cf.n] || 0, est)); if (cf.des && gano && YO) YO.csd = 1;
       $('eD').innerHTML = '+' + ((r.dia || 0) + (r.extra || 0)) + ' ' + PBI;
-      const t = []; if (r.est) t.push('+' + r.est + ' estrella' + (r.est > 1 ? 's' : '') + ' nueva' + (r.est > 1 ? 's' : '')); const z = r.tz; if (z) { if (z.xp) t.push('+' + z.xp + ' de experiencia para tu luchador'); if (z.llave) t.push('+1 llave'); if (z.caja) t.push('¡Caja de ' + { plata: 'plata', oro: 'oro', leyenda: 'leyenda' }[z.caja] + '!'); if (z.sube) t.push('¡Tu luchador sube al nivel ' + z.lv + '!'); } if (r.des) t.push('Desafío del día: +15 § y una caja de madera');
+      const t = []; if (r.est) t.push('+' + r.est + ' estrella' + (r.est > 1 ? 's' : '') + ' nueva' + (r.est > 1 ? 's' : '')); const z = r.tz; if (z) { if (z.xp) t.push('+' + z.xp + ' de experiencia para tu luchador'); if (z.llave) t.push('+1 llave'); if (z.caja) t.push('¡' + (window.TZCOF ? TZCOF.cofNom(z.caja) : 'Cofre') + '!'); if (z.sube) t.push('¡Tu luchador sube al nivel ' + z.lv + '!'); } if (r.des) t.push('Desafío del día: +15 § y un cofre común');
       if (cf.sinfin) t.push(r.nuevo ? '¡Nuevo récord!' : r.rec ? 'Tu récord: ' + (+r.rec).toLocaleString('es-AR') : ''); if (r.tope) t.push('Hoy ya juntaste los 60 § del día');
       $('eRec').innerHTML = esc(t.filter(Boolean).join(' · ')).replace(/§/g, PBI);
     }).catch(() => { $('eD').innerHTML = '+0 ' + PBI; });
@@ -385,7 +385,7 @@ const Senda = (() => {
   function pintar() {
     if (!YO) return; const cs = YO.cs || {}, tot = Object.keys(cs).reduce((a, k) => a + (cs[k] || 0), 0), des = Canto.desafioCfg();
     $('sdEst').textContent = tot + ' / 54'; $('sdRec').textContent = (YO.canto || 0).toLocaleString('es-AR');
-    $('sdDes').innerHTML = `<span class="ic2" aria-hidden="true">${ICO.rayo('#0E1A1F')}</span><span class="tx"><b>Desafío del día${YO.csd ? ' · superado' : ''}</b><small>Nivel ${des.n} · ${esc(des.des.n)}: ${esc(des.des.d)}</small><em>${YO.csd ? 'Vuelve mañana por uno nuevo' : 'Premio: ' + PBI + ' 15 y una caja de madera'}</em></span>`;
+    $('sdDes').innerHTML = `<span class="ic2" aria-hidden="true">${ICO.rayo('#0E1A1F')}</span><span class="tx"><b>Desafío del día${YO.csd ? ' · superado' : ''}</b><small>Nivel ${des.n} · ${esc(des.des.n)}: ${esc(des.des.d)}</small><em>${YO.csd ? 'Vuelve mañana por uno nuevo' : 'Premio: ' + PBI + ' 15 y un cofre común'}</em></span>`;
     $('sdDes').classList.toggle('ok', !!YO.csd);
     let h = '';
     Canto.MUNDOS.forEach((m, mi) => {
