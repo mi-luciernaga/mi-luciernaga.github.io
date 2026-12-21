@@ -1,0 +1,5 @@
+Sonidos de las Arenas (g132)
+Hechos a partir de paquetes de Kenney (kenney.nl), licencia CC0 (dominio público):
+Impact Sounds, Sci-Fi Sounds, Digital Audio, RPG Audio, Interface Sounds.
+Se bajaron de sus copias en GitHub (Boyquotes/kenney-*-for-godot, Calinou/kenney-interface-sounds)
+y se mezclaron/recortaron con docs/herramientas/kit/hace_sonidos.py. Los «whoosh» y el chasquido de dedos son sintetizados.

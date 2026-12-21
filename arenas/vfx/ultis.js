@@ -885,9 +885,9 @@
       for (let i = 0; i < (big ? 60 : 16); i++) add({ x: x + rnd(-.6, .6) * hh * k, y: piso - rnd(0, .4) * hh, vx: rnd(-90, 90), vy: -rnd(120, 420), vida: rnd(.5, 1.1), s: rnd(4, 10), c: ['#FFE2A0', '#FF9A2A', '#FF5A12'][i % 3], llama: 1, add: 1, dr: .97 });
       for (let i = 0; i < (big ? 12 : 4); i++) RESTOS.push({ k: 'polvo1', x: x + rnd(-1.2, 1.2) * hh * k * .6, y: piso - rnd(0, .3) * hh, r: hh * rnd(.35, .8) * Math.min(1.6, k), c: '#3A2A22', t: -rnd(0, .2), d: rnd(1.4, 2.4), vx: rnd(-50, 50) });
       API.shake(big ? 36 : 8 + j * 3); API.cam(0, big ? 26 : 6 + j * 2, big ? .5 : .2); API.vib(big ? [80, 30, 120, 30, 80] : [20 + j * 6]); if (API.stop) API.stop(big ? .18 : .03);
-      if (big) { RESTOS.push({ k: 'blanco', t: 0, d: .5, a: .55, c: '#FFD8A0' }); RESTOS.push({ k: 'crater', x, y: piso, r: hh * 1.6, t: 0, d: 10 }); RESTOS.push({ k: 'rayosR', x, y: piso - hh * .4, n: 20, L: hh * 4, c: '#FFB060', t: 0, d: .7, s: Math.random() * 6 });
+      if (big) { RESTOS.push({ k: 'blanco', t: 0, d: .5, a: .55, c: '#FFD8A0' }); RESTOS.push({ k: 'crater', x, y: piso + ((API.lugar(S.b) || {}).alt || 0), r: hh * 1.6, t: 0, d: 10 });   /* g132 · el piso quemado queda en el piso aunque la pelea sea en el aire */ RESTOS.push({ k: 'rayosR', x, y: piso - hh * .4, n: 20, L: hh * 4, c: '#FFB060', t: 0, d: .7, s: Math.random() * 6 });
         for (let i = 0; i < 4; i++) RESTOS.push({ k: 'pilar', x: x + rnd(-.8, .8) * hh, y: piso, w: hh * rnd(.4, .8), h: hh * rnd(4, 6), c: '#FF9A3A', t: -i * .05, d: 1 });
-        if (S.e.lava) RESTOS.push({ k: 'lavaS', x, y: piso, w: hh * 3, t: -.3, d: 10.3, s: Math.random() * 6 }); }   /* el suelo queda ardiendo 10 s */
+        if (S.e.lava) RESTOS.push({ k: 'lavaS', x, y: piso + ((API.lugar(S.b) || {}).alt || 0), w: hh * 3, t: -.3, d: 10.3, s: Math.random() * 6 }); }   /* el suelo queda ardiendo 10 s */
       else RESTOS.push({ k: 'grietas', x, y: piso, n: 6, L: hh * (.8 + j * .15), c: '#FF9A3A', t: 0, d: 1.8, s: Math.random() * 6 });
     },
     dib(g, t, ps, hh) {
