@@ -169,7 +169,7 @@ window.TZFIN = (() => {
         const z = cl === 'gana' ? (chico ? 150 : 180) : cl === 'emp' ? (chico ? 130 : 156) : (chico ? 118 : 140); if (x.por) d.querySelector('.fp').appendChild(x.por(z)); return d; };
       const A = lu(o.yo, 'a', emp ? 'emp' : yoGana ? 'gana' : 'pierde'), B = lu(o.riv, 'b', emp ? 'emp' : yoGana ? 'pierde' : 'gana');
       if (o.yo.au) { A.classList.add('au'); A.style.setProperty('--au', o.yo.au); }
-      hero.innerHTML = `<div class="f3-cin" style="--c1:${T[1]};--c2:${T[2]};--c3:${T[3]}"><i class="sh"></i>${T[0]}<small>${esc(o.tag || '')}</small></div><div class="f3-st" style="${o.bg ? `--bg:url(${o.bg});` : ''}--wx:${emp ? 50 : yoGana ? 25 : 75}%"></div>`;
+      hero.innerHTML = `<div class="f3-cin k-${o.tipo || ''}" style="--c1:${T[1]};--c2:${T[2]};--c3:${T[3]}"><i class="sh"></i>${T[0]}<small>${esc(o.tag || '')}</small></div><div class="f3-st" style="${o.bg ? `--bg:url(${o.bg});` : ''}--wx:${emp ? 50 : yoGana ? 25 : 75}%"></div>`;
       const st = hero.querySelector('.f3-st'); st.appendChild(A); st.insertAdjacentHTML('beforeend', '<span class="f3-vs">VS</span>'); st.appendChild(B);
       if (o.h2h || o.verRiv) { const ri = document.createElement('div'); ri.className = 'f3-ri';
         if (o.h2h) { const h = o.h2h; ri.insertAdjacentHTML('beforeend', `<span class="f3-sc" title="Historial entre ustedes"><span class="tl">Historial</span><span class="mk"><span class="y">${h.g}</span><i>–</i><span class="r">${h.p}</span>${h.e ? `<em>· ${h.e} empate${h.e === 1 ? '' : 's'}</em>` : ''}</span></span>`); }   /* g114/g116 · como un marcador: tus victorias – las suyas */

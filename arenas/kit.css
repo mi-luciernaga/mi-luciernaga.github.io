@@ -1,0 +1,70 @@
+/* =====================================================================
+   g126 · KIT DE UI de GPT (5 hojas de Pablo) aplicado a todo Arenas.
+   Marcos: img/kit/marco_madera.webp (9 partes armadas por código).
+   Botones: kit.js mira el color de cada botón y le pone k-v/k-a/k-m/k-p/k-r/k-n;
+   acá cada clase usa su píldora pintada (border-image), así no hay que tocar cada pantalla.
+   ===================================================================== */
+:root{--kit:url(../img/kit/)}
+/* ---------- tarjetas de pergamino → marco de madera con hojas ---------- */
+#phone .pap,#phone .so-card,#phone .lgc,#phone .fx,#phone .an-m,#phone .an-tie,#phone .cj-w,#phone .tj{border:0 solid transparent!important;border-image:url(../img/kit/marco_madera.webp?v=g126) 130 140 130 140 / 40px 42px / 12px 12px stretch!important;border-radius:12px!important;
+  box-shadow:0 10px 24px rgba(0,0,0,.38)!important}
+#phone .pap::before{opacity:.0}
+#sTzPos .pap{border-image:none!important}
+
+/* ---------- botones con píldoras pintadas ---------- */
+.kb{background:none!important;border:0 solid transparent!important;border-radius:0!important;box-shadow:none!important;
+  border-image-slice:0 52 fill!important;border-image-width:0 24px!important;border-image-outset:1px 7px!important;border-image-repeat:stretch!important;
+  font-weight:800!important;transition:transform .12s,filter .15s!important;filter:drop-shadow(0 3px 2px rgba(0,0,0,.45))}
+.kb:hover:not(:disabled){filter:drop-shadow(0 3px 2px rgba(0,0,0,.45)) brightness(1.1)}
+.kb:active:not(:disabled){transform:translateY(2px);filter:brightness(.95)}
+.kb:disabled,.kb.off{filter:grayscale(.85) brightness(.75)!important}
+.k-v{border-image-source:url(../img/kit/btn_verde.webp?v=g126)!important;color:#123006!important;text-shadow:0 1px 0 rgba(230,255,190,.7)!important}
+.k-v:hover:not(:disabled){border-image-source:url(../img/kit/btn_verde_h.webp?v=g126)!important}
+.k-a{border-image-source:url(../img/kit/btn_amarillo.webp?v=g126)!important;color:#4A2600!important;text-shadow:0 1px 0 rgba(255,245,200,.75)!important}
+.k-a:hover:not(:disabled){border-image-source:url(../img/kit/btn_amarillo_h.webp?v=g126)!important}
+.k-m{border-image-source:url(../img/kit/btn_madera.webp?v=g126)!important;color:#FFF1CF!important;text-shadow:0 1px 1px #2A1404!important}
+.k-m:hover:not(:disabled){border-image-source:url(../img/kit/btn_madera_h.webp?v=g126)!important}
+.k-p{border-image-source:url(../img/kit/btn_morado.webp?v=g126)!important;color:#FFFFFF!important;text-shadow:0 1px 1px #2A0A40!important}
+.k-p:hover:not(:disabled){border-image-source:url(../img/kit/btn_morado_h.webp?v=g126)!important}
+.k-r{border-image-source:url(../img/kit/pill_roja.webp?v=g126)!important;color:#FFFFFF!important;text-shadow:0 1px 1px #400008!important}
+.k-n{border-image-source:url(../img/kit/pill_noche.webp?v=g126)!important;color:#E9F0FF!important;text-shadow:0 1px 1px #000!important}
+.kb.k-chip{border-image-width:0 18px!important;border-image-outset:1px 5px!important;border-image-slice:0 46 fill!important}
+
+/* ---------- volver y cerrar ---------- */
+#phone .back.glass,#phone .ib.glass.back{background:url(../img/kit/btn_volver.webp?v=g126) 50% 50%/contain no-repeat!important;border:0!important;box-shadow:none!important;color:transparent!important;font-size:0!important;width:44px!important;height:44px!important;filter:drop-shadow(0 3px 3px rgba(0,0,0,.5))}
+#phone .back.glass>*{opacity:0}
+
+/* ---------- títulos de sección con gema ---------- */
+#phone .an-h>b::before{content:"";display:inline-block;width:18px;height:18px;margin:0 7px -2px 0;background:url(../img/kit/g_naranja.webp?v=g126) 50% 50%/contain no-repeat;filter:drop-shadow(0 0 4px rgba(255,190,80,.6))}
+
+/* ---------- divisor con luciérnaga ---------- */
+.k-div{display:block;height:22px;margin:6px auto;max-width:300px;background:url(../img/kit/divisor.webp?v=g126) 50% 50%/contain no-repeat}
+
+/* ---------- podio: coronas pintadas y rayo de luz detrás del primero ---------- */
+.rkp-cr .kcor{position:relative;z-index:1;width:100%;height:100%;object-fit:contain;filter:drop-shadow(0 6px 8px rgba(0,0,0,.55))}
+.rkp-cr svg{display:none}
+.rkp1 .rkp-cr::after{content:"";position:absolute;left:50%;bottom:-40%;width:260%;height:260%;translate:-50% 0;z-index:-1;background:url(../img/kit/rayo_luz.webp?v=g126) 50% 100%/contain no-repeat;opacity:.85;pointer-events:none;mix-blend-mode:screen}
+
+/* ---------- inicio: el escenario del héroe también con marco ---------- */
+#phone .an-go{border:0 solid transparent!important;border-image:url(../img/kit/marco_madera.webp?v=g126) 130 140 130 140 / 44px 46px / 13px 13px stretch!important}
+
+/* ---------- vestidor y tienda: marco de rareza pintado ---------- */
+#phone .vs-i.gi{border:0 solid transparent!important;box-shadow:none!important;border-image:url(../img/kit/r_plata.webp?v=g126b) 40 / 22px / 5px stretch!important}
+#phone .vs-i.gi.q2{border-image-source:url(../img/kit/r_verde.webp?v=g126b)!important}
+#phone .vs-i.gi.q3,#phone .vs-i.gi.q4{border-image-source:url(../img/kit/r_azul.webp?v=g126b)!important}
+#phone .vs-i.gi.q5{border-image-source:url(../img/kit/r_morado.webp?v=g126b)!important}
+#phone .vs-i.gi.q6{border-image-source:url(../img/kit/r_oro.webp?v=g126b)!important}
+#phone .vs-i.gi.q7{border-image-source:url(../img/kit/r_arcoiris.webp?v=g126b)!important}
+#phone .vs-i.gi.on{filter:drop-shadow(0 0 10px rgba(255,212,90,.75))}
+
+/* ---------- pantalla final: cintas pintadas de victoria y derrota ---------- */
+.f3-cin.k-gana,.f3-cin.k-pierde,.f3-cin.k-empate{background:url(../img/kit/cinta_oro.webp?v=g126) 50% 50%/100% 100% no-repeat!important;border:0!important;border-radius:0!important;box-shadow:none!important;padding:16px 78px 26px!important;color:#4A2600!important;text-shadow:0 1px 0 rgba(255,245,200,.8)!important;filter:drop-shadow(0 6px 10px rgba(0,0,0,.5))}
+.f3-cin.k-pierde{background-image:url(../img/kit/cinta_carmesi.webp?v=g126)!important;color:#FFF0F4!important;text-shadow:0 2px 2px #3A0010!important}
+.f3-cin.k-empate{background-image:url(../img/kit/cinta_roja.webp?v=g126)!important;color:#FFF6E8!important;text-shadow:0 2px 2px #3A0010!important}
+.f3-cin.k-gana::before,.f3-cin.k-gana::after,.f3-cin.k-pierde::before,.f3-cin.k-pierde::after,.f3-cin.k-empate::before,.f3-cin.k-empate::after{display:none}
+.f3-cin.k-gana i.sh,.f3-cin.k-pierde i.sh{display:none}
+/* VS pintado entre los dos en la pantalla final */
+.f3-vs{font-size:0!important;width:86px;height:58px;background:url(../img/kit/vs.webp?v=g126) 50% 50%/contain no-repeat;-webkit-text-stroke:0!important;text-shadow:none!important;filter:drop-shadow(0 4px 8px rgba(0,0,0,.6))}
+@media(max-width:520px){.f3-cin.k-gana,.f3-cin.k-pierde,.f3-cin.k-empate{padding:13px 56px 22px!important}.f3-vs{width:60px;height:42px}}
+#tzRes.f3-card,#phone .f3-card{border:0 solid transparent!important;border-image:url(../img/kit/marco_madera.webp?v=g126) 130 140 130 140 / 34px 36px / 10px 10px stretch!important}
+.f3-cin.k-gana,.f3-cin.k-pierde,.f3-cin.k-empate{padding-top:20px!important}

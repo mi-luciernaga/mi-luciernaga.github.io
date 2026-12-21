@@ -1518,6 +1518,7 @@ ${[['#FFCB3D', 'Elige tu luchador', 'Hay seis y cada uno tiene su rol: Tanque, H
   const CORM = { oro: ['#FFF8CF', '#FFD54A', '#D08C12', '#6E3F04', '#FF4D6D', '#8E0B2C', '#7A0E22'], plata: ['#FFFFFF', '#E3EAF2', '#9CA9BA', '#4C5768', '#6CC6FF', '#0B3C8A', '#16306E'], bronce: ['#FFE6C8', '#E8A866', '#A9642A', '#4E2A0E', '#5BE89A', '#0B6B35', '#1E4A2A'] };
   let CRN = 0;
   function corona(k) {
+    if (k === 'oro' || k === 'plata' || k === 'bronce') return `<img class="kcor kcor-${k}" src="../img/kit/corona_${k}.webp?v=g126" alt="" draggable="false">`;   /* g126 · coronas pintadas del kit */
     const c = CORM[k], id = 'cr' + k + (++CRN);   /* g116 · ids únicos: si se repiten, el degradado sale de una copia escondida y la corona se ve transparente */
     const perla = (x, y, r) => `<circle cx="${x}" cy="${y}" r="${r}" fill="url(#${id}o)" stroke="${c[3]}" stroke-width="1"/><circle cx="${x - r * .35}" cy="${y - r * .38}" r="${r * .3}" fill="#fff" opacity=".9"/>`;
     const gema = (x, y, w, h) => `<path d="M${x} ${y - h}L${x + w} ${y}L${x} ${y + h}L${x - w} ${y}Z" fill="url(#${id}g)" stroke="${c[3]}" stroke-width="1"/><path d="M${x} ${y - h}L${x + w} ${y}L${x} ${y}Z" fill="#000" opacity=".18"/><path d="M${x} ${y + h}L${x - w} ${y}L${x} ${y}Z" fill="#000" opacity=".12"/><path d="M${x} ${y - h}L${x + w * .42} ${y - h * .18}L${x - w * .22} ${y - h * .18}Z" fill="#fff" opacity=".85"/><circle cx="${x - w * .3}" cy="${y - h * .3}" r="${Math.max(.8, w * .1)}" fill="#fff"/>`;
