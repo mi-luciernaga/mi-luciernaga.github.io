@@ -85,7 +85,63 @@ window.TZFIN = (() => {
 .f2-vr:hover{background:rgba(14,26,31,.85)}
 .f2-h2{display:block;margin-top:4px;padding:3px 10px;border-radius:999px;background:rgba(14,26,31,.7);color:#E6F0EA;font:700 11.5px 'Nunito',system-ui;white-space:nowrap;position:relative;z-index:5}.f2-h2 b{color:#FFD866;font-family:'Bricolage Grotesque'}
 .f2-pq{font-size:11.5px;color:rgba(255,246,226,.6);text-align:center;margin-top:-4px}
-@media(prefers-reduced-motion:reduce){.f2-ray,.f2-lu.gana .cor{animation:none}}`;
+@media(prefers-reduced-motion:reduce){.f2-ray,.f2-lu.gana .cor{animation:none}}
+/* ===== g116 · FINAL PREMIUM (pedido de Pablo: «se siente pobre y desprolijo»). Todo en tarjetas del mismo ancho, escenario de la pelea de fondo, corona de verdad, historial como marcador ===== */
+#tzFin.f2{gap:10px;padding:16px 14px 20px;background:radial-gradient(90% 60% at 50% 0%,rgba(var(--fc),.22),transparent 65%),linear-gradient(180deg,rgba(6,10,16,.94),rgba(4,8,12,.97))!important}
+#tzFin.f2>*{width:100%;max-width:560px}
+.f3{display:flex;flex-direction:column;gap:0;flex-shrink:0}
+.f3-cin{position:relative;align-self:center;z-index:4;margin-bottom:-16px;padding:8px 40px 10px;border-radius:14px;text-align:center;font:900 32px/1 'Bricolage Grotesque';letter-spacing:.05em;color:#2E1B05;
+  background:linear-gradient(180deg,var(--c1),var(--c2));border:2px solid rgba(255,255,255,.6);box-shadow:0 4px 0 var(--c3),0 12px 28px rgba(0,0,0,.5),0 0 30px rgba(var(--fc),.35);text-shadow:0 1px 0 rgba(255,255,255,.6);
+  transform:scale(.5);opacity:0;transition:transform .5s cubic-bezier(.2,1.6,.4,1) .2s,opacity .3s .2s}
+.f3.ok .f3-cin{transform:none;opacity:1}
+.f3-cin small{display:block;margin-top:4px;font:800 11px 'Bricolage Grotesque';letter-spacing:.16em;opacity:.7;text-transform:uppercase}
+.f3-cin i.sh{position:absolute;inset:0;border-radius:inherit;overflow:hidden;pointer-events:none}.f3-cin i.sh::after{content:'';position:absolute;top:0;bottom:0;width:40%;left:-60%;background:linear-gradient(100deg,transparent,rgba(255,255,255,.8),transparent);animation:f2sh 3s ease-in-out 1s infinite}
+.f3-cin::before,.f3-cin::after{content:'';position:absolute;top:10px;bottom:-8px;width:22px;background:var(--c3);z-index:-1;border-radius:4px}
+.f3-cin::before{left:-14px;transform:skewY(16deg)}.f3-cin::after{right:-14px;transform:skewY(-16deg)}
+.f3-st{position:relative;height:290px;border-radius:22px;overflow:hidden;display:grid;grid-template-columns:1fr 56px 1fr;align-items:end;padding:0 12px 12px;isolation:isolate;
+  background:linear-gradient(180deg,rgba(6,10,18,.35),rgba(6,10,18,.05) 40%,rgba(6,10,18,.82) 100%),var(--bg,none) center 70%/cover,#122029;box-shadow:inset 0 0 0 1px rgba(255,255,255,.12),0 16px 34px rgba(0,0,0,.45)}
+.f3-st::before{content:'';position:absolute;inset:0;z-index:-1;background:radial-gradient(50% 70% at var(--wx,50%) 100%,rgba(var(--fc),.35),transparent 70%);pointer-events:none}
+.f3-lu{position:relative;display:flex;flex-direction:column;align-items:center;min-width:0;opacity:0;transform:translateY(22px);transition:opacity .45s,transform .55s cubic-bezier(.2,1.3,.4,1)}
+.f3.ok .f3-lu{opacity:1;transform:none}.f3.ok .f3-lu.b{transition-delay:.12s}
+.f3-lu .fp{position:relative;display:grid;place-items:end center}.f3-lu .fp canvas,.f3-lu .fp img{position:relative!important;z-index:1;display:block;filter:drop-shadow(0 8px 10px rgba(0,0,0,.6))}
+.f3-lu .fp::after{content:'';position:absolute;left:12%;right:12%;bottom:-2px;height:14px;border-radius:50%;background:radial-gradient(ellipse,rgba(0,0,0,.6),transparent 70%);z-index:0}
+.f3-lu.gana .fp::before{content:'';position:absolute;inset:-6% -14% 6%;z-index:0;border-radius:50%;background:radial-gradient(circle at 50% 60%,rgba(var(--fc),.55),transparent 66%);animation:f2au 2.4s ease-in-out infinite}
+.f3-lu.au .fp::before{background:radial-gradient(circle at 50% 60%,color-mix(in srgb,var(--au) 70%,#fff) 0 8%,var(--au) 30%,transparent 66%)}
+.f3-lu.pierde .fp{filter:brightness(.55) saturate(.6)}.f3-lu.pierde{transform-origin:50% 100%}
+.f3-cr{position:absolute;z-index:3;left:50%;top:-6px;width:64px;height:54px;margin-left:-32px;animation:crFl 2.6s ease-in-out infinite}
+.f3-cr svg{width:100%;height:100%;overflow:visible;filter:drop-shadow(0 0 10px rgba(255,200,60,.8)) drop-shadow(0 3px 4px rgba(0,0,0,.5))}
+@keyframes crFl{50%{translate:0 -4px}}
+.f3-pl{position:relative;z-index:2;display:flex;flex-direction:column;align-items:center;margin-top:-6px;padding:5px 12px 6px;border-radius:12px;background:rgba(8,12,20,.78);border:1px solid rgba(255,255,255,.14);max-width:100%;backdrop-filter:none}
+.f3-pl b{font:900 15px/1.1 'Bricolage Grotesque';color:#FFF6E2;max-width:180px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.f3-lu.gana .f3-pl{border-color:rgba(255,213,74,.6);box-shadow:0 0 16px rgba(255,190,60,.25)}.f3-lu.gana .f3-pl b{color:#FFE27A}
+.f3-pl small{font:700 11px 'Nunito',system-ui;color:#B8C6D2;white-space:nowrap}
+.f3-vs{align-self:center;justify-self:center;margin-bottom:40px;font:900 italic 24px 'Bricolage Grotesque';color:#FFD84D;-webkit-text-stroke:1px #6E3F04;text-shadow:0 0 14px rgba(255,203,61,.6),2px 2px 0 rgba(0,0,0,.4)}
+.f3-ri{display:flex;align-items:center;justify-content:center;gap:10px;flex-wrap:wrap;margin-top:10px}
+.f3-sc{display:inline-flex;align-items:center;gap:10px;padding:6px 14px;border-radius:14px;background:linear-gradient(180deg,rgba(255,255,255,.08),rgba(255,255,255,.03));border:1px solid rgba(255,255,255,.14)}
+.f3-sc .tl{font:800 10px 'Bricolage Grotesque';letter-spacing:.12em;text-transform:uppercase;color:#9FB3A9}
+.f3-sc .mk{display:inline-flex;align-items:center;gap:6px;font:900 20px/1 'Bricolage Grotesque';color:#fff;font-variant-numeric:tabular-nums}
+.f3-sc .mk .y{color:#FFD54A}.f3-sc .mk .r{color:#FF8FB8}.f3-sc .mk i{font-style:normal;color:#6E8590;font-size:16px}.f3-sc .mk em{font:700 11px 'Nunito',system-ui;font-style:normal;color:#9FB3A9}
+.f3-vr{min-height:38px;padding:0 16px;border-radius:12px;border:1.5px solid rgba(255,255,255,.3);background:rgba(255,255,255,.06);color:#FFF3DC;font:800 13.5px 'Bricolage Grotesque';cursor:pointer}
+.f3-vr:hover{background:rgba(255,255,255,.12)}
+.f3-card{display:flex;flex-direction:column;gap:10px;padding:14px;border-radius:18px;background:linear-gradient(180deg,rgba(22,34,44,.92),rgba(14,22,30,.94));border:1px solid rgba(255,255,255,.1);box-shadow:0 10px 24px rgba(0,0,0,.3)}
+.f3-card>h3{margin:0;display:flex;align-items:center;justify-content:space-between;font:800 12px 'Bricolage Grotesque';letter-spacing:.14em;text-transform:uppercase;color:#9FB3A9}
+.f3-card>h3 small{font:700 11.5px 'Nunito',system-ui;letter-spacing:0;text-transform:none;color:#8FA39A}
+#tzFin.f2 .f2-pr{max-width:none;gap:10px}
+#tzFin.f2 .f2-pr .pz{flex:1 1 0;min-width:84px;max-width:132px;padding:12px 6px 10px;border-radius:16px;background:radial-gradient(circle at 50% 25%,rgba(var(--pc),.22),rgba(255,255,255,.03) 70%);border:1.5px solid rgba(var(--pc),.5);box-shadow:inset 0 1px 0 rgba(255,255,255,.12)}
+#tzFin.f2 .f2-pr .pz img,#tzFin.f2 .f2-pbi{width:46px;height:46px}
+#tzFin.f2 .f2-pr .pz b{font-size:22px}
+#tzFin.f2 .f2-lg{max-width:none;background:none;border:0;padding:0}
+#tzFin.f2 .f2-msg{max-width:none;margin:0;text-align:center;font-size:12.5px!important;color:#9FB3A9!important}
+#tzFin.f2 .tzres.f2r{max-width:560px;margin:0}
+#tzFin.f2>div:has(>.tzxp){max-width:560px!important;padding:12px 14px;border-radius:18px;background:linear-gradient(180deg,rgba(22,34,44,.92),rgba(14,22,30,.94));border:1px solid rgba(255,255,255,.1)}
+#tzFin.f2 .tzxp{height:12px;border-radius:7px;background:rgba(0,0,0,.45);border:0}#tzFin.f2 .tzxp i{background:linear-gradient(90deg,#F2B630,#FFE27A);box-shadow:0 0 10px rgba(255,203,61,.6)}#tzFin.f2 #tzFxs{text-align:center;font:800 12px 'Bricolage Grotesque';color:#C9D8D1!important}
+#tzFin.f2 .f2-pq{margin:0}
+#tzFin.f2 .tzhoj:empty{display:none}
+#tzFin.f2 #tzFb{max-width:560px!important;flex-direction:row!important;flex-wrap:wrap}
+#tzFin.f2 #tzFb .btn{flex:1 1 200px;min-height:52px;border-radius:16px;font:900 17px 'Bricolage Grotesque'}
+#tzFin.f2 #tzFb .btn.alt{flex:0 1 160px}
+@media(max-width:520px){#tzFin.f2 #tzFb .btn,#tzFin.f2 #tzFb .btn.alt{flex:1 1 100%}.f3-st{height:246px;grid-template-columns:1fr 38px 1fr;padding:0 6px 10px}.f3-vs{font-size:19px}.f3-cin{font-size:26px;padding:7px 28px 9px}.f3-pl b{font-size:13px;max-width:130px}.f3-cr{width:50px;height:42px;margin-left:-25px}#tzFin.f2 .f2-pr .pz{min-width:72px}}
+@media(prefers-reduced-motion:reduce){.f3-cr,.f3-lu.gana .fp::before,.f3-cin i.sh::after{animation:none}}`;
   let css = false;
   function estilos() { if (css) return; css = true; const s = document.createElement('style'); s.textContent = CSS; document.head.appendChild(s); }
   const rgb = h => { h = h.replace('#', ''); if (h.length === 3) h = h.split('').map(c => c + c).join(''); const n = parseInt(h, 16); return ((n >> 16) & 255) + ',' + ((n >> 8) & 255) + ',' + (n & 255); };
@@ -99,32 +155,37 @@ window.TZFIN = (() => {
       estilos(); const F = $('tzFin'); if (!F) return; F.classList.add('f2');
       const T = { gana: ['¡VICTORIA!', '#FFE38A', '#F2B630', '#B07A12', '#FFCB3D'], pierde: ['DERROTA', '#FFC2D6', '#FF85B4', '#B4456E', '#FF85B4'], empate: ['EMPATE', '#EAF6FF', '#BFE0F2', '#6C8FA3', '#BFE0F2'] }[o.tipo] || [];
       F.style.setProperty('--fc', rgb(T[4] || '#FFCB3D'));
-      F.querySelectorAll('.f2-hero,.f2-pr,.f2-lg,.f2-pq').forEach(x => x.remove());
-      const hero = document.createElement('div'); hero.className = 'f2-hero';
-      const lu = (x, cl, lc) => { const d = document.createElement('div'); d.className = 'f2-lu ' + cl; d.style.setProperty('--lc', rgb(lc)); d.innerHTML = `<span class="fp"></span><b>${esc(x.n)}</b>${x.s ? `<small>${esc(x.s)}</small>` : ''}`; const fp = d.querySelector('.fp'); if (x.por) { const z = cl === 'gana' ? (innerWidth <= 420 ? 136 : 160) : cl === 'pierde' ? (innerWidth <= 420 ? 84 : 92) : 118; fp.appendChild(x.por(z)); } if (x.mk) fp.insertAdjacentHTML('beforeend', `<img class="mk" src="${x.mk}" alt="">`); if (cl === 'gana') fp.insertAdjacentHTML('beforeend', `<img class="cor" src="${UI('corona')}" alt="">`); return d; };
-      const emp = o.tipo === 'empate', yoGana = o.tipo === 'gana';
-      const A = lu(o.yo, emp ? 'emp' : yoGana ? 'gana' : 'pierde', '#FFCB3D'), B = lu(o.riv, emp ? 'emp' : yoGana ? 'pierde' : 'gana', '#FF85B4');
-      hero.innerHTML = `<div class="f2-ray"></div><div class="f2-cin" style="--c1:${T[1]};--c2:${T[2]};--c3:${T[3]}"><i class="sh"></i>${yoGanaX(o) ? '<span class="st l">✦</span><span class="st r">✦</span>' : ''}${T[0]}<small>${esc(o.tag || '')}</small></div>`;
-      if (o.yo.au) { const fp = A.querySelector('.fp'); fp.classList.add('au'); fp.style.setProperty('--au', o.yo.au); }
-      if (o.h2h) { const h = o.h2h, q = document.createElement('span'); q.className = 'f2-h2'; q.innerHTML = `Entre ustedes: <b>${h.g}</b> ganada${h.g === 1 ? '' : 's'} · <b>${h.p}</b> perdida${h.p === 1 ? '' : 's'}${h.e ? ' · <b>' + h.e + '</b> empate' + (h.e === 1 ? '' : 's') : ''}`; B.appendChild(q); }   /* g114 · historial cara a cara */
-      if (o.verRiv) { const v = document.createElement('button'); v.type = 'button'; v.className = 'f2-vr'; v.textContent = 'Ver su perfil'; v.onclick = ev => { ev.stopPropagation(); o.verRiv(); }; B.appendChild(v); }
-      hero.appendChild(A); hero.appendChild(B); B.style.transitionDelay = '.12s';
+      F.querySelectorAll('.f2-hero,.f2-pr,.f2-lg,.f2-pq,.f3,.f3-card:not(#tzRes)').forEach(x => x.remove());
+      /* g116 · escenario: las dos luchadoras paradas en el lugar donde pelearon; la ganadora con corona y luz, la otra en sombra */
+      const emp = o.tipo === 'empate', yoGana = o.tipo === 'gana', chico = innerWidth <= 520;
+      const hero = document.createElement('div'); hero.className = 'f3';
+      const lu = (x, lado, cl) => { const d = document.createElement('div'); d.className = 'f3-lu ' + lado + ' ' + cl; d.innerHTML = `${cl === 'gana' && window.TZCOR ? `<span class="f3-cr">${TZCOR('oro')}</span>` : ''}<span class="fp"></span><span class="f3-pl"><b>${esc(x.n)}</b>${x.s ? `<small>${esc(x.s)}</small>` : ''}</span>`;
+        const z = cl === 'gana' ? (chico ? 150 : 180) : cl === 'emp' ? (chico ? 130 : 156) : (chico ? 118 : 140); if (x.por) d.querySelector('.fp').appendChild(x.por(z)); return d; };
+      const A = lu(o.yo, 'a', emp ? 'emp' : yoGana ? 'gana' : 'pierde'), B = lu(o.riv, 'b', emp ? 'emp' : yoGana ? 'pierde' : 'gana');
+      if (o.yo.au) { A.classList.add('au'); A.style.setProperty('--au', o.yo.au); }
+      hero.innerHTML = `<div class="f3-cin" style="--c1:${T[1]};--c2:${T[2]};--c3:${T[3]}"><i class="sh"></i>${T[0]}<small>${esc(o.tag || '')}</small></div><div class="f3-st" style="${o.bg ? `--bg:url(${o.bg});` : ''}--wx:${emp ? 50 : yoGana ? 25 : 75}%"></div>`;
+      const st = hero.querySelector('.f3-st'); st.appendChild(A); st.insertAdjacentHTML('beforeend', '<span class="f3-vs">VS</span>'); st.appendChild(B);
+      if (o.h2h || o.verRiv) { const ri = document.createElement('div'); ri.className = 'f3-ri';
+        if (o.h2h) { const h = o.h2h; ri.insertAdjacentHTML('beforeend', `<span class="f3-sc" title="Historial entre ustedes"><span class="tl">Historial</span><span class="mk"><span class="y">${h.g}</span><i>–</i><span class="r">${h.p}</span>${h.e ? `<em>· ${h.e} empate${h.e === 1 ? '' : 's'}</em>` : ''}</span></span>`); }   /* g114/g116 · como un marcador: tus victorias – las suyas */
+        if (o.verRiv) { const v = document.createElement('button'); v.type = 'button'; v.className = 'f3-vr'; v.textContent = 'Ver el perfil de ' + o.riv.n; v.onclick = ev => { ev.stopPropagation(); o.verRiv(); }; ri.appendChild(v); }
+        hero.appendChild(ri); }
       F.insertBefore(hero, F.firstChild);
       const p = $('tzFp'); if (p) { p.classList.add('f2-msg'); p.style.display = /^(\+\d+ de experiencia|\+1 victoria para subir de nivel)$/.test(p.textContent.trim()) && (o.premios || []).length ? 'none' : ''; }   /* lo mismo ya está en los premios */
       /* premios */
       const pr = document.createElement('div'); pr.className = 'f2-pr';
       (o.premios || []).forEach((x, i) => { const d = document.createElement('div'); d.className = 'pz' + (x.big ? ' big' : ''); d.style.setProperty('--pc', rgb(x.c || '#FFE38A')); d.innerHTML = `${x.img ? `<img src="${x.img}" alt="">` : x.html || ''}<b>${x.txt != null ? esc(x.txt) : ''}</b><small>${esc(x.t)}</small>`; pr.appendChild(d);
         setTimeout(() => { d.classList.add('v'); if (x.txt == null) cuenta(d.querySelector('b'), x.v | 0, x.pre, 700); }, 450 + i * 170); });
-      if (pr.children.length) hero.after(pr);
-      if (o.pbQ != null && o.tipo === 'gana') { const q = document.createElement('p'); q.className = 'f2-pq'; q.textContent = o.pbQ > 0 ? 'Hoy te quedan ' + o.pbQ + ' victorias con puntos de batalla' : 'Ya juntaste los puntos de batalla de hoy por victorias: mañana hay más'; (pr.children.length ? pr : hero).after(q); }
+      const cp = document.createElement('div'); cp.className = 'f3-card f3-pr'; cp.innerHTML = `<h3>Recompensas${o.pbQ != null && o.tipo === 'gana' ? `<small>${o.pbQ > 0 ? 'Hoy te quedan ' + o.pbQ + ' victorias con puntos' : 'Puntos de victoria de hoy: completos'}</small>` : ''}</h3>`; cp.appendChild(pr);
+      if (pr.children.length) hero.after(cp);
+      /* g116 · lo de los puntos de hoy va en el título de «Recompensas» */
       if (o.liga) { const L = o.liga, g = document.createElement('div'); g.className = 'f2-lg';
         g.innerHTML = `${L.img ? `<img src="${L.img}" alt="">` : '<span></span>'}<b>Liga ${esc(L.n)}<span class="${L.d < 0 ? 'n' : ''}">${L.d > 0 ? '+' + L.d : L.d < 0 ? '−' + Math.abs(L.d) : '±0'} hojas</span></b><span class="bar"><i class="la" style="width:${Math.min(L.a, L.b)}%"></i><i class="lb" style="width:${Math.min(L.a, L.b)}%"></i></span>
           <small>${L.sube ? '¡Subiste a ' + esc(L.n) + '!' : L.falta ? 'Te faltan ' + L.falta + ' hojas para ' + esc(L.sigN || 'subir') : 'Estás en la liga más alta'}${L.racha > 1 ? ' · racha de ' + L.racha + ' 🔥' : ''}</small>`;
-        (hero.parentNode.querySelector('.f2-pq') || (pr.children.length ? pr : hero)).after(g);
+        const cl = document.createElement('div'); cl.className = 'f3-card'; cl.innerHTML = '<h3>Liga</h3>'; cl.appendChild(g); (pr.children.length ? cp : hero).after(cl);
         setTimeout(() => { g.classList.add('v'); setTimeout(() => { g.querySelector('.lb').style.width = L.b + '%'; if (L.b < L.a) g.querySelector('.la').style.width = L.b + '%'; }, 250); }, 500 + (o.premios || []).length * 170); }
       /* resumen en barras enfrentadas */
       const R = $('tzRes');
-      if (R && o.stats && o.stats.length) { R.classList.add('f2r');
+      if (R && o.stats && o.stats.length) { R.classList.add('f2r', 'f3-card');
         R.innerHTML = `<div class="hd"><b style="color:#FFCB3D">${esc(o.yo.n)}</b><span>Resumen</span><b style="color:#FF85B4">${esc(o.riv.n)}</b></div>` + o.stats.map(([t, a, b]) => { const m = Math.max(1, a, b); return `<div class="ln${a > b ? ' gan' : ''}"><span class="v a">${a}</span><span class="br a"><i data-w="${a / m * 100}"></i></span><span class="t">${esc(t)}</span><span class="br b"><i data-w="${b / m * 100}"></i></span><span class="v b">${b}</span></div>`; }).join('')
           + (o.jug && o.jug.d ? `<div class="jg"><span class="ic">${o.jug.ic || `<img src="${UI('estrella')}" alt="">`}</span><span><small>Jugada de la pelea</small><b>${esc(o.jug.quien)} · ${esc(o.jug.n)}</b> · ${o.jug.d} de daño</span></div>` : '');
         setTimeout(() => R.querySelectorAll('.br i').forEach(i => { i.style.width = i.dataset.w + '%'; }), 500 + (o.premios || []).length * 170); }
@@ -133,6 +194,6 @@ window.TZFIN = (() => {
       if (yoGana) confeti(F, ['#FFCB3D', '#FFE38A', '#FF85B4', '#7BE36A', '#8FD4FF', '#FFFFFF']);
     } catch (e) { try { console.warn('TZFIN', e); } catch (x) {} }
   }
-  function limpiar() { const F = $('tzFin'); if (!F) return; F.classList.remove('f2'); F.querySelectorAll('.f2-hero,.f2-pr,.f2-cf,.f2-lg,.f2-pq').forEach(x => x.remove()); const R = $('tzRes'); if (R) R.classList.remove('f2r'); const p = $('tzFp'); if (p) p.style.display = ''; }
+  function limpiar() { const F = $('tzFin'); if (!F) return; F.classList.remove('f2'); F.querySelectorAll('.f2-hero,.f2-pr,.f2-cf,.f2-lg,.f2-pq,.f3,.f3-card:not(#tzRes)').forEach(x => x.remove()); const R = $('tzRes'); if (R) R.classList.remove('f2r', 'f3-card'); const p = $('tzFp'); if (p) p.style.display = ''; }
   return { pintar, limpiar };
 })();

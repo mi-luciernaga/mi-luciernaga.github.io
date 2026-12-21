@@ -1482,8 +1482,9 @@ ${[['#FFCB3D', 'Elige tu luchador', 'Hay seis y cada uno tiene su rol: Tanque, H
   const rkVal = (q, x) => q === 'copas' ? `${uii('copa', 22)}<b>${x.cp | 0}</b>` : q === 'vic' ? `${uii('espadas', 22)}<b>${x.w | 0}</b>` : q === 'rachas' ? `${uii('racha', 22)}<b>${x.rm | 0}</b><small>seguidas</small>` : `<img src="${LGI(x.liga.i)}" alt="" style="width:24px;height:24px"><b>${x.h | 0}</b><small>hojas</small>`;
   /* g115 · CORONAS premium dibujadas en vector (nítidas en cualquier pantalla): oro con rubí y fuego, plata con zafiro, bronce con esmeralda */
   const CORM = { oro: ['#FFF8CF', '#FFD54A', '#D08C12', '#6E3F04', '#FF4D6D', '#8E0B2C', '#7A0E22'], plata: ['#FFFFFF', '#E3EAF2', '#9CA9BA', '#4C5768', '#6CC6FF', '#0B3C8A', '#16306E'], bronce: ['#FFE6C8', '#E8A866', '#A9642A', '#4E2A0E', '#5BE89A', '#0B6B35', '#1E4A2A'] };
+  let CRN = 0;
   function corona(k) {
-    const c = CORM[k], id = 'cr' + k;
+    const c = CORM[k], id = 'cr' + k + (++CRN);   /* g116 · ids únicos: si se repiten, el degradado sale de una copia escondida y la corona se ve transparente */
     const perla = (x, y, r) => `<circle cx="${x}" cy="${y}" r="${r}" fill="url(#${id}o)" stroke="${c[3]}" stroke-width="1"/><circle cx="${x - r * .35}" cy="${y - r * .38}" r="${r * .3}" fill="#fff" opacity=".9"/>`;
     const gema = (x, y, w, h) => `<path d="M${x} ${y - h}L${x + w} ${y}L${x} ${y + h}L${x - w} ${y}Z" fill="url(#${id}g)" stroke="${c[3]}" stroke-width="1"/><path d="M${x} ${y - h}L${x + w} ${y}L${x} ${y}Z" fill="#000" opacity=".18"/><path d="M${x} ${y + h}L${x - w} ${y}L${x} ${y}Z" fill="#000" opacity=".12"/><path d="M${x} ${y - h}L${x + w * .42} ${y - h * .18}L${x - w * .22} ${y - h * .18}Z" fill="#fff" opacity=".85"/><circle cx="${x - w * .3}" cy="${y - h * .3}" r="${Math.max(.8, w * .1)}" fill="#fff"/>`;
     /* cada punta con bisel: mitad izquierda iluminada, mitad derecha en sombra */
@@ -1509,6 +1510,7 @@ ${[['#FFCB3D', 'Elige tu luchador', 'Hay seis y cada uno tiene su rol: Tanque, H
       ${gema(60, 78, 9.5, 9)}${gema(36, 78, 5.5, 6)}${gema(84, 78, 5.5, 6)}
       ${perla(18, 78, 2.6)}${perla(102, 78, 2.6)}</svg>`;
   }
+  window.TZCOR = k => corona(k);   /* g116 · la usa también la pantalla final */
   /* g115 · PODIO: fondo épico (ciudadela de GPT), corona arriba, el luchador grande parado sobre su placa y pedestal de metal. Limpio y proporcionado */
   function podio(L, q) {
     const P = [L[1], L[0], L[2]].filter(Boolean), M = ['', 'oro', 'plata', 'bronce'], chico = innerWidth < 640;
@@ -3282,14 +3284,33 @@ ${[['#FFCB3D', 'Elige tu luchador', 'Hay seis y cada uno tiene su rol: Tanque, H
       el.style.width = sh + '%'; el.style[k === 'A' ? 'left' : 'right'] = x + '%'; el.style.opacity = sh > 0 ? 1 : 0; }
   }
   /* g112 · debajo de la vida: sus hechizos (se apagan al usarlos) y sus atributos; tocando el cartel se ve todo con nombres */
+  /* g116 · HUD: sus hechizos con un contador de usos; al pasar el cursor (o tocar) cada uno muestra una ficha con qué hace y si todavía lo tiene. Tocar el nombre muestra sus atributos. Nada se despliega dentro de la barra */
+  const USOS = U => (BAL.hUsos | 0) + (U && U.main && U.tv && U.tv.fuente ? 1 : 0) || 1;
   function hudPelea(res) {
-    for (const k of ['A', 'B']) { const U = res.U[k + '0'], box = $('tz' + k + 'sp'), x = $('tz' + k + 'x'); if (!U || !box) continue;
-      box.innerHTML = (U.sp || []).filter(id => SP[id]).map(id => `<span class="tzspi" data-sp="${id}" title="${esc(SP[id].n)}" style="--rc:${RCOL[SP[id].q] || '#A3AEB2'}">${ico(id, SP[id].c)}</span>`).join('');
-      x.innerHTML = [['fu', 'Fuerza', '#E5533D'], ['ag', 'Agilidad', '#3D8FE5'], ['ra', 'Rapidez', '#D79A1E'], ['vi', 'Vida', '#4FA83A']].map(([a, n, c]) => `<i style="--ac:${c}" title="${n}"><em>${n}</em> ${U[a] | 0}</i>`).join('') + `<span class="tzxl">${(U.sp || []).filter(id => SP[id]).map(id => `<span><b style="color:${RCOL[SP[id].q] || '#fff'}">${esc(SP[id].n)}</b> ${esc(SP[id].d || '')}</span>`).join('')}</span>`;
+    for (const k of ['A', 'B']) { const U = res.U[k + '0'], box = $('tz' + k + 'sp'), x = $('tz' + k + 'x'); if (!U || !box) continue; const um = USOS(U);
+      box.innerHTML = (U.sp || []).filter(id => SP[id]).map(id => `<span class="tzspi" data-sp="${id}" data-u="${um}" data-k="${k}" tabindex="0" role="button" aria-label="${esc(SP[id].n)}" style="--rc:${RCOL[SP[id].q] || '#A3AEB2'}">${ico(id, SP[id].c)}<em class="tzu">${um}</em></span>`).join('');
+      x.innerHTML = ''; const pan = box.parentNode; pan.classList.remove('ab'); pan.onclick = null; pan.removeAttribute('title');
       const v0 = $('tz' + k + 'v'); if (v0) v0.textContent = U.max + ' / ' + U.max;
-      const pan = box.parentNode; pan.classList.remove('ab'); pan.onclick = () => pan.classList.toggle('ab'); pan.title = 'Toca para ver todo lo que tiene'; }
+      const nm = $('tz' + k + 'n'); if (nm) { nm.classList.add('tznm'); nm.tabIndex = 0; nm.onclick = ev => { ev.stopPropagation(); tipAt(nm, tipStats(U)); }; nm.onpointerenter = ev => { if (ev.pointerType === 'mouse') tipAt(nm, tipStats(U)); }; nm.onpointerleave = ev => { if (ev.pointerType === 'mouse') tipOff(); }; }
+      box.onpointerover = ev => { const i = ev.target.closest('.tzspi'); if (i && ev.pointerType === 'mouse') tipAt(i, tipSp(i, U)); };
+      box.onpointerout = ev => { if (ev.pointerType === 'mouse' && !box.contains(ev.relatedTarget)) tipOff(); };
+      box.onclick = ev => { const i = ev.target.closest('.tzspi'); if (!i) return; ev.stopPropagation(); if (TIP.el === i && $('tzTip').classList.contains('on')) tipOff(); else tipAt(i, tipSp(i, U)); };
+      box.onfocusin = ev => { const i = ev.target.closest('.tzspi'); if (i) tipAt(i, tipSp(i, U)); }; box.onfocusout = () => tipOff(); }
   }
-  function usado(id, sp) { const k = String(id)[0], el = $('tz' + k + 'sp'); if (!el || String(id).slice(1) !== '0') return; const i = el.querySelector(`[data-sp="${sp}"]:not(.us)`); if (i) { i.classList.add('us', 'fl'); setTimeout(() => i.classList.remove('fl'), 700); } }
+  const TIP = { el: null, t: 0 };
+  function tipEl() { let t = $('tzTip'); if (!t) { t = document.createElement('div'); t.id = 'tzTip'; t.className = 'tztip'; t.setAttribute('role', 'tooltip'); document.body.appendChild(t); document.addEventListener('pointerdown', ev => { if (!ev.target.closest('.tzspi,.tznm,#tzTip')) tipOff(); }, true); } return t; }
+  function tipSp(i, U) { const id = i.dataset.sp, s = SP[id], q = s.q, left = +i.dataset.u, um = USOS(U), rama = window.NW_RAMAS && NW_RAMAS.esDe && NW_RAMAS.esDe(id, U.ty);
+    return `<div class="tt-h" style="--rc:${RCOL[q]}"><span class="tt-ic">${ico(id, s.c)}</span><span><b>${esc(s.n)}</b><small>${esc(RNOM[q] || '')}${rama ? ' · ★ de su rama, +10 %' : ''}</small></span></div><p>${esc(s.d || '')}</p>
+      <div class="tt-f"><span class="tt-cd">⏱ ${um === 1 ? '1 uso' : um + ' usos'} por pelea</span><span class="tt-u ${left ? 'si' : 'no'}">${left ? (left === um ? 'Listo para usar' : 'Le queda ' + left) : 'Ya lo usó'}</span></div>`; }
+  function tipStats(U) { const ty = U.ty && TIPOS[U.ty]; return `<div class="tt-h"><span><b>${esc(U.n)}</b><small>${ty ? esc(CAMP.nombre(U.ty)) + ' · ' + esc(CAMP.rol(U.ty)) : 'Luchador'}</small></span></div>
+      <div class="tt-st">${[['fu', 'Fuerza', '#FF7A5A', 'pega más fuerte'], ['ag', 'Agilidad', '#5AA8FF', 'esquiva y bloquea'], ['ra', 'Rapidez', '#FFC24A', 'ataca más seguido'], ['vi', 'Vida', '#6FD65A', 'aguanta más']].map(([a, n, c, d]) => `<span style="--ac:${c}"><b>${U[a] | 0}</b><em>${n}</em><small>${d}</small></span>`).join('')}</div>`; }
+  function tipAt(el, html) { const t = tipEl(); TIP.el = el; clearTimeout(TIP.t); t.innerHTML = html; t.classList.add('on'); const r = el.getBoundingClientRect(), w = t.offsetWidth, h = t.offsetHeight;
+    let x = r.left + r.width / 2 - w / 2, y = r.bottom + 8; x = Math.max(8, Math.min(innerWidth - w - 8, x)); if (y + h > innerHeight - 8) y = Math.max(8, r.top - h - 8);
+    t.style.left = x + 'px'; t.style.top = y + 'px'; if (!matchMedia('(hover:hover)').matches) TIP.t = setTimeout(tipOff, 4500); }
+  function tipOff() { const t = $('tzTip'); if (t) t.classList.remove('on'); TIP.el = null; }
+  function usado(id, sp) { const k = String(id)[0], el = $('tz' + k + 'sp'); if (!el || String(id).slice(1) !== '0') return; const i = el.querySelector(`[data-sp="${sp}"]:not(.us)`); if (!i) return;
+    const u = Math.max(0, (+i.dataset.u || 1) - 1); i.dataset.u = u; const e = i.querySelector('.tzu'); if (e) e.textContent = u; i.classList.add('fl', 'cd'); setTimeout(() => i.classList.remove('fl'), 700); setTimeout(() => i.classList.remove('cd'), 1200); if (!u) i.classList.add('us');
+    if (TIP.el === i) tipAt(i, tipSp(i, R.res.U[k + '0'])); }
   function loop(now) {
     if (!on) return; raf = requestAnimationFrame(loop);
     const dt = Math.min(.05, (now - last) / 1000); last = now; R.tt += dt;
@@ -3504,12 +3525,13 @@ ${[['#FFCB3D', 'Elige tu luchador', 'Hay seis y cada uno tiene su rol: Tanque, H
     /* g112 · la liga: cuánto te falta para la siguiente, con la barra que avanza */
     let liga = null; try { if (r && r.hojas && r.hojas.liga) { const h = r.hojas, Lg = h.liga, sig = Lg.falta ? Lg.h + Lg.falta : 0, base = sig ? sig - 100 : 0, pc = x => sig ? Math.max(0, Math.min(100, (x - base) / 100 * 100)) : 100;
       liga = { n: (Lg.n || '') + (Lg.divN ? ' ' + Lg.divN : ''), a: pc(h.antes), b: pc(h.despues), d: h.d | 0, h: h.despues, falta: Lg.falta | 0, sigN: Lg.divN && Lg.divN !== 'I' ? Lg.n + ' ' + ['', '', 'I', 'II'][['', 'I', 'II', 'III'].indexOf(Lg.divN)] : Lg.sig, sube: h.sube, baja: h.baja, racha: (r && r.racha | 0) || (h.rachaN | 0), img: Lg.i != null ? LGI(Lg.i) : '' }; } } catch (x) {}
-    TZFIN.pintar({ tipo: empate ? 'empate' : gano ? 'gana' : 'pierde', tag: R.jefe ? 'Jefe del Tocón' : R.enCopa ? 'Copa del día' : 'Copa del Tocón',
-      yo: { n: U.A0.n, s: 'Nivel ' + st.lv, por: z => porBat(z, false, U.A0.ty), au: auraYo() },   /* g112 · sin el marco encima del cuerpo (quedaba roto); el aura brilla atrás */
-      riv: { n: U.B0.n, s: lvR ? 'Nivel ' + lvR : '', por: z => { if (!R.jefe) return porBat(z, true, U.B0.ty); const im = new Image(); im.src = '../img/ui/jefe/' + R.jefe + '_quieto.webp' + OBJV; im.alt = ''; im.style.cssText = `width:${z}px;height:${z}px;object-fit:contain;position:relative;z-index:1`; return im; } }   /* g103 · el jefe, con su dibujo */,
+    const clN = ty => TIPOS[ty] ? ' · ' + CAMP.nombre(ty) : '';
+    TZFIN.pintar({ tipo: empate ? 'empate' : gano ? 'gana' : 'pierde', tag: R.jefe ? 'Jefe del día' : R.enCopa ? 'Copa del día' : R.rival && R.rival.tipo === 'reto' ? 'Desafío' : 'Pelea de liga', bg: '../img/escenarios/' + R.esc + '.webp' + OBJV,
+      yo: { n: U.A0.n, s: 'Nivel ' + st.lv + clN(U.A0.ty), por: z => porBat(z, false, U.A0.ty), au: auraYo() },   /* g112 · sin el marco encima del cuerpo (quedaba roto); el aura brilla atrás */
+      riv: { n: U.B0.n, s: R.jefe ? 'Jefe' : (lvR ? 'Nivel ' + lvR : '') + clN(U.B0.ty), por: z => { if (!R.jefe) return porBat(z, true, U.B0.ty); const im = new Image(); im.src = '../img/ui/jefe/' + R.jefe + '_quieto.webp' + OBJV; im.alt = ''; im.style.cssText = `width:${z}px;height:${z}px;object-fit:contain;position:relative;z-index:1`; return im; } }   /* g103 · el jefe, con su dibujo */,
       premios: P, stats, liga, pbQ: r && r.pbQ, h2h: r && r.h2h && (r.h2h.g + r.h2h.p + r.h2h.e) > 1 ? r.h2h : null, verRiv: R.rival && !R.jefe ? () => perfilUI(R.rival) : null, jug: jug && jug.d ? { d: jug.d, quien: jx[0] || '', n: jx.slice(1).join(' · ') } : null });
   }
-  function salir(otra) { if ($('tzPop')) $('tzPop').classList.remove('on'); if (window.MOCH) MOCH.cerrar(); on = false; cancelAnimationFrame(raf); full(false); $('tzFin').classList.remove('on'); $('tzNiv').classList.remove('on'); if (otra) elegirRival(); else { mostrar('sTorneo'); pintar(); } }
+  function salir(otra) { tipOff(); if ($('tzPop')) $('tzPop').classList.remove('on'); if (window.MOCH) MOCH.cerrar(); on = false; cancelAnimationFrame(raf); full(false); $('tzFin').classList.remove('on'); $('tzNiv').classList.remove('on'); if (otra) elegirRival(); else { mostrar('sTorneo'); pintar(); } }
 
   /* ---------- premio al subir de nivel ---------- */
   function opHtml(o) {

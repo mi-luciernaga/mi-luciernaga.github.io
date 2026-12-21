@@ -1,0 +1,30 @@
+/* Arenas · g116 · HUD de la pelea: hechizos con contador de usos y ficha al pasar el cursor / tocar (pedido de Pablo: «tiene que ser al pasar el cursor por una habilidad y que se vea el cd») */
+.tzpl .tzspi{width:28px;height:28px;border-radius:9px;cursor:help;outline:none;transition:transform .15s,filter .3s,opacity .3s}
+.tzpl .tzspi:hover,.tzpl .tzspi:focus-visible{transform:translateY(-2px) scale(1.08);box-shadow:0 0 0 2px var(--rc),0 0 12px var(--rc)}
+.tzspi .tzu{position:absolute;right:-5px;bottom:-5px;min-width:14px;height:14px;padding:0 3px;border-radius:7px;display:grid;place-items:center;background:#0E1A1F;border:1.5px solid var(--rc);color:#fff;font:900 9px/1 'Bricolage Grotesque';font-style:normal;z-index:2}
+.tzspi.us .tzu{display:none}
+.tzspi.us{filter:grayscale(1) brightness(.45)!important;opacity:.75!important}
+/* al usarlo, el «enfriamiento» barre el ícono como en los juegos */
+.tzspi.cd::before{content:'';position:absolute;inset:0;border-radius:inherit;z-index:1;background:conic-gradient(rgba(0,0,0,.65) var(--p,360deg),transparent 0);animation:spCd 1.2s linear forwards;pointer-events:none}
+@property --p{syntax:'<angle>';inherits:false;initial-value:360deg}
+@keyframes spCd{from{--p:360deg}to{--p:0deg}}
+@media(max-width:560px){.tzpl .tzspi{width:24px!important;height:24px!important}.tzspi .tzu{min-width:12px;height:12px;font-size:8px}}
+.tzpl .tznm{cursor:help;text-decoration:underline dotted rgba(255,255,255,.35);text-underline-offset:3px}
+.tzpl .tzxs{display:none!important}
+.tzpl>div{cursor:default}
+
+.tztip{position:fixed;z-index:60;width:min(280px,calc(100vw - 16px));padding:11px 12px;border-radius:14px;background:linear-gradient(180deg,rgba(24,36,46,.98),rgba(14,22,30,.98));border:1px solid rgba(255,255,255,.14);box-shadow:0 14px 30px rgba(0,0,0,.55);color:#DDE8E2;
+  opacity:0;transform:translateY(-4px) scale(.98);pointer-events:none;transition:opacity .14s,transform .14s;text-align:left}
+.tztip.on{opacity:1;transform:none}
+.tztip .tt-h{display:flex;align-items:center;gap:10px}
+.tztip .tt-ic{flex:none;width:40px;height:40px;border-radius:11px;display:grid;place-items:center;background:radial-gradient(circle,color-mix(in srgb,var(--rc) 40%,#14232A),#0E1A1F);box-shadow:0 0 0 1.5px var(--rc)}
+.tztip .tt-ic>*{width:84%!important;height:84%!important;position:static!important}
+.tztip .tt-h b{display:block;font:900 15px/1.15 'Bricolage Grotesque';color:#fff}
+.tztip .tt-h small{display:block;font:800 11px 'Bricolage Grotesque';color:var(--rc,#9FB3A9);letter-spacing:.02em}
+.tztip p{margin:8px 0 0;font-size:12.5px;line-height:1.4;color:#C9D8D1}
+.tztip .tt-f{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:9px;padding-top:8px;border-top:1px solid rgba(255,255,255,.08);font:800 11.5px 'Bricolage Grotesque'}
+.tztip .tt-cd{color:#BFD3E6}.tztip .tt-u{padding:2px 8px;border-radius:999px}.tztip .tt-u.si{background:rgba(155,224,122,.16);color:#9BE07A}.tztip .tt-u.no{background:rgba(255,255,255,.08);color:#8FA39A}
+.tztip .tt-st{display:grid;grid-template-columns:repeat(2,1fr);gap:6px;margin-top:9px}
+.tztip .tt-st span{display:grid;grid-template-columns:auto 1fr;column-gap:6px;align-items:baseline;padding:6px 8px;border-radius:10px;background:rgba(255,255,255,.05)}
+.tztip .tt-st b{grid-row:1/3;font:900 20px 'Bricolage Grotesque';color:var(--ac)}.tztip .tt-st em{font:800 12px 'Bricolage Grotesque';font-style:normal;color:#fff}.tztip .tt-st small{font-size:10.5px;color:#9FB3A9}
+@media(prefers-reduced-motion:reduce){.tzspi.cd::before{animation:none}}
