@@ -137,9 +137,11 @@ const Torneo = (() => {
   };
   const dspDe = (ty, v) => { const L = DESP[ty] || DESP.domadora; return L[v === 'b' ? 1 : 0]; };
   const dspTy = k => { for (const ty in DESP) if (DESP[ty].some(x => x.k === k)) return ty; return 'guardiana'; };
-  const DSPP = ['sombra', 'muralla', 'torrente', 'fantasma', 'rompe', 'instinto', 'vida'], DSP4 = ['sombra', 'muralla'];   /* g121 · los que ya tienen arte propio; el resto usa el de su clase hasta que llegue el suyo */
-  const DIMG = k => { const b = '../img/despertar/', o = DSPP.includes(k), n = o ? k : dspTy(k), q = '.webp?v=g122';
-    return { e: b + n + '_e' + q, p: b + n + '_p' + q, f: b + n + '_f' + q, r: b + n + '_r' + q, x: b + n + (DSP4.includes(k) ? '_x' : '_r') + q, em: b + n + '_r' + q, boom: b + n + '_boom' + q, au: (DSP4.includes(k) ? [0, 1, 2, 3] : [0]).map(i => b + n + '_a' + i + q) }; };
+  const DSPP = ['sombra', 'muralla', 'torrente', 'fantasma', 'rompe', 'instinto', 'vida'], DSP4 = ['sombra', 'muralla'], AUN = { sombra: 4, muralla: 4, arcano: 6, torrente: 6 };   /* g123 · cuadros del aura animada */
+  const DPT = { sombra: [0, 7], muralla: [5, 1], arcano: [0, 8], torrente: [9, 8, 0], danza: [4, 6], fantasma: [6, 11, 1], titan: [10, 2], rompe: [10, 2], bendicion: [8, 3, 2], vida: [3, 8], manada: [2, 10], instinto: [4, 2] }, PTI = [];   /* g123 · partículas pintadas por despertar (img/despertar/pt0–11) */   /* g121 · los que ya tienen arte propio; el resto usa el de su clase hasta que llegue el suyo */
+  const DIMG = k => { const b = '../img/despertar/', o = DSPP.includes(k), n = o ? k : dspTy(k), q = '.webp?v=g123';
+    return { e: b + n + '_e' + q, p: b + n + '_p' + q, f: b + n + '_f' + q, r: b + n + '_r' + q, x: b + n + (DSP4.includes(k) ? '_x' : '_r') + q, em: b + n + '_r' + q, boom: b + n + '_boom' + q, au: AUN[k] ? [...Array(AUN[k]).keys()].map(i => b + k + '_a' + i + q) : [b + n + '_a0' + q] }; };
+  const dspPt = i => { if (!PTI[i]) { PTI[i] = new Image(); PTI[i].src = '../img/despertar/pt' + i + '.webp?v=g123'; } return PTI[i]; };
   const dspIco = (k, cl, p) => { const I = DIMG(k), X = dspK(k) || {}; return `<span class="tzds ${cl || ''}" data-dk="${k}" style="--dc:${X.c};--dc2:${X.c2};--p:${p | 0}"><img class="ie" src="${I.e}" alt=""><img class="ip" src="${I.p}" alt=""><img class="if" src="${I.f}" alt=""><img class="ir" src="${I.r}" alt=""><img class="ix" src="${I.x}" alt=""><i class="o"></i></span>`; };
   const dspK = k => { for (const ty in DESP) for (const x of DESP[ty]) if (x.k === k) return x; return null; };
   function simular(A, B, seed) {
@@ -3339,9 +3341,12 @@ ${[['#FFCB3D', 'Elige tu luchador', 'Hay seis y cada uno tiene su rol: Tanque, H
   function dspRayoN(x, y, r, c) { const a = Math.random() * 6.283, r1 = r * .15, r2 = r * (.75 + Math.random() * .45); g.save(); g.lineJoin = 'round'; g.lineCap = 'round'; g.beginPath(); g.moveTo(x + Math.cos(a) * r1, y + Math.sin(a) * r1 * 1.3);
     for (let i = 1; i <= 6; i++) { const q = r1 + (r2 - r1) * i / 6, aa = a + (Math.random() - .5) * .35; g.lineTo(x + Math.cos(aa) * q, y + Math.sin(aa) * q * 1.3); }
     g.shadowColor = c; g.shadowBlur = 12; g.strokeStyle = 'rgba(10,0,22,.92)'; g.lineWidth = 4.5; g.stroke(); g.shadowBlur = 0; g.strokeStyle = c; g.globalAlpha = .7; g.lineWidth = 1.2; g.stroke(); g.restore(); }
+  function dspPts(g, t) { const L = R.dsPl; if (!L || !L.length) return; if (R.dsPt0 === t) return; const dt = Math.min(.05, Math.max(0, t - (R.dsPt0 || t))); R.dsPt0 = t;
+    for (let i = L.length - 1; i >= 0; i--) { const p = L[i], u = (t - p.t0) / p.life; if (u >= 1 || u < 0 || !R.dsK[p.id]) { L.splice(i, 1); continue; } p.x += p.vx * dt; p.y += p.vy * dt; p.r += p.vr * dt; const im = dspPt(p.q); if (!im.complete || !im.naturalWidth) continue;
+      const k = p.s / Math.max(im.naturalWidth, im.naturalHeight), w = im.naturalWidth * k, h = im.naturalHeight * k; g.save(); g.globalCompositeOperation = 'lighter'; g.globalAlpha = Math.sin(u * Math.PI) * .9; g.translate(p.x, p.y); g.rotate(p.r); g.drawImage(im, -w / 2, -h / 2, w, h); g.restore(); } }
   function dspDibuja(g, t, capa, hh) {   /* g122 · aura pintada (sprite) que respira y titila + brasas/chispas/pétalos sueltos; sin líneas de vector */
     for (const id of ['A0', 'B0']) { const k = R.dsK[id]; if (!k || !R.res.U[id] || (R.hp[id] != null && R.hp[id] <= 0)) continue; const X = dspK(k); if (!X) continue; const P2 = pieDe(id, t), cx = P2.x, cy = P2.y - hh * .48, c = X.c;
-      const AU = R.dsAu && R.dsAu[id], im = AU && AU[Math.floor(t * 9) % AU.length], ok = im && im.complete && im.naturalWidth, sd = (id === 'A0' ? 1.3 : 4.1);
+      const AU = R.dsAu && R.dsAu[id], im = AU && AU[Math.floor(t * (AU.length > 4 ? 8 : 9)) % AU.length], ok = im && im.complete && im.naturalWidth, sd = (id === 'A0' ? 1.3 : 4.1);
       if (capa === 'atras') { g.save(); g.globalCompositeOperation = 'lighter'; g.globalAlpha = .35 + .12 * Math.sin(t * 5 + sd); dspGl(g, cx, cy, hh * .85, c); g.restore();
         if (ok) { const w = hh * 2.05 * (1 + .04 * Math.sin(t * 2.3 + sd)), h = w * im.naturalHeight / im.naturalWidth; g.save(); g.globalCompositeOperation = 'lighter'; g.globalAlpha = .28 + .1 * Math.sin(t * 3.1 + sd); g.filter = 'blur(6px)'; g.translate(cx, P2.y - h * .45); g.rotate(.06 * Math.sin(t * 1.7 + sd)); g.drawImage(im, -w / 2, -h / 2, w, h); g.restore(); } }
       else {
@@ -3349,10 +3354,10 @@ ${[['#FFCB3D', 'Elige tu luchador', 'Hay seis y cada uno tiene su rol: Tanque, H
           g.globalAlpha = .62 + .18 * Math.sin(t * 7.3 + sd) * Math.sin(t * 3.1); g.drawImage(im, cx - w / 2, P2.y - h * .92, w, h);
           if (AU.length === 1) { const w2 = w * 1.08; g.globalAlpha = .18 + .14 * Math.sin(t * 5.6 + sd + 1.5); g.translate(cx, P2.y - h * .46); g.scale(-1, 1); g.drawImage(im, -w2 / 2, -h * .54, w2, h * 1.08); }
           g.restore(); }
-        const fu = { titan: 1, rompe: 1, manada: 1 }[k], fl = { bendicion: 1, vida: 1, instinto: 1, danza: 1, fantasma: 1 }[k], ar = { sombra: 1, arcano: 1, torrente: 1, muralla: 1 }[k];
-        if (fu && Math.random() < .8) P.add({ x: cx + (Math.random() - .5) * hh * .8, y: P2.y - Math.random() * hh * .3, vx: (Math.random() - .5) * 50, vy: -120 - Math.random() * 200, g: -30, life: .6 + Math.random() * .5, size: 2 + Math.random() * 4, color: Math.random() < .5 ? c : '#FFC266', drag: .96 });
-        if (fl && Math.random() < .55) P.add({ x: cx + (Math.random() - .5) * hh, y: P2.y - Math.random() * hh, vx: (Math.random() - .5) * 60, vy: -40 - Math.random() * 60, g: 0, life: 1 + Math.random() * .6, size: 2 + Math.random() * 3, color: Math.random() < .6 ? c : '#FFFFFF', drag: .99 });
-        if (ar && Math.random() < .5) { const a = Math.random() * 6.283, r0 = hh * (.45 + Math.random() * .2); P.add({ x: cx + Math.cos(a) * r0, y: cy + Math.sin(a) * r0 * 1.2, vx: -Math.cos(a) * 70, vy: -Math.sin(a) * 70 - 20, g: 0, life: .5 + Math.random() * .4, size: 1.5 + Math.random() * 2.5, color: Math.random() < .5 ? c : '#FFFFFF', drag: .95 }); }
+        const L = R.dsPl || (R.dsPl = []), tp = DPT[k] || [8], up = { titan: 1, rompe: 1, manada: 1, bendicion: 1, vida: 1 }[k];
+        if (L.length < 40 && Math.random() < .3) { const q = tp[Math.floor(Math.random() * tp.length)], a = Math.random() * 6.283, r0 = hh * (.3 + Math.random() * .35);
+          L.push({ id, q, x: cx + Math.cos(a) * r0, y: up ? P2.y - Math.random() * hh * .3 : cy + Math.sin(a) * r0 * 1.15, vx: (Math.random() - .5) * 40, vy: up ? -70 - Math.random() * 90 : -20 - Math.random() * 30, r: Math.random() * 6.283, vr: (Math.random() - .5) * 3, s: hh * (q < 3 ? .32 : q === 9 ? .26 : .18) * (.7 + Math.random() * .6), t0: t, life: .7 + Math.random() * .6 }); }
+        dspPts(g, t);
       } } }
   const USOS = U => (BAL.hUsos | 0) + (U && U.main && U.tv && U.tv.fuente ? 1 : 0) || 1;
   function hudPelea(res) {
@@ -3360,7 +3365,7 @@ ${[['#FFCB3D', 'Elige tu luchador', 'Hay seis y cada uno tiene su rol: Tanque, H
       box.innerHTML = (U.sp || []).filter(id => SP[id]).map(id => `<span class="tzspi" data-sp="${id}" data-u="${um}" data-k="${k}" tabindex="0" role="button" aria-label="${esc(SP[id].n)}" style="--rc:${RCOL[SP[id].q] || '#A3AEB2'}">${ico(id, SP[id].c)}<em class="tzu">${um}</em></span>`).join('');
       x.innerHTML = ''; const pan = box.parentNode; pan.classList.remove('ab'); pan.onclick = null; pan.removeAttribute('title');
       { const X = U.dsK ? dspK(U.dsK) : null; if (X) { box.insertAdjacentHTML('afterbegin', dspIco(U.dsK, '', 0).replace('<span class="tzds ', `<span id="tz${k}ds" tabindex="0" role="button" aria-label="Despertar: ${esc(X.n)}" class="tzds `));
-        { const I = DIMG(U.dsK); [I.boom, ...(I.au || [])].forEach(u => { const im = new Image(); im.src = u; }); }
+        { const I = DIMG(U.dsK); [I.boom, ...(I.au || [])].forEach(u => { const im = new Image(); im.src = u; }); (DPT[U.dsK] || []).forEach(dspPt); }
         const o = $('tz' + k + 'ds'), tip = () => `<div class="tt-h" style="--rc:${X.c}"><img class="tt-ic tt-ds" src="${DIMG(U.dsK).em}" alt=""><span><b>${esc(X.n)}</b><small>Despertar · ${esc(CAMP.rol(U.ty))}</small></span></div><p>${esc(X.d)}</p><div class="tt-f"><span class="tt-cd">⚡ Se carga al pegar y al recibir golpes</span><span class="tt-u si">1 vez · 7 turnos</span></div>`;
         o.onpointerenter = ev => { if (ev.pointerType === 'mouse') tipAt(o, tip()); }; o.onpointerleave = ev => { if (ev.pointerType === 'mouse') tipOff(); }; o.onclick = ev => { ev.stopPropagation(); tipAt(o, tip()); }; } }
       const v0 = $('tz' + k + 'v'); if (v0) v0.textContent = U.max + ' / ' + U.max;
