@@ -353,7 +353,9 @@
     var d = hoy(), cn = st.avd && st.avd.d === d ? st.avd : (st.avd = { d: d, n: {} }), n = cn.n[o.uid] | 0; if (n > 9) return Promise.resolve(false); cn.n[o.uid] = n + 1; guardar();
     var ev = { from: me.uid, name: me.name, ln: limpiaN(st.nom) || 'Luchador', av: '', g: o.gano ? 'a' : 'd', tr: int(o.tr, 0, 40), gg: !!o.emp, t: Date.now(), d: d, k: o.amistoso ? 'entreno' : 'liga' };
     var id = 'e_' + me.uid + '_' + d + '_' + n, con = !(st.sinEv && Date.now() - st.sinEv < 864e5) && o.sd != null && o.za && o.zb;
-    var manda = function (x) { return A.send(o.uid, id, x); };
+    /* g118 · el aviso solo se puede escribir si quien pelea ya tiene su luchador publicado: en un desafío por link se publica antes (es lo que hacía fallar el aviso de un amigo nuevo) */
+    var listo = o.amistoso && window.NW_ARENA && NW_ARENA.unirse ? Promise.resolve(NW_ARENA.unirse()).catch(function () {}) : Promise.resolve();
+    var manda = function (x) { return listo.then(function () { return A.send(o.uid, id, x); }); };
     if (!con) return manda(ev).then(function () { return true; }, function () { return false; });
     return manda(Object.assign({}, ev, { sd: o.sd >>> 0, za: String(o.za).slice(0, 120), zb: String(o.zb).slice(0, 120) })).then(function () { return true; }, function (e) {
       if (e && e.code === 'permission-denied') { st.sinEv = Date.now(); guardar(); return manda(ev).then(function () { return true; }, function () { return false; }); } return false; });

@@ -122,3 +122,21 @@
 .px-dsf{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-top:8px;padding:8px 10px;border-radius:14px;background:rgba(8,14,18,.6);position:relative;z-index:2}
 .px-dsf span{font:700 12.5px 'Nunito',system-ui;color:#E6F0EA}.px-dsf b{color:#FFD866;font-family:'Bricolage Grotesque'}
 .tzcof .px-dsf button{min-width:0;min-height:40px;padding:0 16px;border:0;border-radius:12px;background:linear-gradient(180deg,#FF9BC4,#E64B86);color:#fff;font:900 15px 'Bricolage Grotesque';box-shadow:0 3px 0 #9A2453;cursor:pointer}
+
+/* g118 · HISTORIAL DE PELEAS único en Pelear (reemplaza «Últimos combates» y las repeticiones de Luchador) */
+.an-ult.hi .hi-hd{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:10px}
+.an-ult.hi .hi-hd h3{margin:0}
+.hi-tb{display:flex;gap:4px;padding:4px;border-radius:14px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.08)}
+.hi-tb button{min-height:32px;padding:0 12px;border:0;border-radius:10px;background:none;color:#B9CBBF;font:800 13px 'Bricolage Grotesque';cursor:pointer;white-space:nowrap}
+.hi-tb button.on{background:#FFE27A;color:#3A2400}
+.hi-l{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.hi-it{display:grid;grid-template-columns:30px 1fr auto;gap:10px;align-items:center;padding:9px 10px 9px 12px;border-radius:14px;background:#14241D;border:1px solid #2F4A3B;color:#E2ECE7;min-width:0}
+.hi-r{width:28px;height:28px;display:grid;place-items:center;border-radius:8px;font:900 15px 'Bricolage Grotesque';font-style:normal;color:#fff}
+.hi-it.g .hi-r{background:#4FA82A}.hi-it.p .hi-r{background:#D9415F}.hi-it.e .hi-r{background:#B0892A}
+.hi-x{min-width:0;display:flex;flex-direction:column;gap:2px}.hi-x>span{font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.hi-x b{font-family:'Bricolage Grotesque'}
+.hi-x small{display:flex;align-items:center;gap:6px;font-size:11.5px;color:#9FB3A9}
+.hi-x small em{font-style:normal;font:800 10.5px 'Bricolage Grotesque';padding:1px 7px;border-radius:999px;color:var(--tc);background:color-mix(in srgb,var(--tc) 16%,transparent);border:1px solid color-mix(in srgb,var(--tc) 45%,transparent)}
+.hi-it button{min-height:34px;padding:0 12px;border:0;border-radius:11px;background:rgba(255,255,255,.1);color:#FFF3DC;font:800 13px 'Bricolage Grotesque';cursor:pointer;white-space:nowrap}
+.hi-it button:hover{background:rgba(255,226,122,.25)}
+.so-nota{margin:2px 4px 0;font-size:12.5px;color:#7A5A30;line-height:1.4}
+@media(max-width:700px){.hi-l{grid-template-columns:1fr}.hi-tb{width:100%}.hi-tb button{flex:1;padding:0 6px;font-size:12px}}

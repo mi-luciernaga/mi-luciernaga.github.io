@@ -1365,7 +1365,7 @@ ${[['#FFCB3D', 'Elige tu luchador', 'Hay seis y cada uno tiene su rol: Tanque, H
         ${modo('anDef', UI('jefe_avispa'), 'Aventura', 'Defensa del Tocón', 'Nivel ' + nvD + ' de 18 · tú lo manejas', YO && YO.csd ? '' : 'Desafío', 'de')}
       </div>
       <button type="button" class="an-tie" id="anTie"><img class="an-tp" src="${UI('tienda')}" alt=""><span><b>Tienda</b><small>Portadas, marcos, estandartes y peleas extra</small></span><span class="an-tv">${D0.map(o => `<img class="g${o.g}" src="${IPF(o.g, o.x.k)}" alt="">`).join('')}</span><i>Ver ›</i></button>
-      <section class="an-ult"><h3>Últimos combates</h3><div class="cz-h">${t.hist.length ? t.hist.slice(0, 5).map(h => `<div class="${h.g === 2 ? 'g e' : h.g ? 'g' : 'p'}"><i>${h.g === 2 ? '=' : h.g ? '✓' : '✕'}</i><span>${h.g === 2 ? 'Empataste con' : h.g ? 'Le ganaste a' : 'Perdiste contra'} <b>${esc(h.ln)}</b>${h.c ? ' · copa' : ''}</span></div>`).join('') : '<p class="an-v">Todavía no peleaste. ¡Tu primera victoria te espera!</p>'}</div></section>
+      <section class="an-ult hi"><div class="hi-hd"><h3>Historial de peleas</h3><div class="hi-tb" role="tablist">${[['todas', 'Todas'], ['liga', 'Liga'], ['copa', 'Copa y jefe'], ['reto', 'Desafíos']].map(([k, n]) => `<button type="button" data-hi="${k}" class="${HIT === k ? 'on' : ''}">${n}</button>`).join('')}</div></div><div id="hiL" class="hi-l"><p class="an-v">Cargando…</p></div></section>
       <div id="hCta"></div>`;
     /* ---------- LUCHADOR ---------- */
     $('tzLuch').innerHTML = `<div class="an-2"><div>
@@ -1378,7 +1378,7 @@ ${[['#FFCB3D', 'Elige tu luchador', 'Hay seis y cada uno tiene su rol: Tanque, H
     /* ---------- PREMIOS ---------- */
     $('tzPrem').innerHTML = `<div class="an-2"><div><div class="cj" id="hCaja"></div>${hoyCard(t)}${desCard(t)}</div><div>${misCard(t)}
       <div class="pap an-es"><img src="${UI('farol')}" alt=""><span><b>Estudia 10 minutos</b><small>${est ? '¡Hecho! Ya recibiste ' + t.hoy.extra + ' farolitos extra hoy.' : 'Y recibes ' + t.hoy.extra + ' farolitos más para pelear hoy.'}</small></span>${est ? '<i>✓</i>' : '<button type="button" id="anEst">Estudiar</button>'}</div>${comoCard(t)}</div></div>`;
-    barra(t); if (typeof pintarCaja === 'function') pintarCaja(); if (window.INICIO) INICIO.cuenta(); if (RETO && !RETOV) setTimeout(retoUI, 400);
+    barra(t); if (typeof pintarCaja === 'function') pintarCaja(); if (window.INICIO) INICIO.cuenta(); histPinta(); if (RETO && !RETOV) setTimeout(retoUI, 400);
     $('anCopa').onclick = () => cuadroUI(); $('anDef').onclick = () => { Senda.pintar(); mostrar('sSenda'); }; $('anTie').onclick = () => Tienda.abrir(); if ($('anEst')) $('anEst').onclick = () => api('estudiar').catch(() => {});
     $('tzPor').appendChild(porBat(150, false, t.ty));
     socPinta();
@@ -3415,18 +3415,36 @@ ${[['#FFCB3D', 'Elige tu luchador', 'Hay seis y cada uno tiene su rol: Tanque, H
   function socCard() {
     return `<div class="pap so-lk"><div class="so-hd"><img src="${UI('espadas')}" alt=""><span><b>Desafía a quien quieras</b><small>Combate con quien quieras pasándole el link de tu luchador. Lo abre, acepta el desafío y pelean.</small></span></div>
       <div class="so-bt"><button type="button" id="soCom">${uii('regalo', 20)} Compartir mi luchador</button><button type="button" id="soCop" class="alt">Copiar link</button></div><input class="so-in" id="soIn" readonly hidden aria-label="Link de tu luchador"></div>
-      <div class="pap so-rp"><div class="so-hd"><img src="${UI('vs')}" alt=""><span><b>Repeticiones</b><small>Vuelve a ver tus 5 últimas peleas y las de quienes te desafiaron.</small></span></div>
-      <div class="so-tb" role="tablist"><button type="button" data-st="mias" class="${SOCT === 'mias' ? 'on' : ''}">Tus peleas</button><button type="button" data-st="ellos" class="${SOCT === 'ellos' ? 'on' : ''}">Te desafiaron</button></div><div id="soRL" class="so-rl"></div></div>`;
+      <p class="so-nota">Las peleas por tu link y las de quienes te desafían aparecen en <b>Pelear › Historial de peleas</b>, con su repetición.</p>`;
   }
   const hace = t => { const m = Math.round((Date.now() - t) / 6e4); return m < 1 ? 'recién' : m < 60 ? 'hace ' + m + ' min' : m < 1440 ? 'hace ' + Math.round(m / 60) + ' h' : 'hace ' + Math.round(m / 1440) + ' d'; };
   async function socPinta() {
     const c = $('soCom'), k = $('soCop'), I = $('soIn'); if (!c) return;
     c.onclick = async () => { const u = await miLink(); if (!u) return toast('Elige tu luchador primero'); const tx = '¡Te desafío en Mi Luciérnaga! Pelea contra mi luchador:'; try { const N = parent.navigator.share ? parent.navigator : navigator; if (N.share) { await N.share({ title: 'Mi Luciérnaga · Arenas', text: tx, url: u }); return; } } catch (e) { if (e && e.name === 'AbortError') return; } const ok = await copiar(u); I.value = u; I.hidden = false; toast(ok ? '¡Link copiado! Pégalo en un chat' : 'Copia el link de abajo'); if (!ok) I.select(); };
     k.onclick = async () => { const u = await miLink(); if (!u) return; const ok = await copiar(u); I.value = u; I.hidden = false; vib(10); toast(ok ? '¡Link copiado! Pégalo en un chat' : 'Copia el link de abajo'); if (!ok) { I.focus(); I.select(); } };
-    $('tzLuch').querySelectorAll('[data-st]').forEach(b => b.onclick = () => { SOCT = b.dataset.st; $('tzLuch').querySelectorAll('[data-st]').forEach(x => x.classList.toggle('on', x === b)); vib(6); socLista(); });
-    socLista();
   }
   const chipR = g => g === 1 ? '<span class="so-r g">Ganaste</span>' : g === 2 ? '<span class="so-r e">Empate</span>' : g === 0 ? '<span class="so-r p">Perdiste</span>' : '<span class="so-r">—</span>';
+  /* g118 · UN solo historial (pedido de Pablo: «veo 2 historiales y confunde»): en Pelear, con pestañas Todas · Liga · Copa y jefe · Desafíos. Cada pelea dice de qué tipo fue y, si se guardó, se puede ver otra vez */
+  var HIT = 'todas';
+  const HTY = { liga: ['Liga', '#7BD65A'], copa: ['Copa', '#FFD24A'], jefe: ['Jefe', '#C58BFF'], reto: ['Desafío por link', '#FF85B4'], ellos: ['Te desafió', '#FF85B4'] };
+  async function histPinta() {
+    const B = $('hiL'); if (!B) return; const t = T || {};
+    document.querySelectorAll('[data-hi]').forEach(b => b.onclick = () => { HIT = b.dataset.hi; document.querySelectorAll('[data-hi]').forEach(x => x.classList.toggle('on', x === b)); vib(6); histPinta(); });
+    const M = REPS().map((o, i) => ({ t: o.t, ln: o.riv ? o.riv.ln : '', g: o.g, ty: o.copa ? 'copa' : o.jefe ? 'jefe' : o.riv && o.riv.tipo === 'reto' ? 'reto' : 'liga', rep: i }));
+    const viejo = M.length ? Math.min(...M.map(x => x.t)) : Infinity;
+    (t.hist || []).forEach(h => { if (h.t && h.t < viejo - 5e3) M.push({ t: h.t, ln: h.ln, g: h.g, ty: h.c ? 'copa' : 'liga' }); });
+    let E = []; if (HIT === 'todas' || HIT === 'reto') { const r = await TZ('desafiaron').catch(() => null); if (r && r.ok) E = r.l.map((x, i) => ({ t: x.t, ln: x.ln, g: x.emp ? 2 : x.gano ? 0 : 1, ty: 'ellos', dv: x.sd != null && x.za && x.zb ? i : -1, x })); }
+    let L = M.concat(E).sort((a, b) => b.t - a.t); if (HIT === 'liga') L = L.filter(x => x.ty === 'liga'); else if (HIT === 'copa') L = L.filter(x => x.ty === 'copa' || x.ty === 'jefe'); else if (HIT === 'reto') L = L.filter(x => x.ty === 'reto' || x.ty === 'ellos');
+    L = L.slice(0, 8);
+    if (!L.length) { B.innerHTML = `<p class="an-v">${HIT === 'reto' ? 'Todavía no hay desafíos. Comparte el link de tu luchador (en Luchador) y aquí verás cada pelea.' : 'Todavía no hay peleas aquí. ¡Tu primera victoria te espera!'}</p>`; return; }
+    B.innerHTML = L.map((x, k) => { const T2 = HTY[x.ty], txt = x.ty === 'ellos' ? (x.g === 1 ? `<b>${esc(x.ln)}</b> te desafió y ganaste` : x.g === 2 ? `<b>${esc(x.ln)}</b> te desafió: empate` : `<b>${esc(x.ln)}</b> te desafió y te ganó`) : (x.g === 2 ? `Empataste con <b>${esc(x.ln)}</b>` : x.g ? `Le ganaste a <b>${esc(x.ln)}</b>` : `Perdiste contra <b>${esc(x.ln)}</b>`);
+      const ok = x.rep != null || x.dv >= 0;
+      return `<div class="hi-it ${x.g === 2 ? 'e' : x.g ? 'g' : 'p'}"><i class="hi-r">${x.g === 2 ? '=' : x.g ? '✓' : '✕'}</i><span class="hi-x"><span>${txt}</span><small><em style="--tc:${T2[1]}">${T2[0]}</em>${hace(x.t)}</small></span>${ok ? `<button type="button" data-hk="${k}" aria-label="Ver la repetición">▶ Ver</button>` : ''}</div>`; }).join('');
+    B.querySelectorAll('[data-hk]').forEach(b => b.onclick = async () => { const x = L[+b.dataset.hk]; if (x.rep != null) return repetir(REPS()[x.rep]);
+      const y = x.x, ya = await TZ('leer', y.za).catch(() => null), me = await TZ('miReto').catch(() => ({})), yo = await TZ('rivalDe', { uid: me.uid, ln: nombreYo(), tz: y.zb }).catch(() => null);
+      if (!ya || !yo) return toast('No se puede ver esta repetición');
+      repetir({ def: 1, t: y.t, sd: y.sd, yo: { ln: y.ln, av: '', b: [], hs: (ya.h || []).filter(id => SP[id]), f: ya, u: 'cometa' }, riv: yo, n: null }); });
+  }
   async function socLista() {
     const B = $('soRL'); if (!B) return;
     if (SOCT === 'mias') { const L = REPS();
@@ -3461,7 +3479,7 @@ ${[['#FFCB3D', 'Elige tu luchador', 'Hay seis y cada uno tiene su rol: Tanque, H
   /* ===== g114 · REPETICIONES: se guardan las 5 últimas peleas (las luchadoras, la semilla y el escenario; la pelea se vuelve a calcular igual) ===== */
   const REPK = 'a1:nw:rep', REPS = () => { try { const L = JSON.parse(localStorage.getItem(REPK) || '[]'); return Array.isArray(L) ? L : []; } catch (e) { return []; } };
   const repRiv = r => ({ key: r.key, uid: r.uid || '', ln: r.ln, p: r.p || '', av: r.av || '', b: r.b || [], u: r.u || 'cometa', hs: r.hs || null, tipo: r.tipo || '', f: r.f, jefe: r.jefe || '', dif: r.dif || '', tz: r.tz || '', real: !!r.real });
-  function repGuarda(o) { try { const L = REPS(); L.unshift(o); localStorage.setItem(REPK, JSON.stringify(L.slice(0, 5))); } catch (e) {} }
+  function repGuarda(o) { try { const L = REPS(); L.unshift(o); localStorage.setItem(REPK, JSON.stringify(L.slice(0, 10))); } catch (e) {} }
   function repFin(g) { try { const L = REPS(); if (L[0] && L[0].g == null) { L[0].g = g; localStorage.setItem(REPK, JSON.stringify(L)); } } catch (e) {} }
   async function repetir(o) { if (!o || !o.yo || !o.riv || !o.riv.f) { toast('No se puede ver esta repetición'); return; } vib(10); await pelear(o.riv, !!o.copa, o); }
   function finRep() {
@@ -3483,7 +3501,7 @@ ${[['#FFCB3D', 'Elige tu luchador', 'Hay seis y cada uno tiene su rol: Tanque, H
     setTimeout(async () => {
       const r = await TZ('resultado', { gano, empate, ln: R.rival.ln, key: R.rival.key, copa: R.enCopa, jefe: R.jefe ? (R.rival.dif || 'normal') : '', st: statsPelea() }).catch(() => null);
       repFin(gano ? 1 : empate ? 2 : 0);   /* g114 */
-      if (R.rival.uid && !R.enCopa && !R.jefe) { const L0 = REPS()[0]; TZ('avisar', { uid: R.rival.uid, gano, emp: empate, tr: r && r.hojas ? Math.max(0, (r.hojas.base | 0) + (r.hojas.racha | 0)) : 0, sd: L0 && L0.sd, za: await TZ('codigo').catch(() => ''), zb: R.rival.tz || '', amistoso: R.rival.tipo === 'reto' }).catch(() => {}); }
+      if (R.rival.uid && !R.enCopa && !R.jefe) { const L0 = REPS()[0]; TZ('avisar', { uid: R.rival.uid, gano, emp: empate, tr: r && r.hojas ? Math.max(0, (r.hojas.base | 0) + (r.hojas.racha | 0)) : 0, sd: L0 && L0.sd, za: await TZ('codigo').catch(() => ''), zb: R.rival.tz || '', amistoso: R.rival.tipo === 'reto' }).then(ok => { if (!ok && R.rival.tipo === 'reto') toast('Para que ' + R.rival.ln + ' vea esta pelea en su historial, entra con tu cuenta'); }).catch(() => {}); }
       try { if (window.TZFIN) TZFIN.limpiar(); } catch (x) {}   /* g99 */
       $('tzFt').textContent = R.enCopa ? 'COPA DEL DÍA' : 'COPA DEL TOCÓN'; $('tzFt').style.color = empate ? '#FFE9A0' : gano ? '#FFCB3D' : '#FF85B4';
       $('tzFh').textContent = empate ? '¡Empate!' : porDano ? (gano ? '¡Ganaste por daño!' : 'Perdiste por daño') : gano ? '¡Victoria!' : 'Esta vez no';
