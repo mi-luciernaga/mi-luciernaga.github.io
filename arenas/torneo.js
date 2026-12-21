@@ -137,9 +137,9 @@ const Torneo = (() => {
   };
   const dspDe = (ty, v) => { const L = DESP[ty] || DESP.domadora; return L[v === 'b' ? 1 : 0]; };
   const dspTy = k => { for (const ty in DESP) if (DESP[ty].some(x => x.k === k)) return ty; return 'guardiana'; };
-  const DSPP = ['sombra', 'muralla'];   /* g121 · los que ya tienen arte propio; el resto usa el de su clase hasta que llegue el suyo */
-  const DIMG = k => { const b = '../img/despertar/', o = DSPP.includes(k), n = o ? k : dspTy(k), q = '.webp?v=g121';
-    return { e: b + n + '_e' + q, p: b + n + '_p' + q, f: b + n + '_f' + q, r: b + n + '_r' + q, x: b + n + (o ? '_x' : '_r') + q, em: b + n + '_r' + q, boom: b + n + '_boom' + q, au: (o ? [0, 1, 2, 3] : [0]).map(i => b + n + '_a' + i + q) }; };
+  const DSPP = ['sombra', 'muralla', 'torrente', 'fantasma', 'rompe', 'instinto', 'vida'], DSP4 = ['sombra', 'muralla'];   /* g121 · los que ya tienen arte propio; el resto usa el de su clase hasta que llegue el suyo */
+  const DIMG = k => { const b = '../img/despertar/', o = DSPP.includes(k), n = o ? k : dspTy(k), q = '.webp?v=g122';
+    return { e: b + n + '_e' + q, p: b + n + '_p' + q, f: b + n + '_f' + q, r: b + n + '_r' + q, x: b + n + (DSP4.includes(k) ? '_x' : '_r') + q, em: b + n + '_r' + q, boom: b + n + '_boom' + q, au: (DSP4.includes(k) ? [0, 1, 2, 3] : [0]).map(i => b + n + '_a' + i + q) }; };
   const dspIco = (k, cl, p) => { const I = DIMG(k), X = dspK(k) || {}; return `<span class="tzds ${cl || ''}" data-dk="${k}" style="--dc:${X.c};--dc2:${X.c2};--p:${p | 0}"><img class="ie" src="${I.e}" alt=""><img class="ip" src="${I.p}" alt=""><img class="if" src="${I.f}" alt=""><img class="ir" src="${I.r}" alt=""><img class="ix" src="${I.x}" alt=""><i class="o"></i></span>`; };
   const dspK = k => { for (const ty in DESP) for (const x of DESP[ty]) if (x.k === k) return x; return null; };
   function simular(A, B, seed) {
@@ -349,7 +349,7 @@ const Torneo = (() => {
       if (a.main && a.tpN && --a.tpT <= 0) a.tpN = 0;
       if (a.main && a.vul) a.vul--;   /* g46 */
       if (a.main && a.dsA) { if (--a.dsA.n <= 0) { push({ k: 'despFin', a: a.id, t: a.dsA.k }); a.dsA = null; } else if (a.dsA.k === 'bendicion' && a.hp > 0) a.hp = Math.min(a.max, a.hp + Math.round(a.max * .07)); }
-      if (a.main && !a.dsH && (a.dsP || 0) >= 100 && a.hp > 0 && M[a.side === 'A' ? 'B' : 'A'].hp > 0) {   /* g120 · ¡DESPIERTA! gasta el turno en el estallido */
+      if (a.main && !a.dsH && (a.dsP || 0) >= 100 && a.hp > 0 && M[a.side === 'A' ? 'B' : 'A'].hp > 0 && !(M[a.side === 'A' ? 'B' : 'A'].dsA && M[a.side === 'A' ? 'B' : 'A'].dsA.n > BAL.dspN - 3)) {   /* g122 · nunca los dos a la vez: espera 3 turnos del rival */   /* g120 · ¡DESPIERTA! gasta el turno en el estallido */
         a.dsH = 1; a.dsP = 100; a.dsA = { k: a.dsK, n: BAL.dspN }; if (a.dsK === 'muralla') a.sh += Math.round(a.max * .3); if (a.dsK === 'torrente') a.cdSp = {};
         push({ k: 'despierta', a: a.id, t: a.dsK }); continue; }
       if (a.main && a.muroT && --a.muroT <= 0) { a.muroT = 0; if (a.muro) { a.muro = 0; push({ k: 'muroFin', a: a.id }); } }   /* g64 · pasan los 30 s: el muro se desmorona */
@@ -3339,16 +3339,20 @@ ${[['#FFCB3D', 'Elige tu luchador', 'Hay seis y cada uno tiene su rol: Tanque, H
   function dspRayoN(x, y, r, c) { const a = Math.random() * 6.283, r1 = r * .15, r2 = r * (.75 + Math.random() * .45); g.save(); g.lineJoin = 'round'; g.lineCap = 'round'; g.beginPath(); g.moveTo(x + Math.cos(a) * r1, y + Math.sin(a) * r1 * 1.3);
     for (let i = 1; i <= 6; i++) { const q = r1 + (r2 - r1) * i / 6, aa = a + (Math.random() - .5) * .35; g.lineTo(x + Math.cos(aa) * q, y + Math.sin(aa) * q * 1.3); }
     g.shadowColor = c; g.shadowBlur = 12; g.strokeStyle = 'rgba(10,0,22,.92)'; g.lineWidth = 4.5; g.stroke(); g.shadowBlur = 0; g.strokeStyle = c; g.globalAlpha = .7; g.lineWidth = 1.2; g.stroke(); g.restore(); }
-  function dspDibuja(g, t, capa, hh) {
+  function dspDibuja(g, t, capa, hh) {   /* g122 · aura pintada (sprite) que respira y titila + brasas/chispas/pétalos sueltos; sin líneas de vector */
     for (const id of ['A0', 'B0']) { const k = R.dsK[id]; if (!k || !R.res.U[id] || (R.hp[id] != null && R.hp[id] <= 0)) continue; const X = dspK(k); if (!X) continue; const P2 = pieDe(id, t), cx = P2.x, cy = P2.y - hh * .48, c = X.c;
-      const AU = R.dsAu && R.dsAu[id]; if (AU && capa === 'frente') { const im = AU[Math.floor(t * 9) % AU.length]; if (im.complete && im.naturalWidth) { const w = hh * 1.55 * (AU.length > 1 ? 1 : 1 + .05 * Math.sin(t * 5)), h = w * im.naturalHeight / im.naturalWidth; g.save(); g.globalCompositeOperation = 'lighter'; g.globalAlpha = .78; g.drawImage(im, cx - w / 2, P2.y - h * .92, w, h); g.restore(); } }
-      if (capa === 'atras') { g.save(); g.globalCompositeOperation = 'lighter'; g.globalAlpha = .4 + .15 * Math.sin(t * 6); dspGl(g, cx, cy, hh * .8, c); g.restore();
-        if (k === 'sombra') { g.save(); g.globalAlpha = .45; dspGl(g, cx, cy, hh * .62, '#000000'); g.restore(); } }
+      const AU = R.dsAu && R.dsAu[id], im = AU && AU[Math.floor(t * 9) % AU.length], ok = im && im.complete && im.naturalWidth, sd = (id === 'A0' ? 1.3 : 4.1);
+      if (capa === 'atras') { g.save(); g.globalCompositeOperation = 'lighter'; g.globalAlpha = .35 + .12 * Math.sin(t * 5 + sd); dspGl(g, cx, cy, hh * .85, c); g.restore();
+        if (ok) { const w = hh * 2.05 * (1 + .04 * Math.sin(t * 2.3 + sd)), h = w * im.naturalHeight / im.naturalWidth; g.save(); g.globalCompositeOperation = 'lighter'; g.globalAlpha = .28 + .1 * Math.sin(t * 3.1 + sd); g.filter = 'blur(6px)'; g.translate(cx, P2.y - h * .45); g.rotate(.06 * Math.sin(t * 1.7 + sd)); g.drawImage(im, -w / 2, -h / 2, w, h); g.restore(); } }
       else {
-        if (k === 'sombra' || k === 'arcano' || k === 'torrente' || k === 'rompe') { if (k === 'sombra') { for (let j = 0; j < 3; j++) dspRayoN(cx, cy, hh * .7, c); rayitoEn(cx, cy, hh * .5, c, .8); } else { const n = Math.random() < .55 ? 1 : 2; for (let j = 0; j < n; j++) rayitoEn(cx, cy, hh * .5, Math.random() < .5 ? c : '#FFFFFF', .9); } }
-        if ((k === 'titan' || k === 'manada' || k === 'rompe') && Math.random() < .9) for (let j = 0; j < 2; j++) P.add({ x: cx + (Math.random() - .5) * hh * .7, y: P2.y - Math.random() * hh * .2, vx: (Math.random() - .5) * 40, vy: -160 - Math.random() * 220, g: -40, life: .55 + Math.random() * .4, size: 3 + Math.random() * 5, color: Math.random() < .5 ? c : '#FFD27A', drag: .97 });
-        if ((k === 'bendicion' || k === 'vida' || k === 'instinto') && Math.random() < .7) P.add({ x: cx + (Math.random() - .5) * hh * .8, y: P2.y - Math.random() * hh * .9, vx: 0, vy: -70 - Math.random() * 60, g: 0, life: .9, size: 2.5 + Math.random() * 2.5, color: Math.random() < .5 ? c : '#FFFFFF', drag: 1 });
-        if (k === 'danza' || k === 'fantasma' || k === 'muralla') { g.save(); g.globalCompositeOperation = 'lighter'; g.lineCap = 'round'; for (let j = 0; j < 3; j++) { const ph = t * (4 + j) + j * 2.1; g.globalAlpha = .55; g.strokeStyle = j === 1 ? '#FFFFFF' : c; g.lineWidth = 3 - j * .6; g.beginPath(); g.ellipse(cx, P2.y - hh * (.15 + j * .3), hh * (.6 - j * .05), hh * .15, 0, ph, ph + 2.4); g.stroke(); } g.restore(); }
+        if (ok) { const br = 1 + .045 * Math.sin(t * 4.2 + sd), w = hh * 1.6 * br, h = w * im.naturalHeight / im.naturalWidth; g.save(); g.globalCompositeOperation = 'lighter';
+          g.globalAlpha = .62 + .18 * Math.sin(t * 7.3 + sd) * Math.sin(t * 3.1); g.drawImage(im, cx - w / 2, P2.y - h * .92, w, h);
+          if (AU.length === 1) { const w2 = w * 1.08; g.globalAlpha = .18 + .14 * Math.sin(t * 5.6 + sd + 1.5); g.translate(cx, P2.y - h * .46); g.scale(-1, 1); g.drawImage(im, -w2 / 2, -h * .54, w2, h * 1.08); }
+          g.restore(); }
+        const fu = { titan: 1, rompe: 1, manada: 1 }[k], fl = { bendicion: 1, vida: 1, instinto: 1, danza: 1, fantasma: 1 }[k], ar = { sombra: 1, arcano: 1, torrente: 1, muralla: 1 }[k];
+        if (fu && Math.random() < .8) P.add({ x: cx + (Math.random() - .5) * hh * .8, y: P2.y - Math.random() * hh * .3, vx: (Math.random() - .5) * 50, vy: -120 - Math.random() * 200, g: -30, life: .6 + Math.random() * .5, size: 2 + Math.random() * 4, color: Math.random() < .5 ? c : '#FFC266', drag: .96 });
+        if (fl && Math.random() < .55) P.add({ x: cx + (Math.random() - .5) * hh, y: P2.y - Math.random() * hh, vx: (Math.random() - .5) * 60, vy: -40 - Math.random() * 60, g: 0, life: 1 + Math.random() * .6, size: 2 + Math.random() * 3, color: Math.random() < .6 ? c : '#FFFFFF', drag: .99 });
+        if (ar && Math.random() < .5) { const a = Math.random() * 6.283, r0 = hh * (.45 + Math.random() * .2); P.add({ x: cx + Math.cos(a) * r0, y: cy + Math.sin(a) * r0 * 1.2, vx: -Math.cos(a) * 70, vy: -Math.sin(a) * 70 - 20, g: 0, life: .5 + Math.random() * .4, size: 1.5 + Math.random() * 2.5, color: Math.random() < .5 ? c : '#FFFFFF', drag: .95 }); }
       } } }
   const USOS = U => (BAL.hUsos | 0) + (U && U.main && U.tv && U.tv.fuente ? 1 : 0) || 1;
   function hudPelea(res) {
