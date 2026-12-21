@@ -136,6 +136,11 @@ const Torneo = (() => {
     domadora: [{ k: 'manada', n: 'Manada salvaje', d: 'Sus compañeros atacan sin descanso y pegan un 60 % más.', c: '#FFA24A', c2: '#3A1A04' }, { k: 'instinto', n: 'Instinto', d: 'Ella y sus compañeros pegan un 30 % más y esquivan un 15 % más.', c: '#B6FF5A', c2: '#1E3A07' }]
   };
   const dspDe = (ty, v) => { const L = DESP[ty] || DESP.domadora; return L[v === 'b' ? 1 : 0]; };
+  const dspTy = k => { for (const ty in DESP) if (DESP[ty].some(x => x.k === k)) return ty; return 'guardiana'; };
+  const DSPP = ['sombra', 'muralla'];   /* g121 · los que ya tienen arte propio; el resto usa el de su clase hasta que llegue el suyo */
+  const DIMG = k => { const b = '../img/despertar/', o = DSPP.includes(k), n = o ? k : dspTy(k), q = '.webp?v=g121';
+    return { e: b + n + '_e' + q, p: b + n + '_p' + q, f: b + n + '_f' + q, r: b + n + '_r' + q, x: b + n + (o ? '_x' : '_r') + q, em: b + n + '_r' + q, boom: b + n + '_boom' + q, au: (o ? [0, 1, 2, 3] : [0]).map(i => b + n + '_a' + i + q) }; };
+  const dspIco = (k, cl, p) => { const I = DIMG(k), X = dspK(k) || {}; return `<span class="tzds ${cl || ''}" data-dk="${k}" style="--dc:${X.c};--dc2:${X.c2};--p:${p | 0}"><img class="ie" src="${I.e}" alt=""><img class="ip" src="${I.p}" alt=""><img class="if" src="${I.f}" alt=""><img class="ir" src="${I.r}" alt=""><img class="ix" src="${I.x}" alt=""><i class="o"></i></span>`; };
   const dspK = k => { for (const ty in DESP) for (const x of DESP[ty]) if (x.k === k) return x; return null; };
   function simular(A, B, seed) {
     const r = azar(seed), ev = [], U = {};
@@ -2256,7 +2261,6 @@ ${[['#FFCB3D', 'Elige tu luchador', 'Hay seis y cada uno tiene su rol: Tanque, H
       case 'veneno': return ['veneno', APOYO_TX.veneno]; case 'sangra': return ['sangra', 'Sangrado (Lanza fantasma): pierde vida al empezar cada uno de sus turnos.']; case 'marca': return ['marca', 'Marca de luz (Haz de los Eones): explota al empezar su próximo turno.']; case 'quema': return ['quema', EST.quema]; case 'quieta': return e.flota ? ['burb', ESP45.atrapadora] : ['quieta', EST.quieta];
       case 'cielo': return ['c:' + e.o, '¡Ayuda del cielo! Cae cerca de la que va perdiendo. ' + CIELO_TX[e.o]];
       case 'apoyo': { const m = petN(e.a); return ['ap:' + e.t, (m ? esc(m.n) + ' ayuda. ' : '') + (APOYO_TX[e.t] || '')]; }
-      case 'despierta': { const x = dspK(e.t); return ['despierta', x ? '¡Despertar! ' + x.n + ': ' + x.d + ' Dura 7 de sus turnos. Se carga pegando y recibiendo golpes; se usa una vez por pelea.' : 'Despertar']; }
       case 'choque': return ['choque', 'Choque en el aire: dos hechizos que viajan se encuentran. Según su fuerza y su elemento, explotan, se cruzan, se anulan o gana uno.'];
       case 'frenesi': return e.ini ? ['frenesi', 'Frenesí: una vez por pelea, durante unos segundos, las dos se olvidan de los hechizos y se tiran básicos a toda velocidad.'] : null;
       case 'buff': return e.t === 'elec' ? ['buffE', 'Cuerpo eléctrico: una vez por pelea. Durante sus 5 golpes siguientes tiene muchos más críticos. Les sale más a las Ágiles, Fuertes y Magas.'] : ['buffA', 'Viento protector: una vez por pelea. Ondas de aire azul: los 5 golpes siguientes que recibe le hacen 30 % menos y esquiva más. Les sale más a las Guardianas, Sanadoras y Domadoras.'];
@@ -2313,7 +2317,7 @@ ${[['#FFCB3D', 'Elige tu luchador', 'Hay seis y cada uno tiene su rol: Tanque, H
           if (e.sp === 'urraca') return e.robo ? `${B(e.a)} manda su <b>Urraca de luz</b> · <b style="color:#FFE9A0">¡le copia ${SN(e.robo)}!</b> (la puede usar una vez)` : e.bloqR ? `${B(e.a)} manda su <b>Urraca de luz</b> · le gasta ${SN(e.bloqR)} a ${B(e.b)}` : e.pico ? `La <b>Urraca de luz</b> de ${B(e.a)} ya robó: solo da un picotazo · ${e.d}` : `${B(e.a)} manda su <b>Urraca de luz</b> · ¡Uy! se trae una hoja seca`;
         }
         return (e.eco ? '<b style="color:#8FD4FF">¡Eco de agua!</b> ' : '') + `${B(e.a)} tira <b>${esc(s ? s.n : e.sp)}</b>` + (e.b && R.res && R.res.U[e.b] && !R.res.U[e.b].main ? ' contra ' + B(e.b) : '') + (e.ortH ? ' · ' + (e.ortH.length ? 'explotan las ortigas · ' + e.ortH.reduce((s2, h) => s2 + h[2], 0) + ' en total' : 'ninguna ortiga la alcanza') : '') + (e.bombH ? ' · ' + (e.bombH.length ? e.bombH.length + ' explosiones la alcanzan · ' + e.bombH.reduce((s2, h) => s2 + h[2], 0) + ' en total' : 'ninguna bomba la alcanza') : '') + (e.olaH ? ' · ' + e.olaH.map(h => B(h[0]) + (h[3] === 'muro' ? ' (la frena el muro)' : h[3] === 'esq' ? ' la esquiva' : ' ' + h[1] + (h[2] ? ' ¡crítico!' : ''))).join(' · ') : '') + (e.agj ? ' · la atrapa (' + e.agj[0] + ') y se estrella (' + e.agj[1] + ')' : '') + (e.cielo === 'inf' ? ' · <b style="color:#FF8A2A">se abre la entrada al infierno</b>' : e.cielo ? ' · <b style="color:#7FE8FF">el cielo se vuelve un campo de estrellas</b>' : '') + (e.cierra ? ' · la otra dimensión se cierra' : '') + (e.d ? ' · ' + e.d : '') + (e.area && e.area.length ? ' (y les cae a ' + e.area.length + ' más)' : '') + (e.m && e.d ? ({ quema: ' y la quema', quieta: ' y la deja quieta un turno', ciega: ' y la deja ciega' }[e.m] || '') : '') + (e.area && e.area.length ? '' : '') + (e.crit ? ' ¡crítico!' : '') + (e.doble ? ' · <b style="color:#B48BFF">¡doble conjuro!</b>' : '') + (e.cura ? ' · se cura ' + e.cura : '') + (e.sh ? ' · se cubre' : '') + (e.anula ? ' · ¡el escudo de hoja lo bloquea!' : '') + (e.esp ? ` · ¡la esponja absorbe ${e.esp}!` : '') + (e.muro2 ? ' · ¡el muro lo frena!' : '') + (e.vul ? ' · le rompe la defensa' : '') + (e.lento ? ' · la vuelve lenta' : '') + (e.m === 'veneno' && e.d ? ' · la envenena' : '') + (e.esqY ? ' · esquiva más' : '') + (e.esq ? (e.tp ? ' · ¡se deshace en luciérnagas y lo atraviesa!' : e.parp ? ' · <b style="color:#9FF0E0">¡Parpadeo!</b> lo esquiva' : e.suerte ? ' · ¡el trébol lo salva!' : ' · ¡lo esquiva!') : '') + (e.clon ? ' · ¡le pega a un clon!' : ''); }
-      case 'despierta': { const x = dspK(e.t); return `<b style="color:${x ? x.c : '#FFD24A'}">¡DESPERTAR!</b> ${B(e.a)}: <b>${esc(x ? x.n : '')}</b> · ${esc(x ? x.d : '')}`; }
+      case 'despierta': { const x = dspK(e.t); return `${B(e.a)} despierta: <b style="color:${x ? x.c : '#FFD24A'}">${esc(x ? x.n : '')}</b>`; }
       case 'despFin': return `Se apaga el despertar de ${B(e.a)}.`;
       case 'choque': { const n1 = esc((SP[e.sp] || {}).n || e.sp), n2 = esc((SP[e.sp2] || {}).n || e.sp2), T = { kaboom: '¡Kaboom! Las dos reciben', cruzan: '¡Se cruzaron!', anulan: '¡Se anularon!', parcial: `¡Choque! Gana ${e.gana ? B(e.gana) : ''}`, rebote: `¡Rebotó! Gana ${e.gana ? B(e.gana) : ''}` }[e.t];
         return `<b>${n1}</b> y <b>${n2}</b> chocan en el aire · ${T}` + (e.dB ? ` · ${B(e.b)} −${e.dB}` : '') + (e.dA ? ` · ${B(e.a)} −${e.dA}` : ''); }
@@ -3322,19 +3326,22 @@ ${[['#FFCB3D', 'Elige tu luchador', 'Hay seis y cada uno tiene su rol: Tanque, H
   /* g112 · debajo de la vida: sus hechizos (se apagan al usarlos) y sus atributos; tocando el cartel se ve todo con nombres */
   /* g116 · HUD: sus hechizos con un contador de usos; al pasar el cursor (o tocar) cada uno muestra una ficha con qué hace y si todavía lo tiene. Tocar el nombre muestra sus atributos. Nada se despliega dentro de la barra */
   /* ===== g120 · DESPERTAR en la reproducción: orbe que se llena, estallido al despertar y aura de la clase mientras dura ===== */
-  function dspHud(ds) { [['A', 0, 2], ['B', 1, 3]].forEach(([k, i, j]) => { const o = $('tz' + k + 'ds'); if (!o) return; const p = ds[i] | 0, n = ds[j] | 0;
-    o.style.setProperty('--p', (n ? n / BAL.dspN * 100 : p) + ''); o.querySelector('b').textContent = n ? n : p >= 100 ? '' : p; o.classList.toggle('full', p >= 100 && !n && !o.classList.contains('usd')); o.classList.toggle('on', n > 0); if (n > 0) o.classList.add('usd'); if (!n && o.classList.contains('usd')) { o.classList.remove('full'); o.classList.add('gast'); } }); }
+  function dspHud(ds) { [['A', 0, 2], ['B', 1, 3]].forEach(([k, i, j]) => { const o = $('tz' + k + 'ds'); if (!o) return; const p = Math.min(100, ds[i] | 0), n = ds[j] | 0;
+    o.style.setProperty('--p', p); o.style.setProperty('--q', n ? n / BAL.dspN * 100 : 0); if (n > 0) o.classList.add('usd');
+    o.classList.toggle('mid', p >= 34 && !n); o.classList.toggle('full', p >= 100 && !n && !o.classList.contains('usd')); o.classList.toggle('on', n > 0);
+    if (!n && o.classList.contains('usd')) { o.classList.remove('full'); o.classList.add('gast'); } }); }
   function dspBoom(e) { const X = dspK(e.t), c = X ? X.c : '#FFD24A'; R.dsK[e.a] = e.t; R.shake = Math.max(R.shake || 0, 16); try { navigator.vibrate && navigator.vibrate([40, 30, 90, 30, 160]); } catch (x) {}
     try { const p = cuerpoDe(e.a); for (let i = 0; i < 70; i++) { const a = Math.random() * 6.283, v = 160 + Math.random() * 420; P.add({ x: p.x, y: p.y, vx: Math.cos(a) * v, vy: Math.sin(a) * v - 60, g: 120, life: .6 + Math.random() * .7, size: 2 + Math.random() * 4, color: i % 3 ? c : '#FFFFFF', drag: .92 }); } } catch (x) {}
-    const ph = $('tzPh') || document.querySelector('#sTz .tzst') || document.body; let b = document.getElementById('tzDsp'); if (!b) { b = document.createElement('div'); b.id = 'tzDsp'; b.className = 'tzdsp'; document.body.appendChild(b); }
-    const lado = e.a[0] === 'A' ? 'izq' : 'der'; b.className = 'tzdsp ' + lado; b.style.setProperty('--dc', c); b.innerHTML = `<span class="dsp-tg">¡DESPERTAR!</span><b>${esc(X ? X.n : '')}</b><small>${esc((R.res.U[e.a] || {}).n || '')}</small>`;
-    void b.offsetWidth; b.classList.add('on'); clearTimeout(b._t); b._t = setTimeout(() => b.classList.remove('on'), 2000); }
+    const o = $('tz' + e.a[0] + 'ds'); if (o) { const b = document.createElement('img'); b.className = 'tzdsb'; b.src = DIMG(e.t).boom; b.alt = ''; o.appendChild(b); setTimeout(() => b.remove(), 1300);
+      for (let q = 0; q < 10; q++) { const sp = document.createElement('i'); sp.className = 'tzdsk'; sp.style.setProperty('--a', (q * 36 + Math.random() * 20) + 'deg'); o.appendChild(sp); setTimeout(() => sp.remove(), 900); } }
+    if (!R.dsAu) R.dsAu = {}; const I = DIMG(e.t); if (I.au) R.dsAu[e.a] = I.au.map(u => { const im = new Image(); im.src = u; return im; }); }
   function dspGl(g, x, y, r, c) { const gr = g.createRadialGradient(x, y, 0, x, y, r); gr.addColorStop(0, c); gr.addColorStop(1, 'rgba(0,0,0,0)'); g.fillStyle = gr; g.beginPath(); g.arc(x, y, r, 0, 6.283); g.fill(); }
   function dspRayoN(x, y, r, c) { const a = Math.random() * 6.283, r1 = r * .15, r2 = r * (.75 + Math.random() * .45); g.save(); g.lineJoin = 'round'; g.lineCap = 'round'; g.beginPath(); g.moveTo(x + Math.cos(a) * r1, y + Math.sin(a) * r1 * 1.3);
     for (let i = 1; i <= 6; i++) { const q = r1 + (r2 - r1) * i / 6, aa = a + (Math.random() - .5) * .35; g.lineTo(x + Math.cos(aa) * q, y + Math.sin(aa) * q * 1.3); }
     g.shadowColor = c; g.shadowBlur = 12; g.strokeStyle = 'rgba(10,0,22,.92)'; g.lineWidth = 4.5; g.stroke(); g.shadowBlur = 0; g.strokeStyle = c; g.globalAlpha = .7; g.lineWidth = 1.2; g.stroke(); g.restore(); }
   function dspDibuja(g, t, capa, hh) {
     for (const id of ['A0', 'B0']) { const k = R.dsK[id]; if (!k || !R.res.U[id] || (R.hp[id] != null && R.hp[id] <= 0)) continue; const X = dspK(k); if (!X) continue; const P2 = pieDe(id, t), cx = P2.x, cy = P2.y - hh * .48, c = X.c;
+      const AU = R.dsAu && R.dsAu[id]; if (AU && capa === 'frente') { const im = AU[Math.floor(t * 9) % AU.length]; if (im.complete && im.naturalWidth) { const w = hh * 1.55 * (AU.length > 1 ? 1 : 1 + .05 * Math.sin(t * 5)), h = w * im.naturalHeight / im.naturalWidth; g.save(); g.globalCompositeOperation = 'lighter'; g.globalAlpha = .78; g.drawImage(im, cx - w / 2, P2.y - h * .92, w, h); g.restore(); } }
       if (capa === 'atras') { g.save(); g.globalCompositeOperation = 'lighter'; g.globalAlpha = .4 + .15 * Math.sin(t * 6); dspGl(g, cx, cy, hh * .8, c); g.restore();
         if (k === 'sombra') { g.save(); g.globalAlpha = .45; dspGl(g, cx, cy, hh * .62, '#000000'); g.restore(); } }
       else {
@@ -3348,8 +3355,9 @@ ${[['#FFCB3D', 'Elige tu luchador', 'Hay seis y cada uno tiene su rol: Tanque, H
     for (const k of ['A', 'B']) { const U = res.U[k + '0'], box = $('tz' + k + 'sp'), x = $('tz' + k + 'x'); if (!U || !box) continue; const um = USOS(U);
       box.innerHTML = (U.sp || []).filter(id => SP[id]).map(id => `<span class="tzspi" data-sp="${id}" data-u="${um}" data-k="${k}" tabindex="0" role="button" aria-label="${esc(SP[id].n)}" style="--rc:${RCOL[SP[id].q] || '#A3AEB2'}">${ico(id, SP[id].c)}<em class="tzu">${um}</em></span>`).join('');
       x.innerHTML = ''; const pan = box.parentNode; pan.classList.remove('ab'); pan.onclick = null; pan.removeAttribute('title');
-      { const X = U.dsK ? dspK(U.dsK) : null; if (X) { box.insertAdjacentHTML('afterbegin', `<span class="tzds" id="tz${k}ds" data-dk="${U.dsK}" tabindex="0" role="button" aria-label="Despertar: ${esc(X.n)}" style="--dc:${X.c};--dc2:${X.c2};--p:0"><i class="o"></i><i class="r"></i><b>0</b></span>`);
-        const o = $('tz' + k + 'ds'), tip = () => `<div class="tt-h" style="--rc:${X.c}"><span class="tt-ic tt-ds" style="--dc:${X.c}"></span><span><b>${esc(X.n)}</b><small>Despertar · ${esc(CAMP.rol(U.ty))}</small></span></div><p>${esc(X.d)}</p><div class="tt-f"><span class="tt-cd">⚡ Se carga al pegar y al recibir golpes</span><span class="tt-u si">1 vez · 7 turnos</span></div>`;
+      { const X = U.dsK ? dspK(U.dsK) : null; if (X) { box.insertAdjacentHTML('afterbegin', dspIco(U.dsK, '', 0).replace('<span class="tzds ', `<span id="tz${k}ds" tabindex="0" role="button" aria-label="Despertar: ${esc(X.n)}" class="tzds `));
+        { const I = DIMG(U.dsK); [I.boom, ...(I.au || [])].forEach(u => { const im = new Image(); im.src = u; }); }
+        const o = $('tz' + k + 'ds'), tip = () => `<div class="tt-h" style="--rc:${X.c}"><img class="tt-ic tt-ds" src="${DIMG(U.dsK).em}" alt=""><span><b>${esc(X.n)}</b><small>Despertar · ${esc(CAMP.rol(U.ty))}</small></span></div><p>${esc(X.d)}</p><div class="tt-f"><span class="tt-cd">⚡ Se carga al pegar y al recibir golpes</span><span class="tt-u si">1 vez · 7 turnos</span></div>`;
         o.onpointerenter = ev => { if (ev.pointerType === 'mouse') tipAt(o, tip()); }; o.onpointerleave = ev => { if (ev.pointerType === 'mouse') tipOff(); }; o.onclick = ev => { ev.stopPropagation(); tipAt(o, tip()); }; } }
       const v0 = $('tz' + k + 'v'); if (v0) v0.textContent = U.max + ' / ' + U.max;
       const nm = $('tz' + k + 'n'); if (nm) { nm.classList.add('tznm'); nm.tabIndex = 0; nm.onclick = ev => { ev.stopPropagation(); tipAt(nm, tipStats(U)); }; nm.onpointerenter = ev => { if (ev.pointerType === 'mouse') tipAt(nm, tipStats(U)); }; nm.onpointerleave = ev => { if (ev.pointerType === 'mouse') tipOff(); }; }
@@ -3380,7 +3388,7 @@ ${[['#FFCB3D', 'Elige tu luchador', 'Hay seis y cada uno tiene su rol: Tanque, H
     draw(R.tt);
   }
   $('tzVel').onclick = () => { if (!R) return; R.vel = R.vel >= 4 ? 1 : R.vel + 1; $('tzVel').textContent = '×' + R.vel; };
-  $('tzSkip').onclick = () => { if (!R || R.fin) return; const L = R.res.ev; R.i = L.length - 2; R.e = null; R.hp = Object.assign({}, L[L.length - 1].hp); R.es = L[L.length - 1].es; R.bf = L[L.length - 1].bf; R.dsK = {}; if (L[L.length - 1].ds) dspHud([0, 0, 0, 0].map((v, q) => q < 2 ? Math.min(99, L[L.length - 1].ds[q]) : 0)); R.frenOn = false; R.w = L[L.length - 1].w; siguiente(); };
+  $('tzSkip').onclick = () => { if (!R || R.fin) return; const L = R.res.ev; R.i = L.length - 2; R.e = null; R.hp = Object.assign({}, L[L.length - 1].hp); R.es = L[L.length - 1].es; R.bf = L[L.length - 1].bf; R.dsK = {}; R.dsAu = {}; if (L[L.length - 1].ds) dspHud([0, 0, 0, 0].map((v, q) => q < 2 ? Math.min(99, L[L.length - 1].ds[q]) : 0)); R.frenOn = false; R.w = L[L.length - 1].w; siguiente(); };
   $('tzSal').onclick = () => salir();
   /* ── g47 · Momentos de la pelea ── */
   const LADO = id => id && id[0];
@@ -3471,7 +3479,7 @@ ${[['#FFCB3D', 'Elige tu luchador', 'Hay seis y cada uno tiene su rol: Tanque, H
   async function copiar(txt) { try { await (parent.navigator.clipboard || navigator.clipboard).writeText(txt); return true; } catch (e) {}
     try { const ta = document.createElement('textarea'); ta.value = txt; ta.style.cssText = 'position:fixed;opacity:0'; document.body.appendChild(ta); ta.select(); const ok = document.execCommand('copy'); ta.remove(); return ok; } catch (e) { return false; } }
   /* ===== g120 · DESPERTAR: eliges 1 de 2 antes de pelear; se carga pegando y recibiendo golpes; 1 vez por pelea ===== */
-  const dspOrb = (X, p) => `<span class="tzds dsx${p >= 100 ? ' full' : ''}" style="--dc:${X.c};--dc2:${X.c2};--p:${p}"><i class="o"></i><i class="r"></i><b></b></span>`;
+  const dspOrb = (X, p) => dspIco(X.k, 'dsx full', 100);
   function dspCard(t) { if (!t.ty || !DESP[t.ty]) return ''; const v = t.dsp === 'b' ? 1 : 0;
     return `<div class="pap ds-c" id="dsCard"><div class="an-h"><b>Despertar</b><small>1 vez por pelea</small></div>
       <p class="ds-in">Se carga cuando pegas y cuando te pegan. Al llenarse, tu luchador despierta su poder durante 7 de sus turnos. Elige cuál llevar según el rival.</p>
