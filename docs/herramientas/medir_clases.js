@@ -2,7 +2,7 @@
 global.window=global;global.SIN_AE=true;global.SIN_ARMAS=true;
 const N=require(process.argv[2]),n=+process.argv[3]||600,C=Object.keys(N.TALC.D),LV=[2,5,10,15,20,27,35,50];
 let ULT;function corre(){const R={};ULT=R;let ev=0,k=0;for(const lv of LV){const W={},P={};let E=0,c=0;for(const x of C){W[x]=P[x]=0}
- for(let i=0;i<C.length;i++)for(let j=i+1;j<C.length;j++)for(let q=0;q<n;q++){const sd=lv*1e6+i*1e5+j*1e4+q,a=N.armar(sd*7+1,lv),b=N.armar(sd*13+5,lv),A={f:{...(a.f||a),ty:C[i],lv},hs:a.hs||[],b:[],ln:'a'},B={f:{...(b.f||b),ty:C[j],lv},hs:b.hs||[],b:[],ln:'b'},g=q%2?N.simular(A,B,sd):N.simular(B,A,sd),w=g.gana==='E'?-1:(g.gana==='A')===(q%2===1)?i:j;
+ for(let i=0;i<C.length;i++)for(let j=i+1;j<C.length;j++)for(let q=0;q<n;q++){const sd=lv*1e6+i*1e5+j*1e4+q,a=N.armar(sd*7+1,lv),b=N.armar(sd*13+5,lv),A={f:{...(a.f||a),ty:C[i],lv},hs:a.h||a.hs||[],b:[],ln:'a'},B={f:{...(b.f||b),ty:C[j],lv},hs:b.h||b.hs||[],b:[],ln:'b'},g=q%2?N.simular(A,B,sd):N.simular(B,A,sd),w=g.gana==='E'?-1:(g.gana==='A')===(q%2===1)?i:j;
   P[C[i]]++;P[C[j]]++;c++;ev+=g.ev.length;k++;if(w<0){E++;W[C[i]]+=.5;W[C[j]]+=.5}else W[C[w]]++}
  R[lv]=C.map(x=>W[x]/P[x]*100);console.log('nv',String(lv).padStart(2),C.map((x,i)=>x.slice(0,6)+' '+R[lv][i].toFixed(0)).join('  '),' empates',(E/c*100).toFixed(0)+'%')}
  const M=C.map((x,i)=>LV.reduce((s,l)=>s+R[l][i],0)/LV.length);console.log('media ',C.map((x,i)=>x.slice(0,6)+' '+M[i].toFixed(1)).join('  '),'eventos',(ev/k).toFixed(0));return M}
