@@ -166,14 +166,14 @@
     return hechas;
   }
   /* ===== g51 · Llaves y cofres ===== 1 llave por victoria (máx. 6 por día); 3 llaves abren un cofre. */
-  var LL_DIA = 15, LL_COFRE = 3, LL_AB = 5;   /* g113 · 1 llave por victoria (hasta 15 por día) · 3 llaves = 1 cofre · hasta 5 cofres de llaves por día */
+  var LL_DIA = 10, LL_COFRE = 5, LL_AB = 2;   /* g128 · Pablo: «los cofres se regalan mucho» → 5 llaves por cofre y hasta 2 cofres de llaves por día */   /* g113 · 1 llave por victoria (hasta 15 por día) · 3 llaves = 1 cofre · hasta 5 cofres de llaves por día */
   var PB_GANA = 5, PB_TOPE = 12;   /* g112 · cada victoria da puntos de batalla para la tienda (las primeras 12 del día) */
   /* g113 · OCHO COFRES (arte de Pablo, img/cofres/): p = probabilidad en el cofre de llaves · pb = puntos · st = +1 atributo · h = hechizo (hq = rareza mínima, h2 = segundo hechizo)
      pet = compañero · cos = cosmético de la tienda (solo desde Mítico: lo pidió Pablo, para que la tienda siga valiendo y coleccionar tenga sorpresa) */
   var TIERS = ['comun', 'raro', 'epico', 'mitico', 'legendario', 'divino', 'astral', 'celestial'], VIEJO = { madera: 'comun', plata: 'raro', oro: 'epico', leyenda: 'legendario' };
   /* g119 · pedido de Pablo: los hechizos son lo más fuerte y salían demasiado. Ahora los cofres traen sobre todo atributos, puntos, compañeros y cosméticos; el hechizo es la sorpresa */
-  var COF = { comun: { p: 70, pb: [10, 18], st: .3, h: .06, hq: 1, pet: 0, cos: 0 }, raro: { p: 24, pb: [18, 30], st: .45, h: .14, hq: 1, pet: .05, cos: 0 }, epico: { p: 5.4, pb: [32, 48], st: .65, h: .25, hq: 2, pet: .09, cos: .05 },
-    mitico: { p: .6, pb: [50, 78], st: .8, h: .35, hq: 3, pet: .13, cos: .16 }, legendario: { p: 0, pb: [78, 110], st: .9, st2: .5, h: .45, hq: 4, pet: .17, cos: .26 }, divino: { p: 0, pb: [110, 160], st: 1, st2: .8, h: .55, hq: 4, h2: .08, pet: .22, cos: .4 },
+  var COF = { comun: { p: 66, pb: [12, 20], st: .35, h: .05, hq: 1, pet: 0, cos: 0 }, raro: { p: 26, pb: [24, 36], st: .6, h: .12, hq: 1, pet: .05, cos: 0 }, epico: { p: 7, pb: [45, 65], st: 1, st2: .25, h: .25, hq: 2, pet: .1, cos: .08 },   /* g128 · menos cofres, pero cada uno rinde más: el épico ya trae siempre un atributo */
+    mitico: { p: 1, pb: [75, 105], st: 1, st2: .5, h: .38, hq: 3, pet: .15, cos: .22 }, legendario: { p: 0, pb: [105, 150], st: 1, st2: .85, h: .5, hq: 4, pet: .2, cos: .32 }, divino: { p: 0, pb: [110, 160], st: 1, st2: .8, h: .55, hq: 4, h2: .08, pet: .22, cos: .4 },
     astral: { p: 0, pb: [160, 230], st: 1, st2: 1, h: .65, hq: 5, h2: .15, pet: .27, cos: .55 }, celestial: { p: 0, pb: [230, 330], st: 1, st2: 1, h: .8, hq: 5, h2: .3, pet: .32, cos: .75 } };
   function tierN(k) { k = VIEJO[k] || k; return COF[k] ? k : 'comun'; }
   function llaves() { var l = st.ll && typeof st.ll === 'object' ? st.ll : (st.ll = { n: 0, d: '', hoy: 0 }); if (l.d !== hoy()) { l.d = hoy(); l.hoy = 0; l.ab = 0; } return l; }

@@ -68,3 +68,9 @@
 @media(max-width:520px){.f3-cin.k-gana,.f3-cin.k-pierde,.f3-cin.k-empate{padding:13px 56px 22px!important}.f3-vs{width:60px;height:42px}}
 #tzRes.f3-card,#phone .f3-card{border:0 solid transparent!important;border-image:url(../img/kit/marco_madera.webp?v=g126) 130 140 130 140 / 34px 36px / 10px 10px stretch!important}
 .f3-cin.k-gana,.f3-cin.k-pierde,.f3-cin.k-empate{padding-top:20px!important}
+
+/* ---------- g128 · botón cerrar: solo la X pintada (antes se veía la X vieja detrás) ---------- */
+html body button.k-x.k-x.k-x.k-x{background:url(../img/kit/btn_cerrar.webp?v=g126) 50% 50%/contain no-repeat!important;border:0!important;border-image:none!important;box-shadow:none!important;color:transparent!important;font-size:0!important;text-shadow:none!important;outline-offset:2px;filter:drop-shadow(0 3px 3px rgba(0,0,0,.5))}
+html body button.k-x.k-x.k-x.k-x::before,html body button.k-x.k-x.k-x.k-x::after{display:none!important;content:none!important}
+.k-x>*{opacity:0!important}
+.k-x:hover{filter:drop-shadow(0 3px 3px rgba(0,0,0,.5)) brightness(1.15)}

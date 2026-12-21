@@ -17,6 +17,7 @@
   function pinta(raiz) {
     (raiz.querySelectorAll ? raiz.querySelectorAll('button:not(.kb):not([data-k])') : []).forEach(b => {
       if (SALTA.test(b.className) || b.closest('#anav,#abar,#tzHud,.tzhud,#sTz .tzst,.tzsps')) { b.dataset.k = '-'; return; }
+      if (/^cerrar/i.test(b.getAttribute('aria-label') || '') || /^[✕×✖]$/.test((b.textContent || '').trim())) { b.classList.add('k-x'); b.dataset.k = 'x'; b.dataset.kc = b.className; return; }   /* g128 · cerrar: la X pintada sola, sin la vieja detrás */
       if (!b.offsetParent) return; const h = b.offsetHeight; if (h < 26 || h > 64) { b.dataset.k = '-'; return; }
       const t = tipo(b); b.dataset.k = t || '-'; if (t) { b.classList.add('kb', 'k-' + t); if (h < 36) b.classList.add('k-chip'); } b.dataset.kc = b.className;
     });

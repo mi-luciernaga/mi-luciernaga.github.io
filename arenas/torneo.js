@@ -72,12 +72,12 @@ const Torneo = (() => {
   const VIEJOS = { confeti: { d: 8, m: 'ciega' }, abrazo: { heal: 18 }, rayo: { d: 12 }, burbuja: { sh: 24 }, hongo: { d: 15 }, hielo: { d: 18, m: 'quieta' }, fuego: { d: 12, m: 'quema' }, iman: { d: 10 }, tornado: { d: 14, m: 'quieta' }, risa: { m: 'quieta' }, siesta: { m: 'quieta' }, clones: { cl: 2 }, espejo: { sh: 14 }, sapo: { m: 'quieta', d: 4 } };
   /* g33 · BALANCE de la Copa (pedido de Pablo 14/12: más daño de hechizos, críticos, esquivas y bloqueos, que se usen todos, peleas parejas hasta el final).
      Todos los números en un solo lugar; medido con 3.000 peleas simuladas (ver MAPA sección 49). */
-  const BAL = { /* g40 · como El Bruto: golpes, esquivas, bloqueos y contras; cada hechizo 1 vez por pelea y fuerte; poción de rocío (MAPA 56) */ vida: 1.6, hProb: .8, hCd: 1, hMult: 1.7, hMin: 12, hEstado: 16, hCura: 2.2, hEsc: 2, hUsos: 3, hRep: 12, dspN: 7, dspDa: 2.6, dspDx: 42, dspRx: 52, hGolpes: 3, hPelea: 5, hMasc: .3, bola: .22, punoP: .5, choca: .32, chocaGap: 4, apoyo: .32, cieloP: .2, cieloGap: 9, cieloMax: 3, ultCarga: 100, hIni: 2, poc: .22, pocVida: .35, hCrit: .14, hCritX: 1.7, hEsqB: .13, hEsqP: .012, hEsqMax: .35,
-    esqB: .19, esqP: .02, esqMin: .07, esqMax: .5, bloq: .14, bloqX: .3, crit: .13, contra: .17, aliento: .4, alientoX: 1.5, alientoEsq: .14, empuje: 1.25, hFu: .03, bloqAg: .01, hRar: { 2: 1.12, 3: 1.18, 4: 1.25, 5: 1.35, 6: 1.5, 7: 1.65, 8: 1.8 }, plantaN: 9, plantaX: .44, sangN: 4, sangX: .03, maldN: 3, maldX: .65, maldT: 3, espejoX: 1, espejoP: .35,   /* g58 · Lanza fantasma: 4 turnos sangrando (3 % de su vida cada uno) · Espejo: devuelve el hechizo entero */ frenN: 7, frenX: .55, elecN: 5, elecC: .35, aireN: 5, aireX: .7, aireEsq: .1,   /* g57h · frenesí y buffs de clase */
+  const BAL = { /* g40 · como El Bruto: golpes, esquivas, bloqueos y contras; cada hechizo 1 vez por pelea y fuerte; poción de rocío (MAPA 56) */ vida: 1.6, hProb: .8, hCd: 1, hMult: 1.7, hMin: 12, hEstado: 16, hCura: 2.2, hEsc: 2, hUsos: 3, hRep: 12, dspN: 7, dspDa: 2.6, dspDx: 42, dspRx: 52, hGolpes: 3, hPelea: 5, hMasc: .3, bola: .22, punoP: .5, choca: .4, chocaGap: 3, apoyo: .32, cieloP: .2, cieloGap: 9, cieloMax: 3, ultCarga: 100, hIni: 2, poc: .22, pocVida: .35, hCrit: .14, hCritX: 1.7, hEsqB: .13, hEsqP: .012, hEsqMax: .35,
+    esqB: .23, esqP: .02, esqMin: .07, esqMax: .5, bloq: .14, bloqX: .3, crit: .13, contra: .22, aliento: .4, alientoX: 1.5, alientoEsq: .14, empuje: 1.25, hFu: .03, bloqAg: .01, hRar: { 2: 1.12, 3: 1.18, 4: 1.25, 5: 1.35, 6: 1.5, 7: 1.65, 8: 1.8 }, plantaN: 9, plantaX: .44, sangN: 4, sangX: .03, maldN: 3, maldX: .65, maldT: 3, espejoX: 1, espejoP: .35,   /* g58 · Lanza fantasma: 4 turnos sangrando (3 % de su vida cada uno) · Espejo: devuelve el hechizo entero */ frenN: 7, frenX: .55, elecN: 5, elecC: .35, aireN: 5, aireX: .7, aireEsq: .1,   /* g57h · frenesí y buffs de clase */
     tajo3: .97, tajoX: 1.7, tajoChoca: .2, tajoHech: .09, empateV: .12, empateP: .25,   /* g57c · Tajo de luz: 93 % de las peleas trae 3 (si no, 1 o 2); si chocan dos tajos, onda y rayos. Empate: doble K.O. cuando la que gana queda casi sin vida */   /* g56c · los hechizos pegan más según su rareza; la planta dura ~30 s y dispara chiquito */
    
-    chq: .5, chqCd: 1, chqGap: 5, chqMax: 2,
-    combo: .3, comboMax: .46, mascPausa: .45, comboX: .46 };   /* g46 · combos de básicos: probabilidad (sube con rapidez) y daño de cada golpe */   /* g37 · choques en el aire: probabilidad, la rival responde si su próximo hechizo está casi listo, cada cuántos pasos, máximo por pelea */   /* g36: fuerza también en hechizos (+3 % por punto sobre 3) y agilidad también bloquea (+1 % por punto de diferencia) */
+    chq: .75, chqCd: 1, chqGap: 4, chqMax: 3,
+    combo: .36, comboMax: .55, mascPausa: .58, comboX: .46 };   /* g46 · combos de básicos: probabilidad (sube con rapidez) y daño de cada golpe */   /* g37 · choques en el aire: probabilidad, la rival responde si su próximo hechizo está casi listo, cada cuántos pasos, máximo por pelea */   /* g36: fuerza también en hechizos (+3 % por punto sobre 3) y agilidad también bloquea (+1 % por punto de diferencia) */
   /* g37 · hechizos que viajan por el aire y pueden chocar (misma tabla que el Duelo) */
   const VIAJA = { fuego: 'fuego', viento: 'viento', vendaval: 'viento', tornado: 'viento', semilla: 'nat', ortigas: 'nat', zarza: 'nat', enjambre: 'luz', hielo: 'agua', cristal: 'luz', polen: 'nat', campana: 'luz', telarana: 'nat' };
   /* g41 · qué hace cada compañero cuando ayuda (además de pegar) */
@@ -125,7 +125,7 @@ const Torneo = (() => {
   /* =====================================================================
      LA PELEA (se calcula entera antes de mostrarla: siempre da lo mismo con la misma semilla)
      ===================================================================== */
-  Object.assign(BAL, { tiros: .78, tirosGap: 1, tirosDuelo: .5, tiroX: .58, refl: .05, bola: .1 });   /* g52 · tandas de disparos mucho más seguido (estilo Harry Potter) */   /* g50 · tiroteo y reflejo */
+  Object.assign(BAL, { tiros: .78, tirosGap: 1, tirosDuelo: .62, tiroX: .58, refl: .05, bola: .1 });   /* g52 · tandas de disparos mucho más seguido (estilo Harry Potter) */   /* g50 · tiroteo y reflejo */
   /* ===== g120 · DESPERTAR DE CLASE (idea de Pablo, estilo Lost Ark): una barra que se llena al pegar y al recibir golpes; al llenarse, una vez por pelea, la clase despierta por 7 de sus turnos (~20 s). Cada clase elige uno de dos antes de pelear ===== */
   const DESP = {
     guardiana: [{ k: 'sombra', n: 'Caparazón de sombra', d: 'Su cuerpo emana rayos negros: devuelve el 40 % del daño que recibe y recibe un 20 % menos.', c: '#9B6BFF', c2: '#1A0B2E' }, { k: 'muralla', n: 'Muralla viva', d: 'Se cubre con un escudo del 30 % de su vida y recibe un 35 % menos de daño.', c: '#6FC8FF', c2: '#0B2A4A' }],
@@ -531,12 +531,12 @@ const Torneo = (() => {
       /* g50 · TIROTEO DE LUZ (pedido de Pablo): ráfaga de 3 a 8 disparos de lejos; a veces la rival contesta y los tiros chocan en el aire */
       if (!tajoYa && a.main && b.main && b.hp > 0 && paso > 3 && paso - tirosP >= BAL.tirosGap && r() < BAL.tiros + Math.max(0, a.ra - 4) * .003) {
         tirosP = paso; a.nb = (a.nb || 0) + 2;
-        const xn = r(), nA = xn < .35 ? 3 + Math.floor(r() * 2) : xn < .72 ? 5 + Math.floor(r() * 2) : 7 + Math.floor(r() * 4), duelo = !(b.quieta > 0) && r() < BAL.tirosDuelo * 1.4, nB = duelo ? Math.max(2, Math.min(10, nA + Math.floor(r() * 3) - 1)) : 0, pc = .3 + r() * .55, S = [];
+        const xn = r(), nA = xn < .3 ? 4 + Math.floor(r() * 2) : xn < .7 ? 6 + Math.floor(r() * 2) : 8 + Math.floor(r() * 4)   /* g128 · más tiros por ráfaga */, duelo = !(b.quieta > 0) && r() < BAL.tirosDuelo * 1.4, nB = duelo ? Math.max(2, Math.min(10, nA + Math.floor(r() * 3) - 1)) : 0, pc = .3 + r() * .55, S = [];
         const tiro = (x, y) => {
           if (y.hp <= 0 || x.hp <= 0) return { r: 'nada', d: 0 }; if (y.muro) return { r: 'muro', d: 0 };
-          const pE = Math.max(.04, Math.min(.35, (BAL.esqB + (y.ag - x.ag) * BAL.esqP) * .6)); if (y.tpN || y.cl > 0 || r() < pE) return { r: 'esq', d: 0 };
-          const d = (3 + x.fu * .85) * BAL.tiroX * .56 * (.85 + r() * .3) * (1 + x.lv * .015) * (1 + pas(x.side, 'dano'));   /* g71 · más tiros, cada uno pega menos (mismo daño total) */
-          if ((y.refN || 0) < 3 && r() < refl(y, x) * 1.5) { y.refN = (y.refN || 0) + 1; return { r: 'refl', d: herir(y, x, d * .9) }; }
+          const pE = Math.max(.05, Math.min(.38, (BAL.esqB + (y.ag - x.ag) * BAL.esqP) * .72)); if (y.tpN || y.cl > 0 || r() < pE) return { r: 'esq', d: 0 };
+          const d = (3 + x.fu * .85) * BAL.tiroX * .48 * (.85 + r() * .3) * (1 + x.lv * .015) * (1 + pas(x.side, 'dano'));   /* g71 · más tiros, cada uno pega menos (mismo daño total) */
+          if ((y.refN || 0) < 4 && r() < refl(y, x) * 2.2 + .03) {   /* g128 · más tiros devueltos */ y.refN = (y.refN || 0) + 1; return { r: 'refl', d: herir(y, x, d * .9) }; }
           let dd = d; dd *= 1 - tv(y, 'roble') / 100;   /* piel de roble */
           if (y.main && !y.vul && r() < (y.ty === 'guardiana' ? .3 : .06) + (y.w === 'petalo' ? .1 : 0)) return { r: 'bloq', d: herir(x, y, dd * .3) };   /* g52 · también se bloquean */
           return { r: 'pega', d: herir(x, y, dd) };
@@ -545,7 +545,7 @@ const Torneo = (() => {
           if (tA && tB && r() < pc) { S.push({ s: 'x', i }); continue; }
           if (tA) S.push(Object.assign({ s: 'a', i }, tiro(a, b))); if (tB) S.push(Object.assign({ s: 'b', i }, tiro(b, a)));
           if (a.hp <= 0 || b.hp <= 0) break; }
-        if (duelo && a.hp > 0 && b.hp > 0 && r() < .42) {   /* g75 · choque de hechizos (como en Harry Potter): los dos rayos se empujan en el medio y gana el más fuerte */
+        if (duelo && a.hp > 0 && b.hp > 0 && r() < .5) {   /* g75 · choque de hechizos (como en Harry Potter): los dos rayos se empujan en el medio y gana el más fuerte */
           const pw = x => (x.fu + x.ra + x.ag) * .45 + x.lv * .15 + (x.aliento ? 4 : 0) + r() * 16, pa = pw(a), pb = pw(b), w = pa >= pb ? a : b, l = w === a ? b : a;   /* g119 · más parejo: cuentan fuerza, rapidez y agilidad, mucha suerte y el último aliento (antes casi siempre ganaba la más fuerte) */
           const dh = herir(w, l, (3 + w.fu * .85) * BAL.tiroX * 1.7 * (.9 + r() * .2) * (1 + w.lv * .015)); S.push({ s: w === a ? 'a' : 'b', h: 1, i: Math.max(nA, nB), r: 'pega', d: dh }); }
         if (b.muro && S.some(x => x.r === 'muro')) b.muro--; if (a.muro && S.some(x => x.s === 'b' && x.r === 'muro')) a.muro--;
