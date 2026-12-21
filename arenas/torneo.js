@@ -1480,11 +1480,44 @@ ${[['#FFCB3D', 'Elige tu luchador', 'Hay seis y cada uno tiene su rol: Tanque, H
   /* ===== g114 · RANKINGS con PODIO: global (hojas), copas (torneos ganados), victorias, rachas y top 15 por clase. «Mi liga» sigue como antes ===== */
   const RKT = { global: ['Ranking global', 'Los luchadores con más hojas de la temporada', 'hojas'], copas: ['Más copas', 'Cada copa es un torneo del día ganado', 'copa'], vic: ['Más victorias', 'Peleas ganadas en total', 'espadas'], rachas: ['Mayores rachas', 'La mayor cantidad de victorias seguidas', 'racha'], clase: ['Top 15 por clase', 'Los mejores de cada clase, por hojas', 'corona'] };
   const rkVal = (q, x) => q === 'copas' ? `${uii('copa', 22)}<b>${x.cp | 0}</b>` : q === 'vic' ? `${uii('espadas', 22)}<b>${x.w | 0}</b>` : q === 'rachas' ? `${uii('racha', 22)}<b>${x.rm | 0}</b><small>seguidas</small>` : `<img src="${LGI(x.liga.i)}" alt="" style="width:24px;height:24px"><b>${x.h | 0}</b><small>hojas</small>`;
+  /* g115 · CORONAS premium dibujadas en vector (nítidas en cualquier pantalla): oro con rubí y fuego, plata con zafiro, bronce con esmeralda */
+  const CORM = { oro: ['#FFF8CF', '#FFD54A', '#D08C12', '#6E3F04', '#FF4D6D', '#8E0B2C', '#7A0E22'], plata: ['#FFFFFF', '#E3EAF2', '#9CA9BA', '#4C5768', '#6CC6FF', '#0B3C8A', '#16306E'], bronce: ['#FFE6C8', '#E8A866', '#A9642A', '#4E2A0E', '#5BE89A', '#0B6B35', '#1E4A2A'] };
+  function corona(k) {
+    const c = CORM[k], id = 'cr' + k;
+    const perla = (x, y, r) => `<circle cx="${x}" cy="${y}" r="${r}" fill="url(#${id}o)" stroke="${c[3]}" stroke-width="1"/><circle cx="${x - r * .35}" cy="${y - r * .38}" r="${r * .3}" fill="#fff" opacity=".9"/>`;
+    const gema = (x, y, w, h) => `<path d="M${x} ${y - h}L${x + w} ${y}L${x} ${y + h}L${x - w} ${y}Z" fill="url(#${id}g)" stroke="${c[3]}" stroke-width="1"/><path d="M${x} ${y - h}L${x + w} ${y}L${x} ${y}Z" fill="#000" opacity=".18"/><path d="M${x} ${y + h}L${x - w} ${y}L${x} ${y}Z" fill="#000" opacity=".12"/><path d="M${x} ${y - h}L${x + w * .42} ${y - h * .18}L${x - w * .22} ${y - h * .18}Z" fill="#fff" opacity=".85"/><circle cx="${x - w * .3}" cy="${y - h * .3}" r="${Math.max(.8, w * .1)}" fill="#fff"/>`;
+    /* cada punta con bisel: mitad izquierda iluminada, mitad derecha en sombra */
+    const punta = (x0, x1, xt, yt, yb) => `<path d="M${x0} ${yb}L${xt} ${yt}L${(x0 + x1) / 2} ${yb}Z" fill="url(#${id}m)"/><path d="M${(x0 + x1) / 2} ${yb}L${xt} ${yt}L${x1} ${yb}Z" fill="url(#${id}d)"/><path d="M${x0} ${yb}L${xt} ${yt}L${x1} ${yb}" fill="none" stroke="${c[3]}" stroke-width="1.6" stroke-linejoin="round"/><path d="M${x0 + 2} ${yb - 2}L${xt} ${yt + 4}" stroke="#fff" stroke-width="1.1" opacity=".6"/>`;
+    return `<svg viewBox="0 0 120 100" aria-hidden="true"><defs>
+      <linearGradient id="${id}m" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${c[0]}"/><stop offset=".4" stop-color="${c[1]}"/><stop offset="1" stop-color="${c[2]}"/></linearGradient>
+      <linearGradient id="${id}d" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${c[1]}"/><stop offset=".55" stop-color="${c[2]}"/><stop offset="1" stop-color="${c[3]}"/></linearGradient>
+      <linearGradient id="${id}b" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${c[0]}"/><stop offset=".22" stop-color="${c[1]}"/><stop offset=".6" stop-color="${c[2]}"/><stop offset="1" stop-color="${c[3]}"/></linearGradient>
+      <linearGradient id="${id}h" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#000" stop-opacity=".35"/><stop offset=".18" stop-color="#000" stop-opacity="0"/><stop offset=".45" stop-color="#fff" stop-opacity=".35"/><stop offset=".55" stop-color="#fff" stop-opacity="0"/><stop offset=".82" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".4"/></linearGradient>
+      <radialGradient id="${id}v" cx=".5" cy=".9" r=".9"><stop offset="0" stop-color="${c[6]}"/><stop offset="1" stop-color="#12060A"/></radialGradient>
+      <radialGradient id="${id}o" cx=".4" cy=".35" r=".7"><stop offset="0" stop-color="#fff"/><stop offset=".35" stop-color="${c[0]}"/><stop offset=".75" stop-color="${c[1]}"/><stop offset="1" stop-color="${c[2]}"/></radialGradient>
+      <linearGradient id="${id}g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff"/><stop offset=".22" stop-color="${c[4]}"/><stop offset=".7" stop-color="${c[5]}"/><stop offset="1" stop-color="#05030A"/></linearGradient></defs>
+      <path d="M18 72Q60 34 102 72Z" fill="url(#${id}v)"/>
+      <path d="M18 72Q60 38 102 72" fill="none" stroke="#fff" stroke-width="1" opacity=".15"/>
+      ${punta(14, 40, 9, 30, 72)}${punta(80, 106, 111, 30, 72)}${punta(30, 60, 45, 15, 72)}${punta(60, 90, 75, 15, 72)}${punta(42, 78, 60, 4, 72)}
+      ${perla(9, 27, 4.8)}${perla(111, 27, 4.8)}${perla(45, 12, 4.8)}${perla(75, 12, 4.8)}${perla(60, 4, 6)}
+      ${gema(60, 38, 5, 8)}${gema(45, 46, 3.2, 5)}${gema(75, 46, 3.2, 5)}
+      <rect x="10" y="66" width="100" height="24" rx="7" fill="url(#${id}b)" stroke="${c[3]}" stroke-width="1.8"/>
+      <rect x="10" y="66" width="100" height="24" rx="7" fill="url(#${id}h)"/>
+      <path d="M15 70.5H105" stroke="#fff" stroke-width="1.6" stroke-linecap="round" opacity=".7"/>
+      <path d="M14 85.5H106" stroke="${c[3]}" stroke-width="1.2" opacity=".55"/>
+      <path d="M22 78q6-5 12 0t12 0M74 78q6-5 12 0t12 0" fill="none" stroke="${c[3]}" stroke-width="1" opacity=".45"/>
+      ${gema(60, 78, 9.5, 9)}${gema(36, 78, 5.5, 6)}${gema(84, 78, 5.5, 6)}
+      ${perla(18, 78, 2.6)}${perla(102, 78, 2.6)}</svg>`;
+  }
+  /* g115 · PODIO: fondo épico (ciudadela de GPT), corona arriba, el luchador grande parado sobre su placa y pedestal de metal. Limpio y proporcionado */
   function podio(L, q) {
-    const P = [L[1], L[0], L[2]].filter(Boolean), M = ['', 'oro', 'plata', 'bronce'];
-    return `<div class="rk-pod">${P.map(x => { const D = decoDe(x.yo ? null : x), ty = TIPOS[x.ty] ? x.ty : '', tit = cosTit(D.t);
-      return `<button type="button" class="rkp rkp${x.pos}" data-rp="${x.pos - 1}" style="--yc:${ty ? TIPOS[ty].c : '#5AD594'};${D.p ? `--pf:url(${IPF('p', D.p)})` : ''}">${x.pos === 1 ? '<span class="rkp-co" aria-hidden="true">♛</span>' : ''}<span class="rkp-c"><span class="rkp-ln" data-pty="${ty}"></span>${avat(D, ty, x.lv, 40)}</span>
-        <span class="rkp-n"><b>${esc(x.yo ? nombreYo() + ' (tú)' : x.ln)}</b>${tit ? `<i>${esc(tit)}</i>` : ''}<small>${ty ? esc(CAMP.nombre(ty)) + ' · ' : ''}Nivel ${x.lv}${x.bot ? ' · práctica' : ''}</small></span><span class="rkp-v">${rkVal(q, x)}</span><span class="rkp-b ${M[x.pos]}">${x.pos}</span></button>`; }).join('')}</div>`;
+    const P = [L[1], L[0], L[2]].filter(Boolean), M = ['', 'oro', 'plata', 'bronce'], chico = innerWidth < 640;
+    return `<div class="rk-pod">${P.map(x => { const D = decoDe(x.yo ? null : x), ty = TIPOS[x.ty] ? x.ty : '', tit = cosTit(D.t), m = M[x.pos];
+      return `<button type="button" class="rkp rkp${x.pos} ${m}" data-rp="${x.pos - 1}" style="--yc:${ty ? TIPOS[ty].c : '#5AD594'}" aria-label="Puesto ${x.pos}: ${esc(x.yo ? nombreYo() : x.ln)}">
+        <span class="rkp-cr">${x.pos === 1 ? '<i class="rkf f1"></i><i class="rkf f2"></i><i class="rkf f3"></i>' : ''}${corona(m)}<i class="rkp-st"></i></span>
+        <span class="rkp-ln" data-pty="${ty}" data-pz="${x.pos === 1 ? (chico ? 112 : 158) : (chico ? 88 : 122)}"></span>
+        <span class="rkp-pl"><b>${esc(x.yo ? nombreYo() : x.ln)}</b>${tit ? `<i>${esc(tit)}</i>` : ''}<small>${ty ? esc(CAMP.nombre(ty)) + ' · ' : ''}Nv ${x.lv}${x.yo ? ' · tú' : x.bot ? ' · práctica' : ''}</small><span class="rkp-v">${rkVal(q, x)}</span></span>
+        <span class="rkp-b"><em>${x.pos}</em></span></button>`; }).join('')}</div>`;
   }
   async function posUI(que) {
     if (!T) await cargar(); POS = que || POS; if (POS === 'ley') POS = 'global'; mostrar('sTzPos'); barra(T);
@@ -1501,7 +1534,7 @@ ${[['#FFCB3D', 'Elige tu luchador', 'Hay seis y cada uno tiene su rol: Tanque, H
         <p class="g8s rk-pie">${r.reales ? 'Se actualiza cada 30 minutos.' : ''} Los de «práctica» son luchadores del bosque para que el ranking nunca esté vacío.</p></div>`;
       B.querySelectorAll('[data-rp]').forEach(el => el.onclick = () => { const x = L[+el.dataset.rp]; if (!x) return; if (x.yo) perfilUI(null); else perfilUI(Object.assign({}, x, { f: Object.assign({ lv: x.lv, ty: x.ty }, x.f || {}) })); });
       B.querySelectorAll('[data-cl]').forEach(b => b.onclick = () => { POSC = b.dataset.cl; vib(6); posUI('clase'); });
-      B.querySelectorAll('.rkp-ln').forEach(el => { const ty = el.dataset.pty; try { el.appendChild(porBat(el.closest('.rkp1') ? 132 : 104, false, ty)); } catch (e) {} });
+      B.querySelectorAll('.rkp-ln').forEach(el => { try { el.appendChild(porBat(+el.dataset.pz, false, el.dataset.pty)); } catch (e) {} });
       return; }
     $('tzPosL').innerHTML = ligaCard(T); if ($('tzLgc')) $('tzLgc').onclick = () => ligasUI();
     $('tzPosT').querySelectorAll('button').forEach(b => { b.classList.toggle('on', b.dataset.t === POS); b.onclick = () => { vib(6); posUI(b.dataset.t); }; });

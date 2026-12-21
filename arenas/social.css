@@ -61,30 +61,62 @@
 .rk-l{display:flex;flex-direction:column;gap:6px}
 .rk-pie{font-size:11.5px!important;text-align:center;margin:2px 0 0!important}
 
-/* PODIO: que la gente QUIERA estar acá. Portada de fondo, su luchador grande, corona, pedestal de oro, plata y bronce */
-.rk-pod{display:grid;grid-template-columns:1fr 1.18fr 1fr;align-items:end;gap:8px;padding:10px 4px 0;border-radius:20px;background:radial-gradient(ellipse at 50% 100%,rgba(255,203,61,.35),transparent 70%),linear-gradient(180deg,#14222B,#1E3340);position:relative;overflow:hidden}
-.rk-pod::before{content:'';position:absolute;inset:0;background:repeating-conic-gradient(from 0deg at 50% 110%,rgba(255,226,122,.16) 0deg 4deg,transparent 4deg 14deg);pointer-events:none;animation:cf3gira 40s linear infinite;transform-origin:50% 110%}
-.rkp{position:relative;display:flex;flex-direction:column;align-items:center;gap:4px;min-width:0;padding:8px 4px 0;border:0;background:none;cursor:pointer;color:#fff;font:inherit}
-.rkp::before{content:'';position:absolute;inset:18% 6% 0;border-radius:18px 18px 0 0;background:var(--pf,none) center/cover,linear-gradient(180deg,color-mix(in srgb,var(--yc) 35%,#1A2630),#13202A);opacity:.85;-webkit-mask:linear-gradient(180deg,#000 40%,transparent);mask:linear-gradient(180deg,#000 40%,transparent)}
-.rkp>*{position:relative}
-.rkp-co{font-size:34px;line-height:1;color:#FFD84D;text-shadow:0 0 14px rgba(255,216,77,.9);animation:cf3flota 2.4s ease-in-out infinite;margin-bottom:-6px}
-.rkp-c{position:relative;display:grid;place-items:center}
-.rkp-ln{display:grid;place-items:center;filter:drop-shadow(0 8px 10px rgba(0,0,0,.5))}.rkp-ln canvas{position:static!important}
-.rkp-c .tj-av{position:absolute!important;right:-6px;bottom:2px}
-.rkp1 .rkp-ln{filter:drop-shadow(0 0 18px rgba(255,216,77,.75)) drop-shadow(0 8px 10px rgba(0,0,0,.5))}
-.rkp-n{display:flex;flex-direction:column;align-items:center;min-width:0;max-width:100%;text-align:center}
-.rkp-n b{font:900 15px 'Bricolage Grotesque';max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.rkp1 .rkp-n b{font-size:18px;color:#FFE27A}
-.rkp-n i{font:800 11px 'Bricolage Grotesque';font-style:normal;color:#E8C2FF}.rkp-n small{font-size:11px;color:#C9D8D1}
-.rkp-v{display:inline-flex;align-items:center;gap:4px;padding:3px 10px;border-radius:999px;background:rgba(0,0,0,.45);font:900 15px 'Bricolage Grotesque';color:#FFE9B8}.rkp-v small{font:700 11px 'Nunito',system-ui;color:#C9D8D1}.rkp-v img{width:20px!important;height:20px!important}
-.rkp-b{width:100%;display:grid;place-items:center;margin-top:4px;border-radius:12px 12px 0 0;font:900 30px 'Bricolage Grotesque';color:rgba(0,0,0,.45);text-shadow:0 1px 0 rgba(255,255,255,.5)}
-.rkp-b.oro{height:86px;background:linear-gradient(180deg,#FFE88A,#E7A91F 60%,#B07A12);box-shadow:inset 0 2px 0 rgba(255,255,255,.6),0 0 24px rgba(255,216,77,.5)}
-.rkp-b.plata{height:62px;background:linear-gradient(180deg,#F2F6FA,#B9C6D3 60%,#8494A5);box-shadow:inset 0 2px 0 rgba(255,255,255,.7)}
-.rkp-b.bronce{height:46px;background:linear-gradient(180deg,#F4C49A,#C98A4A 60%,#8F5A2A);box-shadow:inset 0 2px 0 rgba(255,255,255,.5)}
-.rkp1::after{content:'';position:absolute;left:50%;top:22%;width:6px;height:6px;border-radius:50%;background:#FFE27A;box-shadow:-40px 10px 0 -1px #FFE27A,38px 30px 0 -2px #fff,-28px 60px 0 -2px #FFD84D,30px -4px 0 -1px #fff;animation:rkBr 2.2s ease-in-out infinite;pointer-events:none}
-@keyframes rkBr{50%{opacity:.25;transform:translateY(-6px)}}
-.rkp:hover .rkp-ln{transform:translateY(-3px);transition:transform .2s}
-@media(max-width:520px){.rk-pod{gap:4px}.rkp-n b{font-size:13px}.rkp1 .rkp-n b{font-size:15px}.rkp-v{font-size:13px;padding:2px 7px}.rkp-b.oro{height:70px}.rkp-b.plata{height:52px}.rkp-b.bronce{height:40px}.rk-cl{grid-template-columns:repeat(3,minmax(0,1fr))}.rk-hd{grid-template-columns:36px 1fr}.rk-hd em{grid-column:1/-1;justify-self:start}}
-@media(prefers-reduced-motion:reduce){.rk-pod::before,.rkp-co,.rkp1::after,.so-go,.so-vi{animation:none!important}}
+/* g115 · PODIO: fondo épico, coronas premium (la de oro con fuego), luchador grande sobre su placa y pedestal de metal */
+.rk-pod{position:relative;display:grid;grid-template-columns:1fr 1.16fr 1fr;align-items:end;gap:clamp(6px,1.6vw,18px);padding:62px clamp(8px,2vw,26px) 0;border-radius:22px;overflow:hidden;isolation:isolate;
+  background:linear-gradient(180deg,rgba(8,10,28,.15) 0%,rgba(8,10,28,.05) 45%,rgba(6,8,20,.78) 100%),url(../img/ranking/fondo.webp?v=g115) center 38%/cover,#120F2A;box-shadow:inset 0 0 0 1px rgba(255,226,140,.22),0 14px 30px rgba(0,0,0,.35)}
+.rk-pod::after{content:'';position:absolute;inset:0;z-index:-1;background:radial-gradient(ellipse 60% 40% at 50% 100%,rgba(255,206,90,.28),transparent 70%);pointer-events:none}
+.rkp{position:relative;display:flex;flex-direction:column;align-items:center;min-width:0;padding:0;border:0;background:none;cursor:pointer;color:#fff;font:inherit;-webkit-tap-highlight-color:transparent}
+.rkp-cr{position:relative;display:grid;place-items:center;width:56px;height:47px;margin-bottom:-2px;z-index:3}
+.rkp3 .rkp-cr{width:50px;height:42px}
+.rkp1 .rkp-cr{width:86px;height:72px}
+.rkp-cr svg{position:relative;z-index:2;width:100%;height:100%;overflow:visible;filter:drop-shadow(0 3px 4px rgba(0,0,0,.45))}
+.oro .rkp-cr svg{filter:drop-shadow(0 0 10px rgba(255,200,60,.85)) drop-shadow(0 3px 4px rgba(0,0,0,.45));animation:crFl 3s ease-in-out infinite}
+.plata .rkp-cr svg{filter:drop-shadow(0 0 8px rgba(190,220,255,.7)) drop-shadow(0 3px 4px rgba(0,0,0,.45))}
+.bronce .rkp-cr svg{filter:drop-shadow(0 0 7px rgba(240,160,90,.6)) drop-shadow(0 3px 4px rgba(0,0,0,.45))}
+@keyframes crFl{50%{translate:0 -4px}}
+/* fuego de la corona de oro: tres llamas pintadas que respiran a destiempo */
+.rkf{position:absolute;z-index:1;bottom:46%;width:58%;aspect-ratio:251/256;background:url(../img/vfx/llama.webp?v=g115) center bottom/contain no-repeat;transform-origin:50% 100%;pointer-events:none}
+.rkf.f1{left:12%;width:76%;animation:llm 1.1s ease-in-out infinite}
+.rkf.f2{left:-14%;width:50%;bottom:34%;rotate:-22deg;animation:llm 1.3s ease-in-out .2s infinite;opacity:.9}
+.rkf.f3{right:-14%;width:50%;bottom:34%;rotate:22deg;animation:llm 1.25s ease-in-out .5s infinite;opacity:.9}
+@keyframes llm{0%,100%{transform:scaleY(1) scaleX(1)}25%{transform:scaleY(1.14) scaleX(.94)}50%{transform:scaleY(.92) scaleX(1.05)}75%{transform:scaleY(1.08) scaleX(.97)}}
+.rkp1 .rkp-cr::before{content:'';position:absolute;inset:-30% -40% -10%;z-index:0;border-radius:50%;background:radial-gradient(circle at 50% 60%,rgba(255,150,40,.55),rgba(255,90,20,.2) 45%,transparent 70%);animation:llG 1.4s ease-in-out infinite}
+@keyframes llG{50%{opacity:.6;transform:scale(1.1)}}
+.rkp-st{position:absolute;z-index:3;left:18%;top:18%;width:7px;height:7px;background:#fff;clip-path:polygon(50% 0,62% 38%,100% 50%,62% 62%,50% 100%,38% 62%,0 50%,38% 38%);animation:crBr 2.4s ease-in-out infinite;pointer-events:none}
+.rkp1 .rkp-st{width:11px;height:11px;left:66%;top:30%}
+@keyframes crBr{0%,60%,100%{opacity:0;transform:scale(.3) rotate(0)}75%{opacity:1;transform:scale(1) rotate(45deg)}}
+.rkp-ln{position:relative;z-index:2;display:grid;place-items:end center;margin-bottom:-14px;filter:drop-shadow(0 10px 10px rgba(0,0,0,.55))}
+.rkp-ln canvas{position:static!important;display:block}
+.rkp1 .rkp-ln{filter:drop-shadow(0 0 16px rgba(255,210,90,.55)) drop-shadow(0 10px 10px rgba(0,0,0,.55))}
+.rkp-pl{position:relative;z-index:1;width:100%;display:flex;flex-direction:column;align-items:center;gap:1px;min-height:92px;padding:16px 6px 8px;border-radius:16px 16px 0 0;text-align:center;
+  background:linear-gradient(180deg,rgba(14,20,34,.72),rgba(10,14,26,.92));border:1px solid rgba(255,255,255,.14);border-bottom:0;box-shadow:inset 0 1px 0 rgba(255,255,255,.12)}
+.oro .rkp-pl{border-color:rgba(255,213,74,.55);box-shadow:inset 0 1px 0 rgba(255,236,160,.35),0 0 24px rgba(255,190,60,.25)}
+.plata .rkp-pl{border-color:rgba(200,215,235,.45)}.bronce .rkp-pl{border-color:rgba(232,168,102,.45)}
+.rkp-pl b{max-width:100%;font:900 15px/1.15 'Bricolage Grotesque';overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.oro .rkp-pl b{font-size:18px;background:linear-gradient(180deg,#FFF8CF,#FFD54A 55%,#E39A1C);-webkit-background-clip:text;background-clip:text;color:transparent}
+.plata .rkp-pl b{color:#EEF3F9}.bronce .rkp-pl b{color:#FFD9B5}
+.rkp-pl i{max-width:100%;font:800 11px/1.2 'Bricolage Grotesque';font-style:normal;color:#E5C6FF;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.rkp-pl small{font:600 11px/1.25 'Nunito',system-ui;color:#B8C6D2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+.rkp-v{display:inline-flex;align-items:center;gap:4px;margin-top:5px;padding:3px 10px;border-radius:999px;background:rgba(255,255,255,.08);font:900 15px 'Bricolage Grotesque';color:#FFE9B8}
+.rkp-v small{font:700 11px 'Nunito',system-ui;color:#C9D8D1}.rkp-v img{width:19px!important;height:19px!important}
+.rkp-b{position:relative;width:100%;display:grid;place-items:center;font:900 30px 'Bricolage Grotesque'}
+.rkp-b em{font-style:normal;color:rgba(0,0,0,.42);text-shadow:0 1px 0 rgba(255,255,255,.55)}
+.oro .rkp-b{height:70px;background:linear-gradient(90deg,#B07A12,#FFE07A 30%,#FFF4C2 48%,#F4C437 62%,#A86E0E);box-shadow:inset 0 3px 0 rgba(255,255,255,.55),inset 0 -8px 14px rgba(110,63,4,.45)}
+.plata .rkp-b{height:50px;background:linear-gradient(90deg,#6F7C8C,#DDE6F0 30%,#FFFFFF 48%,#C9D3DE 62%,#6F7C8C);box-shadow:inset 0 3px 0 rgba(255,255,255,.7),inset 0 -8px 14px rgba(60,70,84,.4)}
+.bronce .rkp-b{height:38px;background:linear-gradient(90deg,#7A431C,#E0A060 30%,#FFD7AE 48%,#D08A48 62%,#7A431C);box-shadow:inset 0 3px 0 rgba(255,255,255,.5),inset 0 -8px 14px rgba(78,42,14,.45)}
+.oro .rkp-b em{font-size:38px}
+.rkp:hover .rkp-ln,.rkp:focus-visible .rkp-ln{translate:0 -4px;transition:translate .2s}
+.rkp:focus-visible{outline:2px solid #FFD54A;outline-offset:3px;border-radius:12px}
+@media(max-width:640px){.rk-pod{background:linear-gradient(180deg,rgba(8,10,28,.1),rgba(6,8,20,.8)),url(../img/ranking/fondo_cel.webp?v=g115) center 30%/cover,#120F2A;padding-top:46px}
+  .rkp-pl{min-height:84px;padding:14px 3px 6px}.rkp-pl b{font-size:13px}.oro .rkp-pl b{font-size:15px}.rkp-pl i{font-size:10px}.rkp-pl small{font-size:10px}.rkp-v{font-size:13px;padding:2px 7px}.rkp-v small{display:none}
+  .rkp1 .rkp-cr{width:64px;height:54px}.rkp-cr,.rkp3 .rkp-cr{width:42px;height:35px}.oro .rkp-b{height:56px}.plata .rkp-b{height:40px}.bronce .rkp-b{height:30px}.rkp-b{font-size:24px}.oro .rkp-b em{font-size:30px}
+  .rk-cl{grid-template-columns:repeat(3,minmax(0,1fr))}.rk-hd{grid-template-columns:36px 1fr}.rk-hd em{grid-column:1/-1;justify-self:start}}
+@media(prefers-reduced-motion:reduce){.rkf,.rkp-cr svg,.rkp-st,.rkp1 .rkp-cr::before,.so-go,.so-vi{animation:none!important}}
+/* g115 · la caja del ranking es oscura: antes el título quedaba marrón sobre el bosque y no se leía */
+.rk-box{padding:14px!important;border-radius:22px!important;background:linear-gradient(180deg,rgba(18,30,40,.92),rgba(12,20,28,.95))!important;border:1px solid rgba(255,255,255,.1)!important;box-shadow:0 12px 30px rgba(0,0,0,.3)!important;color:#E6F0EA}
+.rk-box .rk-hd b{color:#FFF3D6}.rk-box .rk-hd small{color:#A9BDB4}.rk-box .rk-hd em{background:rgba(255,213,74,.14);color:#FFE27A;border:1px solid rgba(255,213,74,.35)}
+.rk-box .rk-cl button{background:rgba(255,255,255,.06);color:#DDE8E2}.rk-box .rk-cl button.on{background:color-mix(in srgb,var(--tc) 22%,transparent)}
+.rk-box .g8s{color:#9FB3A9!important}
 
 /* perfil de otra persona: historial y «Desafiar» */
 .px-dsf{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-top:8px;padding:8px 10px;border-radius:14px;background:rgba(8,14,18,.6);position:relative;z-index:2}

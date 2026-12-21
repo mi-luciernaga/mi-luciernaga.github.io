@@ -236,6 +236,24 @@ html.emb #salirApp{display:none}
 #ovCofre .box.tiembla svg{animation:sacude .5s ease-in-out infinite}
 #ovCofre .box.abre svg{animation:abre .5s cubic-bezier(.2,1.6,.4,1) forwards}
 @keyframes abre{to{transform:scale(1.25);opacity:0}}
+/* g115 · caja del día pintada: flota, late de luz y tiembla; al tocarla estalla en un destello */
+#ovCofre[data-k=caja] .box{width:min(320px,72vw,52vh);height:auto;aspect-ratio:520/436;margin:4px auto 0}
+#ovCofre[data-k=caja] .cf-caja{display:block;width:100%;height:100%;position:relative;z-index:2}
+#ovCofre .cf-dia{width:100%;height:100%;object-fit:contain;filter:drop-shadow(0 0 22px rgba(255,190,70,.55)) drop-shadow(0 14px 18px rgba(0,0,0,.5));cursor:pointer;-webkit-user-select:none;user-select:none}
+#ovCofre[data-k=caja] .box::before{content:'';position:absolute;inset:-14%;border-radius:50%;background:radial-gradient(circle,rgba(255,206,90,.55),rgba(255,120,60,.18) 45%,transparent 68%);animation:diaLuz 1.8s ease-in-out infinite;z-index:1}
+@keyframes diaLuz{50%{transform:scale(1.08);opacity:.7}}
+#ovCofre .box.tiembla .cf-dia{animation:diaFlota 2.6s ease-in-out infinite,diaTiembla 2.6s ease-in-out infinite}
+@keyframes diaFlota{50%{translate:0 -8px}}
+@keyframes diaTiembla{0%,70%,100%{rotate:0deg}74%{rotate:-3deg}78%{rotate:3deg}82%{rotate:-2deg}86%{rotate:2deg}90%{rotate:0deg}}
+#ovCofre .box.abre .cf-dia{animation:diaAbre .65s cubic-bezier(.2,1.3,.4,1) forwards}
+@keyframes diaAbre{0%{transform:scale(1)}35%{transform:scale(1.18);filter:brightness(2.4) drop-shadow(0 0 50px #FFD86A)}100%{transform:scale(1.5);opacity:0;filter:brightness(3) drop-shadow(0 0 70px #FFE9A8)}}
+#ovCofre .box.abre::after{content:'';position:absolute;inset:-40%;border-radius:50%;background:radial-gradient(circle,#fff 0 12%,rgba(255,220,130,.9) 30%,transparent 62%);z-index:3;animation:diaFl .65s ease-out forwards;pointer-events:none}
+@keyframes diaFl{0%{opacity:0;transform:scale(.3)}30%{opacity:1}100%{opacity:0;transform:scale(1.6)}}
+#cfHint{font-weight:800;letter-spacing:.02em;animation:diaHint 1.6s ease-in-out infinite}@keyframes diaHint{50%{opacity:.55}}
+.cj-art{position:relative}.cj-art img.cj-dia{object-fit:contain;filter:drop-shadow(0 0 12px rgba(255,190,70,.45));animation:diaFlota 3s ease-in-out infinite}
+.cj-w.hecha .cj-art img.cj-dia{filter:grayscale(.55) brightness(.8);animation:none}
+.cj-ok{position:absolute;right:2px;bottom:4px;width:26px;height:26px;display:grid;place-items:center;border-radius:50%;background:#4FA82A;color:#fff;font:900 15px 'Bricolage Grotesque';font-style:normal;box-shadow:0 2px 0 #2B6A12,0 0 0 2px #FFF2D0}
+@media(prefers-reduced-motion:reduce){#ovCofre .cf-dia,.cj-art img.cj-dia,#ovCofre[data-k=caja] .box::before{animation:none!important}}
 #ovCofre .rayos{position:absolute;inset:-60px;border-radius:50%;background:repeating-conic-gradient(from 0deg,color-mix(in srgb,var(--rc,#FFCB3D) 55%,transparent) 0 8deg,transparent 8deg 24deg);opacity:0;transition:opacity .4s;animation:gira 8s linear infinite;-webkit-mask:radial-gradient(circle,#000 30%,transparent 70%);mask:radial-gradient(circle,#000 30%,transparent 70%)}
 #ovCofre .rayos.on{opacity:1}@keyframes gira{to{transform:rotate(360deg)}}
 #ovCofre .prem{display:none;flex-direction:column;align-items:center;gap:10px}#ovCofre .prem.on{display:flex;animation:card .5s cubic-bezier(.2,1.3,.4,1)}
@@ -695,17 +713,17 @@ const SIC = {
 };
 const RCOL = { 1: '#A3AEB2', 2: '#C48E63', 3: '#55C27C', 4: '#6FA3FF', 5: '#B48BFF', 6: '#FFCB3D', 7: '#FF6FA0', 8: '#7FE8FF' }, RNOM = { 1: 'Común', 2: 'Poco común', 3: 'Especial', 4: 'Rara', 5: 'Épica', 6: 'Legendaria', 7: 'Mítica', 8: 'Trascendental' };
 const SP = {
-  confeti: { n: 'Tormenta de confeti', q: 2, cd: 10, c: '#FF85B4', d: '8 de daño y lo deja ciego 3 s: falla 1 de cada 3.' },
+  confeti: { n: 'Tormenta de confeti', q: 2, cd: 10, c: '#FF85B4', d: 'Pega 8 de daño y lo deja ciego 3 s: falla 1 de cada 3.' },
   abrazo: { n: 'Abrazo de luz', q: 2, cd: 10, c: '#FF85B4', d: 'Te curas 18 de luz.' },
-  rayo: { n: 'Rayo del cielo', q: 3, cd: 10, c: '#FFE14D', d: '12 de daño y lo deja cargado 5 s.' },
+  rayo: { n: 'Rayo del cielo', q: 3, cd: 10, c: '#FFE14D', d: 'Pega 12 de daño y lo deja cargado 5 s.' },
   oleada: { n: 'Ola devastadora', q: 3, cd: 20, c: '#4FB3FF', ic: 'oleada', d: 'Invoca una ola gigante que cruza toda la arena: golpea a la rival y a TODAS sus mascotas (una vez a cada una). La deja mojada.', fx: { k: 'ola', d: 16, m: 'wet', ms: 4, ola: 1 } },   /* g75 · reemplaza a Burbuja */
   hongo: { n: 'Hongo gigante', q: 3, cd: 10, c: '#FF6B6B', d: 'Le cae un hongo enorme que rebota: 15.' },
-  hielo: { n: 'Ráfaga de hielo', q: 4, cd: 20, c: '#9FDFFF', d: '18 y lo congela 1,5 s: no puede lanzar.' },
-  fuego: { n: 'Ráfaga de fuego', q: 4, cd: 10, c: '#FF8A5B', d: '12 y lo quema: 3 por segundo durante 4 s.' },
+  hielo: { n: 'Ráfaga de hielo', q: 4, cd: 20, c: '#9FDFFF', d: 'Pega 18 de daño y lo congela 1,5 s: no puede lanzar.' },
+  fuego: { n: 'Ráfaga de fuego', q: 4, cd: 10, c: '#FF8A5B', d: 'Pega 12 de daño y lo quema: 3 por segundo durante 4 s.' },
   avispitas: { n: 'Enjambre real', q: 7, cd: 40, c: '#FFC21A', d: 'Invoca un enjambre: le dispara 12 abejas, cada vez más rápido, que explotan al pegar. Cada picadura le baja la defensa y la siguiente pega más. Le deja la defensa rota 2 turnos.', fx: { k: 'multi', n: 12, d: 2, enj: 1 } },   /* g64 · reemplaza a Avispas mensajeras (mismo ícono) */
   celestial: { n: 'Lanza celestial', q: 7, cd: 40, c: '#FFD27A', d: 'Se eleva, abre un sello dorado y lanza una lanza divina: 32. No se puede esquivar.', fx: { k: 'odin', d: 32, imp: 1 } },   /* g58 · reemplaza a Imán de brillo */
   estrellas: { n: 'Lluvia de estrellas · Danza celestial', q: 8, cd: 60, c: '#7FE8FF', d: 'TRASCENDENTAL. Se eleva, abre el cielo y el campo se vuelve cósmico: durante cerca de un minuto llueven estrellas mientras la pelea sigue (pueden ser críticas, a veces caen tres juntas y al final caen gigantes). Termina con la Nova celestial, una explosión enorme.', fx: { k: 'lluvia', n: 5, d: 5, cielo: 1 } },   /* g69 · rango nuevo, por encima de Mítica */
-  tornado: { n: 'Tornado de alas', q: 5, cd: 20, c: '#6FE3C1', d: '14 y lo hace girar 1,5 s.' },
+  tornado: { n: 'Tornado de alas', q: 5, cd: 20, c: '#6FE3C1', d: 'Pega 14 de daño y lo hace girar 1,5 s.' },
   risa: { n: 'Polvo de risa', q: 5, cd: 20, c: '#FF85B4', d: 'Se tenta de risa 2,5 s y no lanza nada.' },
   siesta: { n: 'Canción de cuna', q: 5, cd: 40, c: '#B79BFF', d: 'Se duerme 4 s (si le pegan, se despierta).' },
   clones: { n: 'Clones de luz', q: 5, cd: 20, c: '#6CCBFF', d: 'Dos clones tuyos se comen los próximos 2 golpes.' },
@@ -728,10 +746,10 @@ const NUEVOS = {
   fantasma: { n: 'Lanza fantasma', q: 5, cd: 20, c: '#FF4D6A', ic: 'espiral', d: 'Fantasmas rojos le chupan la vida: 8, te quedas con el 12 % de su vida y queda sangrando 10 s (−1 por segundo).', fx: { k: 'drena', d: 8, drena: .12, sangra: 10 } },
   petalos: { n: 'Lluvia de pétalos', q: 2, cd: 10, c: '#FF9AC0', ic: 'petalo', d: 'Cuatro pétalos: 4 × 3 y lo deja ciego 2 s.', fx: { k: 'lluvia', n: 4, d: 3, m: 'blind', ms: 2 } },
   rocio: { n: 'Gota de rocío', q: 2, cd: 10, c: '#8FD4FF', ic: 'gota', d: 'Te curas 12 y te sacas una marca.', fx: { k: 'yo', heal: 12, limpia: 1 } },
-  polen: { n: 'Nube de polen', q: 2, cd: 10, c: '#FFE9A0', ic: 'nube', d: '6 y lo deja ciego 3 s.', fx: { k: 'proy', d: 6, m: 'blind', ms: 3 } },
+  polen: { n: 'Nube de polen', q: 2, cd: 10, c: '#FFE9A0', ic: 'nube', d: 'Pega 6 de daño y lo deja ciego 3 s.', fx: { k: 'proy', d: 6, m: 'blind', ms: 3 } },
   semilla: { n: 'Semilla saltarina', q: 2, cd: 10, c: '#A8E05A', ic: 'hoja', d: 'Una semilla que rebota: 12.', fx: { k: 'proy', n: 3, d: 12 } },
-  zarza: { n: 'Zarza', q: 3, cd: 20, c: '#5AD594', ic: 'hoja', d: '10 y lo enreda 1,5 s: no puede lanzar.', fx: { k: 'chorro', d: 10, m: 'frozen', ms: 1.5 } },
-  viento: { n: 'Ráfaga de viento', q: 3, cd: 10, c: '#6FE3C1', ic: 'viento', d: '12 y lo hace girar 1 s.', fx: { k: 'chorro', d: 12, m: 'spin', ms: 1 } },
+  zarza: { n: 'Zarza', q: 3, cd: 20, c: '#5AD594', ic: 'hoja', d: 'Pega 10 de daño y lo enreda 1,5 s: no puede lanzar.', fx: { k: 'chorro', d: 10, m: 'frozen', ms: 1.5 } },
+  viento: { n: 'Ráfaga de viento', q: 3, cd: 10, c: '#6FE3C1', ic: 'viento', d: 'Pega 12 de daño y lo hace girar 1 s.', fx: { k: 'chorro', d: 12, m: 'spin', ms: 1 } },
   brasas: { n: 'Brasas', q: 3, cd: 10, c: '#FF8A5B', ic: 'fuego', d: 'Tres brasas: 3 × 4 y lo quema 3 s.', fx: { k: 'lluvia', n: 3, d: 4, m: 'burn', ms: 3 } },
   granizo: { n: 'Granizo', q: 3, cd: 20, c: '#BFEFFF', ic: 'hielo', d: 'Cinco piedritas de hielo: 5 × 3 y congela 1 s.', fx: { k: 'lluvia', n: 5, d: 3, m: 'frozen', ms: 1 } },
   enjambre: { n: 'Enjambre de luz', q: 3, cd: 20, c: '#FFCB3D', ic: 'estrellas', d: 'Ocho lucecitas lo rodean: 16.', fx: { k: 'proy', n: 8, d: 16 } },
@@ -739,21 +757,21 @@ const NUEVOS = {
   relampago: { n: 'Relámpago encadenado', q: 4, cd: 20, c: '#FFE14D', ic: 'rayo', d: 'Dos relámpagos: 2 × 10 y queda cargado 4 s.', fx: { k: 'rayo', n: 2, d: 10, m: 'charged', ms: 4 } },
   niebla: { n: 'Niebla del lago', q: 4, cd: 20, c: '#CFE3FF', ic: 'nube', d: 'Lo deja mojado y ciego 4 s.', fx: { k: 'marca', m: 'wet', m2: 'blind', ms: 4 } },
   raices: { n: 'Raíces · Abrazo de la naturaleza', q: 5, cd: 25, c: '#8FCB4A', ic: 'raiz', d: 'Raíces que corren bajo tierra, la persiguen y la atrapan (aunque esté volando la bajan al suelo): 14 y queda quieta 2 s. Le chupan vida que te cura y la dejan envenenada.', fx: { k: 'chorro', d: 14, m: 'frozen', ms: 2, raiz: 1 } },   /* g66 */
-  ola: { n: 'Ola del lago', q: 4, cd: 20, c: '#4FB3FF', ic: 'agua', d: '14 y queda mojado 6 s.', fx: { k: 'chorro', d: 14, m: 'wet', ms: 6 } },
+  ola: { n: 'Ola del lago', q: 4, cd: 20, c: '#4FB3FF', ic: 'agua', d: 'Pega 14 de daño y queda mojado 6 s.', fx: { k: 'chorro', d: 14, m: 'wet', ms: 6 } },
   musgo: { n: 'Manto de musgo', q: 4, cd: 20, c: '#6FBF5A', ic: 'escudo', d: 'Un manto que frena 30 de daño.', fx: { k: 'yo', sh: 30 } },
   infierno: { n: 'Entrada al infierno', q: 8, cd: 60, c: '#FF6A1A', ic: 'infierno', d: 'TRASCENDENTAL. Abre un portal de fuego y la pelea pasa al infierno: durante cerca de un minuto caen meteoritos sobre la rival (críticos, a veces tres juntos, gigantes al final) y termina con una erupción que lo arrasa todo. No se puede estar en dos dimensiones a la vez: si había otra abierta, se cierra.', fx: { k: 'lluvia', n: 5, d: 5, cielo: 'inf' } },   /* g74 */
   rodamiento: { n: 'Rodamiento espinoso', q: 3, cd: 12, c: '#7BE36A', ic: 'rodamiento', d: 'Se enrolla en una bola de espinas, gira cada vez más rápido y embiste: arrastra a la rival con 4 golpes seguidos, derrapa y vuelve volando.', fx: { k: 'multi', n: 4, d: 6 } },   /* g71 */
   agujero: { n: 'Agujero negro', q: 4, cd: 16, c: '#B57CFF', ic: 'agujero', d: 'Abre un agujero negro frente a la rival: la arrastra por el suelo, la levanta, la escupe hacia arriba y cae de golpe. Daño al atraparla y al estrellarse (puede ser crítico); queda quieta un momento.', fx: { k: 'proy', n: 1, d: 20, agujero: 1 } },   /* g70 · reemplaza a Farol de cura */
   meteoros: { n: 'Lluvia de meteoros · Cataclismo ígneo', q: 6, cd: 30, c: '#FF7A2A', ic: 'cometa', d: 'Caen 6 meteoros del cielo, cada uno más grande; el sexto es gigante. Después el suelo arde 10 s: la que queda encima se quema y puede recibir críticos.', fx: { k: 'multi', n: 6, d: 5, met: 1, m: 'burn', ms: 10 } },   /* g65 */
-  vendaval: { n: 'Vendaval', q: 5, cd: 20, c: '#6FE3C1', ic: 'tornado', d: '16 y lo hace girar 2 s.', fx: { k: 'chorro', d: 16, m: 'spin', ms: 2 } },
+  vendaval: { n: 'Vendaval', q: 5, cd: 20, c: '#6FE3C1', ic: 'tornado', d: 'Pega 16 de daño y lo hace girar 2 s.', fx: { k: 'chorro', d: 16, m: 'spin', ms: 2 } },
   ortigas: { n: 'Ortigas explosivas', q: 5, cd: 20, c: '#A8E05A', ic: 'hoja', d: 'Dispara 5 ortigas rapidísimas a ras del suelo: unas se pegan a la rival y otras al piso. Brillan 5 segundos y, cuando ella mueve la mano, explotan todas: hojas afiladas y una onda verde que daña a la rival y a sus mascotas cercanas.', fx: { k: 'ortigas', n: 5, d: 4, ortigas: 1 } },   /* g77 · Ortigas explosivas */
-  telarana: { n: 'Tela de araña', q: 5, cd: 40, c: '#E6E6F0', ic: 'telarana', d: '6 y lo deja pegado 3 s.', fx: { k: 'proy', n: 10, d: 6, m: 'frozen', ms: 3 } },
+  telarana: { n: 'Tela de araña', q: 5, cd: 40, c: '#E6E6F0', ic: 'telarana', d: 'Pega 6 de daño y lo deja pegado 3 s.', fx: { k: 'proy', n: 10, d: 6, m: 'frozen', ms: 3 } },
   prisma: { n: 'Prisma', q: 5, cd: 20, c: '#DCC8FF', ic: 'cristal', d: 'Devuelve el próximo hechizo y te cubre 12.', fx: { k: 'yo', mir: 1, sh: 12 } },
-  trueno: { n: 'Trueno', q: 6, cd: 20, c: '#FFE14D', ic: 'rayo', d: '24 y queda cargado 5 s.', fx: { k: 'rayo', d: 24, m: 'charged', ms: 5 } },
+  trueno: { n: 'Trueno', q: 6, cd: 20, c: '#FFE14D', ic: 'rayo', d: 'Pega 24 de daño y queda cargado 5 s.', fx: { k: 'rayo', d: 24, m: 'charged', ms: 5 } },
   latigo: { n: 'Latigazo infernal', q: 6, cd: 30, c: '#FF7A1A', ic: 'hoja', d: 'Una enredadera ancestral en llamas: 5 latigazos, cada uno más fuerte (5 × 5), y la deja ardiendo 10 s.', fx: { k: 'multi', n: 5, d: 5, gap: 270, t0: 520, m: 'burn', ms: 10, crece: 1 } },   /* g59 · reemplaza a Girasol solar */
   sombra: { n: 'Sombras vivientes', q: 6, cd: 25, c: '#9B5CFF', ic: 'clones', d: 'Tres sombras vivientes, cada una más fuerte (3 × 7). La deja maldita: sus próximos 3 hechizos pegan menos y por 3 turnos no esquiva ni bloquea.', fx: { k: 'multi', n: 3, d: 7, gap: 330, t0: 480, m: 'vul', ms: 6, crece: 1, maldita: 1 } },   /* g62 · reemplaza a Paso de sombra (mismo ícono) */
   hada: { n: 'Polvo de hada', q: 6, cd: 40, c: '#FFC2F0', ic: 'estrellas', d: 'Te curas 20 y te sacas todas las marcas.', fx: { k: 'yo', heal: 20, limpia: 9 } },
-  arcoiris: { n: 'Arcoíris', q: 7, cd: 40, c: '#FF85B4', ic: 'arcoiris', d: '30 y lo deja ciego 3 s.', fx: { k: 'chorro', d: 30, m: 'blind', ms: 3 } },
+  arcoiris: { n: 'Arcoíris', q: 7, cd: 40, c: '#FF85B4', ic: 'arcoiris', d: 'Pega 30 de daño y lo deja ciego 3 s.', fx: { k: 'chorro', d: 30, m: 'blind', ms: 3 } },
   cristal: { n: 'Lanza de cristal', q: 7, cd: 40, c: '#B8D2FF', ic: 'cristal', d: 'Una lanza de cristal: 34.', fx: { k: 'proy', n: 5, d: 34 } }
 };
 const NUEVOS_U = {
@@ -927,7 +945,7 @@ function pintarCaja() {
   const hoy = k.hoy, seg = k.todos ? '' : k.primera
     ? '<div class="cj-seg glass"><div class="cj-sg"><b>Tu primera caja</b><span>trae un hechizo seguro</span></div></div>'
     : `<div class="cj-seg glass"><div class="cj-sg"><b>Hechizo seguro</b><span>${k.quedan <= 1 ? 'en la próxima caja' : 'en ' + k.quedan + ' cajas más'}</span></div><div class="cj-bar" role="img" aria-label="${k.de - k.quedan} de ${k.de - 1} cajas sin hechizo">${Array.from({ length: k.de - 1 }, (_, i) => `<i class="${i < k.de - k.quedan ? 'on' : ''}"></i>`).join('')}</div><small>Si pasan 8 cajas sin hechizo, la novena trae uno sí o sí.</small></div>`;
-  el.innerHTML = `<div class="cj-w${hoy ? ' hecha' : ''}"><span class="cj-art"><img class="uiimg" src="../img/ui/${hoy ? 'caja_abierta' : 'caja'}.webp?v=g50" alt=""></span><span class="cj-tx"><b>Caja del día</b>${hoy
+  el.innerHTML = `<div class="cj-w${hoy ? ' hecha' : ''}"><span class="cj-art"><img class="uiimg cj-dia" src="../img/cofres/diaria_m.webp?v=g115" alt="">${hoy ? '<i class="cj-ok">✓</i>' : ''}</span><span class="cj-tx"><b>Caja del día</b>${hoy
       ? `<small>Hoy te tocó: <em>${esc(premioTxt(k.r))}</em></small><span class="cj-man">Mañana hay otra</span>`
       : '<small>Gratis, una por día. Puede traer cualquier cosa.</small><button type="button" class="cj-ab" id="hCajaAb">Abrir</button>'}</span></div>${seg}
   <details class="cj-tab"><summary>¿Qué puede traer?</summary>${CAJA_TAB.map(x => `<div><span><b>${x[0]}</b><small>${x[1]}${x[3] && k.todos ? ' · ya los tienes todos: trae puntos de batalla' : ''}</small></span><em class="${x[3] ? 'h' : ''}">${x[2]} %</em></div>`).join('')}</details>`;
@@ -945,7 +963,7 @@ const Hoja = (() => {
 /* ---------- caja del día ---------- */
 const Cofre = (() => {
   let fase = 0;
-  $('ovCofre').querySelector('.cf-caja').innerHTML = CAJA_SVG;
+  $('ovCofre').querySelector('.cf-caja').innerHTML = '<img class="cf-dia" src="../img/cofres/diaria.webp?v=g115" alt="" draggable="false">';   /* g115 · caja del día con el arte nuevo de GPT */
   function abrir() {
     fase = 1; $('ovCofre').dataset.k = 'caja'; $('cfTag').textContent = 'CAJA DEL DÍA';
     $('cfPrem').classList.remove('on'); $('cfRay').classList.remove('on'); $('cfBox').className = 'box tiembla'; $('cfBox').hidden = false; $('cfHint').hidden = false;
@@ -957,7 +975,7 @@ const Cofre = (() => {
     if (!r || r.no) { $('ovCofre').classList.remove('on'); fase = 0; toast(r && r.no === 'hoy' ? 'Ya abriste la caja de hoy' : 'No se pudo abrir'); return; }
     $('cfBox').className = 'box abre';
     const esH = r.t === 'hech' || r.t === 'ult' || (r.id && !r.t);
-    setTimeout(() => { $('cfBox').hidden = true; $('cfHint').hidden = true; premio(r); refrescar(); }, esH ? 700 : 420);
+    setTimeout(() => { $('cfBox').hidden = true; $('cfHint').hidden = true; premio(r); refrescar(); }, 650);
   }
   function premio(r) {
     const esH = (r.t === 'hech' || r.t === 'ult' || (r.id && !r.t)) && (SP[r.id] || ULT[r.id]);
@@ -1071,11 +1089,11 @@ $('salirApp').addEventListener('click', () => { try { parent.postMessage('nw-are
 <script src="defensa.js?v=g113"></script>
 <script src="talentos.js?v=g107"></script>
 <script src="../js/ramas.js?v=g111"></script>
-<script src="torneo.js?v=g114b"></script>
+<script src="torneo.js?v=g115"></script>
 <script src="tienda.js?v=g113"></script>
 <link rel="stylesheet" href="mundo.css?v=g112">
 <link rel="stylesheet" href="inicio.css?v=g112">
 <link rel="stylesheet" href="cofres.css?v=g113">
-<link rel="stylesheet" href="social.css?v=g114b">
+<link rel="stylesheet" href="social.css?v=g115">
 </body>
 </html>
