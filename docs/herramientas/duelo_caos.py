@@ -10,7 +10,7 @@ with sync_playwright() as p:
     b=p.chromium.launch(channel='chrome',args=['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader','--ignore-gpu-blocklist'])
     c=b.new_context(viewport={'width':V[0],'height':V[1]},device_scale_factor=V[2],is_mobile=bool(V[3]),has_touch=bool(V[3]),record_video_dir=D+'vidcaos_'+tag,record_video_size={'width':V[0],'height':V[1]})
     g=c.new_page(); g.on('pageerror',lambda e:errs.append('JS '+str(e)[:300])); g.on('console',lambda m: errs.append('C '+m.text[:200]) if m.type=='error' else None)
-    g.goto(f'http://127.0.0.1:{P}/duelo/index.html'); g.wait_for_function("!document.getElementById('bIni').disabled",timeout=180000)
+    g.goto(f'http://127.0.0.1:{P}/duelo/index.html'+('?liviano=0&fijo=1' if os.environ.get('HQ') else '')); g.wait_for_function("!document.getElementById('bIni').disabled",timeout=180000)
     g.click('.ch[data-k=libelula]'); g.click('#bIni'); g.wait_for_function('window.__duelo && window.__duelo.on',timeout=300000); g.wait_for_timeout(400)
     J="window.__duelo"
     # munición: martillar el ataque

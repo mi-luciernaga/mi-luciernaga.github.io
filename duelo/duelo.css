@@ -166,4 +166,4 @@ body.raton #cv{cursor:crosshair}
 .combo.fuego b{color:#FF9A3C}
 .combo.pop{animation:cPop .22s ease-out}
 @keyframes cPop{0%{transform:scale(1.45)}100%{transform:scale(1)}}
-@media (max-width:760px){.combo{top:24%;right:14px}.combo b{font-size:40px}.marca{top:max(12px,env(safe-area-inset-top));}}
+@media (max-width:760px){.combo{top:17%;right:auto;left:14px}.combo b{font-size:40px}.marca{top:max(12px,env(safe-area-inset-top));}}
