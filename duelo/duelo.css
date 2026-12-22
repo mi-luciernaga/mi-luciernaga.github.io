@@ -309,3 +309,8 @@ body.raton #cv{cursor:crosshair}
 @keyframes mjIn{from{opacity:0}}@keyframes mjOut{to{opacity:0}}
 @keyframes mjCarta{from{opacity:0;transform:translateY(30px) scale(.9) rotateX(20deg)}}
 @media (max-width:640px){.mj{display:grid!important;grid-template-columns:52px 1fr;column-gap:12px;align-items:center}.mj .mji{grid-row:1 / span 2}.mj b,.mj em{grid-column:2}}
+
+/* g151 · aguante (si se llena, queda quebrada) */
+.tag .agb{display:none;width:62px;height:3px;margin:3px auto 0;border-radius:2px;background:rgba(255,255,255,.12);overflow:hidden}
+.tag .agb.on{display:block}
+.tag .agb i{display:block;height:100%;width:0;background:linear-gradient(90deg,#ffcf6a,#ff7a3a);box-shadow:0 0 6px #ff9a4a;transition:width .1s}
