@@ -93,7 +93,8 @@ function arbol(x, z, s, sombra) {
     b.position.set(rnd(-.4, .4) * s, (2.2 + i * 1.05) * s, rnd(-.4, .4) * s); b.rotation.set(rnd(0, 3), rnd(0, 3), 0); g.add(b); }
   g.traverse(o => { if (o.isMesh) { o.castShadow = sombra; o.receiveShadow = true; } }); sc.add(g);
 }
-for (let i = 0; i < 46; i++) { const a = i / 46 * 6.283 + rnd(-.05, .05), d = rnd(15, 23); arbol(Math.cos(a) * d, Math.sin(a) * d, rnd(1, 1.5), d < 17.5); }
+const ESC_VIEJO = /[?&]escena=vieja/.test(location.search);   /* g145 · el escenario nuevo es de KayKit; ?escena=vieja vuelve al de código */
+if (ESC_VIEJO) for (let i = 0; i < 46; i++) { const a = i / 46 * 6.283 + rnd(-.05, .05), d = rnd(15, 23); arbol(Math.cos(a) * d, Math.sin(a) * d, rnd(1, 1.5), d < 17.5); }
 const HONGOS = [];
 for (let i = 0; i < 16; i++) { const a = rnd(0, 6.283), d = rnd(12.4, 14), g = new THREE.Group(), s = rnd(.6, 1.1), col = Math.random() < .5 ? 0x5ef0d0 : 0xffb35c;
   const pie = new THREE.Mesh(new THREE.CylinderGeometry(.08 * s, .12 * s, .5 * s, 6), new THREE.MeshStandardMaterial({ color: 0xf1e6cf })); pie.position.y = .25 * s; g.add(pie);
@@ -101,11 +102,11 @@ for (let i = 0; i < 16; i++) { const a = rnd(0, 6.283), d = rnd(12.4, 14), g = n
   const luz = new THREE.Sprite(new THREE.SpriteMaterial({ map: GLOW, color: col, transparent: true, opacity: .5, blending: THREE.AdditiveBlending, depthWrite: false })); luz.scale.setScalar(1.6 * s); luz.position.y = .55 * s; g.add(luz);
   g.position.set(Math.cos(a) * d, 0, Math.sin(a) * d); sc.add(g); HONGOS.push(luz); }
 function roca(x, z, r) { const m = new THREE.Mesh(new THREE.DodecahedronGeometry(r, 0), new THREE.MeshStandardMaterial({ color: 0x8a8577, roughness: .9, flatShading: true }));
-  m.position.set(x, r * .55, z); m.scale.y = .75; m.rotation.set(rnd(0, 3), rnd(0, 3), rnd(0, 3)); m.castShadow = m.receiveShadow = true; sc.add(m); ROCAS.push({ x, z, r: r * .95 });
+  m.position.set(x, r * .55, z); m.scale.y = .75; m.rotation.set(rnd(0, 3), rnd(0, 3), rnd(0, 3)); m.castShadow = m.receiveShadow = true; ROCAS.push({ x, z, r: r * .95 }); if (!ESC_VIEJO) return; sc.add(m);
   const mus = new THREE.Mesh(new THREE.SphereGeometry(r * .6, 8, 6, 0, 6.283, 0, 1.2), new THREE.MeshStandardMaterial({ color: 0x4f7a34, roughness: 1, flatShading: true })); mus.position.set(x + r * .1, r * 1.0, z); mus.scale.y = .45; sc.add(mus); }
 roca(-4.6, -1.2, 1.05); roca(4.9, 2.2, .95);
 function arbusto(x, z) { const g = new THREE.Group(); for (let i = 0; i < 5; i++) { const b = new THREE.Mesh(new THREE.IcosahedronGeometry(rnd(.45, .7), 1), new THREE.MeshStandardMaterial({ color: new THREE.Color().setHSL(rnd(.26, .32), .45, rnd(.25, .33)), roughness: 1, flatShading: true })); b.position.set(rnd(-.7, .7), rnd(.3, .6), rnd(-.5, .5)); b.castShadow = true; g.add(b); } g.position.set(x, 0, z); sc.add(g); }
-arbusto(-7.5, 4.5); arbusto(7.4, -4.8); arbusto(-2, -8.6); arbusto(3, 8.8);
+if (ESC_VIEJO) { arbusto(-7.5, 4.5); arbusto(7.4, -4.8); arbusto(-2, -8.6); arbusto(3, 8.8); }
 /* el Tocón al fondo */
 { const t = new THREE.Mesh(new THREE.CylinderGeometry(3.2, 3.9, 3, 14), new THREE.MeshStandardMaterial({ color: 0x6b4a2e, roughness: 1, flatShading: true })); t.position.set(1.5, 1.5, -19); t.castShadow = true; sc.add(t);
   const top = new THREE.Mesh(new THREE.CircleGeometry(3.2, 14), new THREE.MeshStandardMaterial({ color: 0xc9a06a, roughness: 1 })); top.rotation.x = -Math.PI / 2; top.position.set(1.5, 3.01, -19); sc.add(top); }
@@ -687,12 +688,13 @@ function jaula() {
   const g = new THREE.Group(); g.position.copy(p);
   const cofre = new THREE.Mesh(new THREE.BoxGeometry(.8, .5, .55), new THREE.MeshStandardMaterial({ color: 0x7a4a22, roughness: .7 })); cofre.position.y = .25; cofre.castShadow = true; g.add(cofre);
   const tapa = new THREE.Mesh(new THREE.BoxGeometry(.84, .14, .6), new THREE.MeshStandardMaterial({ color: 0xe9c468, metalness: .6, roughness: .35, emissive: 0x6a4a10, emissiveIntensity: .4 })); tapa.position.y = .57; g.add(tapa);
+  let kitTapa = null; if (KIT.chest_gold) { cofre.visible = tapa.visible = false; const ch = KIT.chest_gold.clone(true); ch.scale.setScalar(.5); ch.position.set(0, 0, 0); ch.traverse(m => { if (m.isMesh) m.castShadow = true; if (m.name === 'chest_gold_lid') kitTapa = m; }); g.add(ch); }   /* g145 · cofre de oro de KayKit */
   const rejas = new THREE.Group(); for (let i = 0; i < 12; i++) { const a = i / 12 * 6.283, b = new THREE.Mesh(new THREE.CylinderGeometry(.04, .04, 1.5, 6), new THREE.MeshStandardMaterial({ color: 0x3a3f44, metalness: .8, roughness: .4 })); b.position.set(Math.cos(a) * .75, .75, Math.sin(a) * .75); b.castShadow = true; rejas.add(b); }
   const aro = new THREE.Mesh(new THREE.TorusGeometry(.75, .05, 6, 24), new THREE.MeshStandardMaterial({ color: 0x3a3f44, metalness: .8 })); aro.rotation.x = Math.PI / 2; aro.position.y = 1.5; rejas.add(aro); g.add(rejas);
   const luz = new THREE.Sprite(new THREE.SpriteMaterial({ map: GLOW, color: 0xffd45c, transparent: true, opacity: .5, blending: THREE.AdditiveBlending, depthWrite: false })); luz.scale.setScalar(2.2); luz.position.y = .6; g.add(luz);
   sc.add(g); anillo(p, 0xffd45c, 2.2, .9, .6); polvo(p, 8, 1.2);
   const tag = document.createElement('div'); tag.className = 'jtag'; $('tags').appendChild(tag);
-  BOTIN.push({ tipo: 'jaula', g, p, t: 0, abre: 8, rejas, tapa, luz, tag }); cartel('¡Apareció una jaula!');
+  BOTIN.push({ tipo: 'jaula', g, p, t: 0, abre: 8, rejas, tapa, kitTapa, luz, tag }); cartel('¡Apareció una jaula!');
 }
 function caja() {
   const a = rnd(0, 6.283), d = rnd(1, 8), p = V3(Math.cos(a) * d, 0, Math.sin(a) * d), g = new THREE.Group();
@@ -710,7 +712,7 @@ function botin(dt, todos) {
     if (o.tipo === 'jaula') { const k = Math.min(1, o.t / o.abre); o.luz.material.opacity = .35 + .25 * Math.sin(o.t * 6);
       const v = o.p.clone().add(V3(0, 2.1, 0)).project(cam); o.tag.style.transform = `translate3d(${Math.round((v.x + 1) / 2 * W.w)}px,${Math.round((1 - v.y) / 2 * W.h)}px,0) translate(-50%,-100%)`;
       o.tag.innerHTML = k < 1 ? `<i style="--p:${k * 100}"></i><b>${Math.ceil(o.abre - o.t)}</b>` : '<b class="ab">¡Abierta!</b>';
-      if (k >= 1 && !o.abierta) { o.abierta = 1; o.rejas.visible = false; chispas(o.p.clone().add(V3(0, .8, 0)), 0xffd45c, 26, 1.2); anillo(o.p, 0xffd45c, .4, 2.6, .5); sacude(.2); o.tapa.rotation.x = -1.1; o.tapa.position.z = -.25; o.tapa.position.y = .75; }
+      if (k >= 1 && !o.abierta) { o.abierta = 1; o.rejas.visible = false; chispas(o.p.clone().add(V3(0, .8, 0)), 0xffd45c, 26, 1.2); anillo(o.p, 0xffd45c, .4, 2.6, .5); sacude(.2); if (o.kitTapa) { o.kitTapa.rotation.x = -1.2; VFX.sale('destello', o.p.clone().add(V3(0, .8, 0)), 0xffd45c, { esc: 1.2 }); VFX.magia(o.p.clone().add(V3(0, .8, 0)), 0xffd45c, 1); } o.tapa.rotation.x = -1.1; o.tapa.position.z = -.25; o.tapa.position.y = .75; }
       listo = o.abierta; }
     else { const k = Math.min(1, o.t / o.cae); o.g.position.y = 13 * (1 - k * k); o.som.scale.setScalar(.4 + k * .8); o.som.material.opacity = .1 + k * .25; o.b.rotation.y += dt * 2;
       if (k >= 1 && !o.posada) { o.posada = 1; polvo(o.p, 10, 1.3); anillo(o.p, 0x5ef0d0, .3, 1.8, .4); sacude(.15); } listo = o.posada; }
@@ -882,6 +884,62 @@ function pintarMarca() { const M = JUEGO.marca || { yo: 0, el: 0 }, b = $('marca
   b.innerHTML = `<span class="yo">${p(M.yo, 'yo')}</span><b>Ronda ${JUEGO.ronda || 1}</b><span class="el">${p(M.el, 'el')}</span>`; }
 /* ---------- carga y elección de campeón ---------- */
 const GL = new GLTFLoader(); GL.setMeshoptDecoder(MeshoptDecoder);
+/* =====================================================================
+   g145 · ARENA NUEVA con piezas CC0 de KayKit (Kay Lousberg): Dungeon Remastered (piso de piedra,
+   columnas, ruinas, antorchas, estandartes, cofres) y Medieval Hexagon (rocas, colinas con árboles, montañas).
+   escenario/arena_kit.glb = 37 piezas en un solo archivo (2 texturas de paleta, ~340 KB).
+   Lo quieto se funde por material (pocos dibujos por cuadro). Las antorchas brillan con sprites y llamitas.
+   ===================================================================== */
+const KIT = {}; const ANTORCHAS = [];
+function aFloat(g) {   /* el kit viene cuantizado (meshopt): se pasa a Float32 para poder fundir */
+  const s = g.index ? g.toNonIndexed() : g.clone(), o = new THREE.BufferGeometry();
+  for (const k of ['position', 'normal', 'uv']) { const a = s.attributes[k]; if (!a) { if (k === 'uv') o.setAttribute('uv', new THREE.BufferAttribute(new Float32Array(s.attributes.position.count * 2), 2)); continue; }
+    const n = a.count, it = a.itemSize, f = new Float32Array(n * it); for (let i = 0; i < n; i++) { f[i * it] = a.getX(i); if (it > 1) f[i * it + 1] = a.getY(i); if (it > 2) f[i * it + 2] = a.getZ(i); } o.setAttribute(k, new THREE.BufferAttribute(f, it)); }
+  return o;
+}
+async function armarArena() {
+  if (ESC_VIEJO) return;
+  const G = await GL.loadAsync('escenario/arena_kit.glb?v=g145'); G.scene.updateMatrixWorld(true);
+  for (const n of G.scene.children) KIT[n.name] = n;
+  const grupos = new Map(), sombra = new Set();
+  const pon = (nom, x, z, o = {}) => { const src = KIT[nom]; if (!src) return; const m4 = new THREE.Matrix4().compose(V3(x, o.y || 0, z), new THREE.Quaternion().setFromEuler(new THREE.Euler(0, o.ry || 0, 0)), V3(o.s || 1, (o.s || 1) * (o.sy || 1), o.s || 1));
+    src.updateMatrixWorld(true); src.traverse(m => { if (!m.isMesh) return; const key = m.material.uuid + (o.sombra ? 's' : 'n'); if (!grupos.has(key)) grupos.set(key, { mat: m.material, gs: [], s: !!o.sombra });
+      const g = aFloat(m.geometry); g.applyMatrix4(new THREE.Matrix4().multiplyMatrices(m4, m.matrixWorld)); grupos.get(key).gs.push(g); }); };
+  /* piso de baldosas de piedra (3 m) hasta el borde de la arena */
+  const T = 3, S = .75; for (let gx = -5; gx <= 5; gx++) for (let gz = -5; gz <= 5; gz++) { const x = gx * T, z = gz * T, d = Math.hypot(x, z); if (d > ARENA + 2.2) continue;
+    const borde = d > ARENA - 1.2, r = Math.random(); pon(borde && r < .45 ? 'floor_tile_large_rocks' : 'floor_tile_large', x, z, { s: S, ry: Math.floor(rnd(0, 4)) * Math.PI / 2, y: borde && r < .45 ? -.06 : .04 }); }
+  /* anillo de ruinas: columnas, muros rotos, escombros, rocas y antorchas */
+  const NR = 14; for (let i = 0; i < NR; i++) { const a = i / NR * 6.283 + .11, R0 = ARENA + 2.1, x = Math.cos(a) * R0, z = Math.sin(a) * R0, ry = -a + Math.PI / 2;
+    if (i % 2 === 0) { pon(i % 4 === 0 ? 'pillar_decorated' : 'pillar', x, z, { s: .62, ry, sombra: 1 });
+      if (i % 4 === 0) pon(i % 8 === 0 ? 'banner_patternA_red' : 'banner_patternA_blue', x - Math.cos(a) * .55, z - Math.sin(a) * .55, { s: .6, ry, y: .2 });
+      else { pon('torch_lit', x - Math.cos(a) * .7, z - Math.sin(a) * .7, { s: .9, ry, y: 1.4 }); ANTORCHAS.push(V3(x - Math.cos(a) * .7, 2.2, z - Math.sin(a) * .7)); } }
+    else { const k = [ 'rubble_half', 'wall_broken', 'rubble_large', 'barrier_column', 'rubble_half', 'wall_broken', 'rubble_large' ][(i >> 1) % 7]; pon(k, x * 1.06, z * 1.06, { s: k === 'rubble_large' ? .42 : .55, ry, sombra: 1 }); }
+    pon(['rock_single_E', 'rock_single_C', 'rock_single_D'][i % 3], Math.cos(a + .22) * (R0 + .4), Math.sin(a + .22) * (R0 + .4), { s: 5.5, ry: rnd(0, 6.28), sombra: 1 }); }
+  /* adornos sueltos cerca del borde */
+  pon('barrel_large', -9.6, 7.4, { s: .5, sombra: 1 }); pon('box_stacked', 10.2, -6.6, { s: .4, ry: .6, sombra: 1 }); pon('sword_shield_broken', -11.4, -3.2, { s: .7, ry: 1.2, y: .5 }); pon('barrel_large', 6.8, 10.4, { s: .45, sombra: 1 });
+  /* las 2 rocas de adentro (tapan balas): rocas grandes del kit donde están sus choques */
+  for (const r of ROCAS) { pon('rock_single_E', r.x, r.z, { s: r.r * 4.8, sy: 1.4, ry: rnd(0, 6.28), sombra: 1 }); pon('rock_single_C', r.x + r.r * .25, r.z - r.r * .2, { s: r.r * 3.4, sy: 1.3, ry: rnd(0, 6.28), y: r.r * .45, sombra: 1 }); }
+  /* afuera: colinas con árboles, árboles sueltos y montañas al fondo */
+  const AF = ['trees_A_large', 'trees_B_large', 'trees_A_medium', 'trees_B_medium'];
+  for (let i = 0; i < 26; i++) { const a = i / 26 * 6.283 + rnd(-.08, .08), d = rnd(17, 23); pon(AF[i % AF.length], Math.cos(a) * d, Math.sin(a) * d, { s: rnd(4.2, 5.4), ry: rnd(0, 6.28), sombra: d < 19 ? 1 : 0 }); }
+  for (let i = 0; i < 18; i++) { const a = rnd(0, 6.283), d = rnd(14.5, 16.5); pon(i % 2 ? 'tree_single_A' : 'tree_single_B', Math.cos(a) * d, Math.sin(a) * d, { s: rnd(3.4, 4.4), ry: rnd(0, 6.28), sombra: 1 }); }
+  for (let i = 0; i < 16; i++) { const a = i / 16 * 6.283 + .2, d = rnd(25, 31); pon(AF[i % 4], Math.cos(a) * d, Math.sin(a) * d, { s: rnd(6.5, 8), ry: rnd(0, 6.28) }); }
+  /* borde: cordón de piedras alrededor de la arena */
+  for (let i = 0; i < 64; i++) { const a = i / 64 * 6.283, d = ARENA + .75; pon(['rock_single_A', 'rock_single_B', 'rock_single_D'][i % 3], Math.cos(a) * d, Math.sin(a) * d, { s: rnd(3.2, 4.2), ry: rnd(0, 6.28), y: .02 }); }
+  for (const [, G0] of grupos) { const g = mergeGeometries(G0.gs); if (!g) continue; g.computeBoundingSphere(); const m = new THREE.Mesh(g, G0.mat); m.castShadow = G0.s; m.receiveShadow = true; sc.add(m); }
+  /* antorchas: brillo y llamitas */
+  for (const p of ANTORCHAS) { const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: GLOW, color: new THREE.Color(0xff9a3c).multiplyScalar(1.6), transparent: true, blending: THREE.AdditiveBlending, depthWrite: false })); s.scale.setScalar(1.6); s.position.copy(p); sc.add(s); p.s = s; }
+  /* tierra con musgo por fuera del cordón: tapa las puntas cuadradas de las baldosas */
+  { const an = new THREE.Mesh(new THREE.RingGeometry(ARENA + .55, ARENA + 7, 96, 1), new THREE.MeshStandardMaterial({ color: 0x3b5228, roughness: 1 })); an.rotation.x = -Math.PI / 2; an.position.y = .13; an.receiveShadow = true; sc.add(an); }
+  /* runa dorada sobre el piso */
+  const ru = new THREE.Mesh(new THREE.CircleGeometry(ARENA * .5, 64), new THREE.MeshBasicMaterial({ map: RUNA, color: new THREE.Color(1.1, .85, .45), opacity: .55, transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -3 })); ru.rotation.x = -Math.PI / 2; ru.position.y = .1; ru.renderOrder = 1; sc.add(ru); JUEGO.runa = ru;
+  if (R.compile) R.compile(sc, cam);
+}
+const RUNA = lienzo(1024, 1024, (g, W) => { const c = W / 2; g.clearRect(0, 0, W, W); g.strokeStyle = 'rgba(255,214,120,.85)'; g.shadowColor = 'rgba(255,190,80,.9)'; g.shadowBlur = 18; g.lineCap = 'round';
+  for (const [r, w] of [[.97, 10], [.9, 4], [.55, 5], [.2, 4]]) { g.lineWidth = w; g.beginPath(); g.arc(c, c, c * r, 0, 6.283); g.stroke(); }
+  g.lineWidth = 6; for (let i = 0; i < 6; i++) { const a = i / 6 * 6.283; g.save(); g.translate(c, c); g.rotate(a); g.beginPath(); g.moveTo(0, -c * .88); g.quadraticCurveTo(c * .26, -c * .5, 0, -c * .14); g.quadraticCurveTo(-c * .26, -c * .5, 0, -c * .88); g.stroke(); g.restore(); }
+  g.lineWidth = 3; for (let i = 0; i < 24; i++) { const a = i / 24 * 6.283; g.beginPath(); g.moveTo(c + Math.cos(a) * c * .9, c + Math.sin(a) * c * .9); g.lineTo(c + Math.cos(a) * c * .97, c + Math.sin(a) * c * .97); g.stroke(); } });
+armarArena().catch(e => console.warn('arena', e));
 const CACHE = {};
 function cargar(k, al) { if (CACHE[k]) return CACHE[k]; const d = DEF[k];
   return CACHE[k] = Promise.all([new Promise((ok, no) => GL.load(d.glb, ok, e => { if (e.total) al(k, e.loaded / e.total * .7); }, no)), fetch(d.an).then(r => r.json())]).then(x => { al(k, 1); return x; }); }
@@ -925,6 +983,7 @@ function cuadro() {
 JUEGO.avanza = (n = 1, d = 1 / 60) => { for (let i = 0; i < n; i++) paso(d); };
 function paso(dReal) {
   let dt = Math.min(dReal, 1 / 20); T += dt; luciernagas(T);
+  for (const p of ANTORCHAS) if (p.s) { p.s.scale.setScalar(1.35 + Math.random() * .45); if (Math.random() < dt * 12) particula({ p: p.clone().add(V3(rnd(-.08, .08), 0, rnd(-.08, .08))), v: V3(0, rnd(1, 1.8), 0), c: Math.random() < .5 ? 0xff8a2a : 0xffc04a, s0: rnd(.35, .5), s1: 0, d: .45 }); }
   /* calidad automática: si va lento, baja la resolución y apaga las sombras (sin que se note el corte) */
   MED.t += dReal; MED.n++; if (MED.t > 1.5 && !FIJO) { const fps = MED.n / MED.t; MED.t = 0; MED.n = 0;
     if (fps < 38 && BLOOM_ON && COMP) { BLOOM_ON = false; } else if (fps < 40 && PR > .55) { PR = Math.max(.5, PR * .75); R.setPixelRatio(PR); tam(); if (R.shadowMap.enabled && fps < 30) { R.shadowMap.enabled = false; sc.traverse(o => { if (o.material) o.material.needsUpdate = true; }); } }
