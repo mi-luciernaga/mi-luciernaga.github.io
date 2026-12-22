@@ -219,7 +219,7 @@ export function actualizar(dt) { reloj += dt; if (BR) BR.update(dt);
   for (const L of [ONDAS, CORTES, TELES]) for (const o of L) { if (o.libre) continue; o.t += dt; const u = o.m.material.uniforms; u.uT.value = Math.min(1, o.t / o.d); u.uTiempo.value = reloj; if (o.t >= o.d) { o.libre = true; o.m.visible = false; } }
   for (const s of LUCES) { if (s.t >= s.d) { s.l.intensity = 0; continue; } s.t += dt; const k = s.t / s.d; s.l.intensity = s.I * Math.pow(1 - Math.min(1, k), 2); }
   for (const a of AURAS_U) a.ms.forEach(m => m.material.uniforms.uTiempo.value = reloj); for (const c of CINTAS) c.actualizar(dt); rayos(dt);
-  for (const o of MARCAS) { if (o.libre) continue; o.t += dt; const u = o.m.material.uniforms; u.uT.value = Math.min(1, o.t / o.d); u.uTiempo.value = reloj; if (o.t >= o.d) { o.libre = true; o.m.visible = false; } } escombrosPaso(Math.min(dt, .05)); }
+  for (const o of MARCAS) { if (o.libre) continue; o.t += dt; const u = o.m.material.uniforms; u.uT.value = Math.min(1, o.t / o.d); u.uTiempo.value = reloj; if (o.t >= o.d) { o.libre = true; o.m.visible = false; } } escombrosPaso(Math.min(dt, .05)); fenixPaso(Math.min(dt, .05)); }
 /* =====================================================================
    g152 · TERRENO REACTIVO: marcas que quedan en el piso (grietas incandescentes, cráteres quemados, círculos rúnicos)
    se enfrían del blanco al color y al carbón, y se borran solas. Escombros con gravedad (rocas del kit de la arena).
@@ -270,6 +270,53 @@ function escombrosPaso(dt) { if (!ESC) return; let mov = false; for (let i = 0; 
   if (mov) ESC.instanceMatrix.needsUpdate = true; }
 /* impacto pesado completo: capas + marca + escombros + luz */
 export function golpeSuelo(p, c, esc = 1, tipo = 'grieta') { capas(new THREE.Vector3(p.x, .7, p.z), c, esc); sale('humo', new THREE.Vector3(p.x, .4, p.z), 0x1a1410, { esc: .9 * esc, alfa: .75, brillo: 1, arriba: 1 }); marca(p, tipo, 1.6 * esc + .6, c); escombros(p, Math.round(5 + 4 * esc), .8 + esc * .25, .8 + esc * .2); }
+/* =====================================================================
+   g154 · FÉNIX: ave de fuego hecha con la textura «llama» de Kenney. Alas con sombreador propio (aletean, el fuego sube
+   por la textura y se disuelve en los bordes), cuerpo HDR, 3 colas de cinta (oro, naranja, carmesí) y estela de chispas.
+   Vuela en arco y cae en picada sobre el punto. Pool de 2 (se reutiliza, nunca se compila un sombreador en pleno combate).
+   ===================================================================== */
+function matAla() {
+  return new THREE.ShaderMaterial({ transparent: true, depthWrite: false, blending: THREE.NormalBlending, side: THREE.DoubleSide,   /* normal + HDR: saturado sobre piso claro y igual dispara el brillo */
+    uniforms: { mapa: { value: TEX }, uL: { value: tileUV(T.llama) }, uF: { value: tileUV(T.fuego) }, uT: { value: 0 }, uA: { value: 0 }, uB: { value: 1 }, uC1: { value: new THREE.Color(1, .82, .35) }, uC2: { value: new THREE.Color(1, .25, .08) } },
+    vertexShader: `uniform float uT, uA; varying vec2 vUv; void main(){ vUv = uv; vec3 p = position; float s = uv.x;   /* s = 0 en el cuerpo, 1 en la punta */
+      p.y += sin(uT * 13.) * uA * s * s * 1.1 + sin(uT * 13. - 1.2) * uA * s * .25; p.z -= s * s * .35 * (1. + .5 * sin(uT * 13.));
+      gl_Position = projectionMatrix * modelViewMatrix * vec4(p, 1.0); }`,
+    fragmentShader: `uniform sampler2D mapa; uniform vec4 uL, uF; uniform float uT, uB; uniform vec3 uC1, uC2; varying vec2 vUv; ${RUIDO}
+      vec4 tile(vec4 t, vec2 q){ return texture2D(mapa, t.xy + clamp(q, .01, .99) * t.zw); }
+      void main(){ float s = vUv.x, v = vUv.y;
+        float forma = smoothstep(0., .25, v) * (1. - smoothstep(.55 + .4 * (1. - s), 1., v)) * (1. - smoothstep(.82, 1., s));   /* borde de ataque recto, plumas hacia atrás */
+        vec2 q = vec2(v, fract(s * 1.4 - uT * 1.9)); float f = tile(uL, q).a * .75 + tile(uF, vec2(fract(s * 2. - uT * 2.6), v)).a * .55;
+        float n = fbm(vec2(s * 5. - uT * 3., v * 4.)); float plumas = smoothstep(.25, .65, n + (1. - v) * .5 - s * .25);
+        float a = forma * clamp(f * 1.1 + plumas * .6, 0., 1.) * uB; if (a < .01) discard;
+        vec3 col = mix(vec3(3., 2.1, .9), mix(uC1 * 2.1, uC2 * 1.5, smoothstep(.15, .9, s + (1. - v) * .35)), smoothstep(.0, .4, s + v * .2));
+        col *= .75 + .5 * f; gl_FragColor = vec4(col, clamp(a * 1.25, 0., 1.)); }` });
+}
+const FENIX = [];
+export function iniciarFenix(movil) { for (let i = 0; i < 2; i++) { const g = new THREE.Group(); const geo = new THREE.PlaneGeometry(2.1, 1.05, 14, 4); geo.translate(1.05, 0, 0); geo.rotateX(-Math.PI / 2);
+    const ma = matAla(); const aD = new THREE.Mesh(geo, ma), aI = new THREE.Mesh(geo, ma); aI.scale.x = -1; aD.rotation.z = .32; aI.rotation.z = -.32; aD.frustumCulled = aI.frustumCulled = false; aD.renderOrder = aI.renderOrder = 8; g.add(aD, aI);
+    const cuerpo = malla(T.nucleo, 0xffd9a0, true, 1); cuerpo.material.color.setRGB(2.6, 1.5, .5); g.add(cuerpo); const cab = malla(T.brillo, 0xffffff, true, .8); cab.material.color.setRGB(3, 2.2, 1.2); cab.position.set(0, .15, .55); g.add(cab);
+    g.visible = false; sc.add(g); FENIX.push({ g, ma, cuerpo, colas: [new Cinta(0xffd45c, 16, .3), new Cinta(0xff7a1a, 16, .36), new Cinta(0xff2a3a, 14, .42)], libre: true, movil }); } }
+/* vuela desde «a» hasta «b» en «d» segundos; al llegar llama a fin(b) */
+export function fenix(a, b, c1 = 0xffc04a, c2 = 0xff3a1a, d = .95, fin, esc = 1) { const o = FENIX.find(x => x.libre) || FENIX[0]; if (!o) { if (fin) fin(b); return; }
+  o.libre = false; o.t = 0; o.d = d; o.a = a.clone(); o.b = b.clone(); o.fin = fin; o.esc = esc; o.g.visible = true; o.g.scale.setScalar(.01); o.ma.uniforms.uC1.value.set(c1); o.ma.uniforms.uC2.value.set(c2); o.ch = 0; o.prev = a.clone();
+  capas(a.clone().setY(1.4), c1, .45, { onda: false }); sale('chispasArr', a.clone().setY(.4), c1, { esc: 1.2, brillo: 2.4 }); marca(a, 'runa', 1.5, c1, 1.2); luz(a.clone().setY(1.5), c1, 7, .35); }
+function fenixPaso(dt) { for (const o of FENIX) { if (o.libre) continue; o.t += dt; const k = Math.min(1, o.t / o.d), u = k < .62 ? k / .62 : 1;
+    /* trayecto: sube y avanza en arco (62 %), después picada acelerada */
+    const alto = 1.5 * o.esc; let p;
+    if (k < .62) { const e = 1 - Math.pow(1 - u, 2); p = new THREE.Vector3().lerpVectors(o.a, o.b, e * .78); p.y = 1.2 + Math.sin(e * Math.PI * .5) * alto; }
+    else { const w = (k - .62) / .38, e = w * w; const p0 = new THREE.Vector3().lerpVectors(o.a, o.b, .78); p0.y = 1.2 + alto; p = p0.lerp(new THREE.Vector3(o.b.x, .4, o.b.z), e); }
+    const dir = p.clone().sub(o.prev); if (dir.lengthSq() > 1e-5) { o.g.lookAt(o.g.position.clone().add(dir)); } o.g.position.copy(p); o.prev.copy(p);
+    const nace = Math.min(1, o.t / .18); o.g.scale.setScalar(o.esc * (1 - Math.pow(1 - nace, 3)) * (k > .62 ? 1 + (k - .62) * .9 : 1));
+    o.ma.uniforms.uT.value = reloj; o.ma.uniforms.uA.value = k < .62 ? .55 : .2 + (1 - k) * .4; o.ma.uniforms.uB.value = 1;
+    const atras = new THREE.Vector3(0, 0, -.7 * o.esc).applyQuaternion(o.g.quaternion).add(p), lado = new THREE.Vector3(.22 * o.esc, 0, 0).applyQuaternion(o.g.quaternion);
+    o.colas.forEach((c, i) => { const off = lado.clone().multiplyScalar(i - 1); c.agrega(atras.clone().add(off), atras.clone().add(off).add(new THREE.Vector3(0, .32 * o.esc, 0))); });
+    o.ch -= dt; if (o.ch <= 0) { o.ch = o.movil ? .06 : .035; sale('chispas', atras, 0xffc04a, { esc: .45, brillo: 2.2 }); sale('llama', atras, 0xff9a3a, { esc: .55 * o.esc, brillo: 1.4 }); sale('humo', atras, 0x2a1208, { esc: .35 * o.esc, alfa: .55, brillo: 1 }); sale('sombra', new THREE.Vector3(p.x, .06, p.z), 0x000000, { esc: .6 * o.esc, alfa: .45 }); if (Math.random() < .35) luz(p, 0xff8a2a, 3.5, .12); }
+    if (k >= 1) { o.libre = true; o.g.visible = false; const q = new THREE.Vector3(o.b.x, 0, o.b.z); if (o.fin) o.fin(q); } } }
+/* rayo del cielo: 3 descargas que se ramifican + columna de luz */
+export function rayoCielo(p, c = 0xc68cff, esc = 1) { const s = new THREE.Vector3(p.x, .2, p.z);
+  for (let i = 0; i < 3; i++) { const top = new THREE.Vector3(p.x + (Math.random() - .5) * 2.4 * esc, 9, p.z + (Math.random() - .5) * 2.4 * esc); const mid = top.clone().lerp(s, .55).add(new THREE.Vector3((Math.random() - .5) * 1.4, 0, (Math.random() - .5) * 1.4));
+    rayo(top, mid, i ? c : 0xf4e8ff, (i ? .9 : 1.3) * esc, .26); rayo(mid, s, i ? c : 0xf4e8ff, (i ? .8 : 1.2) * esc, .26); }
+  rayo(new THREE.Vector3(p.x, 11, p.z), s, c, 1.3 * esc, .1); capas(new THREE.Vector3(p.x, .8, p.z), c, .8 * esc, { onda: true }); sale('chispasArr', s, c, { esc: 1.6 * esc, brillo: 3 }); marca(s, 'grieta', 2.6 * esc, c, 5.5); escombros(s, 8, 1.1 * esc, 1); luz(new THREE.Vector3(p.x, 2, p.z), c, 6, .25); }
 export function textura() { return TEX; }
 /* plano con una casilla del atlas (escudos, marcas): devuelve una malla lista para ubicar */
 export function malla(tile, c = 0xffffff, add = true, tam = 1) { const g = new THREE.PlaneGeometry(tam, tam), uv = g.attributes.uv, u0 = (tile % 4) / 4, v0 = 1 - (Math.floor(tile / 4) + 1) / 4;
@@ -277,3 +324,4 @@ export function malla(tile, c = 0xffffff, add = true, tam = 1) { const g = new T
   return new THREE.Mesh(g, new THREE.MeshBasicMaterial({ map: TEX, color: new THREE.Color(c), transparent: true, blending: add ? THREE.AdditiveBlending : THREE.NormalBlending, depthWrite: false, side: THREE.DoubleSide })); }
 /* arma una vez cada receta lejos de la vista para que el celular compile todo durante la carga */
 export function calentar() { for (const k in PISC) sale(k, new THREE.Vector3(40, -30, 40)); rayo(new THREE.Vector3(40, -30, 40), new THREE.Vector3(40, -28, 40)); }
+export function fenixDbg() { return FENIX.map(o => ({ libre: o.libre, t: +(o.t || 0).toFixed(2), vis: o.g.visible, p: o.g.position.toArray().map(v => +v.toFixed(2)), s: +o.g.scale.x.toFixed(2) })); }
