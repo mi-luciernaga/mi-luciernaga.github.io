@@ -17,7 +17,7 @@ import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
 import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
 import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
 import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
-import * as VFX from './vfx.js?v=e2';
+import * as VFX from './vfx.js?v=e5';
 
 const $ = id => document.getElementById(id);
 const TOQUE = matchMedia('(pointer:coarse)').matches;
@@ -49,8 +49,8 @@ const W = { w: innerWidth, h: innerHeight };
 function tam() { const w = cv.clientWidth || innerWidth, h = cv.clientHeight || innerHeight; W.w = w; W.h = h; R.setSize(w, h, false); if (typeof COMP !== 'undefined' && COMP) { COMP.setPixelRatio(R.getPixelRatio()); COMP.setSize(w, h); } cam.aspect = w / h; cam.fov = w / h < 1 ? 58 : 40; cam.updateProjectionMatrix(); }
 /* g143 · bloom: solo brilla lo muy luminoso (chispas, rayos, fuego, balas); en celular a menor resolución */
 let COMP = null, BLOOM = null, BLOOM_ON = !LIV;
-if (!LIV) { try { COMP = new EffectComposer(R); COMP.addPass(new RenderPass(sc, cam)); BLOOM = new UnrealBloomPass(new THREE.Vector2(256, 256), TOQUE ? .55 : .7, .5, .9); const ss = BLOOM.setSize.bind(BLOOM), f = TOQUE ? .45 : .7; BLOOM.setSize = (w, h) => ss(Math.max(64, w * f), Math.max(64, h * f)); COMP.addPass(BLOOM); COMP.addPass(new OutputPass()); } catch (e) { console.warn('bloom', e); COMP = null; BLOOM_ON = false; } }
-VFX.iniciar(sc, cam, TOQUE);
+if (!LIV) { try { COMP = new EffectComposer(R); COMP.addPass(new RenderPass(sc, cam)); BLOOM = new UnrealBloomPass(new THREE.Vector2(256, 256), TOQUE ? .6 : .75, .45, 1.0); const ss = BLOOM.setSize.bind(BLOOM), f = TOQUE ? .45 : .7; BLOOM.setSize = (w, h) => ss(Math.max(64, w * f), Math.max(64, h * f)); COMP.addPass(BLOOM); COMP.addPass(new OutputPass()); } catch (e) { console.warn('bloom', e); COMP = null; BLOOM_ON = false; } }
+VFX.iniciar(sc, cam, TOQUE); VFX.iniciarPremium(TOQUE);
 addEventListener('resize', tam); tam(); if (window.ResizeObserver) new ResizeObserver(tam).observe(cv);
 /* g140 · iPhone ignora «user-scalable=no»: sin esto, dos toques rápidos o pellizcar agrandan la página y parece que la cámara se acerca */
 for (const ev of ['gesturestart', 'gesturechange', 'gestureend']) document.addEventListener(ev, e => e.preventDefault(), { passive: false });
@@ -170,6 +170,7 @@ function efectos(dt) {
 }
 let temblor = 0, freno = 0;
 const sacude = v => { temblor = Math.max(temblor, v); };
+const TV = new THREE.Vector3(); const sacudeDir = (d, k) => { TV.addScaledVector(d.clone().normalize(), k * .45); temblor = Math.max(temblor, k * .4); };   /* g148 · patada de cámara en la dirección del golpe */
 const congela = v => { freno = Math.max(freno, v); };
 
 /* ---------- números y carteles ---------- */
@@ -361,7 +362,7 @@ function golpe(y, r, P) {   /* P = {n, vel, hit, dmg, tipo, emp, corte, avance, 
   const D = y.anim(P.n, { una: 1, vel: P.vel, fade: .07, desde: P.desde || 0 }), dur = D * (P.corte || .72), th = D * (P.hit - (P.desde || 0)), f = frente(y);
   const dr = vivo(r) ? dist(y, r) : 9, lun = dr < 3.2 ? clamp((dr - 1.15) / Math.max(th, .05), (P.avance || 1) * 3.2, 11) : (P.avance || 1) * 3.2;
   y.hacer({ combo: 1, corte: th, dur, estela: [th * .35, th + .08, P.mano || 'R_Hand', P.c || y.def.c], mov: t => t < th ? f.clone().multiplyScalar(lun) : null,
-    ev: [[th, () => { if (vivo(r) && y.delante(r, P.rango || 1.7)) { r.recibir(P.cr ? Math.round(P.dmg * 1.35) : P.dmg, y, P.tipo || 'leve', { emp: P.emp ?? 2.2, aturde: .5, c: P.c || y.def.c, cr: P.cr }); congela(P.tipo === 'fuerte' ? .11 : .055); sacude(P.tipo === 'fuerte' ? .38 : .16); }
+    ev: [[th, () => { VFX.corte2(y.pecho().addScaledVector(frente(y), .55).setY(1.05), frente(y), P.c || y.def.c, y.def.kit === 'agil' ? 1.7 : 1.1, .2, P.tipo === 'fuerte' ? 1.4 : 1); if (vivo(r) && y.delante(r, P.rango || 1.7)) { sacudeDir(frente(y), P.tipo === 'fuerte' ? .35 : .15); r.recibir(P.cr ? Math.round(P.dmg * 1.35) : P.dmg, y, P.tipo || 'leve', { emp: P.emp ?? 2.2, aturde: .5, c: P.c || y.def.c, cr: P.cr }); congela(P.tipo === 'fuerte' ? .11 : .055); sacude(P.tipo === 'fuerte' ? .38 : .16); }
       else polvo(y.pos.clone().addScaledVector(f, 1), 2, .5); }]] });
 }
 function puedeGolpe(y) { return y.st === 'libre' || (y.st === 'accion' && y.acc && y.acc.combo && y.acc.t > y.acc.corte); }
@@ -375,10 +376,10 @@ function salto(y, r, dmg, col, nombre) {   /* súper de salto: Tanque y Fuerte *
   if (y.st !== 'libre' || y.sup < 100) return; y.sup = 0;
   const tgt = y.aimPt ? y.aimPt.clone() : vivo(r) ? r.pos.clone() : y.pos.clone().addScaledVector(frente(y), 5), d = tgt.clone().sub(y.pos); d.y = 0; if (d.length() > 7) d.setLength(7);
   const de = y.pos.clone(), a = de.clone().add(d), D0 = .32, T = .62; y.anim('Jump_Start', { una: 1, vel: 1.5, fade: .06, desde: .25 });
-  y.mirarA({ pos: a }); cartel(nombre); anillo(a, col, 3.4, 3.4, D0 + T, .04);
+  y.mirarA({ pos: a }); cartel(nombre); VFX.telegrafo(a, 3.4, D0 + T, col);
   y.hacer({ st: 'salta', dur: D0 + T + .55, ev: [[D0, () => { y.inv = T + .1; y.anim('Jump_Loop', { fade: .12 }); polvo(y.pos.clone(), 8, 1.2); }], [D0 + T, () => {
     y.y = 0; y.pos.copy(a); y.anim('Jump_Land', { una: 1, vel: 1.35, fade: .05 }); y.sqv += 16;
-    anillo(a, col, .5, 4.6, .55); polvo(a, 8, 2); VFX.sale('aro', a.clone().setY(.06), col, { esc: 4 }); VFX.sale('tierra', a, 0x8a7458, { arriba: 1, esc: 1.4, brillo: 1 }); VFX.sale('polvo', a.clone().setY(.1), 0xd8d0c0, { arriba: 1, esc: 2, alfa: .6, brillo: 1 }); VFX.quemado(a, 3.2); chispas(a.clone().add(V3(0, .3, 0)), col, 30, 1.4);
+    impactoUlt(a, col, 3.4); polvo(a, 8, 2); VFX.sale('aro', a.clone().setY(.06), col, { esc: 4 }); VFX.sale('tierra', a, 0x8a7458, { arriba: 1, esc: 1.4, brillo: 1 }); VFX.sale('polvo', a.clone().setY(.1), 0xd8d0c0, { arriba: 1, esc: 2, alfa: .6, brillo: 1 }); VFX.quemado(a, 3.2); chispas(a.clone().add(V3(0, .3, 0)), col, 30, 1.4);
     sacude(1.1); congela(.14); if (vivo(r) && r.pos.distanceTo(a) < 3.4) { r.recibir(dmg, y, 'leve', { emp: 4, cr: 1, c: col }); levantar(r, y, 3.2); } }]] });
   y.acc.mov = t => { if (t > D0 && t < D0 + T) { const k = (t - D0) / T; y.pos.lerpVectors(de, a, k); y.y = Math.sin(k * Math.PI) * 2.8; } return null; };
 }
@@ -404,7 +405,7 @@ const KITS = {
     sup(y, r) { if (y.st !== 'libre' || y.sup < 100 || !vivo(r)) return; y.sup = 0; cartel('¡DANZA DE CORTES!'); y.inv = 2.2;
       const golpeAl = k => () => { if (!vivo(r)) return; const a = r.cara + k * 2.1 + rnd(-.3, .3), p = r.pos.clone().add(V3(Math.sin(a) * 1.3, 0, Math.cos(a) * 1.3));
         particula({ p: y.pecho(), c: y.def.c, s0: 1.6, s1: 0, d: .25 }); y.pos.copy(p); y.mirarA(r); particula({ p: y.pecho(), c: 0xffffff, s0: .2, s1: 2, d: .2 });
-        y.anim(k % 2 ? 'Sword_Regular_B' : 'Sword_Regular_A', { una: 1, vel: 2.4, fade: .03 }); r.recibir(9, y, k === 4 ? 'derriba' : 'leve', { emp: k === 4 ? 8 : 1, c: y.def.c, cr: k === 4 }); congela(.05); sacude(.25); };
+        y.anim(k % 2 ? 'Sword_Regular_B' : 'Sword_Regular_A', { una: 1, vel: 2.4, fade: .03 }); r.recibir(9, y, k === 4 ? 'derriba' : 'leve', { emp: k === 4 ? 8 : 1, c: y.def.c, cr: k === 4 }); congela(.05); sacude(.25); VFX.corte2(r.pecho(), frente(y), y.def.c, 2, .2, 1.3); if (k === 4) impactoUlt(r.pos, y.def.c, 2.4); };
       y.hacer({ st: 'salta', dur: 2.1, ev: [0, 1, 2, 3, 4].map(k => [.15 + k * .36, golpeAl(k)]) }); },
     esq(y, r, q) { rueda(y, q || y.quiere, .9); } },
   /* MAGA: orbes, bomba en el piso, lluvia de orbes */
@@ -427,7 +428,7 @@ const KITS = {
     sup(y, r) { if (y.st !== 'libre' || y.sup < 100) return; y.sup = 0; cartel('¡JUICIO DE LUZ!');   /* g144 · columna de luz sobre la rival + te cura y te escuda */
       cura(y, 35); y.escudo = (y.escudo || 0) + 25; y.escT = 5; VFX.sale('runa', y.pecho(), 0xfff2a0, { esc: 1.3 }); VFX.aro(y.pos, 0xfff2a0, 3);
       if (vivo(r) || y.aimPt) { const p = y.aimPt ? y.aimPt.clone() : r.pos.clone(); p.y = 0; aviso3d(p, 2.4, .7, 0xfff2a0, q => { VFX.rayo(q.clone().add(V3(0, 14, 0)), q.clone().setY(.05), 0xfff2a0, 2.6, .4); VFX.rayo(q.clone().add(V3(0, 14, 0)), q.clone().setY(.05), 0xffffff, 1.2, .3);
-        VFX.sale('aro', q.clone().setY(.06), 0xfff2a0, { esc: 3.4 }); VFX.sale('destello', q.clone().setY(1), 0xffffff, { esc: 2 }); VFX.sale('chispas', q.clone().setY(.4), 0xfff2a0, { esc: 1.6, arriba: 1 }); VFX.quemado(q, 2.2); sacude(.8); congela(.1); area(q, 2.4, y, 30, 'derriba', 0xfff2a0, { cr: 1, emp: 8 }); }); }
+        impactoUlt(q, 0xfff2a0, 2.6); VFX.sale('chispas', q.clone().setY(.4), 0xfff2a0, { esc: 1.6, arriba: 1 }); VFX.quemado(q, 2.2); sacude(.8); congela(.1); area(q, 2.4, y, 30, 'derriba', 0xfff2a0, { cr: 1, emp: 8 }); }); }
       const D0 = y.anim('Spell_Simple_Enter', { una: 1, vel: 1, fade: .08 }); y.hacer({ dur: D0 + .2 }); return; const D = y.anim('Spell_Simple_Enter', { una: 1, vel: 1, fade: .08 });
       anillo(y.pos, 0xfff2a0, .3, 4, .8); y.escudo = 40; y.hacer({ dur: D + .5, ev: [[D * .5, () => cura(y, 45)], ...(vivo(r) ? [0, 1, 2].map(k => [D * .7 + k * .12, () => orbe(y, r, (k - 1) * .25, 10, { c: 0xffd27a })]) : [])] }); },
     esq(y, r, q) { rueda(y, q || y.quiere, 1.5); } },
@@ -436,7 +437,7 @@ const KITS = {
     atk(y, r) { dispara(y, r, d => bala(y, d, { c: 0x9cf06a, vel: 16, dmg: 8, vida: .7, vuelve: 1, atr: 1, tam: 1.3 }), 'OverhandThrow', 2.2); },   /* g142 · semilla bumerán: pega de ida y de vuelta */
     hab(y, r) { if (y.st !== 'libre' || y.cds.hab > 0 || !vivo(r)) return; y.cds.hab = 6; y.mirarA(r); const D = y.anim('Spell_Simple_Shoot', { una: 1, vel: 1.3, fade: .08 });
       y.hacer({ dur: D * .8, ev: [0, 1, 2].map(k => [D * .3 + k * .08, () => orbe(y, r, (k - 1) * .9, 6, { c: 0xfff07a, vel: 7, sigue: 1, tam: .8 })]) }); },
-    sup(y, r) { if (y.st !== 'libre' || y.sup < 100 || !vivo(r)) return; y.sup = 0; cartel('¡GRAN ENJAMBRE!'); { const p = y.aimPt ? y.aimPt.clone() : r.pos.clone(); p.y = 0; setTimeout(() => aviso3d(p, 2.3, .6, 0x7ee05a, q => { VFX.sale('tierra', q, 0x5a7a34, { arriba: 1, brillo: 1, esc: 1.3 }); VFX.magia(q.clone().setY(.6), 0x9cf06a, 1.5); for (const o of RIVALES(y)) if (Math.hypot(o.pos.x - q.x, o.pos.z - q.z) < 2.3) aturdir(o, 1, y); }), 500); } const D = y.anim('Spell_Simple_Enter', { una: 1, vel: 1.1, fade: .08 });
+    sup(y, r) { if (y.st !== 'libre' || y.sup < 100 || !vivo(r)) return; y.sup = 0; cartel('¡GRAN ENJAMBRE!'); { const p = y.aimPt ? y.aimPt.clone() : r.pos.clone(); p.y = 0; setTimeout(() => aviso3d(p, 2.3, .6, 0x7ee05a, q => { impactoUlt(q, 0x9cf06a, 2.3); VFX.sale('tierra', q, 0x5a7a34, { arriba: 1, brillo: 1, esc: 1.3 }); VFX.magia(q.clone().setY(.6), 0x9cf06a, 1.5); for (const o of RIVALES(y)) if (Math.hypot(o.pos.x - q.x, o.pos.z - q.z) < 2.3) aturdir(o, 1, y); }), 500); } const D = y.anim('Spell_Simple_Enter', { una: 1, vel: 1.1, fade: .08 });
       y.hacer({ dur: D + .6, ev: Array.from({ length: 8 }, (_, k) => [D * .5 + k * .07, () => orbe(y, r, (k - 3.5) * .4, 6, { c: 0xfff07a, vel: 7.5, sigue: 1, tam: .8 })]) }); },
     esq(y, r, q) { rueda(y, q || y.quiere, 1.5); } },
 };
@@ -448,6 +449,7 @@ KITS.fuerte = Object.assign({}, KITS.tanque);
    La ultimate es la súper de siempre (K.sup, se carga pegando y recibiendo). PAS[kit] = pasiva con t(y, dt).
    ===================================================================== */
 const DIRA = (y, r) => apuntarA(y, r);
+function impactoUlt(p, c, r = 2.5) { const q = V3(p.x, .7, p.z); VFX.capas(q, c, r / 2); VFX.onda(p, c, r * 1.25, .6, 2.8); setTimeout(() => VFX.onda(p, 0xffffff, r * .8, .4, 1.6), 70); VFX.luz(q, c, 9, .3); sacudeDir(V3(0, -1, .4), .9); congela(.045); }
 function levantar(o, de, h = 2.2) {   /* g146 · lanza a la rival por el aire; los golpes en el aire la mantienen arriba */
   if (!vivo(o) || o.inv > 0 || o.st === 'guardia') return; o.acc = null; o.vy = Math.sqrt(2 * 24 * h); o.y = Math.max(o.y, .05);
   const d1 = o.anim('Hit_Knockback', { una: 1, vel: 1.1, fade: .06 }); o.hacer({ st: 'caido', dur: 9 }); o.enAire = 1; numero(o.pecho().add(V3(0, 1, 0)), '¡Por el aire!', 'tx');
@@ -548,11 +550,15 @@ function cargaIden(y, n) { if (!y || !IDEN[y.def.kit] || y.idenT > 0) return; co
 function usarIden(y) {
   const I = IDEN[y.def.kit]; if (!I || (y.iden || 0) < 100 || y.idenT > 0 || !vivo(y) || !(y.st === 'libre' || y.st === 'guardia' || (y.st === 'accion' && y.acc && y.acc.combo))) return false;
   if (y.st !== 'libre') y.libre(); y.iden = 0; y.idenT = I.dur; cartel(I.n.toUpperCase() + '!'); sacude(.5); congela(.08); pulsoBloom(.5, .8);
-  const p = y.pos.clone(); VFX.sale('aro', p.clone().setY(.07), I.c, { esc: I.r * 1.05, brillo: 2.2 }); VFX.sale('aroV', y.pecho(), I.c, { esc: 2.2 }); VFX.sale('destello', y.pecho(), 0xffffff, { esc: 1.8 }); VFX.sale('runa', y.pecho(), I.c, { esc: 1.4, brillo: 2 }); VFX.sale('chispasArr', y.pecho(), I.c, { esc: 1.8, brillo: 2.2 });
+  const p = y.pos.clone(); VFX.capas(y.pecho(), I.c, 1.5, { onda: false }); VFX.onda(p, I.c, I.r * 1.15, .55, 3); setTimeout(() => VFX.onda(p, 0xffffff, I.r * .7, .4, 1.8), 80); VFX.luz(y.pecho(), I.c, 10, .32); VFX.sale('runa', y.pecho(), I.c, { esc: 1.4, brillo: 2 }); VFX.sale('chispasArr', y.pecho(), I.c, { esc: 1.8, brillo: 2.4 }); sacudeDir(V3(0, -1, 0), .7);
+  if (RIVALES(y).some(o => dist(o, y) < I.r)) congela(.045);
   if (y.def.kit === 'agil') for (let i = 0; i < 6; i++) { const a = i / 6 * 6.283; VFX.rayo(y.pecho(), y.pos.clone().add(V3(Math.cos(a) * I.r, .1, Math.sin(a) * I.r)), 0xbfe8ff, .7, .22); }
   y.anim('Spell_Simple_Enter', { una: 1, vel: 1.6, fade: .05 }); y.hacer({ dur: .35 }); I.f(y); return true;
 }
-function auraIden(y, dt) {   /* aura continua mientras dura el buff, pegada al cuerpo */
+function auraIden(y, dt) {   /* aura continua mientras dura el buff, pegada al cuerpo (g148: shader de rayos + arcos + estela al moverse) */
+  if (!y.auraS && IDEN[y.def.kit]) { y.auraS = new VFX.Aura(y.def.kit === 'agil' ? 14 : y.def.kit === 'maga' ? 9 : 10); y.auraS.poner(IDEN[y.def.kit].c); y.estelaI = new VFX.Cinta(IDEN[y.def.kit].c, 16, .34); }
+  if (y.auraS) y.auraS.actualizar(dt, y.idenT > 0 && vivo(y), y.pos, y.y);
+  if (y.idenT > 0 && y.vel.length() > 2.2) y.estelaI.agrega(y.pos.clone().setY(.35 + y.y), y.pos.clone().setY(1.55 + y.y));
   if (!(y.idenT > 0)) return; y.idenT -= dt; const I = IDEN[y.def.kit], c = I.c;
   if (Math.random() < dt * 26) particula({ p: y.pos.clone().add(V3(rnd(-.5, .5), rnd(.1, 1.7) + y.y, rnd(-.5, .5))), v: V3(0, rnd(.6, 1.6), 0), c, s0: rnd(.25, .4), s1: 0, d: .45 });
   y.auraT = (y.auraT || 0) - dt; if (y.auraT <= 0) { y.auraT = y.def.kit === 'agil' ? .12 : .3; const a = y.pecho().add(V3(rnd(-.4, .4), rnd(-.5, .6), rnd(-.4, .4)));
@@ -694,10 +700,10 @@ function grietas(dt) { for (let i = GRIETAS.length - 1; i >= 0; i--) { const g =
 /* golpe de área con aviso: un círculo que se llena y después explota */
 const AVISOS = [];
 const G_CIR = new THREE.CircleGeometry(1, 40);
-function aviso3d(p, r, t, c, fn) { const disco = new THREE.Mesh(G_CIR, new THREE.MeshBasicMaterial({ color: c, transparent: true, opacity: .14, depthWrite: false })); disco.rotation.x = -Math.PI / 2; disco.position.set(p.x, .05, p.z); disco.scale.setScalar(r); sc.add(disco);
+function aviso3d(p, r, t, c, fn) { const tg = VFX.telegrafo(p, r, t, c); if (tg) { AVISOS.push({ p: p.clone(), t: 0, d: t, fn, tg }); return; }   /* g148 · marca con shader que se carga hacia el borde */ const disco = new THREE.Mesh(G_CIR, new THREE.MeshBasicMaterial({ color: c, transparent: true, opacity: .14, depthWrite: false })); disco.rotation.x = -Math.PI / 2; disco.position.set(p.x, .05, p.z); disco.scale.setScalar(r); sc.add(disco);
   const lleno = new THREE.Mesh(G_CIR, new THREE.MeshBasicMaterial({ color: c, transparent: true, opacity: .25, depthWrite: false })); lleno.rotation.x = -Math.PI / 2; lleno.position.set(p.x, .06, p.z); lleno.scale.setScalar(.01); lleno.userData.r = r; sc.add(lleno);
   anillo(p, c, r, r, t, .05); AVISOS.push({ p: p.clone(), t: 0, d: t, disco, lleno, fn }); }
-function avisos(dt) { for (let i = AVISOS.length - 1; i >= 0; i--) { const a = AVISOS[i]; a.t += dt; a.lleno.scale.setScalar(Math.max(.01, a.t / a.d) * a.lleno.userData.r); if (a.t >= a.d) { sc.remove(a.disco); sc.remove(a.lleno); a.disco.material.dispose(); a.lleno.material.dispose(); AVISOS.splice(i, 1); a.fn(a.p); } } }
+function avisos(dt) { for (let i = AVISOS.length - 1; i >= 0; i--) { const a = AVISOS[i]; a.t += dt; if (a.tg) { if (a.t >= a.d) { AVISOS.splice(i, 1); a.fn(a.p); } continue; } a.lleno.scale.setScalar(Math.max(.01, a.t / a.d) * a.lleno.userData.r); if (a.t >= a.d) { sc.remove(a.disco); sc.remove(a.lleno); a.disco.material.dispose(); a.lleno.material.dispose(); AVISOS.splice(i, 1); a.fn(a.p); } } }
 const area = (p, r, de, dmg, tipo, c, o = {}) => { for (const f of [JUEGO.yo, JUEGO.el]) if (f && f !== de && vivo(f) && Math.hypot(f.pos.x - p.x, f.pos.z - p.z) < r && f.y < 1) f.recibir(dmg, de, tipo, Object.assign({ emp: 7, c }, o)); };
 function rayoVisual(a, b, c = 0xbfe8ff) { VFX.rayo(a, b, c, Math.min(1.4, .5 + a.distanceTo(b) * .08)); VFX.sale('destello', b, c, { esc: .9 }); VFX.sale('chispas', b, c, { dir: V3(0, 1, 0) }); return; const pts = []; const n = 10; for (let i = 0; i <= n; i++) { const p = a.clone().lerp(b, i / n); if (i && i < n) p.add(V3(rnd(-.35, .35), rnd(-.35, .35), rnd(-.35, .35))); pts.push(p); }
   const l = new THREE.Line(new THREE.BufferGeometry().setFromPoints(pts), new THREE.LineBasicMaterial({ color: 0xffffff, transparent: true })); sc.add(l);
@@ -743,7 +749,7 @@ function meteoroCae(p, de, dmg, r, col = 0xff7a2a) { const nar = col === 0xff7a2
   const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: GLOW, color: col, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false })); s.scale.setScalar(2.4); g.add(s);
   const de0 = p.clone().add(V3(-3, 14, -2)); g.position.copy(de0); sc.add(g); let t = 0, t0 = performance.now();
   const paso = () => { t = (performance.now() - t0) / 320; g.position.lerpVectors(de0, p, Math.min(1, t)); if (Math.random() < .6) VFX.sale(nar ? 'llama' : 'magia', g.position.clone(), nar ? 0xffffff : col, { brillo: 1.3, esc: 1.2 }); particula({ p: g.position.clone(), c: nar ? 0xff9a3a : col, s0: .6, s1: 0, d: .25 });
-    if (t < 1) requestAnimationFrame(paso); else { sc.remove(g); if (nar) VFX.explosion(p, col, r); else { VFX.sale('aro', p.clone().setY(.06), col, { esc: r * .9 }); VFX.sale('destello', p.clone().setY(.7), col, { esc: r * .6 }); VFX.magia(p.clone().setY(.6), col, r * .6); VFX.quemado(p, r); VFX.sale('tierra', p, 0x6a5a7a, { arriba: 1, brillo: 1, esc: .8 }); } anillo(p, nar ? 0xffa040 : col, .5, r + 1.4, .5); anillo(p, 0xffffff, .3, r, .3); chispas(p.clone().add(V3(0, .3, 0)), 0xff7a2a, 30, 1.5); polvo(p, 16, 1.8); sacude(.9); congela(.08);
+    if (t < 1) requestAnimationFrame(paso); else { sc.remove(g); if (!nar) { VFX.onda(p, col, r * 1.2, .45, 2.4); VFX.luz(p.clone().setY(.8), col, 5, .2); } if (nar) VFX.explosion(p, col, r); else { VFX.sale('aro', p.clone().setY(.06), col, { esc: r * .9 }); VFX.sale('destello', p.clone().setY(.7), col, { esc: r * .6 }); VFX.magia(p.clone().setY(.6), col, r * .6); VFX.quemado(p, r); VFX.sale('tierra', p, 0x6a5a7a, { arriba: 1, brillo: 1, esc: .8 }); } anillo(p, nar ? 0xffa040 : col, .5, r + 1.4, .5); anillo(p, 0xffffff, .3, r, .3); chispas(p.clone().add(V3(0, .3, 0)), 0xff7a2a, 30, 1.5); polvo(p, 16, 1.8); sacude(.9); congela(.08);
       if (nar) for (let k = 0; k < 4; k++) fuegoPiso(p.clone().add(V3(rnd(-1, 1), 0, rnd(-1, 1))), de, 2.5); area(p, r, de, dmg, nar ? 'derriba' : 'fuerte', col, { cr: nar ? 1 : 0, emp: 6 }); } };
   requestAnimationFrame(paso);
 }
@@ -1168,7 +1174,7 @@ function paso(dReal) {
   }
   efectos(dt);
   temblor = Math.max(0, temblor - dt * 2.2); const s = temblor * temblor * .5;
-  cam.position.copy(camPos).add(V3(rnd(-s, s), rnd(-s, s), rnd(-s, s))); cam.lookAt(foco.x, foco.y + .9, foco.z);
+  TV.multiplyScalar(Math.pow(.0005, dReal)); cam.position.copy(camPos).add(V3(rnd(-s, s), rnd(-s, s), rnd(-s, s))).add(TV); cam.lookAt(foco.x, foco.y + .9, foco.z);
   sol.position.set(foco.x + 9, 18, foco.z + 10); sol.target.position.copy(foco);
   if (flashT > 0) { flashT -= dt; R.toneMappingExposure = EXPO + flashT * 8; } else R.toneMappingExposure = EXPO;
   if (BLOOM_PICO > 0 && BLOOM) { BLOOM_PICO -= dReal; BLOOM.strength = BLOOM_BASE + Math.max(0, BLOOM.strength - BLOOM_BASE) * Math.pow(.02, dReal); if (BLOOM_PICO <= 0) BLOOM.strength = BLOOM_BASE; }

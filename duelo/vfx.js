@@ -20,7 +20,8 @@ const PISC = {};
 const iv = v => Array.isArray(v) ? new IntervalValue(v[0], v[1]) : new ConstantValue(v);
 const curva = (a, b, c, d) => new PiecewiseBezier([[new Bezier(a, b, c, d), 0]]);
 const grad = alfa => new Gradient([[new QV3(1, 1, 1), 0], [new QV3(1, 1, 1), 1]], alfa);
-const FADE = grad([[1, 0], [1, .55], [0, 1]]), FADE_IN = grad([[0, 0], [1, .12], [.8, .5], [0, 1]]), RAPIDO = grad([[1, 0], [0, 1]]);
+const FADE = grad([[1, 0], [1, .45], [.55, .7], [0, 1]]), FADE_IN = grad([[0, 0], [1, .1], [.8, .5], [0, 1]]), RAPIDO = grad([[1, 0], [1, .25], [.35, .6], [0, 1]]);
+const EXPLOTA = (a, b) => curva(a, b * .95, b, b * 1.02);   /* easeOutExpo aproximado: llega casi al final en el primer tramo y retiene */
 
 export function iniciar(escena, camara, movil) {
   sc = escena; CAM = camara; MOVIL = !!movil;
@@ -32,10 +33,11 @@ export function iniciar(escena, camara, movil) {
   const k = MOVIL ? .6 : 1, n = x => Math.max(1, Math.round(x * k));
   /* --- recetas: cada una es un sistema de partículas de una sola ráfaga --- */
   receta('chispas', 6, { tile: T.traza, n: n(16), vida: [.18, .34], vel: [8, 17], tam: [.5, .85], forma: () => new ConeEmitter({ radius: .05, angle: .75 }), estira: .08, beh: () => [new SpeedOverLife(curva(1, .5, .2, 0)), new ColorOverLife(RAPIDO)] });
-  receta('destello', 6, { tile: T.estrella, n: 1, vida: .14, vel: 0, tam: [1.6, 2.2], rot: [0, 1.6], beh: () => [new SizeOverLife(curva(.6, 1.2, 1, .2)), new ColorOverLife(RAPIDO)] });
-  receta('nucleo', 6, { tile: T.brillo, n: 1, vida: .18, vel: 0, tam: 1.6, beh: () => [new SizeOverLife(curva(.4, 1, 1, .6)), new ColorOverLife(RAPIDO)] });
-  receta('aro', 6, { tile: T.aro, n: 1, vida: .3, vel: 0, tam: 1, modo: RenderMode.HorizontalBillBoard, beh: () => [new SizeOverLife(curva(.25, 1.6, 2.2, 2.4)), new ColorOverLife(FADE)] });
-  receta('aroV', 4, { tile: T.aro, n: 1, vida: .22, vel: 0, tam: 1, beh: () => [new SizeOverLife(curva(.3, 1.2, 1.7, 1.9)), new ColorOverLife(RAPIDO)] });
+  receta('destello', 6, { tile: T.estrella, n: 1, vida: .18, vel: 0, tam: [1.6, 2.2], rot: [0, 1.6], beh: () => [new SizeOverLife(curva(.3, 1.25, 1.05, .15)), new ColorOverLife(RAPIDO), new RotationOverLife(iv([-1.5, 1.5]))] });
+  receta('nucleo', 8, { tile: T.brillo, n: 1, vida: .2, vel: 0, tam: 1.6, beh: () => [new SizeOverLife(curva(.3, 1.15, 1, .5)), new ColorOverLife(RAPIDO)] });
+  receta('aro', 8, { tile: T.aro, n: 1, vida: .36, vel: 0, tam: 1, modo: RenderMode.HorizontalBillBoard, beh: () => [new SizeOverLife(EXPLOTA(.2, 2.4)), new ColorOverLife(FADE)] });
+  receta('aroV', 6, { tile: T.aro, n: 1, vida: .26, vel: 0, tam: 1, beh: () => [new SizeOverLife(EXPLOTA(.25, 1.9)), new ColorOverLife(RAPIDO)] });
+  receta('sombra', 6, { tile: T.brillo, n: 1, vida: .7, vel: 0, tam: 1, add: false, suelo: 1, modo: RenderMode.HorizontalBillBoard, beh: () => [new SizeOverLife(EXPLOTA(.5, 1.3)), new ColorOverLife(grad([[.0, 0], [.75, .12], [.6, .5], [0, 1]]))] });   /* capa de contraste en el piso */
   receta('polvo', 5, { tile: T.humo, n: n(7), vida: [.5, .9], vel: [1, 3], tam: [.5, .9], add: false, forma: () => new CircleEmitter({ radius: .3, thickness: 1 }), modo: RenderMode.BillBoard, beh: () => [new SizeOverLife(curva(.6, 1.2, 1.6, 1.8)), new SpeedOverLife(curva(1, .4, .1, 0)), new ColorOverLife(FADE_IN), new RotationOverLife(iv([-1, 1]))] });
   receta('fuego', 4, { tile: [T.llama, T.fuego], n: n(16), vida: [.4, .75], vel: [2, 6], tam: [.9, 1.8], forma: () => new SphereEmitter({ radius: .35 }), beh: () => [new SizeOverLife(curva(.5, 1.3, 1.4, .8)), new ApplyForce(new QV3(0, 1, 0), new ConstantValue(4)), new ColorOverLife(new Gradient([[new QV3(1, .9, .6), 0], [new QV3(1, .42, .06), .3], [new QV3(.45, .05, 0), 1]], [[1, 0], [.85, .45], [0, 1]])), new RotationOverLife(iv([-2, 2]))] });
   receta('llama', 24, { tile: [T.llama, T.fuego], n: 3, vida: [.4, .7], vel: [.6, 1.6], tam: [.5, .95], forma: () => new SphereEmitter({ radius: .25 }), beh: () => [new SizeOverLife(curva(.6, 1.1, 1, .4)), new ApplyForce(new QV3(0, 1, 0), new ConstantValue(3)), new ColorOverLife(new Gradient([[new QV3(1, .9, .6), 0], [new QV3(1, .42, .06), .35], [new QV3(.45, .05, 0), 1]], [[1, 0], [.8, .5], [0, 1]])), new RotationOverLife(iv([-2, 2]))] });
@@ -45,7 +47,7 @@ export function iniciar(escena, camara, movil) {
   receta('tierra', 4, { tile: T.tierra, n: n(10), vida: [.5, .8], vel: [4, 8], tam: [.25, .5], add: false, forma: () => new ConeEmitter({ radius: .4, angle: .9 }), beh: () => [new ApplyForce(new QV3(0, -1, 0), new ConstantValue(18)), new ColorOverLife(FADE), new RotationOverLife(iv([-6, 6]))] });
   receta('quemado', 6, { tile: T.quemado, n: 1, vida: 3.2, vel: 0, tam: 1, add: false, suelo: 1, modo: RenderMode.HorizontalBillBoard, beh: () => [new ColorOverLife(grad([[.85, 0], [.85, .6], [0, 1]]))] });
   receta('magia', 5, { tile: T.magia, n: n(8), vida: [.3, .55], vel: [1.5, 4], tam: [.4, .8], forma: () => new SphereEmitter({ radius: .3 }), beh: () => [new SizeOverLife(curva(1, .8, .4, 0)), new ColorOverLife(FADE), new RotationOverLife(iv([-3, 3]))] });
-  receta('runa', 3, { tile: T.runa, n: 1, vida: .45, vel: 0, tam: 2.2, beh: () => [new SizeOverLife(curva(.5, 1.1, 1.2, 1.3)), new ColorOverLife(FADE), new RotationOverLife(new ConstantValue(2.5))] });
+  receta('runa', 4, { tile: T.runa, n: 1, vida: .5, vel: 0, tam: 2.2, beh: () => [new SizeOverLife(EXPLOTA(.3, 1.3)), new ColorOverLife(FADE), new RotationOverLife(new ConstantValue(2.5))] });
   receta('corte', 6, { tile: T.corte, n: 1, vida: .2, vel: 0, tam: 2.4, beh: () => [new SizeOverLife(curva(.7, 1.1, 1.2, 1.25)), new ColorOverLife(RAPIDO)] });
 }
 
@@ -88,7 +90,7 @@ export function impacto(p, dir, c, fuerte) {
   sale('chispas', p, c, { dir, esc: fuerte ? 1.25 : 1, brillo: 2 });
   sale('destello', p, 0xffffff, { esc: fuerte ? 1.1 : .7, brillo: 1.2 });
   sale('nucleo', p, c, { esc: fuerte ? 1.2 : .8 });
-  if (fuerte) { sale('aroV', p, c, { esc: 1.2 }); sale('polvo', V(p.x, .1, p.z), 0xd8d0c0, { arriba: 1, alfa: .55, brillo: 1 }); }
+  if (fuerte) { sale('aroV', p, c, { esc: 1.2 }); sale('polvo', V(p.x, .1, p.z), 0xd8d0c0, { arriba: 1, alfa: .55, brillo: 1 }); sale('sombra', V(p.x, .06, p.z), 0x000000, { esc: 1.6, alfa: .7, brillo: 1 }); luz(p, c, 3.5, .16); }
 }
 export function parada(p) { sale('runa', p, 0xbff4ff, { brillo: 2 }); sale('chispas', p, 0xdffaff, { esc: 1.3, brillo: 2.2 }); sale('destello', p, 0xffffff, { esc: 1.5 }); sale('aro', V(p.x, .06, p.z), 0xbff4ff, { esc: 1.4 }); }
 export function explosion(p, c = 0xff7a2a, r = 2.4) {
@@ -149,7 +151,73 @@ function rayos(dt) {
     r.m.material.opacity = (1 - k) * (Math.random() < .25 ? .5 : 1); }
 }
 
-export function actualizar(dt) { reloj += dt; if (BR) BR.update(dt); for (const c of CINTAS) c.actualizar(dt); rayos(dt); }
+/* =====================================================================
+   g148 · VFX PREMIUM: capas (núcleo HDR + energía de color + contraste), ondas y cortes con shader
+   (textura de Kenney que gira + disolución por ruido con smoothstep), telegrafía que se carga hacia el borde,
+   luces de impacto de vida corta (piscina fija: no se recompila nada) y aura de cuerpo con shader.
+   ===================================================================== */
+const RUIDO = `float h(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
+float n2(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h(i),h(i+vec2(1,0)),f.x),mix(h(i+vec2(0,1)),h(i+vec2(1,1)),f.x),f.y);}
+float fbm(vec2 p){return n2(p)*.6+n2(p*2.3)*.3+n2(p*5.1)*.1;}`;
+const tileUV = t => new THREE.Vector4((t % 4) / 4, 1 - (Math.floor(t / 4) + 1) / 4, .25, .25);
+function matOnda(tile, modo) {   /* modo 0 = anillo de piso, 1 = corte en arco, 2 = telegrafía, 3 = aura vertical */
+  return new THREE.ShaderMaterial({ transparent: true, depthWrite: false, blending: modo === 2 ? THREE.NormalBlending : THREE.AdditiveBlending, side: THREE.DoubleSide,
+    uniforms: { mapa: { value: TEX }, uT: { value: 0 }, uC: { value: new THREE.Color(1, 1, 1) }, uB: { value: 2 }, uTile: { value: tileUV(tile) }, uTile2: { value: tileUV(T.runa) }, uTiempo: { value: 0 }, uArco: { value: 1.2 } },
+    vertexShader: 'varying vec2 vUv; void main(){ vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position,1.0); }',
+    fragmentShader: `uniform sampler2D mapa; uniform float uT, uB, uTiempo, uArco; uniform vec3 uC; uniform vec4 uTile, uTile2; varying vec2 vUv; ${RUIDO}
+      vec4 tile(vec4 t, vec2 q){ return texture2D(mapa, t.xy + fract(q) * t.zw); }
+      void main(){ vec2 p = vUv * 2. - 1.; float r = length(p), a = atan(p.y, p.x); float e = 1. - pow(1. - clamp(uT, 0., 1.), 4.);   /* easeOut */
+        float ru = fbm(vec2(a * 2.2 + uTiempo * .7, r * 3. - uTiempo * 1.5));
+        ${modo === 0 ? `float bor = smoothstep(e - .22, e - .03, r) * (1. - smoothstep(e, e + .02, r));
+          float tx = tile(uTile, vec2(a / 6.2831 + uTiempo * .35, r * .9 - uTiempo * .6)).a;
+          float dis = smoothstep(uT * .95 - .05, uT * .95 + .12, ru);   /* se erosiona por los bordes al final */
+          float al = bor * (.45 + .9 * tx) * dis; vec3 col = mix(uC, vec3(1.), pow(bor, 6.) * .7) * uB;
+          if (r > 1.) discard; gl_FragColor = vec4(col * al, al);` : ''}
+        ${modo === 1 ? `float ang = abs(a - 1.5708); float arco = 1. - smoothstep(uArco * .8, uArco, ang); float bor = smoothstep(.55, .78, r) * (1. - smoothstep(.9, 1., r));
+          float tx = tile(uTile, vec2(a * .4 - uTiempo * 2.5, r)).a; float cab = smoothstep(-uArco + uT * uArco * 2.6 - .5, -uArco + uT * uArco * 2.6, (a - 1.5708));   /* barre de un lado al otro */
+          float dis = smoothstep(uT - .1, uT + .15, ru); float al = arco * bor * cab * (.5 + tx) * dis; gl_FragColor = vec4(mix(uC, vec3(1.), pow(bor, 4.) * .6) * uB * al, al);` : ''}
+        ${modo === 2 ? `float rim = smoothstep(.9, .96, r) * (1. - smoothstep(.98, 1., r)); float fill = (1. - smoothstep(uT - .03, uT, r)) * .28; float frente = smoothstep(uT - .08, uT, r) * (1. - smoothstep(uT, uT + .01, r));
+          float rn = tile(uTile2, vec2(cos(uTiempo) * p.x - sin(uTiempo) * p.y, sin(uTiempo) * p.x + cos(uTiempo) * p.y) * .5 + .5).a * .18;
+          float al = clamp(rim * .9 + fill + frente * .8 + rn * (1. - r), 0., 1.); if (r > 1.) discard; gl_FragColor = vec4(mix(uC, vec3(1.), rim * .4 + frente * .5), al * (.75 + .25 * sin(uTiempo * 12.)));` : ''}
+        ${modo === 3 ? `float lado = 1. - smoothstep(.65, 1., abs(p.x)); float alto = smoothstep(-1., -.6, p.y) * (1. - smoothstep(.5, 1., p.y));
+          float tx = tile(uTile, vec2(vUv.x * 1.4 + sin(uTiempo * 3.) * .1, vUv.y * 1.2 - uTiempo * 2.2)).a; float dis = smoothstep(.25, .55, fbm(vec2(vUv.x * 4., vUv.y * 3. - uTiempo * 3.)));
+          float glow = pow(1. - clamp(length(vec2(p.x * 1.1, p.y * .7)), 0., 1.), 1.6); float al = (lado * alto * tx * dis * 1.3 + glow * .45 * (.6 + .4 * sin(uTiempo * 18. + p.y * 6.))) * uT; gl_FragColor = vec4(mix(uC, vec3(1.), tx * .5) * uB * al, al);` : ''}
+      }` });
+}
+const ONDAS = [], CORTES = [], TELES = [], LUCES = [];
+let G_PLANO = null;
+function plano() { return G_PLANO || (G_PLANO = new THREE.PlaneGeometry(2, 2)); }
+function piscina(L, n, tile, modo) { for (let i = 0; i < n; i++) { const m = new THREE.Mesh(plano(), matOnda(tile, modo)); m.visible = false; m.frustumCulled = false; m.renderOrder = modo === 2 ? 3 : 7; sc.add(m); L.push({ m, t: 1, d: 1, libre: true }); } }
+function tomar(L) { let s = L[0]; for (const x of L) { if (x.libre) { s = x; break; } if (x.t / x.d > s.t / s.d) s = x; } return s; }
+export function iniciarPremium(movil) {
+  piscina(ONDAS, movil ? 5 : 8, T.giro, 0); piscina(CORTES, movil ? 4 : 6, T.traza, 1); piscina(TELES, 6, T.aro, 2);
+  for (let i = 0; i < (movil ? 2 : 3); i++) { const l = new THREE.PointLight(0xffffff, 0, 7, 2); l.position.set(0, -50, 0); sc.add(l); LUCES.push({ l, t: 1, d: 1, I: 0 }); }   /* siempre en escena: no recompila */
+}
+/* onda de energía en el piso (con disolución) */
+export function onda(p, c, r = 3, d = .5, b = 2.2) { if (!ONDAS.length) return; const o = tomar(ONDAS); o.libre = false; o.t = 0; o.d = d; o.m.visible = true; o.m.position.set(p.x, .09, p.z); o.m.rotation.set(-Math.PI / 2, 0, Math.random() * 6.28); o.m.scale.setScalar(r); o.m.material.uniforms.uC.value.set(c); o.m.material.uniforms.uB.value = b; }
+/* corte en arco (barrido con estela de energía), orientado hacia dir */
+export function corte2(p, dir, c, r = 2, d = .22, arco = 1.1) { if (!CORTES.length) return; const o = tomar(CORTES); o.libre = false; o.t = 0; o.d = d; o.m.visible = true; o.m.position.set(p.x, p.y, p.z); o.m.rotation.set(-Math.PI / 2 + .25, 0, -Math.atan2(dir.x, dir.z) + Math.PI); o.m.scale.setScalar(r); const u = o.m.material.uniforms; u.uC.value.set(c); u.uArco.value = arco; u.uB.value = 2.4; }
+/* telegrafía: marca en el piso que se carga del centro al borde en d segundos */
+export function telegrafo(p, r, d, c) { if (!TELES.length) return null; const o = tomar(TELES); o.libre = false; o.t = 0; o.d = d; o.m.visible = true; o.m.position.set(p.x, .1, p.z); o.m.rotation.set(-Math.PI / 2, 0, 0); o.m.scale.setScalar(r); o.m.material.uniforms.uC.value.set(c); return o; }
+/* luz de impacto: baña el piso y las piedras por un instante */
+export function luz(p, c, I = 6, d = .22) { if (!LUCES.length) return; let s = LUCES[0]; for (const x of LUCES) if (x.t / x.d > s.t / s.d) s = x; s.t = 0; s.d = d; s.I = I; s.l.color.set(c); s.l.position.set(p.x, Math.max(.8, p.y), p.z); }
+/* capas: núcleo HDR (blanco > 1) + energía de color saturada + contraste oscuro en el piso */
+export function capas(p, c, esc = 1, o = {}) {
+  sale('nucleo', p, 0xffffff, { esc: .9 * esc, brillo: 3 }); sale('destello', p, c, { esc: 1.1 * esc, brillo: 2.6 });
+  sale('chispas', p, c, { dir: o.dir || new THREE.Vector3(0, 1, 0), esc: esc, brillo: 2.4 }); sale('sombra', new THREE.Vector3(p.x, .06, p.z), 0x000000, { esc: 2.2 * esc, alfa: .9, brillo: 1 });
+  if (o.onda !== false) onda(p, c, 2.2 * esc, .45); luz(p, c, 5 * esc, .2);
+}
+/* aura de cuerpo con shader (dos planos cruzados que siguen al personaje) */
+const AURAS_U = [];
+export class Aura {
+  constructor(tile = T.rayo) { this.g = new THREE.Group(); this.ms = []; for (let i = 0; i < 2; i++) { const m = new THREE.Mesh(plano(), matOnda(tile, 3)); m.rotation.y = i * Math.PI / 2; m.scale.set(.85, 1.25, 1); m.frustumCulled = false; m.renderOrder = 7; this.g.add(m); this.ms.push(m); } this.g.visible = false; sc.add(this.g); this.k = 0; AURAS_U.push(this); }
+  poner(c) { for (const m of this.ms) { m.material.uniforms.uC.value.set(c); m.material.uniforms.uB.value = 3.6; } }
+  actualizar(dt, on, pos, y = 0) { this.k += ((on ? 1 : 0) - this.k) * Math.min(1, dt * 6); this.g.visible = this.k > .02; if (!this.g.visible) return; this.g.position.set(pos.x, 1.05 + y, pos.z); this.g.rotation.y += dt * 1.5; for (const m of this.ms) m.material.uniforms.uT.value = this.k; }
+}
+export function actualizar(dt) { reloj += dt; if (BR) BR.update(dt);
+  for (const L of [ONDAS, CORTES, TELES]) for (const o of L) { if (o.libre) continue; o.t += dt; const u = o.m.material.uniforms; u.uT.value = Math.min(1, o.t / o.d); u.uTiempo.value = reloj; if (o.t >= o.d) { o.libre = true; o.m.visible = false; } }
+  for (const s of LUCES) { if (s.t >= s.d) { s.l.intensity = 0; continue; } s.t += dt; const k = s.t / s.d; s.l.intensity = s.I * Math.pow(1 - Math.min(1, k), 2); }
+  for (const a of AURAS_U) a.ms.forEach(m => m.material.uniforms.uTiempo.value = reloj); for (const c of CINTAS) c.actualizar(dt); rayos(dt); }
 export function textura() { return TEX; }
 /* plano con una casilla del atlas (escudos, marcas): devuelve una malla lista para ubicar */
 export function malla(tile, c = 0xffffff, add = true, tam = 1) { const g = new THREE.PlaneGeometry(tam, tam), uv = g.attributes.uv, u0 = (tile % 4) / 4, v0 = 1 - (Math.floor(tile / 4) + 1) / 4;
