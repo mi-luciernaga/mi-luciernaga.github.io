@@ -400,3 +400,9 @@ body.cine::before,body.cine::after{height:9vh}
 .num.g{font-size:21px!important;color:#ffe9b0!important}
 .num.cr{font-size:31px!important;color:#ffd45c!important;filter:drop-shadow(0 0 8px rgba(255,180,60,.6))}
 .num.yo.n,.num.yo.g{color:#ff9a9a!important}
+
+/* g160 · etiquetas de casteo en la ficha (súper armadura, inamovible, avanza) */
+.hb small i.inm{display:inline-block;font-style:normal;font-size:10px;font-weight:700;letter-spacing:.03em;padding:1px 6px;border-radius:8px;margin-left:2px;vertical-align:1px}
+.hb small i.inm.p{background:rgba(255,200,80,.18);color:#ffd45c;border:1px solid rgba(255,200,80,.45)}
+.hb small i.inm.e{background:rgba(160,200,255,.14);color:#bcd8ff;border:1px solid rgba(160,200,255,.35)}
+.hb small i.inm.m{background:rgba(160,255,190,.12);color:#a8ffc4;border:1px solid rgba(160,255,190,.3)}

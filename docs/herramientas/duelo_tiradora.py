@@ -23,7 +23,7 @@ with sync_playwright() as p:
     print('voltereta', g.evaluate(f"({use})(0,3,4)")); g.evaluate("J.avanza(20,1/60)"); print('pos tras rodar', g.evaluate("[+J.yo.pos.x.toFixed(1), +J.yo.pos.z.toFixed(1)]"), 'potenciado', g.evaluate("J.yo.virote"))
     # condena contra pilar: pilar en (-4.2,-5); rival delante del pilar, tiradora en línea
     g.evaluate("J.avanza(60,1/60); J.el.libre(); J.el.tenaz=0; J.el.pos.set(-4.2,0,-3.2); J.yo.pos.set(-4.2,0,3)")
-    print('condena', g.evaluate(f"({use})(1,-4.2,-3.2)")); g.evaluate("J.avanza(40,1/60)"); print('contra el pilar: aturdida', g.evaluate("+(J.el.aturT||0).toFixed(2)")); g.screenshot(path=O+'2condena.png',timeout=120000)
+    print("condena", g.evaluate(f"({use})(1,-4.2,-3.2)")); g.evaluate("J.avanza(52,1/60)"); print("contra el pilar: aturdida", g.evaluate("+(J.el.aturT||0).toFixed(2)"), g.evaluate("J.dbg.MOTOR.reg.slice(-8).map(e=>e.tipo+':'+(e.h||e.quien||e.a||''))"), g.evaluate("[J.el.pos.x.toFixed(1),J.el.pos.z.toFixed(1),J.yo.pos.x.toFixed(1),J.yo.pos.z.toFixed(1)]")); g.screenshot(path=O+'2condena.png',timeout=120000)
     # guadaña
     g.evaluate("J.avanza(120,1/60); J.el.libre(); J.el.tenaz=0; J.el.pos.set(3,0,-2); J.yo.pos.set(0,0,4)")
     h1=g.evaluate("J.el.hp"); g.evaluate("J.yo.pos.set(3,0,1)"); print('guadaña', g.evaluate(f"({use})(2,3,-2)")); g.evaluate("J.avanza(30,1/60)"); print('guadaña daño', h1-g.evaluate("J.el.hp")); g.screenshot(path=O+'2b-guadana.png',timeout=120000)
