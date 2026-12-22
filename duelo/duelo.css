@@ -186,3 +186,27 @@ body.raton #cv{cursor:crosshair}
 .eligeD .kitv .pas{border-color:rgba(157,255,176,.5)} .eligeD .kitv .pas i{color:#9dffb0;font-size:9.5px;text-transform:uppercase}
 .eligeD .kitv .ult{border-color:rgba(255,212,92,.7);background:rgba(255,212,92,.1)} .eligeD .kitv .ult i{font-size:9.5px;text-transform:uppercase}
 @media (max-width:760px){.eligeD .kitv span{font-size:10px;padding:3px 7px}}
+
+/* g147 · botonera Lost Ark / Brawl: 4 habilidades en arco, Z identidad, V ultimate separada arriba */
+#btns{width:262px;height:300px}
+.bt.hab{width:52px;height:52px}
+.bt.hab.h0{right:130px;bottom:22px}
+.bt.hab.h1{right:116px;bottom:76px}
+.bt.hab.h2{right:76px;bottom:116px}
+.bt.hab.h3{right:22px;bottom:130px}
+.bt.esq{width:50px;height:50px;right:190px;bottom:4px}
+.bt.blq{width:46px;height:46px;right:198px;bottom:70px}
+.bt.sup{width:74px;height:74px;right:10px;bottom:218px}
+.bt.sup::after{content:none;position:absolute;top:-6px;right:-4px;width:20px;height:20px;border-radius:50%;background:#0B1E1A;border:1px solid #FFD45C;color:#FFE7A3;font:900 10px/18px inherit;text-align:center}
+.bt.iden{width:60px;height:60px;right:170px;bottom:140px;--p:0;background:radial-gradient(circle at 50% 35%,rgba(60,90,120,.95),rgba(12,22,30,.95))}
+.bt.iden::before{content:'';position:absolute;inset:-6px;border-radius:50%;background:conic-gradient(#8fd8ff calc(var(--p)*1%),rgba(255,255,255,.1) 0);-webkit-mask:radial-gradient(circle,transparent 62%,#000 63%);mask:radial-gradient(circle,transparent 62%,#000 63%)}
+.bt.iden small{font-size:8.5px;font-weight:900;letter-spacing:.04em}
+.bt.iden.listo{animation:idL 1s ease-in-out infinite;border-color:#8fd8ff}
+.bt.iden.listo small{color:#bff4ff}
+.bt.iden.act{box-shadow:0 0 0 2px #8fd8ff,0 0 22px #8fd8ff}
+.bt.iden.act small{color:#FFE7A3}
+.bt.iden:not(.listo):not(.act){filter:saturate(.6) brightness(.85)}
+@keyframes idL{50%{box-shadow:0 0 18px 2px rgba(143,216,255,.8)}}
+.bt kbd[data-r="Clic"]{font-size:8px}
+@media (max-height:640px){#btns{transform:scale(.9);transform-origin:100% 100%}}
+@media (hover:none){.bt.sup::after{content:'V'}}
