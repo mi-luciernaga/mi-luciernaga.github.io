@@ -203,6 +203,7 @@ class Luchador {
   /* acción con línea de tiempo: { n, dur, ev: [[t, fn]], mov(t) } */
   hacer(x) { this.acc = Object.assign({ t: 0 }, x); this.acc.ev = (x.ev || []).map(e => ({ t: e[0], f: e[1], ok: 0 })); this.st = x.st || 'accion'; }
   libre() { this.st = 'libre'; this.acc = null; }
+  pisada(k) { polvo(this.pos.clone(), Math.round(3 + 4 * k), .6 + .6 * k); }
   delante(o, rango, ang = 1.3) { const d = va.subVectors(o.pos, this.pos); d.y = 0; const L = d.length(); if (L > rango + .5) return false; return Math.abs(angDif(this.cara, Math.atan2(d.x, d.z))) < ang || L < .9; }
   pecho() { return this.pos.clone().add(V3(0, ALTO * .62 + this.y, 0)); }
   mano() { const h = this.B.R_Hand || this.B.L_Hand; return h ? h.getWorldPosition(V3()) : this.pecho(); }
@@ -220,12 +221,15 @@ class Luchador {
     this.sup = Math.min(100, this.sup + dmg * .55); if (de) de.sup = Math.min(100, de.sup + dmg * .95);
     const dir = va.subVectors(this.pos, de ? de.pos : this.pos); dir.y = 0; if (dir.lengthSq() < .001) dir.set(0, 0, 1); dir.normalize();
     this.emp.addScaledVector(dir, o.emp ?? (tipo === 'leve' ? 2 : tipo === 'fuerte' ? 6 : 9));
+    { const fz = Math.sin(this.cara) * dir.x + Math.cos(this.cara) * dir.z, fx = Math.cos(this.cara) * dir.x - Math.sin(this.cara) * dir.z, k = tipo === 'leve' ? 2.2 : 4;   /* g141 · se echa hacia el lado contrario al golpe */
+      this.lean.vp += fz * k; this.lean.vr -= fx * k; }
+    if (de && de.vel) de.vel.multiplyScalar(.3);   /* quien pega frena al conectar: se siente el impacto */
     if (this.hp <= 0) { this.morir(de); return true; }
     if (tipo === 'derriba') { this.st = 'caido'; this.acc = null; const d1 = this.anim('Hit_Knockback', { una: 1, vel: 1.25, fade: .08 }); this.hacer({ st: 'caido', dur: d1 * .8 + .9, ev: [[d1 * .8, () => this.anim('LayToIdle', { una: 1, vel: 1.6, desde: .35 })]], fin: () => { this.inv = .4; } }); }
     else if (tipo === 'fuerte' || (tipo === 'leve' && this.st === 'libre')) { const d1 = this.anim(Math.random() < .5 ? 'Hit_Chest' : 'Hit_Head', { una: 1, vel: 1.2, fade: .06 }); this.hacer({ st: 'golpe', dur: tipo === 'fuerte' ? Math.max(d1, o.aturde || .45) : d1 * .8 }); }
     return true;
   }
-  morir(de) { this.st = 'muerto'; this.acc = null; this.anim('Death01', { una: 1, vel: 1.1, fade: .1 }); congela(.35); sacude(.9); fin(this); }
+  morir(de) { this.st = 'muerto'; this.acc = null; this.anim('Death01', { una: 1, vel: 1.1, fade: .1 }); congela(.2); sacude(.9); JUEGO.ko = { t: 1.6, f: this }; cartel('¡K.O.!'); anillo(this.pos, 0xfff2b0, .4, 3.2, .6); chispas(this.pecho(), 0xfff2b0, 34, 1.6); fin(this); }   /* g141 · el golpe final en cámara lenta */
   actualizar(dt, rival) {
     for (const k in this.cds) this.cds[k] = Math.max(0, this.cds[k] - dt);
     { const K = KITS[this.def.kit], mx = K.mun || 3; if (this.mun < mx) { this.munT += dt; if (this.munT >= (K.rec || 1)) { this.munT = 0; this.mun++; } } else this.munT = 0; }   /* munición estilo Brawl: los golpes gastan cargas que se recargan */
@@ -242,17 +246,21 @@ class Luchador {
     if (this.buf.gigante > 0 && Math.random() < dt * 8) particula({ p: this.pecho().add(V3(rnd(-.6, .6), rnd(-.4, .8), rnd(-.6, .6))), c: 0xffd45c, s0: .3, s1: 0, d: .5 });
     if (this.buf.furia > 0 && Math.random() < dt * 14) particula({ p: this.pecho().add(V3(rnd(-.4, .4), rnd(-.5, .4), rnd(-.4, .4))), v: V3(0, 1.5, 0), c: 0xff7a5c, s0: .22, s1: 0, d: .45 });
     if (this.buf.veloz > 0 && Math.random() < dt * 14) particula({ p: this.pos.clone().add(V3(rnd(-.3, .3), .2, rnd(-.3, .3))), c: 0x7fd8ff, s0: .3, s1: 0, d: .35 });
-    const objetivo = q && q.lengthSq() > .02 ? q.clone().multiplyScalar(vmax) : V3();
-    this.vel.lerp(objetivo, 1 - Math.exp(-dt * (objetivo.lengthSq() ? 12 : 9)));
+    const objetivo = q && q.lengthSq() > .02 ? q.clone().multiplyScalar(Math.min(1, q.length()) * vmax) : V3();
+    /* g141 · peso: frenar en seco patina un poco y se echa atrás; un giro brusco corriendo pivota con un pisotón */
+    { const spA = this.vel.length(); this.frena = Math.max(0, (this.frena || 0) - dt); this.pivota = Math.max(0, (this.pivota || 0) - dt);
+      if (this.st === 'libre' && spA > vmax * .7 && !objetivo.lengthSq() && !this.frena) { this.frena = .28; this.lean.vp -= 2.6; this.sqv += 4; this.pisada(.6); }
+      if (this.st === 'libre' && spA > vmax * .6 && objetivo.lengthSq() && this.vel.dot(objetivo) < -.35 * spA * objetivo.length() && !this.pivota) { this.pivota = .3; this.vel.multiplyScalar(.25); this.sqv += 6; this.lean.vr += this.giro > 0 ? -3 : 3; this.pisada(1); } }
+    this.vel.lerp(objetivo, 1 - Math.exp(-dt * (objetivo.lengthSq() ? (this.pivota > 0 ? 7 : 11) : this.frena > 0 ? 5.5 : 9)));
     if (this.st !== 'libre') this.vel.multiplyScalar(Math.pow(.001, dt));
     this.pos.addScaledVector(this.vel, dt);
     /* mirar: hacia donde va, o hacia la rival si está quieta cerca */
     const caraAnt = this.cara, sp = this.vel.length();
-    if (this.st === 'libre') { if (sp > .6) { const ob = Math.atan2(this.vel.x, this.vel.z), df = angDif(this.cara, ob); this.cara += df * Math.min(1, dt * 14); } else if (rival && rival.st !== 'muerto') this.mirarA(rival, dt * 6); }
+    if (this.st === 'libre') { if (sp > .6 || (this.pivota > 0 && objetivo.lengthSq())) { const dv = this.pivota > 0 && objetivo.lengthSq() ? objetivo : this.vel, ob = Math.atan2(dv.x, dv.z), df = angDif(this.cara, ob); this.cara += df * Math.min(1, dt * (this.pivota > 0 ? 22 : 14)); } else if (rival && rival.st !== 'muerto') this.mirarA(rival, dt * 6); }
     this.giro = angDif(caraAnt, this.cara) / Math.max(dt, 1e-4);
     /* animación de base según el estado */
-    if (this.st === 'libre') { const n = sp > 4.6 ? this.def.corre : sp > .5 ? 'Jog_Fwd_Loop' : this.def.quieto; this.anim(n, { fade: .2 });
-      if (this.cur && n !== this.def.quieto) this.cur.setEffectiveTimeScale(clamp(sp / (n === 'Jog_Fwd_Loop' ? 3.6 : 5.6), .6, 1.4)); }   /* el paso acompaña la velocidad: los pies no patinan */
+    if (this.st === 'libre') { const n = sp > 4.6 ? this.def.corre : sp > 2.3 ? 'Jog_Fwd_Loop' : sp > .45 ? 'Walk_Loop' : this.def.quieto; this.anim(n, { fade: n === 'Walk_Loop' || this.anA === 'Walk_Loop' ? .14 : .2 }); this.anA = n;
+      if (this.cur && n !== this.def.quieto) this.cur.setEffectiveTimeScale(clamp(sp / (n === 'Jog_Fwd_Loop' ? 3.6 : n === 'Walk_Loop' ? 1.5 : 5.6), .6, 1.4)); }   /* g141 · caminar cuando va despacio (joystick a medias) */   /* el paso acompaña la velocidad: los pies no patinan */
     /* límites: la arena, las rocas y la otra */
     const L = Math.hypot(this.pos.x, this.pos.z); if (L > ARENA) { this.pos.x *= ARENA / L; this.pos.z *= ARENA / L; }
     for (const r of ROCAS) { const dx = this.pos.x - r.x, dz = this.pos.z - r.z, d = Math.hypot(dx, dz), m = r.r + .45; if (d < m && d > 1e-4) { this.pos.x = r.x + dx / d * m; this.pos.z = r.z + dz / d * m; } }
@@ -664,12 +672,12 @@ function fin(perdedor) {
   if (JUEGO.fin) return; JUEGO.fin = true; const { yo, el } = JUEGO, gano = perdedor !== yo;
   const S = stats(); S.g = (S.g || 0) + (gano ? 1 : 0); S.p = (S.p || 0) + (gano ? 0 : 1); S.racha = gano ? (S.racha || 0) + 1 : 0; S.mejor = Math.max(S.mejor || 0, S.racha); S.k = S.k || {}; const C = S.k[yo.def.kit] = S.k[yo.def.kit] || { g: 0, p: 0 }; gano ? C.g++ : C.p++; guardaStats(S);
   JUEGO.res = `<div class="res"><span><b>${S.racha}</b>racha</span><span><b>${S.mejor}</b>mejor racha</span><span><b>${C.g}</b>victorias con ${yo.def.n}</span></div>`;
-  const w = gano ? yo : el; setTimeout(() => { if (vivo(w)) { w.libre(); w.st = 'gana'; w.anim('Yes', { una: 1, fade: .2 }); } }, 900);
+  const w = gano ? yo : el; setTimeout(() => { if (vivo(w)) { w.libre(); w.st = 'gana'; const d = w.anim('Yes', { una: 1, fade: .2 }); setTimeout(() => { if (w.st === 'gana') w.anim('Dance_Loop', { fade: .3 }); }, d * 1000); } }, 1700);
   setTimeout(() => { $('fin').hidden = false; $('fin').className = 'capa ' + (gano ? 'gana' : 'pierde'); $('finT').textContent = gano ? '¡Victoria!' : 'Derrota'; $('finR').innerHTML = JUEGO.res || '';
-    $('finS').textContent = gano ? `Le ganaste a ${el.def.n === 'Ágil' ? 'la' : 'la'} ${el.def.n} con ${Math.ceil(yo.hp)} de vida.` : `${el.def.n} te ganó. ${KITS[yo.def.kit].cerca ? 'Acércate con tu habilidad y esquiva sus ataques.' : 'Mantén la distancia y esquiva cuando se acerque.'}`; JUEGO.on = false; }, 2300);
+    $('finS').textContent = gano ? `Le ganaste a ${el.def.n === 'Ágil' ? 'la' : 'la'} ${el.def.n} con ${Math.ceil(yo.hp)} de vida.` : `${el.def.n} te ganó. ${KITS[yo.def.kit].cerca ? 'Acércate con tu habilidad y esquiva sus ataques.' : 'Mantén la distancia y esquiva cuando se acerque.'}`; JUEGO.on = false; }, 3400);
 }
 function arrancar() {
-  const { yo, el } = JUEGO; JUEGO.fin = false; JUEGO.res = ''; ORBES.splice(0).forEach(o => sc.remove(o.g)); BOMBAS.splice(0).forEach(b => sc.remove(b.disco));
+  const { yo, el } = JUEGO; JUEGO.fin = false; JUEGO.ko = null; for (const k in BUF) BUF[k] = 0; JUEGO.res = ''; ORBES.splice(0).forEach(o => sc.remove(o.g)); BOMBAS.splice(0).forEach(b => sc.remove(b.disco));
   for (const f of [yo, el]) { f.hp = f.hpMax; f.sup = 0; f.escudo = 0; f.libre(); f.vel.set(0, 0, 0); f.emp.set(0, 0, 0); f.y = 0; for (const k in f.cds) f.cds[k] = 0; f.anim(f.def.quieto, { fade: .01 }); }
   yo.pos.set(0, 0, 5.5); yo.cara = Math.PI; el.pos.set(0, 0, -5.5); el.cara = 0; el.cds.atk = 1.6; el.cds.hab = 4;
   const K = KITS[yo.def.kit]; $('bSkill').querySelector('small').textContent = K.nh; $('bSkill').querySelector('.ic').textContent = K.ihab; $('bAtk').querySelector('.ic').textContent = K.atkI;
@@ -717,6 +725,7 @@ $('bSalir').onclick = () => { location.href = '../index.html?arenas'; };
 const MED = { t: 0, n: 0 };
 function aviso(t) { const d = document.createElement('div'); d.className = 'aviso'; d.textContent = t; $('app').appendChild(d); setTimeout(() => d.remove(), 12000); }
 const reloj = new THREE.Clock(); let T = 0; const foco = V3(0, 0, 0), camPos = V3(0, 14, 16);
+const BUF = { esq: 0, sup: 0, hab: 0, atk: 0 };
 function cuadro() {
   requestAnimationFrame(cuadro);
   const dReal = reloj.getDelta(); let dt = Math.min(dReal, 1 / 20); T += dt; luciernagas(T);
@@ -725,12 +734,17 @@ function cuadro() {
     if (fps < 40 && PR > .55) { PR = Math.max(.5, PR * .75); R.setPixelRatio(PR); tam(); if (R.shadowMap.enabled && fps < 30) { R.shadowMap.enabled = false; sc.traverse(o => { if (o.material) o.material.needsUpdate = true; }); } }
     if (fps < 20 && SOFT && !MED.aviso && JUEGO.on) { MED.aviso = 1; aviso('Chrome está dibujando sin la placa de video. Para que vaya fluido: Configuración › Sistema › activa «Usar aceleración de gráficos cuando esté disponible» y reinicia Chrome.'); } }
   if (freno > 0) { freno -= dt; dt *= .06; }
+  if (JUEGO.ko && JUEGO.ko.t > 0) { JUEGO.ko.t -= dReal; dt *= JUEGO.ko.t > .5 ? .28 : .28 + (.5 - JUEGO.ko.t) * 1.44; }
   const { yo, el } = JUEGO;
   if (yo && el) {
     if (JUEGO.on && !JUEGO.fin) {
       const K = KITS[yo.def.kit], R = CTL.v === 'raton' && !TOQUE;
       yo.quiere = R ? movRaton(yo, el, K) : leerMov();
-      if (IN.esq) K.esq(yo, el, R ? (haciaRaton(yo) || yo.quiere) : yo.quiere); if (IN.sup) K.sup(yo, el); if (IN.hab) K.hab(yo, el); if (IN.atk || IN.atkH) usarAtk(yo, el); if (IN.carta >= 0) { if (usarCarta(yo, el, IN.carta) || (IN.cartaT -= dt) <= 0) IN.carta = -1; }
+      /* g141 · búfer: si apretás un poco antes de que termine el golpe, la acción sale igual apenas se puede (como en Brawl y LoL) */
+      for (const k of ['esq', 'sup', 'hab', 'atk']) if (IN[k]) BUF[k] = k === 'atk' ? .28 : .35;
+      const prueba = (k, fn) => { if (BUF[k] <= 0) return; const a0 = yo.acc, c0 = yo.cds.esq, s0 = yo.sup, m0 = yo.mun; fn(); if (yo.acc !== a0 || yo.cds.esq > c0 || yo.sup < s0 || yo.mun < m0) BUF[k] = 0; else BUF[k] -= dt; };
+      prueba('esq', () => K.esq(yo, el, R ? (haciaRaton(yo) || yo.quiere) : yo.quiere)); prueba('sup', () => K.sup(yo, el)); prueba('hab', () => K.hab(yo, el));
+      if (BUF.atk > 0) prueba('atk', () => usarAtk(yo, el)); else if (IN.atkH) usarAtk(yo, el); if (IN.carta >= 0) { if (usarCarta(yo, el, IN.carta) || (IN.cartaT -= dt) <= 0) IN.carta = -1; }
       bot(el, yo, dt);
     } else { yo.quiere = null; el.quiere = null; }
     IN.atk = IN.hab = IN.sup = IN.esq = 0;
@@ -743,10 +757,10 @@ function cuadro() {
     /* cámara estilo Brawl: sigue a tu luchador y se corre un poco hacia la rival */
     /* encuadre: si la rival se aleja, la cámara se abre para verlas a las dos (sin pasarse) */
     const sep = el.st === 'muerto' ? 0 : Math.hypot(el.pos.x - yo.pos.x, el.pos.z - yo.pos.z), zoom = clamp(.9 + sep * .06, 1.02, 1.45) * (JUEGO.zoom || 1);
-    const hacia = el.st === 'muerto' ? V3() : el.pos.clone().sub(yo.pos).multiplyScalar(.3); if (hacia.length() > 2.6) hacia.setLength(2.6); const mid = yo.pos.clone().add(hacia); foco.lerp(mid, 1 - Math.exp(-dt * 6));   /* tu luchador siempre cerca del centro */
+    const hacia = el.st === 'muerto' ? V3() : el.pos.clone().sub(yo.pos).multiplyScalar(.3); if (hacia.length() > 2.6) hacia.setLength(2.6); const ko = JUEGO.ko && JUEGO.ko.t > 0 ? JUEGO.ko.f : null, mid = ko ? ko.pos.clone().lerp(ko === yo ? el.pos : yo.pos, .35) : yo.pos.clone().add(hacia); foco.lerp(mid, 1 - Math.exp(-dReal * (ko ? 4 : 6) * (ko ? 1 : dt / Math.max(dReal, 1e-4))));   /* tu luchador siempre cerca del centro */
     JUEGO.zs = (JUEGO.zs || zoom) + (zoom - (JUEGO.zs || zoom)) * (1 - Math.exp(-dt * 1.6));   /* g140 · el encuadre se abre y se cierra despacio, sin tirones */
-    const vert = cam.aspect < 1, off = (vert ? V3(0, 12, 9) : V3(0, 8.6, 8.2)).multiplyScalar(JUEGO.zs);
-    camPos.lerp(foco.clone().add(off), 1 - Math.exp(-dt * 6));
+    const vert = cam.aspect < 1, off = (vert ? V3(0, 12, 9) : V3(0, 8.6, 8.2)).multiplyScalar(ko ? .72 : JUEGO.zs);
+    camPos.lerp(foco.clone().add(off), 1 - Math.exp(-(ko ? dReal * 3 : dt * 6)));
   }
   efectos(dt);
   temblor = Math.max(0, temblor - dt * 2.2); const s = temblor * temblor * .5;
