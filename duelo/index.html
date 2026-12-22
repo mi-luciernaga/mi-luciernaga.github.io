@@ -6,7 +6,7 @@
 <meta name="theme-color" content="#0d1a17">
 <title>Duelo del Claro · Mi Luciérnaga</title>
 <link rel="icon" href="data:,">
-<link rel="stylesheet" href="duelo.css?v=e1">
+<link rel="stylesheet" href="duelo.css?v=e2">
 <script type="importmap">{"imports":{"three":"../vendor/three/three.module.min.js","three/addons/":"../vendor/three/addons/","three.quarks":"../vendor/quarks/three.quarks.esm.js","quarks.core":"../vendor/quarks/quarks.core.esm.js"}}</script>
 </head>
 <body>
@@ -21,11 +21,13 @@
     <div id="marca" class="marca"></div>
     <div id="combo" class="combo"></div>
     <div id="btns">
-      <button type="button" id="bSuper" class="bt sup" aria-label="Súper"><span class="ic">✦</span><small>Súper</small><kbd data-t="L" data-r="R"></kbd></button>
-      <button type="button" id="bSkill" class="bt hab" aria-label="Habilidad"><span class="ic">⛨</span><small>Embestida</small><b class="cd"></b><kbd data-t="K" data-r="W"></kbd></button>
-      <button type="button" id="bDodge" class="bt esq" aria-label="Esquivar"><span class="ic">➶</span><small>Esquivar</small><b class="cd"></b><kbd data-t="␣" data-r="E"></kbd></button>
+      <button type="button" id="bSuper" class="bt sup" aria-label="Ultimate"><span class="ic">✦</span><small>Ultimate</small><kbd data-t="L" data-r="R"></kbd></button>
+      <button type="button" id="bSkill" class="bt hab h0" aria-label="Habilidad 1"><span class="ic">⛨</span><small>Habilidad</small><b class="cd"></b><kbd data-t="U" data-r="Q"></kbd></button>
+      <button type="button" id="bH1" class="bt hab h1" aria-label="Habilidad 2"><span class="ic">⚒</span><small>Habilidad</small><b class="cd"></b><kbd data-t="I" data-r="W"></kbd></button>
+      <button type="button" id="bH2" class="bt hab h2" aria-label="Habilidad 3"><span class="ic">◈</span><small>Habilidad</small><b class="cd"></b><kbd data-t="O" data-r="E"></kbd></button>
+      <button type="button" id="bDodge" class="bt esq" aria-label="Esquivar"><span class="ic">➶</span><small>Esquivar</small><b class="cd"></b><kbd data-t="␣" data-r="D"></kbd></button>
       <button type="button" id="bBloq" class="bt blq" aria-label="Guardia"><span class="ic">⛨</span><small>Guardia</small><kbd data-t="⇧" data-r="F"></kbd></button>
-      <button type="button" id="bAtk" class="bt atk" aria-label="Atacar"><span class="ic">✊</span><small>Atacar</small><kbd data-t="J" data-r="Q"></kbd></button>
+      <button type="button" id="bAtk" class="bt atk" aria-label="Atacar"><span class="ic">✊</span><small>Atacar</small><kbd data-t="J" data-r="A"></kbd></button>
     </div>
     <div id="teclas">W A S D mover · J atacar · K embestida · L súper · Espacio esquivar</div>
     <button type="button" id="bSalir" class="salir" aria-label="Salir">✕</button>
@@ -60,6 +62,6 @@
     </div>
   </div>
 </div>
-<script type="module" src="duelo.js?v=e1"></script>
+<script type="module" src="duelo.js?v=e2"></script>
 </body>
 </html>

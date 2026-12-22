@@ -167,3 +167,22 @@ body.raton #cv{cursor:crosshair}
 .combo.pop{animation:cPop .22s ease-out}
 @keyframes cPop{0%{transform:scale(1.45)}100%{transform:scale(1)}}
 @media (max-width:760px){.combo{top:17%;right:auto;left:14px}.combo b{font-size:40px}.marca{top:max(12px,env(safe-area-inset-top));}}
+
+/* g144 · 3 habilidades + ultimate: arco alrededor de ATACAR (estilo Brawl) */
+#btns{width:262px;height:244px}
+.bt.hab{width:56px;height:56px}
+.bt.hab.h0{right:112px;bottom:20px}
+.bt.hab.h1{right:85px;bottom:85px}
+.bt.hab.h2{right:20px;bottom:112px}
+.bt.sup{width:68px;height:68px;right:156px;bottom:86px}
+.bt.esq{width:52px;height:52px;right:179px;bottom:8px}
+.bt.blq{width:52px;height:52px;right:124px;bottom:172px}
+.bt.hab .ic{font-size:21px}
+.bt.hab small,.bt.esq small,.bt.blq small{font-size:7.5px;max-width:52px;line-height:1.05;text-align:center}
+.bt.hab.esp .ic{opacity:.55}
+.eligeD .kitv{display:flex;flex-wrap:wrap;gap:5px;justify-content:center;margin-top:6px}
+.eligeD .kitv span{display:inline-flex;align-items:center;gap:5px;padding:4px 9px;border-radius:14px;background:rgba(255,255,255,.06);border:1px solid rgba(233,196,104,.3);font-size:11px;color:#F6EED8;cursor:help}
+.eligeD .kitv i{font-style:normal;color:#FFE7A3;font-weight:800}
+.eligeD .kitv .pas{border-color:rgba(157,255,176,.5)} .eligeD .kitv .pas i{color:#9dffb0;font-size:9.5px;text-transform:uppercase}
+.eligeD .kitv .ult{border-color:rgba(255,212,92,.7);background:rgba(255,212,92,.1)} .eligeD .kitv .ult i{font-size:9.5px;text-transform:uppercase}
+@media (max-width:760px){.eligeD .kitv span{font-size:10px;padding:3px 7px}}
