@@ -208,7 +208,7 @@ class Luchador {
     this.fix.updateMatrixWorld(true); const box = new THREE.Box3().setFromObject(this.fix, true), h = box.max.y - box.min.y, s = ALTO * (def.alto || 1) / h;
     this.fix.scale.setScalar(s); this.fix.position.y = -box.min.y * s;
     this.mx = new THREE.AnimationMixer(gltf.scene); this.A = {}; const C = clips(J); for (const k in C) this.A[k] = this.mx.clipAction(C[k]);
-    this.buf = { furia: 0, veloz: 0, gigante: 0, chico: 0, lento: 0, turbo: 0, vampiro: 0, frenesi: 0, cabezona: 0 }; this.mun = 3; this.munT = 0; this.cartas = []; this.esc = 1; this.vel = V3(); this.emp = V3(); this.cara = 0; this.giro = 0; this.y = 0;
+    this.buf = { hora: 0, halcon: 0, furia: 0, veloz: 0, gigante: 0, chico: 0, lento: 0, turbo: 0, vampiro: 0, frenesi: 0, cabezona: 0 }; this.mun = 3; this.munT = 0; this.cartas = []; this.esc = 1; this.vel = V3(); this.emp = V3(); this.cara = 0; this.giro = 0; this.y = 0;
     this.lean = { r: 0, p: 0, vr: 0, vp: 0 }; this.mira = 0; this.hs = 0; this.hv = 0; this.sq = 0; this.sqv = 0; this.flash = 0; this.velAnt = 0;
     this.tag = document.createElement('div'); this.tag.className = 'tag' + (jugador ? '' : ' ene'); this.tag.innerHTML = `<b>${def.n}</b><div class="hp"><u></u><i></i></div><div class="sp">${'<s></s>'.repeat(5)}</div><div class="mu"></div><div class="agb"><i></i></div><div class="ge"><i></i></div><div class="cs"></div>`; $('tags').appendChild(this.tag);
     this.anim(def.quieto);
@@ -246,6 +246,7 @@ class Luchador {
   delante(o, rango, ang = 1.3) { const d = va.subVectors(o.pos, this.pos); d.y = 0; const L = d.length(); if (L > rango + .5) return false; return Math.abs(angDif(this.cara, Math.atan2(d.x, d.z))) < ang || L < .9; }
   pecho() { return this.pos.clone().add(V3(0, ALTO * .62 + this.y, 0)); }
   mano() { const h = this.B.R_Hand || this.B.L_Hand; return h ? h.getWorldPosition(V3()) : this.pecho(); }
+  translucida(on) { if (!!this._tl === on) return; this._tl = on; for (const m of this.mats) { m.transparent = on; m.opacity = on ? .28 : 1; m.depthWrite = !on; m.needsUpdate = true; } }   /* g157 · Voltereta en Hora final: casi invisible */
   mirarA(o, max = 99) { if (this.aimDir) { this.cara = Math.atan2(this.aimDir.x, this.aimDir.z); return; } const d = va.subVectors(o.pos, this.pos); const ob = Math.atan2(d.x, d.z), df = angDif(this.cara, ob); this.cara += clamp(df, -max, max); }
   recibir(dmg, de, tipo = 'leve', o = {}) {
     if (this.st === 'muerto') return false;
@@ -257,6 +258,9 @@ class Luchador {
       if (this.hp <= 0) this.morir(de); return true; }
     if (de && de.contra > 0) { dmg = Math.round(dmg * 1.6); o.cr = 1; de.contra = 0; de.mun = Math.min(KITS[de.def.kit].mun || 3, de.mun + 1); numero(this.pecho().add(V3(0, 1.1, 0)), '¡CONTRA!', 'cr'); congela(.08); }
     if (de && de.buf && de.buf.furia > 0) dmg = Math.round(dmg * 1.3);
+    if (de && de.buf && de.buf.hora > 0) dmg = Math.round(dmg * 1.35);   /* g157 · Hora final de la Tiradora */
+    if (de && de.def && de.def.kit === 'tiradora' && tipo !== 'zona') { de.plataN = de.plataObj === this && de.plataT > 0 ? (de.plataN || 0) + 1 : 1; de.plataObj = this; de.plataT = 3;   /* pasiva Virotes de plata */
+      if (de.plataN >= 3) { de.plataN = 0; dmg += 12; numero(this.pecho().add(V3(0, 1.5, 0)), 'FILO +12', 'cr'); VFX.sale('aroV', this.pecho(), 0xe8f2ff, { esc: 1.4 }); VFX.sale('destello', this.pecho(), 0xffffff, { esc: .9, brillo: 2.6 }); VFX.luz(this.pecho(), 0xcfe4ff, 6, .2); } }
     if (de && de.buf && de.buf.gigante > 0) dmg = Math.round(dmg * 1.35); if (de && de.buf && de.buf.chico > 0) dmg = Math.max(1, Math.round(dmg * .65));
     if (de && de.dmgMul) dmg = Math.max(1, Math.round(dmg * de.dmgMul));
     if (this.buf.cabezona > 0) dmg = Math.round(dmg * 1.25);
@@ -290,7 +294,7 @@ class Luchador {
   }
   morir(de) { this.st = 'muerto'; this.acc = null; this.anim('Death01', { una: 1, vel: 1.1, fade: .1 }); congela(.2); sacude(.9); JUEGO.ko = { t: 1.6, f: this }; cartel('¡K.O.!'); VFX.sale('aro', this.pos.clone().setY(.06), 0xfff2b0, { esc: 3.4 }); VFX.sale('destello', this.pecho(), 0xffffff, { esc: 2.2 }); VFX.sale('chispas', this.pecho(), 0xfff2b0, { esc: 1.6, dir: V3(0, 1, 0) }); VFX.sale('runa', this.pecho(), 0xffd45c, { esc: 1.2 }); fin(this); }   /* g141 · el golpe final en cámara lenta */
   actualizar(dt, rival) {
-    this.gcd = Math.max(0, (this.gcd || 0) - dt); this.tenaz = Math.max(0, (this.tenaz || 0) - dt); if (this.remate) this.remate.t -= dt; if (this.cadenaT > 0) { this.cadenaT -= dt; if (this.cadenaT <= 0) this.cadena = 0; } if (this.estelar > 0) { this.estelar -= dt; if (this.estelar <= 0) { this.estelar = 0; this.cadena = 0; } } if (this.congT > 0) { this.congT -= dt; this.vel.set(0, 0, 0); if (this.congT <= 0) { VFX.sale('chispas', this.pecho(), 0x9fe8ff, { esc: 1, brillo: 2.4 }); VFX.sale('brillo', this.pecho(), 0xdff6ff, { esc: 1 }); VFX.escombros(this.pos, 4, .6, .5); } } this.agT = (this.agT || 0) + dt; if (this.agT > MOTOR.reglas.aguante.espera) this.ag = Math.max(0, (this.ag || 0) - MOTOR.reglas.aguante.decae * dt);
+    this.gcd = Math.max(0, (this.gcd || 0) - dt); this.tenaz = Math.max(0, (this.tenaz || 0) - dt); if (this.plataT > 0) this.plataT -= dt; if (this.buf.halcon > 0 && this.def.kit === 'tiradora') this.mun = Math.max(this.mun, KITS.tiradora.mun); if (this.oculta > 0) { this.oculta -= dt; } this.translucida(this.oculta > 0); if (this.remate) this.remate.t -= dt; if (this.cadenaT > 0) { this.cadenaT -= dt; if (this.cadenaT <= 0) this.cadena = 0; } if (this.estelar > 0) { this.estelar -= dt; if (this.estelar <= 0) { this.estelar = 0; this.cadena = 0; } } if (this.congT > 0) { this.congT -= dt; this.vel.set(0, 0, 0); if (this.congT <= 0) { VFX.sale('chispas', this.pecho(), 0x9fe8ff, { esc: 1, brillo: 2.4 }); VFX.sale('brillo', this.pecho(), 0xdff6ff, { esc: 1 }); VFX.escombros(this.pos, 4, .6, .5); } } this.agT = (this.agT || 0) + dt; if (this.agT > MOTOR.reglas.aguante.espera) this.ag = Math.max(0, (this.ag || 0) - MOTOR.reglas.aguante.decae * dt);
     for (const k in this.cds) this.cds[k] = Math.max(0, this.cds[k] - dt * (this.buf && this.buf.frenesi > 0 && k[0] === 'h' ? 3 : 1) * (this.aug && this.aug.cdr && k[0] === 'h' ? 1.25 : 1));
     { const K = KITS[this.def.kit], mx = K.mun || 3; if (this.mun < mx) { this.munT += dt; if (this.munT >= (K.rec || 1)) { this.munT = 0; this.mun++; } } else this.munT = 0; }   /* munición estilo Brawl: los golpes gastan cargas que se recargan */
     for (const c of this.cartas) c.cd = Math.max(0, c.cd - dt);
@@ -466,6 +470,52 @@ const KITS = {
     esq(y, r, q) { rueda(y, q || y.quiere, 1.5); } },
 };
 KITS.fuerte = Object.assign({}, KITS.tanque);
+/* =====================================================================
+   g157 · TIRADORA (estilo Vayne / Trickster): ballesta, virotes rápidos, plata al 3.er golpe, voltereta que potencia
+   el próximo tiro, condena que la clava contra un pilar, trampa, Hora final y la Saeta de la cazadora.
+   ===================================================================== */
+const C_TIR = 0xbfffe0;   /* aire cortante */
+function virote(y, d, o = {}) { bala(y, d, Object.assign({ c: C_TIR, vel: 30, dmg: 8, vida: .38, tam: 1.1, largo: 1.4, atr: y.buf.halcon > 0 ? 1 : 0 }, o)); const p = (o.desde || y.mano()).clone(); p.y = Math.max(p.y, .9); VFX.corte2(p.addScaledVector(d, .5), d, o.c || C_TIR, 1.1 * (o.tam || 1.1), .16, 1.3); }   /* g157 · ráfaga de aire con forma de media luna */
+KITS.tiradora = { cerca: 0, mun: 4, rec: .55, nh: 'Salto del viento', ihab: '↻', ns: 'Vendaval cortante', atkI: '➶', cdh: 3.5,
+  atk(y, r) { y.garra = !y.garra; dispara(y, r, d => { if (y.virote > 0) { y.virote = 0; virote(y, d, { dmg: 16, tam: 1.3, vel: 38, c: 0xffffff, atr: 1 }); VFX.sale('aroV', y.mano(), C_TIR, { esc: .8 }); VFX.luz(y.mano(), C_TIR, 4, .12); sacude(.12); }
+      else virote(y, d); }, y.garra ? 'Sword_Regular_A' : 'Sword_Regular_B', 2.8); },   /* zarpazos que sueltan ráfagas */
+  sup(y, r) { if (y.st !== 'libre' || y.sup < 100) return; y.sup = 0; saeta(y, r, 1); },
+  esq(y, r, q) { rueda(y, q || y.quiere, 1.1); } };
+function voltereta(y, r) { let d = y.aimDir ? y.aimDir.clone() : y.jugador ? (haciaRaton(y) || (y.quiere && y.quiere.lengthSq() > .05 ? y.quiere.clone().normalize() : null)) : null;
+  if (!d) d = vivo(r) ? V3(-(r.pos.z - y.pos.z), 0, r.pos.x - y.pos.x).normalize().multiplyScalar(Math.random() < .5 ? 1 : -1) : frente(y);
+  const a = y.pos.clone(); y.anim('Roll', { una: 1, vel: 1.9, fade: .04 }); y.inv = Math.max(y.inv || 0, .22); y.virote = 1; y.mun = KITS.tiradora.mun;
+  const t0 = { t: 0 }, dest = a.clone().addScaledVector(d, 3.4); { const L = Math.hypot(dest.x, dest.z); if (L > ARENA - .4) dest.multiplyScalar((ARENA - .4) / L); }
+  for (const p of ROCAS) { const v = V3(dest.x - p.x, 0, dest.z - p.z), L = v.length(); if (L < p.r + .5) dest.set(p.x, 0, p.z).addScaledVector(v.normalize(), p.r + .55); }
+  const cin = cintasE()[9]; cin.color(C_TIR); FTICK.push({ t: 0, f: t => { const k = Math.min(1, t / .26); y.pos.lerpVectors(a, dest, 1 - Math.pow(1 - k, 3)); cin.agrega(y.pos.clone().setY(.3), y.pos.clone().setY(1.3)); return k < 1; } });
+  y.hacer({ dur: .26 }); VFX.sale('humo', a.clone().setY(.4), 0x8a95a8, { esc: .5, alfa: .5, brillo: 1 }); VFX.sale('chispas', y.pecho(), C_TIR, { dir: d, esc: .5, brillo: 2 });
+  if (y.buf.hora > 0) { y.oculta = 1.1; y.cds.h0 = 1.6; numero(y.pecho().add(V3(0, 1, 0)), 'Invisible', 'tx'); VFX.sale('humo', y.pecho(), 0x9ab8a8, { esc: .5, alfa: .4, brillo: 1 }); } return true; }
+function condena(y, r) { const d = DIRA(y, r); y.cara = Math.atan2(d.x, d.z); y.anim('Spell_Simple_Shoot', { una: 1, vel: 1.6, fade: .05 }); VFX.sale('runa', y.mano(), C_TIR, { esc: .7, brillo: 2 });
+  y.hacer({ dur: .38, ev: [[.14, () => { virote(y, d, { dmg: 12, tam: 1.8, vel: 30, vida: .42, largo: 3, c: 0xe8f0ff, tipo: 'fuerte', pega: (o, B) => empujaPilar(y, o, B.v.clone().setY(0).normalize()) }); sacude(.2); VFX.luz(y.mano(), C_TIR, 5, .15); }]] }); }
+function empujaPilar(y, o, d) { if (!vivo(o) || o.inv > 0) return; const a = o.pos.clone(); let dest = a.clone(), choca = false;
+  for (let s = .2; s <= 3.4; s += .2) { const q = a.clone().addScaledVector(d, s); if (Math.hypot(q.x, q.z) > ARENA - .5 || ROCAS.some(p => Math.hypot(q.x - p.x, q.z - p.z) < p.r + .5)) { choca = true; break; } dest = q; }
+  FTICK.push({ t: 0, f: t => { const k = Math.min(1, t / .2); if (vivo(o)) o.pos.lerpVectors(a, dest, k); if (k < 1) return; if (choca) { aturdir(o, 1.5, y); numero(o.pecho().add(V3(0, 1.5, 0)), '¡CONTRA EL PILAR!', 'cr'); VFX.escombros(dest, 10, 1.1, 1); VFX.polvo(dest, 1.4); VFX.onda(dest, C_TIR, 2.6, .4, 2.4); sacude(.55); congela(.07); pulsoBloom(.3, .6); o.recibir(10, y, 'fuerte', { emp: 0, c: C_TIR }); } return false; } }); }
+function guadana(y, r) { let d = DIRA(y, r); const a = y.pos.clone(), dest = a.clone().addScaledVector(d, 4.2); { const L = Math.hypot(dest.x, dest.z); if (L > ARENA - .4) dest.multiplyScalar((ARENA - .4) / L); }
+  y.cara = Math.atan2(d.x, d.z); y.anim('Sword_Dash_RM', { una: 1, vel: 2, fade: .04 }); y.inv = Math.max(y.inv || 0, .2); y.virote = 1; const ya = new Set(), cin = cintasE(); cin[8].color(C_TIR); cin[9].color(0xffffff);
+  FTICK.push({ t: 0, f: t => { const k = Math.min(1, t / .22); y.pos.lerpVectors(a, dest, 1 - Math.pow(1 - k, 2)); const p = y.pecho(), l = V3(-d.z, 0, d.x).multiplyScalar(.5); cin[8].agrega(p.clone().add(l).setY(.5), p.clone().add(l).setY(1.4)); cin[9].agrega(p.clone().sub(l).setY(.5), p.clone().sub(l).setY(1.4));
+    for (const o of RIVALES(y)) if (!ya.has(o) && Math.hypot(o.pos.x - y.pos.x, o.pos.z - y.pos.z) < 1.4) { ya.add(o); o.recibir(9, y, 'leve', { emp: 1, c: C_TIR }); VFX.corte2(o.pecho(), d.clone().applyAxisAngle(V3(0, 1, 0), .7), C_TIR, 2.2, .25, 1.4); congela(.04);
+      setTimeout(() => { if (vivo(o)) { o.recibir(12, y, 'fuerte', { emp: 3, c: C_TIR }); o.buf.lento = 2; VFX.corte2(o.pecho(), d.clone().applyAxisAngle(V3(0, 1, 0), -.7), 0xffffff, 2.4, .25, 1.4); VFX.sale('chispas', o.pecho(), C_TIR, { dir: d, esc: .8, brillo: 2.2 }); sacude(.3); } }, 120); }
+    return k < 1; } }); y.hacer({ dur: .3 }); }
+const TRAMPAS = [];
+function trampa(y, r) { const p = puntoEn(y, r, 8); y.mirarA({ pos: p }); y.anim('OverhandThrow', { una: 1, vel: 1.8, fade: .05 }); y.hacer({ dur: .32 }); VFX.marca(p, 'runa', 1.5, C_TIR, 8, .2);
+  for (let i = 0; i < 3; i++) setTimeout(() => pincho(p.clone().add(V3(Math.cos(i * 2.1) * .55, 0, Math.sin(i * 2.1) * .55)), .28), 200 + i * 40);
+  TRAMPAS.push({ p, de: y, t: 0, arma: .5, vida: 8 }); if (TRAMPAS.length > 3) TRAMPAS.shift(); }
+function trampas(dt) { for (let i = TRAMPAS.length - 1; i >= 0; i--) { const T = TRAMPAS[i]; T.t += dt; if (T.t > T.vida) { TRAMPAS.splice(i, 1); continue; } if (T.t < T.arma) continue;
+    if (Math.random() < dt * 3) VFX.sale('brillo', T.p.clone().setY(.2), C_TIR, { esc: .4 });
+    for (const o of RIVALES(T.de)) if (vivo(o) && Math.hypot(o.pos.x - T.p.x, o.pos.z - T.p.z) < 1.2 && o.y < .5) { o.recibir(8, T.de, 'leve', { emp: 0, c: C_TIR }); aturdir(o, 1.2, T.de); numero(o.pecho().add(V3(0, 1.4, 0)), '¡Atrapada!', 'tx');
+      VFX.sale('chispasArr', T.p.clone().setY(.2), C_TIR, { esc: 1.2, brillo: 2.4 }); for (let k = 0; k < 5; k++) pincho(T.p.clone().add(V3(Math.cos(k * 1.26) * .5, 0, Math.sin(k * 1.26) * .5)), .5); sacude(.25); TRAMPAS.splice(i, 1); break; } } }
+function horaFinal(y) { y.buf.hora = 6; y.anim('Spell_Simple_Enter', { una: 1, vel: 1.5, fade: .05 }); y.hacer({ dur: .35 }); cartel('¡FRENESÍ DE MANTIS!'); VFX.onda(y.pos, C_TIR, 3.4, .5, 2.6); VFX.marca(y.pos, 'runa', 2.6, C_TIR, 2, .15);
+  VFX.sale('chispasArr', y.pos.clone().setY(.3), C_TIR, { esc: 1.6, brillo: 2.6 }); VFX.luz(y.pecho(), C_TIR, 7, .4); pulsoBloom(.3, .6); y.cds.h0 = 0; }
+/* ulti: carga 0,45 s con la línea marcada y suelta una saeta enorme que atraviesa toda la arena */
+function saeta(y, r, k) { const d = DIRA(y, r); y.cara = Math.atan2(d.x, d.z); cartel('¡VENDAVAL CORTANTE!'); y.anim('Spell_Simple_Enter', { una: 1, vel: 1.2, fade: .05 }); y.hacer({ dur: .75 }); marcaHab(y, 4, d, y.pos.clone().addScaledVector(d, 14), C_TIR, .45);
+  VFX.sale('runa', y.mano(), C_TIR, { esc: 1.2, brillo: 2.6 }); VFX.luz(y.mano(), C_TIR, 6, .45);
+  setTimeout(() => { if (!vivo(y) || JUEGO.fin) return; const ya = new Set(); virote(y, d, { dmg: Math.round(30 * k), tam: 3.2 * k, vel: 46, vida: .5, largo: 4, c: 0xffffff, atr: 1, tipo: 'fuerte', pega: (o, B) => { if (ya.has(o)) return; ya.add(o); empujaPilar(y, o, d); VFX.capas(o.pecho(), C_TIR, .8, { onda: true }); } });
+    const a = y.pecho(), b = a.clone().addScaledVector(d, 14); VFX.rayo(a, b, C_TIR, 1.3 * k, .22); VFX.rayo(a, b, 0xe8fff4, .5 * k, .16); VFX.onda(y.pos, C_TIR, 2.6, .4, 2.4); sacude(.6); congela(.06); pulsoBloom(.25, .5); y.emp.addScaledVector(d, -6); }, 450); }
+
 
 /* =====================================================================
    g144 · 3 HABILIDADES + ULTIMATE + PASIVA POR CLASE (estilo Brawl / Lost Ark)
@@ -524,9 +574,9 @@ function fenixCae(y, q, k) { fuegoEstalla(q, 1.1 * k); VFX.golpeSuelo(q, 0xff8a2
    g155 · PODERES ESTELARES (uno por clase). Entrada cinematográfica: cámara lenta 0,5 s, franjas negras, acercamiento,
    nombre en grande y brillo. Todo con las piezas que ya usamos: fénix, rayos del cielo, cráteres, escombros, cintas, cortes.
    ===================================================================== */
-const ESTRELLA_N = { tanque: 'Furia de la montaña', fuerte: 'Furia de la montaña', agil: 'Danza de sombras', maga: 'Fénix ancestral', sanadora: 'Amanecer', domadora: 'Tormenta de luciérnagas' };
-const ESTRELLA_D = { tanque: 'Una ola de púas de roca sale del piso en línea, levanta y termina en un cráter.', agil: 'Cuatro sombras tuyas atraviesan a la rival desde todos lados y rematas en X.', maga: 'Un fénix gigante con dos escoltas cae sobre la zona: derriba y deja un anillo de fuego.', sanadora: 'Un sol baja del cielo, seis rayos de luz golpean la zona; te curas 40 y la aturdes.', domadora: 'Un remolino de luciérnagas atrae a la rival al centro, la pica y estalla levantándola.' };
-const ESTRELLA_I = { tanque: 'impacto', fuerte: 'impacto', agil: 'luna', maga: 'fenix', sanadora: 'sol', domadora: 'enjambre' };
+const ESTRELLA_N = { tiradora: 'Danza del vendaval', tanque: 'Furia de la montaña', fuerte: 'Furia de la montaña', agil: 'Danza de sombras', maga: 'Fénix ancestral', sanadora: 'Amanecer', domadora: 'Tormenta de luciérnagas' };
+const ESTRELLA_D = { tiradora: 'Te vuelves viento: ocho ráfagas caen sobre la rival desde todos lados y el Vendaval final la atraviesa.', tanque: 'Una ola de púas de roca sale del piso en línea, levanta y termina en un cráter.', agil: 'Cuatro sombras tuyas atraviesan a la rival desde todos lados y rematas en X.', maga: 'Un fénix gigante con dos escoltas cae sobre la zona: derriba y deja un anillo de fuego.', sanadora: 'Un sol baja del cielo, seis rayos de luz golpean la zona; te curas 40 y la aturdes.', domadora: 'Un remolino de luciérnagas atrae a la rival al centro, la pica y estalla levantándola.' };
+const ESTRELLA_I = { tiradora: 'torbellino', tanque: 'impacto', fuerte: 'impacto', agil: 'luna', maga: 'fenix', sanadora: 'sol', domadora: 'enjambre' };
 let PIN = null; const PIND = []; const _p = new THREE.Object3D();
 function pinchosIni(geo, mat) { const g = geo.clone(); g.computeBoundingBox(); const b = g.boundingBox, s = 1 / Math.max(b.max.x - b.min.x, b.max.y - b.min.y, b.max.z - b.min.z); g.translate(-(b.min.x + b.max.x) / 2, -b.min.y, -(b.min.z + b.max.z) / 2); g.scale(s, s, s);
   const N = TOQUE ? 28 : 44; PIN = new THREE.InstancedMesh(g, mat, N); PIN.castShadow = true; PIN.frustumCulled = false; for (let i = 0; i < N; i++) { PIND.push({ t: 9, p: V3(), h: 1, ry: 0, tx: 0, tz: 0 }); _p.scale.setScalar(0); _p.updateMatrix(); PIN.setMatrixAt(i, _p.matrix); } sc.add(PIN); }
@@ -578,6 +628,9 @@ const ESTRELLA = {
       for (const b of B) sc.remove(b.s); VFX.golpeSuelo(p, c, 1.4, 'grieta'); VFX.onda(p, c, 5, .6, 3); pulsoBloom(.3, .6); sacude(.6); for (const o of RIVALES(y)) if (Math.hypot(o.pos.x - p.x, o.pos.z - p.z) < 3) { o.recibir(22, y, 'fuerte', { emp: 2, c }); levantar(o, y, 2.8); } }; gira(); },
 };
 ESTRELLA.fuerte = ESTRELLA.tanque;
+ESTRELLA.tiradora = (y, r) => { estelarCine(y, C_TIR); y.oculta = 2.2; y.hacer({ dur: 1.2 }); y.inv = 1.6; if (!vivo(r)) return; const c0 = r.pos.clone();
+  for (let i = 0; i < 8; i++) setTimeout(() => { if (!vivo(r) || JUEGO.fin) return; const a = i / 8 * 6.283, desde = r.pos.clone().add(V3(Math.cos(a) * 6, 1.4, Math.sin(a) * 6)), d = r.pecho().sub(desde).setY(0).normalize(); VFX.sale('humo', desde, 0x2a3040, { esc: .5, alfa: .8, brillo: 1 }); virote(y, d, { desde, dmg: 6, vel: 40, vida: .3, c: 0xffffff, atr: 1 }); VFX.rayo(desde, r.pecho(), C_TIR, .6, .12); }, 150 + i * 110);
+  setTimeout(() => { if (vivo(y) && vivo(r)) { y.mirarA(r); saeta(y, r, 1.2); } }, 150 + 8 * 110 + 120); };
 /* =====================================================================
    g156 · FUEGO REAL (PC con calidad completa): llamas de volumen, humo, brasas y luz de fuego del módulo
    fire-fx de MengTo/Skills (MIT). En celular o modo liviano todo cae a las partículas de Kenney de siempre.
@@ -649,9 +702,9 @@ const HABS_VIEJAS = { maga: [
         setTimeout(() => { VFX.sale('aro', a.clone().setY(.06), 0xd070ff, { esc: 2.4 }); VFX.sale('nucleo', a.clone().setY(.8), 0xd070ff, { esc: 1.4 }); VFX.magia(a.clone().setY(.8), 0xd070ff, 1.3); VFX.golpeSuelo(a, 0xd070ff, 1, 'runa'); sacude(.3); area(a, 2.3, y, 12, 'fuerte', 0xd070ff, { emp: 6 }); }, 120); }, bot: (y, r, L) => L < 3.2 },
 ] };
 /* g154 · REMATES: [multiplicador, ventana en s] y el combo que se muestra en la selección */
-const REMATES = { 'Pisotón sísmico': [1.5, 1.4], 'Embestida': [1.5, 1.2], 'Tajo veloz': [1.6, 1], 'Abanico de cuchillas': [1.4, 1], 'Rayo celestial': [1.8, 1.2], 'Fénix': [1.3, 1.6], 'Torreta arcana': [1.3, 6.5],
+const REMATES = { 'Ráfaga cortante': [1.5, 1.2], 'Guadaña de mantis': [1.5, 1], 'Pisotón sísmico': [1.5, 1.4], 'Embestida': [1.5, 1.2], 'Tajo veloz': [1.6, 1], 'Abanico de cuchillas': [1.4, 1], 'Rayo celestial': [1.8, 1.2], 'Fénix': [1.3, 1.6], 'Torreta arcana': [1.3, 6.5],
   'Estrella fugaz': [1.5, 1.1], 'Lanza de luz': [1.3, 1], 'Enjambre': [1.5, 1.8], 'Hongo saltarín': [1.4, 1.6] };
-const COMBOS = { tanque: ['Gancho de cadena (aturde) → Pisotón sísmico (levanta) → Embestida ×1,5', 'Gancho (aturde) → Espadón celestial ×1,6 sobre lava'],
+const COMBOS = { tiradora: ['Ráfaga cortante contra un pilar (aturde 1,5 s) → Guadaña de mantis ×1,5 → Vendaval ×1,6', 'Salto del viento → ráfaga potenciada → 3.er golpe Filo del viento +12', 'Frenesí → Salto invisible → Ráfaga cortante ×1,5'], tanque: ['Gancho de cadena (aturde) → Pisotón sísmico (levanta) → Embestida ×1,5', 'Gancho (aturde) → Espadón celestial ×1,6 sobre lava'],
   agil: ['Torbellino (levanta) → Tajo veloz ×1,6', 'Paso sombra → contraataque ×1,6 → Abanico ×1,4'],
   maga: ['Fénix (derriba) → Rayo celestial ×1,8 + aturde', 'Prisión de hielo (2 s) → Ulti V ×1,6', 'Prisión de hielo → Torreta ×1,3'],
   sanadora: ['Lanza de luz (derriba) → Estrella fugaz ×1,5', 'Cualquier control → Ulti ×1,6'],
@@ -751,6 +804,12 @@ HABS.sanadora.push({ n: 'Estrella fugaz', i: '✦', cd: 7, d: 'Una estrella que 
 HABS.domadora.push({ n: 'Hongo saltarín', i: '🍄', cd: 9, d: 'Tira un hongo donde apuntas: a los 0,8 s explota y levanta por el aire (12).', f(y, r) { const p = apunte(y, r); p.y = 0; if (p.distanceTo(y.pos) > 10) p.sub(y.pos).setLength(10).add(y.pos); y.mirarA({ pos: p }); y.anim('OverhandThrow', { una: 1, vel: 1.7, fade: .05 }); y.hacer({ dur: .35 });
     aviso3d(p, 2, .8, 0xff9a3c, q => { VFX.sale('polvo', q.clone().setY(.1), 0xd8d0c0, { arriba: 1, esc: 1.4, alfa: .6, brillo: 1 }); VFX.magia(q.clone().setY(.5), 0xff9a3c, 1.3); VFX.sale('aro', q.clone().setY(.06), 0xff9a3c, { esc: 2.2 }); sacude(.3);
       for (const o of RIVALES(y)) if (Math.hypot(o.pos.x - q.x, o.pos.z - q.z) < 2) { o.recibir(12, y, 'leve', { emp: 1, c: 0xff9a3c }); levantar(o, y, 2.4); } }); }, bot: (y, r, L) => L < 9 });
+HABS.tiradora = [
+  { n: 'Salto del viento', i: '↻', cd: 3.5, d: 'Ruedas 3,4 m hacia donde apuntas, recargas tus ráfagas y la próxima pega 16 y atraviesa.', f(y, r) { return voltereta(y, r); }, bot: (y, r, L) => L < 4 || (L > 9 && L < 12) },
+  { n: 'Ráfaga cortante', i: '⇥', cd: 9, d: 'Un tornado de aire que empuja 3 m: si la rival choca contra un pilar o el borde, queda aturdida 1,5 s.', f(y, r) { condena(y, r); }, bot: (y, r, L) => L < 8 },
+  { n: 'Guadaña de mantis', i: '⚔', cd: 7, d: 'Te lanzas 4 m con las garras: dos tajos (9 + 12) que frenan, y tu próxima ráfaga sale potenciada.', f(y, r) { guadana(y, r); }, bot: (y, r, L) => L < 4.5 },
+  { n: 'Frenesí de mantis', i: '☾', cd: 16, d: '6 s: pegas 35 % más, el Salto del viento se recarga al doble de rápido y te deja casi invisible 1 s.', f(y) { horaFinal(y); }, bot: (y, r, L) => L < 9 },
+];
 for (const k in HABS) for (const H of HABS[k]) if (REMATES[H.n]) { H.remate = REMATES[H.n][0]; H.remT = REMATES[H.n][1]; }
 
 /* =====================================================================
@@ -770,6 +829,8 @@ const IDEN = {
     f(y) { for (const o of RIVALES(y)) if (dist(o, y) < 3.6) { o.recibir(8, y, 'leve', { emp: 0, c: 0x9cf06a }); aturdir(o, 1, y); } y.buf.vampiro = Math.max(y.buf.vampiro, 6); } },
 };
 IDEN.fuerte = IDEN.tanque;
+IDEN.tiradora = { n: 'Ojo de la mantis', d: 'Abanico de 7 ráfagas que frena; durante 6 s tus ráfagas atraviesan y se recargan solas.', c: C_TIR, dur: 6, r: 3.4,
+  f(y) { const d = frente(y); for (let i = -3; i <= 3; i++) virote(y, d.clone().applyAxisAngle(V3(0, 1, 0), i * .16), { dmg: 7, atr: 1, pega: o => { o.buf.lento = 2.5; } }); y.buf.halcon = 6; } };
 function cargaIden(y, n) { if (y && y.aug && y.aug.idenR) n *= 1.5; if (!y || !IDEN[y.def.kit] || y.idenT > 0) return; const a = y.iden || 0; y.iden = Math.min(100, a + n); if (a < 100 && y.iden >= 100 && y.jugador) { numero(y.pecho().add(V3(0, 1.2, 0)), '¡Identidad lista! (Z)', 'cu'); } }
 function usarIden(y) {
   const I = IDEN[y.def.kit]; if (!I || (y.iden || 0) < 100 || y.idenT > 0 || !vivo(y) || !(y.st === 'libre' || y.st === 'guardia' || (y.st === 'accion' && y.acc && y.acc.combo))) return false;
@@ -794,6 +855,7 @@ let BLOOM_PICO = 0, BLOOM_BASE = null;
 function pulsoBloom(t = .6, extra = 1.2) { if (!BLOOM) return; if (BLOOM_BASE === null) BLOOM_BASE = BLOOM.strength; BLOOM_PICO = Math.max(BLOOM_PICO, t); BLOOM.strength = BLOOM_BASE + extra; }
 /* pasivas: siempre activas, se ven en la tarjeta de inicio */
 const PAS = {
+  tiradora: { n: 'Filo del viento', d: 'Cada 3.er golpe seguido a la misma rival hace 12 de daño extra.' },
   tanque: { n: 'Caparazón', d: 'Si pasan 6 s sin que te peguen, ganas un escudo de 15.', t(y, dt) { if ((y.tHit || 0) > 6 && (y.escudo || 0) < 15) { y.escudo = 15; y.escT = 30; VFX.sale('runa', y.pecho(), 0xffd45c, { esc: .7, alfa: .6 }); numero(y.pecho().add(V3(0, .9, 0)), '◈ Caparazón', 'tx'); y.tHit = 0; } } },
   agil: { n: 'Filo veloz', d: 'El 3.er golpe del combo es crítico y esquivar te devuelve una carga.' },
   maga: { n: 'Arcano', d: 'Cada 3.er disparo sale con 5 balas en vez de 3.' },
@@ -806,6 +868,11 @@ const PAS = {
 PAS.fuerte = PAS.tanque;
 /* g149 · ÍCONOS SVG del HUD (trazo limpio, sin texto adentro de los botones) */
 const ICO = {
+  ballesta: '<path d="M4 12h16"/><path d="M12 4c-4 2-6 5-6 8s2 6 6 8"/><path d="M12 4c4 2 6 5 6 8s-2 6-6 8"/><path d="M17 9l3 3-3 3"/>',
+  voltereta: '<path d="M4 15a8 8 0 0 1 14-8"/><path d="M18 3v4h-4"/><path d="M20 13a8 8 0 0 1-9 7"/><circle cx="8" cy="18" r="1.5"/>',
+  condena: '<path d="M3 12h12"/><path d="M12 8l4 4-4 4"/><path d="M19 4v16"/><path d="M21 6v12"/>',
+  trampa: '<circle cx="12" cy="14" r="6"/><path d="M12 4v4M8 6l1.5 3M16 6l-1.5 3"/><path d="M9 14l3-3 3 3-3 3z"/>',
+  reloj: '<circle cx="12" cy="13" r="8"/><path d="M12 9v4l3 2"/><path d="M9 2h6"/>',
   espada: '<path d="M19 3l-1.5 5L8 17.5 6.5 16 16 6.5z"/><path d="M5.5 14.5l4 4M4 20l2.5-2.5"/>',
   puno: '<path d="M7 11V7.5a1.5 1.5 0 013 0V10m0-3a1.5 1.5 0 013 0v3m0-2a1.5 1.5 0 013 0v4c0 4-2.5 6.5-6 6.5S6 17 6 14v-2.5a1.5 1.5 0 012-1.4"/>',
   mira: '<circle cx="12" cy="12" r="6.5"/><path d="M12 2.5v4M12 17.5v4M2.5 12h4M17.5 12h4"/><circle cx="12" cy="12" r="1.1" fill="currentColor"/>',
@@ -838,14 +905,14 @@ const ICO = {
   torre: '<path d="M8 21h8M9.5 21l1-8h3l1 8"/><path d="M12 2.5l4 5-4 4.5-4-4.5z"/><path d="M5 9l2 1M19 9l-2 1"/>',
   dash: '<path d="M3 7h7M1.5 12H10M3 17h7"/><path d="M13.5 5l6.5 7-6.5 7"/>',
 };
-const ICO_H = { 'Embestida': 'escudo', 'Pisotón sísmico': 'pisoton', 'Fortaleza': 'fortaleza', 'Gancho de cadena': 'cadena', 'Tajo veloz': 'tajo', 'Abanico de cuchillas': 'cuchillas', 'Paso sombra': 'luna', 'Torbellino': 'torbellino',
+const ICO_H = { 'Salto del viento': 'voltereta', 'Ráfaga cortante': 'condena', 'Guadaña de mantis': 'cuchillas', 'Frenesí de mantis': 'reloj', 'Embestida': 'escudo', 'Pisotón sísmico': 'pisoton', 'Fortaleza': 'fortaleza', 'Gancho de cadena': 'cadena', 'Tajo veloz': 'tajo', 'Abanico de cuchillas': 'cuchillas', 'Paso sombra': 'luna', 'Torbellino': 'torbellino',
   'Bomba arcana': 'bomba', 'Parpadeo arcano': 'parpadeo', 'Orbe helado': 'hielo', 'Cadena de rayos': 'rayo', 'Círculo de cura': 'cura', 'Lanza de luz': 'lanza', 'Velo protector': 'velo', 'Estrella fugaz': 'estrella',
   'Torreta arcana': 'torre', 'Fénix': 'fenix', 'Rayo celestial': 'rayo', 'Prisión de hielo': 'hielo', 'Enjambre': 'enjambre', 'Raíces': 'raices', 'Polen dorado': 'flor', 'Hongo saltarín': 'hongo' };
-const ICO_U = { tanque: 'impacto', fuerte: 'impacto', agil: 'espadas', maga: 'estrellas', sanadora: 'sol', domadora: 'enjambre' };
-const ICO_A = { tanque: 'puno', fuerte: 'puno', agil: 'espada', maga: 'mira', sanadora: 'mira', domadora: 'mira' };
+const ICO_U = { tiradora: 'torbellino', tanque: 'impacto', fuerte: 'impacto', agil: 'espadas', maga: 'estrellas', sanadora: 'sol', domadora: 'enjambre' };
+const ICO_A = { tiradora: 'mira', tanque: 'puno', fuerte: 'puno', agil: 'espada', maga: 'mira', sanadora: 'mira', domadora: 'mira' };
 const svg = k => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICO[k] || ICO.estrella}</svg>`;
 const ULT_ = 0;
-const ULT = { tanque: 'Espadón celestial', agil: 'Danza de cortes', maga: 'Lluvia de estrellas', sanadora: 'Juicio de luz', domadora: 'Gran enjambre', fuerte: 'Salto aplastante' };
+const ULT = { tiradora: 'Vendaval cortante', tanque: 'Espadón celestial', agil: 'Danza de cortes', maga: 'Lluvia de estrellas', sanadora: 'Juicio de luz', domadora: 'Gran enjambre', fuerte: 'Salto aplastante' };
 function cura(y, n) { if (!vivo(y)) return; const a = Math.min(n, y.hpMax - y.hp); y.hp += a; if (a > 0) numero(y.pecho().add(V3(0, .6, 0)), '+' + Math.round(a), 'cu');
   for (let i = 0; i < 6; i++) particula({ p: y.pos.clone().add(V3(rnd(-.6, .6), rnd(.1, .4), rnd(-.6, .6))), v: V3(0, rnd(1.5, 3), 0), c: 0x9dffb0, s0: .25, s1: 0, d: .7 }); }
 const ORBES = [];
@@ -862,7 +929,7 @@ function bala(y, dir, o) {
   const p = o.desde ? o.desde.clone() : y.pos.clone().addScaledVector(dir, .55); if (!o.desde) p.y = 1.05; const g = new THREE.Group(), t = o.tam || 1; g.position.copy(p);
   const m = new THREE.Mesh(G_BALA, M_BALA); m.scale.set(t * (o.largo ? .7 : 1), t * (o.largo ? .7 : 1), t * (o.largo || 1)); g.add(m); g.rotation.y = Math.atan2(dir.x, dir.z);
   const s = new THREE.Sprite(mGlow(o.c)); s.scale.setScalar(1.1 * t * (o.largo ? 1.3 : 1)); g.add(s); sc.add(g);
-  ORBES.push({ g, v: dir.clone().multiplyScalar(o.vel), de: y, dmg: o.dmg, t: 0, c: o.c, vida: o.vida, atr: o.atr, vuelve: o.vuelve, roba: o.roba, fin: o.fin, ya: new Set(), ida: 1 });
+  ORBES.push({ g, v: dir.clone().multiplyScalar(o.vel), de: y, dmg: o.dmg, t: 0, c: o.c, vida: o.vida, atr: o.atr, vuelve: o.vuelve, roba: o.roba, fin: o.fin, pega: o.pega, tipo: o.tipo, ya: new Set(), ida: 1 });
   particula({ p: p.clone(), c: o.c, s0: .25, s1: 1.1, d: .14 });
 }
 /* disparo: si te estás moviendo, sigue caminando (solo gira el torso); quieta, hace el gesto completo, corto */
@@ -895,7 +962,7 @@ function orbes(dt, todos) {
     let fin = o.t > (o.vida || (o.sigue ? 3.2 : 2)) * (o.vuelve ? 2.2 : 1) || Math.hypot(p.x, p.z) > ARENA + 2 || (!o.vuelve && ROCAS.some(r => Math.hypot(p.x - r.x, p.z - r.z) < r.r));
     for (const f of todos) if (f !== o.de && vivo(f) && !o.ya.has(f) && Math.hypot(p.x - f.pos.x, p.z - f.pos.z) < .62 * f.esc && Math.abs(p.y - (f.y + 1)) < 1.4) {
       if (f.st === 'guardia' && f.guardT < .25 && f.mira0(p)) { o.v.multiplyScalar(-1.15); o.de = f; o.ya.clear(); o.t = Math.min(o.t, .1); o.ida = 1; f.parada(null); continue; }   /* parada perfecta: la bala vuelve */
-      o.ya.add(f); const ok = f.recibir(o.dmg, o.de, 'leve', { emp: 2.5, c: o.c, bala: 1 }); if (ok) { congela(.035); if (o.roba) cura(o.de, o.roba); } if (!o.atr) fin = true; }
+      o.ya.add(f); const ok = f.recibir(o.dmg, o.de, o.tipo || 'leve', { emp: 2.5, c: o.c, bala: 1 }); if (o.pega) o.pega(f, o); if (ok) { congela(.035); if (o.roba) cura(o.de, o.roba); } if (!o.atr) fin = true; }
     if (fin) { chispas(p.clone(), o.c, 8, .7); if (o.fin) o.fin(p.clone()); sc.remove(o.g); ORBES.splice(i, 1); } }
 }
 const BOMBAS = [];
@@ -1201,7 +1268,7 @@ btn('bDodge', 'esq');
    Celular: arrastrar desde el botón (tocar sin arrastrar = apunta sola). Ratón: Q W E R hacia el puntero.
    Teclado: U I O L hacia donde caminas (si no caminas, a la rival).
    ===================================================================== */
-const AP = {   /* [h0, h1, h2, ultimate]: t = linea | cono | circ | yo · alc = alcance · an = ancho / medio ángulo / radio */
+const AP = {   /* g157 · tiradora */ tiradora: [{ t: 'linea', alc: 3.4, an: 1 }, { t: 'linea', alc: 9, an: .8 }, { t: 'linea', alc: 4.2, an: 1.4 }, { t: 'yo', an: 2 }, { t: 'linea', alc: 14, an: 1.1 }],   /* [h0, h1, h2, ultimate]: t = linea | cono | circ | yo · alc = alcance · an = ancho / medio ángulo / radio */
   tanque: [{ t: 'linea', alc: 6, an: 1.6 }, { t: 'cono', alc: 5.4, an: .55 }, { t: 'yo', an: 3.2 }, { t: 'linea', alc: 8, an: 1.2 }, { t: 'circ', alc: 7, an: 3.4 }],
   agil: [{ t: 'linea', alc: 6.5, an: 1.4 }, { t: 'cono', alc: 9, an: .3 }, { t: 'circ', alc: 10, an: 1 }, { t: 'yo', an: 2.8 }, { t: 'yo', an: 4 }],
   maga: [{ t: 'circ', alc: 10, an: 2.5 }, { t: 'circ', alc: 10, an: 1.9 }, { t: 'linea', alc: 11, an: 1.3 }, { t: 'circ', alc: 9, an: 1.2 }, { t: 'circ', alc: 11, an: 3.4 }],
@@ -1222,7 +1289,7 @@ function reticula(dt) { if (!RET) return; const y = JUEGO.yo, p = JUEGO.on && y 
   RET.g.position.set(p.x, .14, p.z); RET.a.rotation.z += dt * 1.4; const A = APATK[y.def.kit] || APATK.tanque, d = Math.hypot(p.x - y.pos.x, p.z - y.pos.z), en = d <= (A.alc || 3) + .3;
   RET.a.material.color.setHex(en ? 0x3fd8ff : 0x6a6f78); RET.a.material.opacity = en ? .95 : .55; const s = RATON.abajo ? .8 : 1; RET.g.scale.setScalar(s + (s - RET.g.scale.x) * 0); }
 function conoGeo(an) { const k = an.toFixed(2); if (!CONOS[k]) CONOS[k] = new THREE.CircleGeometry(1, 32, -Math.PI / 2 - an, an * 2).rotateX(-Math.PI / 2); return CONOS[k]; }
-const APATK = { tanque: { t: 'cono', alc: 2.6, an: .8 }, fuerte: { t: 'cono', alc: 2.6, an: .8 }, agil: { t: 'cono', alc: 2.8, an: .8 }, maga: { t: 'cono', alc: 10, an: .2 }, sanadora: { t: 'linea', alc: 12, an: .7 }, domadora: { t: 'linea', alc: 6, an: .9 } };
+const APATK = { tiradora: { t: 'linea', alc: 11, an: .45 }, tanque: { t: 'cono', alc: 2.6, an: .8 }, fuerte: { t: 'cono', alc: 2.6, an: .8 }, agil: { t: 'cono', alc: 2.8, an: .8 }, maga: { t: 'cono', alc: 10, an: .2 }, sanadora: { t: 'linea', alc: 12, an: .7 }, domadora: { t: 'linea', alc: 6, an: .9 } };
 function apDe(k) { if (k === 'atk') return APATK[JUEGO.yo.def.kit] || APATK.tanque; const kit = JUEGO.yo.def.kit, i = k === 'sup' ? 4 : +k[1]; return (AP[kit] || [])[i] || { t: 'yo', an: 2 }; }
 function listoPara(k) { const y = JUEGO.yo; if (!y || !vivo(y)) return false; if (k === 'atk') return y.mun >= 1; if (k === 'sup') return y.sup >= 100 || y.estelar > 0; return (y.cds[k] || 0) <= 0; }
 function empezarApunte(k, src, ev) {
@@ -1280,7 +1347,7 @@ const DEF = {
   mariposa: Object.assign(M3('mariposa'), { n: 'Maga', rol: 'Invocadora', hp: 170, vel: 5.8, kit: 'maga', quieto: 'Spell_Simple_Idle_Loop', corre: 'Sprint_Loop', c: 0xd58bff, d: 'Invoca un fénix y una torreta, congela y remata con rayos del cielo. Juega de lejos y arma combos.' }),
   polilla: Object.assign(M3('polilla'), { n: 'Sanadora', rol: 'Sanadora', hp: 200, vel: 5.6, kit: 'sanadora', quieto: 'Idle_Loop', corre: 'Sprint_Loop', c: 0xffc38a, d: 'Orbes cálidos, se cura en un círculo y aguanta con su luz.' }),
   luciernaga: Object.assign(M3('luciernaga'), { n: 'Domadora', rol: 'Domadora', hp: 195, vel: 5.8, kit: 'domadora', quieto: 'Idle_Loop', corre: 'Sprint_Loop', c: 0xfff07a, d: 'Semillas que estallan y enjambres que persiguen.' }),
-  mantis: Object.assign(M3('mantis'), { n: 'Fuerte', rol: 'Pegadora', hp: 230, vel: 5.6, kit: 'fuerte', quieto: 'Idle_Loop', corre: 'Sprint_Loop', c: 0xff9a5c, pronto: 1, d: 'Pronto: le estamos rehaciendo la cara.' }),
+  mantis: Object.assign(M3('mantis'), { n: 'Tiradora', rol: 'Cazadora del viento', hp: 165, vel: 6.2, kit: 'tiradora', quieto: 'Idle_Loop', corre: 'Sprint_Loop', c: 0xbfffe0, d: 'Tiradora rápida: sus garras sueltan ráfagas de aire cortante. Salta, empuja contra los pilares y entra con la Guadaña. Mucho daño si te mueves bien.' }),   /* g157 · antes «Fuerte» (pronto) */
 };
 const JUEGO = { on: false, yo: null, el: null, fin: false, elige: 'escarabajo' };
 const STK = 'nw:duelo'; function stats() { try { return JSON.parse(localStorage.getItem(STK)) || {}; } catch (e) { return {}; } }
@@ -1376,7 +1443,7 @@ function caidas(dt, todos) {
     if (cerca) { const v = V3(cerca.pos.x - o.g.position.x, 0, cerca.pos.z - o.g.position.z); o.vi = (o.vi || 2) + dt * 14; o.g.position.addScaledVector(v.normalize(), Math.min(dm, o.vi * dt)); o.p.set(o.g.position.x, 0, o.g.position.z);   /* imán */
       if (dm < .7) { const C = CAIT[o.k]; C.f(cerca); numero(cerca.pecho().add(V3(0, 1, 0)), C.n, 'cu'); VFX.capas(cerca.pecho(), C.c, .55, { onda: false }); VFX.magia(cerca.pecho(), C.c, 1); sc.remove(o.g); CAIDAS.splice(i, 1); } } }
 }
-function limpiarCaidas() { CAIDAS.splice(0).forEach(o => sc.remove(o.g)); caidaT = 5; ARDEN.length = 0; ZONAS.splice(0).forEach(Z => Z.fl.forEach(f => f.kill(.3))); INVOC.splice(0).forEach(o => sc.remove(o.g)); }
+function limpiarCaidas() { CAIDAS.splice(0).forEach(o => sc.remove(o.g)); caidaT = 5; ARDEN.length = 0; TRAMPAS.length = 0; ZONAS.splice(0).forEach(Z => Z.fl.forEach(f => f.kill(.3))); INVOC.splice(0).forEach(o => sc.remove(o.g)); }
 function pintarMarca() { const M = JUEGO.marca || { yo: 0, el: 0 }, b = $('marca'); if (!b) return;
   const p = (n, cl) => [0, 1].map(i => `<i class="${i < n ? 'on ' + cl : ''}"></i>`).join('');
   b.innerHTML = `<span class="yo">${p(M.yo, 'yo')}</span><b>Ronda ${JUEGO.ronda || 1}</b><span class="el">${p(M.el, 'el')}</span>`; }
@@ -1514,7 +1581,7 @@ function paso(dReal) {
       bot(el, yo, dt);
     } else { yo.quiere = null; el.quiere = null; }
     IN.atk = IN.hab = IN.sup = IN.esq = IN.h0 = IN.h1 = IN.h2 = 0;
-    yo.actualizar(dt, el); el.actualizar(dt, yo); celdas(dt); invocaciones(dt); ardientes(dt); reticula(dt); pinchos(dt); zonas(dt); orbes(dt, [yo, el]); bombas(dt, [yo, el]); if (JUEGO.on && !JUEGO.fin && !(JUEGO.prep > 0)) { objetos(dt, [yo, el]); caidas(dt, [yo, el]); botin(dt, [yo, el]); clima(dt); } avisos(dt); grietas(dt); marcas(dt); fuegos(dt, [yo, el]); tornados(dt); refrescaCartas();
+    yo.actualizar(dt, el); el.actualizar(dt, yo); celdas(dt); invocaciones(dt); ardientes(dt); reticula(dt); pinchos(dt); zonas(dt); trampas(dt); orbes(dt, [yo, el]); bombas(dt, [yo, el]); if (JUEGO.on && !JUEGO.fin && !(JUEGO.prep > 0)) { objetos(dt, [yo, el]); caidas(dt, [yo, el]); botin(dt, [yo, el]); clima(dt); } avisos(dt); grietas(dt); marcas(dt); fuegos(dt, [yo, el]); tornados(dt); refrescaCartas();
     { const bt = $('bAtk'), mx = KITS[yo.def.kit].mun || 3; bt.style.setProperty('--m', ((yo.mun + (yo.mun < mx ? yo.munT / (KITS[yo.def.kit].rec || 1) : 0)) / mx * 100)); bt.classList.toggle('vacio', yo.mun < 1); }
     yo.hud(); el.hud(); pintarApunte(); if (JUEGO.cmbT > 0) { JUEGO.cmbT -= dt; if (JUEGO.cmbT <= 0) { JUEGO.cmb = 0; $('combo').className = 'combo'; } }
     /* botones: enfriamientos y súper */
