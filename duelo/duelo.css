@@ -314,3 +314,7 @@ body.raton #cv{cursor:crosshair}
 .tag .agb{display:none;width:62px;height:3px;margin:3px auto 0;border-radius:2px;background:rgba(255,255,255,.12);overflow:hidden}
 .tag .agb.on{display:block}
 .tag .agb i{display:block;height:100%;width:0;background:linear-gradient(90deg,#ffcf6a,#ff7a3a);box-shadow:0 0 6px #ff9a4a;transition:width .1s}
+
+/* g152 · golpe en pantalla (en modo liviano reemplaza al efecto de post) y barra blanca fantasma */
+#golpeV{position:absolute;inset:0;pointer-events:none;z-index:4;opacity:0;--gc:#ff2a1a;background:radial-gradient(ellipse at center,transparent 48%,color-mix(in srgb,var(--gc) 55%,transparent) 100%);mix-blend-mode:screen}
+.tag .hp u{background:linear-gradient(180deg,#ffffff,#e6e6ee)!important;opacity:.92!important}

@@ -17,7 +17,8 @@ import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
 import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
 import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
 import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
-import * as VFX from './vfx.js?v=e5';
+import { ShaderPass } from 'three/addons/postprocessing/ShaderPass.js';
+import * as VFX from './vfx.js?v=g152';
 
 const $ = id => document.getElementById(id);
 const TOQUE = matchMedia('(pointer:coarse)').matches;
@@ -48,9 +49,10 @@ const cam = new THREE.PerspectiveCamera(40, 1, .1, 200);
 const W = { w: innerWidth, h: innerHeight };
 function tam() { const w = cv.clientWidth || innerWidth, h = cv.clientHeight || innerHeight; W.w = w; W.h = h; R.setSize(w, h, false); if (typeof COMP !== 'undefined' && COMP) { COMP.setPixelRatio(R.getPixelRatio()); COMP.setSize(w, h); } cam.aspect = w / h; cam.fov = w / h < 1 ? 58 : 40; cam.updateProjectionMatrix(); }
 /* g143 · bloom: solo brilla lo muy luminoso (chispas, rayos, fuego, balas); en celular a menor resolución */
-let COMP = null, BLOOM = null, BLOOM_ON = !LIV;
-if (!LIV) { try { COMP = new EffectComposer(R); COMP.addPass(new RenderPass(sc, cam)); BLOOM = new UnrealBloomPass(new THREE.Vector2(256, 256), TOQUE ? .6 : .75, .45, 1.0); const ss = BLOOM.setSize.bind(BLOOM), f = TOQUE ? .45 : .7; BLOOM.setSize = (w, h) => ss(Math.max(64, w * f), Math.max(64, h * f)); COMP.addPass(BLOOM); COMP.addPass(new OutputPass()); } catch (e) { console.warn('bloom', e); COMP = null; BLOOM_ON = false; } }
-VFX.iniciar(sc, cam, TOQUE); VFX.iniciarPremium(TOQUE);
+let COMP = null, BLOOM = null, BLOOM_ON = !LIV, GOLPE = null, GOLPE_K = 0;   /* g152 · GOLPE = borde de color + colores separados al recibir un golpe fuerte */
+if (!LIV) { try { COMP = new EffectComposer(R); COMP.addPass(new RenderPass(sc, cam)); BLOOM = new UnrealBloomPass(new THREE.Vector2(256, 256), TOQUE ? .6 : .75, .45, 1.0); const ss = BLOOM.setSize.bind(BLOOM), f = TOQUE ? .45 : .7; BLOOM.setSize = (w, h) => ss(Math.max(64, w * f), Math.max(64, h * f)); COMP.addPass(BLOOM); COMP.addPass(new OutputPass()); GOLPE = new ShaderPass({ uniforms: { tDiffuse: { value: null }, uK: { value: 0 }, uC: { value: new THREE.Color(1, .15, .1) } }, vertexShader: 'varying vec2 vUv; void main(){ vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position,1.0); }',
+  fragmentShader: 'uniform sampler2D tDiffuse; uniform float uK; uniform vec3 uC; varying vec2 vUv; void main(){ vec2 d = (vUv - .5); float r = length(d); vec2 o = d * uK * .013; vec3 c = vec3(texture2D(tDiffuse, vUv + o).r, texture2D(tDiffuse, vUv).g, texture2D(tDiffuse, vUv - o).b); float v = smoothstep(.35, .78, r) * uK; gl_FragColor = vec4(mix(c, uC * .5, v * .55) * (1. - v * .25), 1.); }' }); GOLPE.enabled = false; COMP.addPass(GOLPE); } catch (e) { console.warn('bloom', e); COMP = null; BLOOM_ON = false; } }
+VFX.iniciar(sc, cam, TOQUE); VFX.iniciarPremium(TOQUE); VFX.iniciarTerreno(TOQUE);
 addEventListener('resize', tam); tam(); if (window.ResizeObserver) new ResizeObserver(tam).observe(cv);
 /* g140 · iPhone ignora «user-scalable=no»: sin esto, dos toques rápidos o pellizcar agrandan la página y parece que la cámara se acerca */
 for (const ev of ['gesturestart', 'gesturechange', 'gestureend']) document.addEventListener(ev, e => e.preventDefault(), { passive: false });
@@ -257,9 +259,10 @@ class Luchador {
     if (this.escudo > 0) { const s = Math.min(this.escudo, dmg); this.escudo -= s; dmg -= s; if (s) numero(this.pecho().add(V3(0, .3, 0)), '◈ ' + Math.round(s), 'tx'); if (dmg <= 0) { this.flash = .5; chispas(this.pecho(), 0xfff2a0, 8, .7); return true; } }
     if (de && de.aug && de.aug.cadena && !o.cad && Math.random() < .3) { o.cad = 1; dmg += 7; VFX.rayo(de.pecho(), this.pecho(), 0xc9e8ff, .7, .2); VFX.sale('chispas', this.pecho(), 0xc9e8ff, { dir: V3(0, 1, 0) }); }
     if (de && de.aug && de.aug.vamp && vivo(de)) de.hp = Math.min(de.hpMax, de.hp + dmg * .12);
-    { const AG = MOTOR.reglas.aguante; this.ag = (this.ag || 0) + (tipo === 'leve' ? AG.leve : tipo === 'fuerte' ? AG.fuerte : AG.aturdir) * (o.aturde ? 1.2 : 1); this.agT = 0;   /* g151 · aguante: lleno = quebrada */
+    { const AG = MOTOR.reglas.aguante; this.ag = (this.ag || 0) + (tipo === 'leve' ? AG.leve : tipo === 'fuerte' ? AG.fuerte : tipo === 'zona' ? 4 : AG.aturdir) * (o.aturde ? 1.2 : 1); this.agT = 0;   /* g151 · aguante: lleno = quebrada */
       if (this.ag >= AG.max && !(this.tenaz > 0) && this.hp - dmg > 0) { this.ag = 0; setTimeout(() => { if (vivo(this)) { aturdir(this, AG.quiebre, de); numero(this.pecho().add(V3(0, 1.5, 0)), '¡QUEBRADA!', 'cr'); VFX.capas(this.pecho(), 0xffb347, .8, { onda: false }); } }, 0); } }
     MOTOR.ev('daño', { de: de ? de.def.n : 'arena', a: this.def.n, dmg, clase: tipo });
+    if (this.jugador && (tipo !== 'leve' || dmg >= 12)) golpePantalla(clamp(dmg / 22, .35, 1)); if (de && de.jugador && (o.cr || dmg >= 18)) congela(.035);   /* g152 */
     this.tHit = 0; this.hp = Math.max(0, this.hp - dmg); this.flash = 1; cargaIden(de, dmg * .9); cargaIden(this, dmg * .35); if (de && de.buf && de.buf.vampiro > 0 && vivo(de)) { de.hp = Math.min(de.hpMax, de.hp + dmg * .35); particula({ p: de.pecho(), c: 0xff3a5a, s0: .4, s1: 0, d: .4 }); } this.hv -= tipo === 'leve' ? 9 : 16; this.sqv += tipo === 'derriba' ? 9 : 5;
     numero(this.pecho().add(V3(0, .5, 0)), '−' + dmg, (o.cr ? 'cr ' : '') + (this.jugador ? 'yo' : ''));
     if (de && de.jugador) { JUEGO.cmb = (JUEGO.cmbT > 0 ? JUEGO.cmb : 0) + 1; JUEGO.cmbT = 1.6; if (JUEGO.cmb >= 2) { const c = $('combo'); c.innerHTML = `<b>${JUEGO.cmb}</b><small>golpes</small>`; c.className = 'combo on' + (JUEGO.cmb >= 6 ? ' fuego' : ''); void c.offsetWidth; c.classList.add('pop'); } }   /* g142 · contador de golpes seguidos */
@@ -421,7 +424,7 @@ const KITS = {
     esq(y, r, q) { rueda(y, q || y.quiere, .9); } },
   /* MAGA: orbes, bomba en el piso, lluvia de orbes */
   maga: { cerca: 0, mun: 3, rec: .9, nh: 'Bomba arcana', ihab: '✺', ns: 'Lluvia de orbes', atkI: '✦', cdh: 6.5,
-    atk(y, r) { dispara(y, r, d => { y.nTiro = (y.nTiro || 0) + 1; for (const a of (y.nTiro % 3 === 0 ? [-.32, -.16, 0, .16, .32] : [-.17, 0, .17])) bala(y, d.clone().applyAxisAngle(V3(0, 1, 0), a), { c: 0xd070ff, vel: 19, dmg: 6, vida: .52 }); }); },   /* g142 · abanico de 3: de cerca pega fuerte, de lejos raspa */
+    atk(y, r) { dispara(y, r, d => { y.nTiro = (y.nTiro || 0) + 1; for (const a of (y.nTiro % 3 === 0 ? [-.32, -.16, 0, .16, .32] : [-.17, 0, .17])) bala(y, d.clone().applyAxisAngle(V3(0, 1, 0), a), { c: 0xd070ff, vel: 19, dmg: 6, vida: .52, tam: 1.3 }); }); },   /* g142 · abanico de 3: de cerca pega fuerte, de lejos raspa */
     hab(y, r) { if (y.st !== 'libre' || y.cds.hab > 0 || !vivo(r)) return; y.cds.hab = 6.5; y.mirarA(r);
       const D = y.anim('OverhandThrow', { una: 1, vel: 1.35, fade: .08 }); const p = y.aimPt ? y.aimPt.clone() : r.pos.clone().addScaledVector(r.vel, .5);
       y.hacer({ dur: D * .8, ev: [[D * .42, () => bomba(y, r, p, 0xff4d6d)]] }); },
@@ -469,7 +472,9 @@ const MOTOR = {
   puedeActuar(y) { return !!y && vivo(y) && JUEGO.on && !JUEGO.fin && !(JUEGO.prep > 0) && y.st !== 'golpe' && y.st !== 'caido'; },
 };
 const DIRA = (y, r) => apuntarA(y, r);
-function impactoUlt(p, c, r = 2.5) { const q = V3(p.x, .7, p.z); VFX.capas(q, c, r / 2); VFX.onda(p, c, r * 1.25, .6, 2.8); setTimeout(() => VFX.onda(p, 0xffffff, r * .8, .4, 1.6), 70); VFX.luz(q, c, 9, .3); sacudeDir(V3(0, -1, .4), .9); congela(.045); }
+function golpePantalla(k = .6, c = 0xff2a1a) { GOLPE_K = Math.max(GOLPE_K, k); if (GOLPE) GOLPE.uniforms.uC.value.set(c); const g = $('golpeV'); if (g) g.style.setProperty('--gc', '#' + new THREE.Color(c).getHexString()); }
+function golpeTick(dt) { GOLPE_K = Math.max(0, GOLPE_K - dt * 2.6); const k = +GOLPE_K.toFixed(3); if (GOLPE) { GOLPE.enabled = k > .005; GOLPE.uniforms.uK.value = k; } const g = $('golpeV'); if (g && g._k !== k) { g._k = k; g.style.opacity = (COMP && BLOOM_ON) ? k * .35 : k; } }
+function impactoUlt(p, c, r = 2.5) { VFX.golpeSuelo(p, c, r / 2, 'crater'); VFX.escombros(p, 6, 1.3, 1.2); const q = V3(p.x, .7, p.z); VFX.capas(q, c, r / 2); VFX.onda(p, c, r * 1.25, .6, 2.8); setTimeout(() => VFX.onda(p, 0xffffff, r * .8, .4, 1.6), 70); VFX.luz(q, c, 9, .3); sacudeDir(V3(0, -1, .4), .9); congela(.045); }
 function levantar(o, de, h = 2.2) {   /* g146 · lanza a la rival por el aire; los golpes en el aire la mantienen arriba */
   if (!vivo(o) || o.inv > 0 || o.st === 'guardia') return; o.acc = null; o.vy = Math.sqrt(2 * 24 * h); o.y = Math.max(o.y, .05);
   const d1 = o.anim('Hit_Knockback', { una: 1, vel: 1.1, fade: .06 }); o.hacer({ st: 'caido', dur: 9 }); o.enAire = 1; numero(o.pecho().add(V3(0, 1, 0)), '¡Por el aire!', 'tx');
@@ -477,15 +482,22 @@ function levantar(o, de, h = 2.2) {   /* g146 · lanza a la rival por el aire; l
 function vista(a, b) { for (const r of ROCAS) { const ab = V3(b.x - a.x, 0, b.z - a.z), L = ab.length(); if (L < .01) continue; ab.divideScalar(L); const t = clamp((r.x - a.x) * ab.x + (r.z - a.z) * ab.z, 0, L), px = a.x + ab.x * t - r.x, pz = a.z + ab.z * t - r.z; if (px * px + pz * pz < r.r * r.r * .8) return false; } return true; }   /* g151 · ¿la tapa un pilar? */
 function aturdir(o, t, de) { if (!vivo(o) || o.inv > 0) return; if (o.tenaz > 0) { t *= MOTOR.reglas.tenazFactor; numero(o.pecho().add(V3(0, 1.3, 0)), 'Tenaz', 'tx'); } else o.tenaz = t + MOTOR.reglas.tenaz; MOTOR.ev('aturdida', { quien: o.def.n, t: +t.toFixed(2) }); o.acc = null; const d1 = o.anim('Hit_Head', { una: 1, vel: .9, fade: .05 }); o.hacer({ st: 'golpe', dur: Math.max(d1 * .8, t) }); o.aturT = t; numero(o.pecho().add(V3(0, 1, 0)), '¡Aturdida!', 'tx'); }
 function enCono(y, o, rango, ang) { if (!vivo(o)) return false; const d = va.subVectors(o.pos, y.pos); d.y = 0; const L = d.length(); if (L > rango) return false; return L < .9 || Math.abs(angDif(y.cara, Math.atan2(d.x, d.z))) < ang; }
+/* g152 · TIERRA ARDIENTE: fuego en el piso 3 s que quema a la rival (3 cada 0,5 s) */
+const ARDEN = [];
+function fuegoSuelo(p, r, de) { const q = V3(p.x, 0, p.z); VFX.marca(q, 'grieta', r * 1.25, 0xff6a1a, 3.6); ARDEN.push({ p: q, r, de, t: 3, tick: .25 }); }
+function ardientes(dt) { for (let i = ARDEN.length - 1; i >= 0; i--) { const f = ARDEN[i]; f.t -= dt; f.tick -= dt; if (Math.random() < dt * 14) { const a = rnd(0, 6.283), d = Math.sqrt(Math.random()) * f.r; VFX.sale('llama', V3(f.p.x + Math.cos(a) * d, .15, f.p.z + Math.sin(a) * d), 0xffffff, { brillo: 1.4, esc: .8 }); }
+    if (f.tick <= 0) { f.tick = .5; area(f.p, f.r, f.de, 3, 'zona', 0xff7a2a, { emp: 0, fuego: 1 }); } if (f.t <= 0) ARDEN.splice(i, 1); } }
 /* g151 · INVOCACIONES: duran, apuntan solas con línea de visión y tienen alcance visible */
 const INVOC = []; const G_CRI = new THREE.OctahedronGeometry(.32, 0);
 function invocar(y, p) { const g = new THREE.Group(); const cri = new THREE.Mesh(G_CRI, new THREE.MeshBasicMaterial({ color: new THREE.Color(0xd070ff).multiplyScalar(2.2) })); cri.scale.set(1.5, 2.4, 1.5); cri.position.y = 1.5; g.add(cri); if (KIT.barrier_column) { const pie = KIT.barrier_column.clone(); pie.scale.multiplyScalar(.32); pie.position.set(0, 0, 0); g.add(pie); }
   const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: GLOW, color: new THREE.Color(0xd070ff).multiplyScalar(1.6), transparent: true, blending: THREE.AdditiveBlending, depthWrite: false })); s.scale.setScalar(1.6); s.position.y = 1.5; g.add(s);
   const base = VFX.malla(15, 0xd070ff, true, 1.8); base.rotation.x = -Math.PI / 2; base.position.y = .1; g.add(base); const rango = VFX.malla(4, 0xd070ff, true, 18); rango.rotation.x = -Math.PI / 2; rango.position.y = .09; rango.material.opacity = .18; g.add(rango);
-  g.position.copy(p); sc.add(g); VFX.onda(p, 0xd070ff, 1.6, .4); VFX.sale('destello', p.clone().setY(1.5), 0xd070ff, { esc: 1 }); INVOC.push({ g, cri, base, de: y, p: p.clone(), t: 6, tick: .5 }); MOTOR.ev('invocacion', { quien: y.def.n, n: 'Torreta arcana' }); }
-function invocaciones(dt) { for (let i = INVOC.length - 1; i >= 0; i--) { const o = INVOC[i]; o.t -= dt; o.tick -= dt; o.cri.rotation.y += dt * 2.5; o.cri.position.y = 1.5 + Math.sin(T * 3) * .1; o.base.rotation.z += dt;
-    if (o.tick <= 0) { o.tick = .8; const r = RIVALES(o.de).find(x => x.pos.distanceTo(o.p) < 9 && vista(o.p, x.pos)); if (r) { const desde = o.p.clone().setY(1.5), d = r.pecho().sub(desde).setY(0).normalize(); bala(o.de, d, { c: 0xd070ff, vel: 17, dmg: 6, vida: .7, tam: .9, desde }); VFX.sale('destello', desde, 0xd070ff, { esc: .5 }); } }
-    if (o.t <= 0 || !vivo(o.de)) { VFX.onda(o.p, 0xd070ff, 1.4, .35); VFX.sale('magia', o.p.clone().setY(1.2), 0xd070ff, { esc: 1 }); sc.remove(o.g); INVOC.splice(i, 1); } } }
+  g.position.copy(p); sc.add(g); g.scale.setScalar(.01); VFX.marca(p, 'runa', 2.4, 0xd070ff, 6.6); VFX.onda(p, 0xd070ff, 2, .45, 2.8); VFX.capas(p.clone().setY(1), 0xd070ff, .8, { onda: false }); VFX.sale('chispasArr', p.clone().setY(.3), 0xd070ff, { esc: 1.4, brillo: 2.4 }); INVOC.push({ g, cri, base, de: y, p: p.clone(), t: 6, tick: .7, sube: 0, nace: 0, luz: s }); MOTOR.ev('invocacion', { quien: y.def.n, n: 'Torreta arcana' }); }
+function invocaciones(dt) { for (let i = INVOC.length - 1; i >= 0; i--) { const o = INVOC[i]; o.t -= dt; o.tick -= dt; o.nace = Math.min(1, o.nace + dt * 4); o.g.scale.setScalar(1 - Math.pow(1 - o.nace, 3)); o.cri.rotation.y += dt * (2.5 + (o.tick < .3 ? 14 : 0)); o.cri.position.y = 1.5 + Math.sin(T * 3) * .1; o.base.rotation.z += dt;
+    { const carga = o.tick < .3 ? 1 - o.tick / .3 : 0; o.cri.scale.set(1.5 + carga * .5, 2.4 + carga * .6, 1.5 + carga * .5); o.luz.scale.setScalar(1.6 + carga * 1.6); }   /* se ve cargar cada disparo */
+    o.sube -= dt; if (o.sube <= 0) { o.sube = .28; VFX.sale('magia', o.p.clone().add(V3(rnd(-.7, .7), .2, rnd(-.7, .7))), 0xd070ff, { esc: .5, arriba: 1 }); }
+    if (o.tick <= 0) { o.tick = .8; const r = RIVALES(o.de).find(x => x.pos.distanceTo(o.p) < 9 && vista(o.p, x.pos)); if (r) { const desde = o.p.clone().setY(1.5), d = r.pecho().sub(desde).setY(0).normalize(); bala(o.de, d, { c: 0xd070ff, vel: 17, dmg: 6, vida: .7, tam: 1.2, desde }); VFX.sale('destello', desde, 0xffffff, { esc: .7, brillo: 3 }); VFX.sale('chispas', desde, 0xd070ff, { dir: d, esc: .6, brillo: 2.4 }); VFX.luz(desde, 0xd070ff, 4, .15); } }
+    if (o.t <= 0 || !vivo(o.de)) { VFX.onda(o.p, 0xd070ff, 1.8, .35); VFX.capas(o.p.clone().setY(1.4), 0xd070ff, .7, { onda: false }); VFX.sale('magia', o.p.clone().setY(1.2), 0xd070ff, { esc: 1.2 }); VFX.escombros(o.p, 4, .7, .6); sc.remove(o.g); INVOC.splice(i, 1); } } }
 const RIVALES = y => [JUEGO.yo, JUEGO.el].filter(o => o && o !== y && vivo(o));
 const libreH = y => y.st === 'libre' || (y.st === 'accion' && y.acc && y.acc.combo && y.acc.t > (y.acc.corte || 0)) || y.st === 'guardia';
 /* g150 · LEGIBILIDAD: al lanzar, la forma del poder destella en el piso con el color de la clase (piscina fija) */
@@ -540,9 +552,9 @@ const HABS = {
     { n: 'Parpadeo arcano', i: '⟡', cd: 7, d: 'Saltas 6 m hacia donde apuntas y dejas una explosión (12) donde estabas.', f(y, r) { const a = y.pos.clone(); let d = y.aimDir ? y.aimDir.clone() : y.jugador ? (CTL.v === 'raton' && !TOQUE ? haciaRaton(y) : (y.quiere && y.quiere.lengthSq() > .05 ? y.quiere.clone().normalize() : null)) : null;
         if (!d) d = vivo(r) ? y.pos.clone().sub(r.pos).setY(0).normalize() : frente(y).multiplyScalar(-1); const p = a.clone().addScaledVector(d, 6); const L = Math.hypot(p.x, p.z); if (L > ARENA) p.multiplyScalar(ARENA / L);
         y.pos.copy(p); y.inv = .2; VFX.sale('destello', y.pecho(), 0xd070ff, { esc: 1 }); VFX.magia(y.pecho(), 0xd070ff, 1);
-        setTimeout(() => { VFX.sale('aro', a.clone().setY(.06), 0xd070ff, { esc: 2.4 }); VFX.sale('nucleo', a.clone().setY(.8), 0xd070ff, { esc: 1.4 }); VFX.magia(a.clone().setY(.8), 0xd070ff, 1.3); VFX.quemado(a, 1.6); sacude(.3); area(a, 2.3, y, 12, 'fuerte', 0xd070ff, { emp: 6 }); }, 120); }, bot: (y, r, L) => L < 3.2 },
+        setTimeout(() => { VFX.sale('aro', a.clone().setY(.06), 0xd070ff, { esc: 2.4 }); VFX.sale('nucleo', a.clone().setY(.8), 0xd070ff, { esc: 1.4 }); VFX.magia(a.clone().setY(.8), 0xd070ff, 1.3); VFX.golpeSuelo(a, 0xd070ff, 1, 'runa'); sacude(.3); area(a, 2.3, y, 12, 'fuerte', 0xd070ff, { emp: 6 }); }, 120); }, bot: (y, r, L) => L < 3.2 },
     { n: 'Orbe helado', i: '❄', cd: 9, d: 'Un orbe grande que estalla: 14 + 8 en área y frena 2,5 s.', f(y, r) { const d = DIRA(y, r); y.cara = Math.atan2(d.x, d.z); y.anim('Spell_Simple_Shoot', { una: 1, vel: 1.8, fade: .05 });
-        const boom = p => { const q = p.clone(); q.y = 0; VFX.sale('aro', q.clone().setY(.06), 0x9fe8ff, { esc: 2.6 }); VFX.magia(p, 0x9fe8ff, 1.4); VFX.sale('humo', p, 0xdff6ff, { esc: .6, alfa: .5, brillo: 1.3 }); VFX.sale('destello', p, 0xbff4ff, { esc: 1.1 });
+        const boom = p => { const q = p.clone(); q.y = 0; VFX.marca(q, 'runa', 2.8, 0x9fe8ff, 5); VFX.capas(p, 0x9fe8ff, 1.1, { onda: false }); VFX.escombros(q, 5, .8, .8); VFX.sale('aro', q.clone().setY(.06), 0x9fe8ff, { esc: 2.6 }); VFX.magia(p, 0x9fe8ff, 1.4); VFX.sale('humo', p, 0xdff6ff, { esc: .6, alfa: .5, brillo: 1.3 }); VFX.sale('destello', p, 0xbff4ff, { esc: 1.1 });
           for (const o of RIVALES(y)) if (Math.hypot(o.pos.x - q.x, o.pos.z - q.z) < 2.5) { o.recibir(8, y, 'leve', { emp: 3, c: 0x9fe8ff }); o.buf.lento = 2.5; } };
         y.hacer({ dur: .36, ev: [[.1, () => bala(y, d, { c: 0x9fe8ff, vel: 10, dmg: 14, vida: 1.1, tam: 2.4, fin: boom })]] }); }, bot: (y, r, L) => L < 10 },
   ],
@@ -571,7 +583,7 @@ HABS.agil.push({ n: 'Torbellino', i: '❋', cd: 8, d: 'Giras con las espadas: 3 
     y.hacer({ dur: .62, estela: [0, .55, 'R_Hand', 0x7fd8ff], ev: [0, 1, 2].map(i => [.08 + i * .17, () => { y.cara += 2.1; VFX.sale('remolino', y.pos.clone().setY(.8), 0x9fe8ff, { esc: 1.2, brillo: 1.4 }); VFX.sale('aro', y.pos.clone().setY(.07), 0x7fd8ff, { esc: 2.3 });
       for (const o of RIVALES(y)) if (dist(o, y) < 2.8) { o.recibir(6, y, i === 2 ? 'fuerte' : 'leve', { emp: i === 2 ? 3 : 1, c: 0x7fd8ff }); if (i === 2) levantar(o, y, 1.8); } }]) }); }, bot: (y, r, L) => L < 2.6 });
 HABS.maga.push({ n: 'Torreta arcana', i: '⛫', cd: 14, d: 'Invocas un cristal 6 s donde apuntas: dispara solo a la rival si la ve (alcance 9 m).', f(y, r) { const p = apunte(y, r); p.y = 0; if (p.distanceTo(y.pos) > 9) p.sub(y.pos).setLength(9).add(y.pos); const L = Math.hypot(p.x, p.z); if (L > ARENA - .5) p.multiplyScalar((ARENA - .5) / L);
-    y.mirarA({ pos: p }); y.anim('Spell_Simple_Enter', { una: 1, vel: 1.7, fade: .05 }); y.hacer({ dur: .45, ev: [[.3, () => invocar(y, p)]] }); }, bot: (y, r, L) => L < 10 });
+    y.mirarA({ pos: p }); y.anim('Spell_Simple_Enter', { una: 1, vel: 1.7, fade: .05 }); y.hacer({ dur: .45, ev: [[.3, () => { invocar(y, p); if (y.aug && y.aug.doble) { const lado = V3(-(p.z - y.pos.z), 0, p.x - y.pos.x).setLength(1.8); invocar(y, p.clone().add(lado)); } }]] }); }, bot: (y, r, L) => L < 10 });
 HABS.sanadora.push({ n: 'Estrella fugaz', i: '✦', cd: 7, d: 'Una estrella que atraviesa (14) y te cura 10 si pega.', f(y, r) { const d = DIRA(y, r); y.cara = Math.atan2(d.x, d.z); y.anim('Spell_Simple_Shoot', { una: 1, vel: 1.8, fade: .05 });
     y.hacer({ dur: .34, ev: [[.08, () => bala(y, d, { c: 0xfff2a0, vel: 18, dmg: 14, vida: .7, atr: 1, roba: 10, tam: 1.6 })]] }); }, bot: (y, r, L) => L < 11 });
 HABS.domadora.push({ n: 'Hongo saltarín', i: '🍄', cd: 9, d: 'Tira un hongo donde apuntas: a los 0,8 s explota y levanta por el aire (12).', f(y, r) { const p = apunte(y, r); p.y = 0; if (p.distanceTo(y.pos) > 10) p.sub(y.pos).setLength(10).add(y.pos); y.mirarA({ pos: p }); y.anim('OverhandThrow', { una: 1, vel: 1.7, fade: .05 }); y.hacer({ dur: .35 });
@@ -599,7 +611,7 @@ function cargaIden(y, n) { if (y && y.aug && y.aug.idenR) n *= 1.5; if (!y || !I
 function usarIden(y) {
   const I = IDEN[y.def.kit]; if (!I || (y.iden || 0) < 100 || y.idenT > 0 || !vivo(y) || !(y.st === 'libre' || y.st === 'guardia' || (y.st === 'accion' && y.acc && y.acc.combo))) return false;
   if (JUEGO.prep > 0) return false; if (y.st !== 'libre') y.libre(); y.iden = 0; y.idenT = I.dur; MOTOR.ev('identidad', { quien: y.def.n, n: I.n }); cartel(I.n.toUpperCase() + '!'); sacude(.5); congela(.08); pulsoBloom(.5, .8);
-  const p = y.pos.clone(); VFX.capas(y.pecho(), I.c, 1.5, { onda: false }); VFX.onda(p, I.c, I.r * 1.15, .55, 3); setTimeout(() => VFX.onda(p, 0xffffff, I.r * .7, .4, 1.8), 80); VFX.luz(y.pecho(), I.c, 10, .32); VFX.sale('runa', y.pecho(), I.c, { esc: 1.4, brillo: 2 }); VFX.sale('chispasArr', y.pecho(), I.c, { esc: 1.8, brillo: 2.4 }); sacudeDir(V3(0, -1, 0), .7);
+  const p = y.pos.clone(); VFX.capas(y.pecho(), I.c, 1.5, { onda: false }); VFX.onda(p, I.c, I.r * 1.15, .55, 3); VFX.marca(p, 'runa', I.r * 1.2, I.c, 4); VFX.escombros(p, 6, 1, .8); setTimeout(() => VFX.onda(p, 0xffffff, I.r * .7, .4, 1.8), 80); VFX.luz(y.pecho(), I.c, 10, .32); VFX.sale('runa', y.pecho(), I.c, { esc: 1.4, brillo: 2 }); VFX.sale('chispasArr', y.pecho(), I.c, { esc: 1.8, brillo: 2.4 }); sacudeDir(V3(0, -1, 0), .7);
   if (RIVALES(y).some(o => dist(o, y) < I.r)) congela(.045);
   if (y.def.kit === 'agil') for (let i = 0; i < 6; i++) { const a = i / 6 * 6.283; VFX.rayo(y.pecho(), y.pos.clone().add(V3(Math.cos(a) * I.r, .1, Math.sin(a) * I.r)), 0xbfe8ff, .7, .22); }
   y.anim('Spell_Simple_Enter', { una: 1, vel: 1.6, fade: .05 }); y.hacer({ dur: .35 }); I.f(y); return true;
@@ -726,7 +738,7 @@ function bomba(y, r, p, c) { p.y = 0; const L = Math.hypot(p.x, p.z); if (L > AR
   const disco = new THREE.Mesh(new THREE.CircleGeometry(2.3, 48), new THREE.MeshBasicMaterial({ color: c, transparent: true, opacity: .18, depthWrite: false })); disco.rotation.x = -Math.PI / 2; disco.position.set(p.x, .04, p.z); sc.add(disco);
   anillo(p, c, 2.3, 2.3, 1.15, .05); BOMBAS.push({ p, t: 0, disco, de: y, c }); }
 function bombas(dt, todos) { for (let i = BOMBAS.length - 1; i >= 0; i--) { const b = BOMBAS[i]; b.t += dt; b.disco.material.opacity = .12 + .2 * (b.t / 1.1) + Math.sin(b.t * 30) * .04;
-  if (b.t >= 1.1) { sc.remove(b.disco); VFX.explosion(b.p, b.c, 2.1); VFX.magia(b.p.clone().setY(.8), b.c, 1.3); anillo(b.p, 0xffffff, .4, 3, .4); chispas(b.p.clone().add(V3(0, .4, 0)), b.c, 26, 1.2); polvo(b.p, 10, 1.4); sacude(.4);
+  if (b.t >= 1.1) { sc.remove(b.disco); VFX.explosion(b.p, b.c, 2.6); VFX.capas(b.p.clone().setY(.7), b.c, 1.25, { onda: true }); VFX.sale('humo', b.p.clone().setY(.4), 0x1a1410, { esc: 1.1, alfa: .75, brillo: 1, arriba: 1 }); pulsoBloom(.25, .6); if (b.de && b.de.aug && b.de.aug.ardiente) fuegoSuelo(b.p, 1.8, b.de); VFX.magia(b.p.clone().setY(.8), b.c, 1.3); anillo(b.p, 0xffffff, .4, 3, .4); chispas(b.p.clone().add(V3(0, .4, 0)), b.c, 26, 1.2); polvo(b.p, 10, 1.4); sacude(.4);
     for (const f of todos) if (f !== b.de && vivo(f) && f.pos.distanceTo(b.p) < 2.3 && f.y < .5) f.recibir(17, b.de, 'fuerte', { emp: 7, aturde: .55, c: b.c });
     BOMBAS.splice(i, 1); } } }
 
@@ -792,7 +804,7 @@ function aviso3d(p, r, t, c, fn) { const tg = VFX.telegrafo(p, r, t, c); if (tg)
   const lleno = new THREE.Mesh(G_CIR, new THREE.MeshBasicMaterial({ color: c, transparent: true, opacity: .25, depthWrite: false })); lleno.rotation.x = -Math.PI / 2; lleno.position.set(p.x, .06, p.z); lleno.scale.setScalar(.01); lleno.userData.r = r; sc.add(lleno);
   anillo(p, c, r, r, t, .05); AVISOS.push({ p: p.clone(), t: 0, d: t, disco, lleno, fn }); }
 function avisos(dt) { for (let i = AVISOS.length - 1; i >= 0; i--) { const a = AVISOS[i]; a.t += dt; if (a.tg) { if (a.t >= a.d) { AVISOS.splice(i, 1); a.fn(a.p); } continue; } a.lleno.scale.setScalar(Math.max(.01, a.t / a.d) * a.lleno.userData.r); if (a.t >= a.d) { sc.remove(a.disco); sc.remove(a.lleno); a.disco.material.dispose(); a.lleno.material.dispose(); AVISOS.splice(i, 1); a.fn(a.p); } } }
-const area = (p, r, de, dmg, tipo, c, o = {}) => { for (const f of [JUEGO.yo, JUEGO.el]) if (f && f !== de && vivo(f) && Math.hypot(f.pos.x - p.x, f.pos.z - p.z) < r && f.y < 1) f.recibir(dmg, de, tipo, Object.assign({ emp: 7, c }, o)); };
+const area = (p, r, de, dmg, tipo, c, o = {}) => { if (de && de.aug && de.aug.ardiente && r >= 1.8 && !o.fuego) fuegoSuelo(p, r * .75, de); for (const f of [JUEGO.yo, JUEGO.el]) if (f && f !== de && vivo(f) && Math.hypot(f.pos.x - p.x, f.pos.z - p.z) < r && f.y < 1) f.recibir(dmg, de, tipo, Object.assign({ emp: 7, c }, o)); };
 function rayoVisual(a, b, c = 0xbfe8ff) { VFX.rayo(a, b, c, Math.min(1.4, .5 + a.distanceTo(b) * .08)); VFX.sale('destello', b, c, { esc: .9 }); VFX.sale('chispas', b, c, { dir: V3(0, 1, 0) }); return; const pts = []; const n = 10; for (let i = 0; i <= n; i++) { const p = a.clone().lerp(b, i / n); if (i && i < n) p.add(V3(rnd(-.35, .35), rnd(-.35, .35), rnd(-.35, .35))); pts.push(p); }
   const l = new THREE.Line(new THREE.BufferGeometry().setFromPoints(pts), new THREE.LineBasicMaterial({ color: 0xffffff, transparent: true })); sc.add(l);
   for (const p of pts) particula({ p, c, s0: .55, s1: 0, d: .25 }); setTimeout(() => { sc.remove(l); l.geometry.dispose(); }, 140); }
@@ -837,7 +849,7 @@ function meteoroCae(p, de, dmg, r, col = 0xff7a2a) { const nar = col === 0xff7a2
   const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: GLOW, color: col, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false })); s.scale.setScalar(2.4); g.add(s);
   const de0 = p.clone().add(V3(-3, 14, -2)); g.position.copy(de0); sc.add(g); let t = 0, t0 = performance.now();
   const paso = () => { t = (performance.now() - t0) / 320; g.position.lerpVectors(de0, p, Math.min(1, t)); if (Math.random() < .6) VFX.sale(nar ? 'llama' : 'magia', g.position.clone(), nar ? 0xffffff : col, { brillo: 1.3, esc: 1.2 }); particula({ p: g.position.clone(), c: nar ? 0xff9a3a : col, s0: .6, s1: 0, d: .25 });
-    if (t < 1) requestAnimationFrame(paso); else { sc.remove(g); if (!nar) { VFX.onda(p, col, r * 1.2, .45, 2.4); VFX.luz(p.clone().setY(.8), col, 5, .2); } if (nar) VFX.explosion(p, col, r); else { VFX.sale('aro', p.clone().setY(.06), col, { esc: r * .9 }); VFX.sale('destello', p.clone().setY(.7), col, { esc: r * .6 }); VFX.magia(p.clone().setY(.6), col, r * .6); VFX.quemado(p, r); VFX.sale('tierra', p, 0x6a5a7a, { arriba: 1, brillo: 1, esc: .8 }); } anillo(p, nar ? 0xffa040 : col, .5, r + 1.4, .5); anillo(p, 0xffffff, .3, r, .3); chispas(p.clone().add(V3(0, .3, 0)), 0xff7a2a, 30, 1.5); polvo(p, 16, 1.8); sacude(.9); congela(.08);
+    if (t < 1) requestAnimationFrame(paso); else { sc.remove(g); VFX.golpeSuelo(p, col, r * .7, 'crater'); if (de && de.jugador) congela(.03); if (!nar) { VFX.onda(p, col, r * 1.2, .45, 2.4); VFX.luz(p.clone().setY(.8), col, 5, .2); } if (nar) VFX.explosion(p, col, r); else { VFX.sale('aro', p.clone().setY(.06), col, { esc: r * .9 }); VFX.sale('destello', p.clone().setY(.7), col, { esc: r * .6 }); VFX.magia(p.clone().setY(.6), col, r * .6); VFX.quemado(p, r); VFX.sale('tierra', p, 0x6a5a7a, { arriba: 1, brillo: 1, esc: .8 }); } anillo(p, nar ? 0xffa040 : col, .5, r + 1.4, .5); anillo(p, 0xffffff, .3, r, .3); chispas(p.clone().add(V3(0, .3, 0)), 0xff7a2a, 30, 1.5); polvo(p, 16, 1.8); sacude(.9); congela(.08);
       if (nar) for (let k = 0; k < 4; k++) fuegoPiso(p.clone().add(V3(rnd(-1, 1), 0, rnd(-1, 1))), de, 2.5); area(p, r, de, dmg, nar ? 'derriba' : 'fuerte', col, { cr: nar ? 1 : 0, emp: 6 }); } };
   requestAnimationFrame(paso);
 }
@@ -1147,12 +1159,14 @@ const AUGS = {
   pies: { n: 'Pies ligeros', i: 'dash', r: 'c', d: 'Corres un 15 % más y el dash se recarga un 30 % antes.' },
   idenR: { n: 'Identidad desatada', i: 'rayo', r: 'r', d: 'Tu Identidad (Z) se carga un 50 % más rápido.' },
   eco: { n: 'Eco arcano', i: 'estrellas', r: 'l', d: '22 % de las veces, una habilidad casi no gasta su recarga.' },
+  ardiente: { n: 'Tierra ardiente', i: 'sol', r: 'e', d: 'Tus explosiones dejan fuego en el piso 3 s que quema a la rival.' },
+  doble: { n: 'Invocación doble', i: 'torre', r: 'l', kit: 'maga', d: 'La Torreta arcana sale de a dos.' },
 };
 const RARC = { c: '#9fe8a8', r: '#7fc8ff', e: '#d58bff', l: '#ffcf5c' };
 function darMejora(f, k) { f.aug = f.aug || {}; if (f.aug[k]) return; f.aug[k] = 1; if (k === 'coraza') { f.hpMax += 40; } }
 function mostrarMejoras(sigue) {
-  const { yo, el } = JUEGO; const libres = Object.keys(AUGS).filter(k => !(yo.aug || {})[k]); const op = []; while (op.length < 3 && libres.length) op.push(libres.splice(Math.floor(Math.random() * libres.length), 1)[0]);
-  { const lb = Object.keys(AUGS).filter(k => !(el.aug || {})[k]); if (lb.length) darMejora(el, lb[Math.floor(Math.random() * lb.length)]); }
+  const { yo, el } = JUEGO; const deKit = (f, k) => !AUGS[k].kit || AUGS[k].kit === f.def.kit; const libres = Object.keys(AUGS).filter(k => !(yo.aug || {})[k] && deKit(yo, k)); const op = []; while (op.length < 3 && libres.length) op.push(libres.splice(Math.floor(Math.random() * libres.length), 1)[0]);
+  { const lb = Object.keys(AUGS).filter(k => !(el.aug || {})[k] && deKit(el, k)); if (lb.length) darMejora(el, lb[Math.floor(Math.random() * lb.length)]); }
   if (!op.length) { sigue(); return; }
   const d = document.createElement('div'); d.className = 'mejoras'; d.innerHTML = `<p class="mjt">Elige una mejora</p><div class="mjs">${op.map((k, i) => { const A = AUGS[k]; return `<button type="button" class="mj" data-k="${k}" style="--rc:${RARC[A.r]}"><kbd>${i + 1}</kbd><span class="mji">${svg(A.i)}</span><b>${A.n}</b><em>${A.d}</em></button>`; }).join('')}</div><p class="mjp">La rival también eligió una.</p>`;
   $('app').appendChild(d); let listo = false;
@@ -1166,7 +1180,8 @@ function mostrarMejoras(sigue) {
    ===================================================================== */
 const CAIDAS = []; let caidaT = 5;
 const CAIT = { vida: { n: '+25 vida', c: 0xff4d5a, f: y => cura(y, 25) }, energia: { n: 'Energía', c: 0x6fd8ff, f: y => { y.mun = KITS[y.def.kit].mun || 3; for (const k of ['h0', 'h1', 'h2', 'h3']) y.cds[k] = Math.max(0, (y.cds[k] || 0) - 2); } },
-  sobre: { n: 'Sobrecarga Z +40', c: 0x8fe6ff, f: y => cargaIden(y, 40) }, veloz: { n: '¡Velocidad!', c: 0x9cf06a, f: y => { y.buf.veloz = Math.max(y.buf.veloz, 4); } } };
+  sobre: { n: 'Sobrecarga Z +40', c: 0x8fe6ff, f: y => cargaIden(y, 40) }, veloz: { n: '¡Velocidad!', c: 0x9cf06a, f: y => { y.buf.veloz = Math.max(y.buf.veloz, 4); } },
+  elemental: { n: '¡Daño elemental!', c: 0xff7a2a, f: y => { y.buf.furia = Math.max(y.buf.furia, 7); VFX.marca(y.pos, 'runa', 2.2, 0xff7a2a, 2.5); } } };
 const G_CAI = new THREE.IcosahedronGeometry(.22, 0);
 function nuevaCaida() { const ks = Object.keys(CAIT), k = ks[Math.floor(Math.random() * ks.length)], C = CAIT[k]; let p;
   for (let i = 0; i < 20; i++) { const a = rnd(0, 6.283), d = rnd(1, 9); p = V3(Math.cos(a) * d, 0, Math.sin(a) * d); if (!ROCAS.some(r => Math.hypot(p.x - r.x, p.z - r.z) < r.r + .8)) break; }
@@ -1183,7 +1198,7 @@ function caidas(dt, todos) {
     if (cerca) { const v = V3(cerca.pos.x - o.g.position.x, 0, cerca.pos.z - o.g.position.z); o.vi = (o.vi || 2) + dt * 14; o.g.position.addScaledVector(v.normalize(), Math.min(dm, o.vi * dt)); o.p.set(o.g.position.x, 0, o.g.position.z);   /* imán */
       if (dm < .7) { const C = CAIT[o.k]; C.f(cerca); numero(cerca.pecho().add(V3(0, 1, 0)), C.n, 'cu'); VFX.capas(cerca.pecho(), C.c, .55, { onda: false }); VFX.magia(cerca.pecho(), C.c, 1); sc.remove(o.g); CAIDAS.splice(i, 1); } } }
 }
-function limpiarCaidas() { CAIDAS.splice(0).forEach(o => sc.remove(o.g)); caidaT = 5; INVOC.splice(0).forEach(o => sc.remove(o.g)); }
+function limpiarCaidas() { CAIDAS.splice(0).forEach(o => sc.remove(o.g)); caidaT = 5; ARDEN.length = 0; INVOC.splice(0).forEach(o => sc.remove(o.g)); }
 function pintarMarca() { const M = JUEGO.marca || { yo: 0, el: 0 }, b = $('marca'); if (!b) return;
   const p = (n, cl) => [0, 1].map(i => `<i class="${i < n ? 'on ' + cl : ''}"></i>`).join('');
   b.innerHTML = `<span class="yo">${p(M.yo, 'yo')}</span><b>Ronda ${JUEGO.ronda || 1}</b><span class="el">${p(M.el, 'el')}</span>`; }
@@ -1206,6 +1221,7 @@ async function armarArena() {
   if (ESC_VIEJO) return;
   const G = await GL.loadAsync('escenario/arena_kit.glb?v=g146'); G.scene.updateMatrixWorld(true);
   for (const n of G.scene.children) KIT[n.name] = n;
+  { let m0 = null; KIT.rock_single_A && KIT.rock_single_A.traverse(m => { if (!m0 && m.isMesh) m0 = m; }); if (m0) VFX.ponerEscombro(m0.geometry, m0.material); }   /* g152 · escombros = rocas del kit */
   const grupos = new Map(), sombra = new Set();
   const pon = (nom, x, z, o = {}) => { const src = KIT[nom]; if (!src) return; const m4 = new THREE.Matrix4().compose(V3(x, o.y || 0, z), new THREE.Quaternion().setFromEuler(new THREE.Euler(0, o.ry || 0, 0)), V3(o.s || 1, (o.s || 1) * (o.sy || 1), o.s || 1));
     src.updateMatrixWorld(true); src.traverse(m => { if (!m.isMesh) return; const key = m.material.uuid + (o.sombra ? 's' : 'n'); if (!grupos.has(key)) grupos.set(key, { mat: m.material, gs: [], s: !!o.sombra });
@@ -1311,7 +1327,7 @@ function paso(dReal) {
       bot(el, yo, dt);
     } else { yo.quiere = null; el.quiere = null; }
     IN.atk = IN.hab = IN.sup = IN.esq = IN.h0 = IN.h1 = IN.h2 = 0;
-    yo.actualizar(dt, el); el.actualizar(dt, yo); celdas(dt); invocaciones(dt); orbes(dt, [yo, el]); bombas(dt, [yo, el]); if (JUEGO.on && !JUEGO.fin && !(JUEGO.prep > 0)) { objetos(dt, [yo, el]); caidas(dt, [yo, el]); botin(dt, [yo, el]); clima(dt); } avisos(dt); grietas(dt); marcas(dt); fuegos(dt, [yo, el]); tornados(dt); refrescaCartas();
+    yo.actualizar(dt, el); el.actualizar(dt, yo); celdas(dt); invocaciones(dt); ardientes(dt); orbes(dt, [yo, el]); bombas(dt, [yo, el]); if (JUEGO.on && !JUEGO.fin && !(JUEGO.prep > 0)) { objetos(dt, [yo, el]); caidas(dt, [yo, el]); botin(dt, [yo, el]); clima(dt); } avisos(dt); grietas(dt); marcas(dt); fuegos(dt, [yo, el]); tornados(dt); refrescaCartas();
     { const bt = $('bAtk'), mx = KITS[yo.def.kit].mun || 3; bt.style.setProperty('--m', ((yo.mun + (yo.mun < mx ? yo.munT / (KITS[yo.def.kit].rec || 1) : 0)) / mx * 100)); bt.classList.toggle('vacio', yo.mun < 1); }
     yo.hud(); el.hud(); pintarApunte(); if (JUEGO.cmbT > 0) { JUEGO.cmbT -= dt; if (JUEGO.cmbT <= 0) { JUEGO.cmb = 0; $('combo').className = 'combo'; } }
     /* botones: enfriamientos y súper */
@@ -1333,6 +1349,6 @@ function paso(dReal) {
   if (flashT > 0) { flashT -= dt; R.toneMappingExposure = EXPO + flashT * 8; } else R.toneMappingExposure = EXPO;
   if (BLOOM_PICO > 0 && BLOOM) { BLOOM_PICO -= dReal; BLOOM.strength = BLOOM_BASE + Math.max(0, BLOOM.strength - BLOOM_BASE) * Math.pow(.02, dReal); if (BLOOM_PICO <= 0) BLOOM.strength = BLOOM_BASE; }
   VFX.actualizar(dt);
-  if (COMP && BLOOM_ON) COMP.render(dt); else R.render(sc, cam);
+  golpeTick(dt); if (COMP && BLOOM_ON) COMP.render(dt); else R.render(sc, cam);
 }
 cuadro();

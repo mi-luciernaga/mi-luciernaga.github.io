@@ -98,6 +98,7 @@ export function explosion(p, c = 0xff7a2a, r = 2.4) {
   sale('fuego', V(p.x, .5, p.z), 0xffffff, { esc: r / 2.4, brillo: 1.25 }); sale('humo', V(p.x, .9, p.z), 0x3a3430, { esc: r / 2.4, alfa: .8, brillo: 1 });
   sale('tierra', s, 0x8a7458, { arriba: 1, brillo: 1 }); sale('aro', s, c, { esc: r * .9, brillo: 1.6 }); sale('quemado', s, 0x140a06, { esc: r * 1.15, brillo: 1, alfa: .9 });
   sale('destello', V(p.x, .8, p.z), 0xfff0c8, { esc: r * .5, brillo: 1.1 }); sale('nucleo', V(p.x, .6, p.z), c, { esc: r * .6, brillo: 1.1 });
+  sale('nucleo', V(p.x, .7, p.z), 0xffffff, { esc: r * .35, brillo: 3 }); luz(V(p.x, .9, p.z), c, 4 + r * 1.5, .25); marca(p, 'grieta', r * 1.15, c, 5.5); escombros(p, Math.round(3 + r * 1.5), .7 + r * .15, .9);   /* g152 */
 }
 export function llama(p) { sale('llama', p, 0xffffff, { brillo: 1.2 }); }
 export function magia(p, c, esc = 1) { sale('magia', p, c, { esc }); }
@@ -217,7 +218,58 @@ export class Aura {
 export function actualizar(dt) { reloj += dt; if (BR) BR.update(dt);
   for (const L of [ONDAS, CORTES, TELES]) for (const o of L) { if (o.libre) continue; o.t += dt; const u = o.m.material.uniforms; u.uT.value = Math.min(1, o.t / o.d); u.uTiempo.value = reloj; if (o.t >= o.d) { o.libre = true; o.m.visible = false; } }
   for (const s of LUCES) { if (s.t >= s.d) { s.l.intensity = 0; continue; } s.t += dt; const k = s.t / s.d; s.l.intensity = s.I * Math.pow(1 - Math.min(1, k), 2); }
-  for (const a of AURAS_U) a.ms.forEach(m => m.material.uniforms.uTiempo.value = reloj); for (const c of CINTAS) c.actualizar(dt); rayos(dt); }
+  for (const a of AURAS_U) a.ms.forEach(m => m.material.uniforms.uTiempo.value = reloj); for (const c of CINTAS) c.actualizar(dt); rayos(dt);
+  for (const o of MARCAS) { if (o.libre) continue; o.t += dt; const u = o.m.material.uniforms; u.uT.value = Math.min(1, o.t / o.d); u.uTiempo.value = reloj; if (o.t >= o.d) { o.libre = true; o.m.visible = false; } } escombrosPaso(Math.min(dt, .05)); }
+/* =====================================================================
+   g152 · TERRENO REACTIVO: marcas que quedan en el piso (grietas incandescentes, cráteres quemados, círculos rúnicos)
+   se enfrían del blanco al color y al carbón, y se borran solas. Escombros con gravedad (rocas del kit de la arena).
+   ===================================================================== */
+const MARCAS = [];
+function matMarca() {
+  return new THREE.ShaderMaterial({ transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -4,
+    uniforms: { mapa: { value: TEX }, uT: { value: 1 }, uC: { value: new THREE.Color(1, .5, .2) }, uTipo: { value: 0 }, uSem: { value: 0 }, uCal: { value: .35 }, uQ: { value: tileUV(T.quemado) }, uR: { value: tileUV(T.runa) }, uTiempo: { value: 0 } },
+    vertexShader: 'varying vec2 vUv; void main(){ vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position,1.0); }',
+    fragmentShader: `uniform sampler2D mapa; uniform float uT, uTipo, uSem, uCal, uTiempo; uniform vec3 uC; uniform vec4 uQ, uR; varying vec2 vUv; ${RUIDO}
+      vec4 tile(vec4 t, vec2 q){ return texture2D(mapa, t.xy + clamp(q, .01, .99) * t.zw); }
+      void main(){ vec2 p = vUv * 2. - 1.; float r = length(p); if (r > 1.) discard; float a = atan(p.y, p.x);
+        float rot = uSem * 6.28; vec2 q = vec2(cos(rot) * p.x - sin(rot) * p.y, sin(rot) * p.x + cos(rot) * p.y);
+        float calor = pow(1. - smoothstep(0., uCal, uT), 1.6);                /* se enfría */
+        float fin = 1. - smoothstep(.72, 1., uT);                            /* y se borra */
+        float bor = fbm(q * 2.6 + uSem * 13.) * .35;
+        float quem = tile(uQ, q * .5 + .5).a; float mancha = (1. - smoothstep(.45, 1., r + bor)) * (.55 + .45 * quem);
+        vec3 col = vec3(0.); float al = 0.;
+        if (uTipo < .5) {   /* grietas: líneas finas que salen del centro */
+          float g1 = abs(fbm(vec2(a * 3.1 + uSem * 7., r * 2.)) - .5), g2 = abs(fbm(q * 4.3 + 3.7) - .5);
+          float gr = (1. - smoothstep(.0, .035, g1)) * smoothstep(.08, .3, r) + (1. - smoothstep(.0, .03, g2)) * .8;
+          gr *= 1. - smoothstep(.65, .95, r + bor * .4);
+          col = mix(uC * 2.6, vec3(3., 2.6, 2.), calor * .6) * (gr * (.25 + 1.6 * calor)); al = max(mancha * .72, gr * (.4 + .6 * calor));
+        } else if (uTipo < 1.5) {   /* cráter: anillo hundido oscuro con brasas */
+          float aro = smoothstep(.45, .7, r + bor * .5) * (1. - smoothstep(.75, .98, r + bor * .5)); float bra = step(.72, n2(q * 9. + uSem * 5.)) * (1. - smoothstep(.2, .85, r));
+          col = uC * (2.4 * bra * calor + aro * .6 * calor) + vec3(2.6, 1.8, 1.) * calor * (1. - smoothstep(0., .35, r)); al = max(mancha * .85, aro * .6);
+        } else {   /* círculo rúnico: se dibuja encendido y se apaga girando */
+          float ru = tile(uR, vec2(cos(uTiempo * .4 + rot) * p.x - sin(uTiempo * .4 + rot) * p.y, sin(uTiempo * .4 + rot) * p.x + cos(uTiempo * .4 + rot) * p.y) * .5 + .5).a;
+          float rim = smoothstep(.86, .92, r) * (1. - smoothstep(.95, 1., r)); float luz = (ru * .9 + rim) * (.35 + 1.4 * calor);
+          col = mix(uC, vec3(1.), rim * .4) * 2.2 * luz; al = clamp(luz * .9 + mancha * .25, 0., 1.);
+        }
+        gl_FragColor = vec4(col, al * fin); }` });
+}
+export function iniciarTerreno(movil) { for (let i = 0; i < (movil ? 7 : 12); i++) { const m = new THREE.Mesh(plano(), matMarca()); m.visible = false; m.frustumCulled = false; m.renderOrder = 2; m.rotation.x = -Math.PI / 2; sc.add(m); MARCAS.push({ m, t: 1, d: 1, libre: true }); } escombrosIni(movil); }
+/* tipo: 'grieta' | 'crater' | 'runa'. d = segundos hasta borrarse */
+export function marca(p, tipo = 'grieta', r = 2, c = 0xff7a2a, d = 6) { if (!MARCAS.length) return; const o = tomar(MARCAS); o.libre = false; o.t = 0; o.d = d; o.m.visible = true;
+  o.m.position.set(p.x, .115 + MARCAS.indexOf(o) * .002, p.z); o.m.scale.setScalar(r); const u = o.m.material.uniforms; u.uTipo.value = tipo === 'crater' ? 1 : tipo === 'runa' ? 2 : 0; u.uSem.value = Math.random(); u.uC.value.set(c); u.uCal.value = tipo === 'runa' ? .55 : .35; u.uT.value = 0; }
+/* escombros: rocas que saltan, caen con gravedad, rebotan y se achican */
+let ESC = null, ESC_N = 0; const ESCD = []; const _o = new THREE.Object3D();
+function escombrosIni(movil) { ESC_N = movil ? 24 : 48; }
+export function ponerEscombro(geo, mat) { if (ESC || !ESC_N) return; const g = geo.clone(); g.computeBoundingSphere(); const s = 1 / (g.boundingSphere.radius || 1); g.translate(-g.boundingSphere.center.x, -g.boundingSphere.center.y, -g.boundingSphere.center.z); g.scale(s, s, s);
+  ESC = new THREE.InstancedMesh(g, mat, ESC_N); ESC.castShadow = true; ESC.frustumCulled = false; ESC.count = ESC_N; for (let i = 0; i < ESC_N; i++) { ESCD.push({ v: true, p: new THREE.Vector3(), u: new THREE.Vector3(), r: new THREE.Euler(), w: new THREE.Vector3(), s: 0, t: 9 }); _o.scale.setScalar(0); _o.updateMatrix(); ESC.setMatrixAt(i, _o.matrix); } sc.add(ESC); }
+export function escombros(p, n = 8, fuerza = 1, tam = 1) { if (!ESC) return; for (let k = 0; k < n; k++) { let e = ESCD[0]; for (const x of ESCD) if (x.t > e.t) e = x; const a = Math.random() * 6.283, v = (2.5 + Math.random() * 4) * fuerza;
+  e.p.set(p.x + Math.cos(a) * .3, .2, p.z + Math.sin(a) * .3); e.u.set(Math.cos(a) * v * .6, (5 + Math.random() * 5) * fuerza, Math.sin(a) * v * .6); e.w.set(Math.random() * 12 - 6, Math.random() * 12 - 6, Math.random() * 12 - 6); e.s = (.09 + Math.random() * .14) * tam; e.t = 0; e.bote = 0; } }
+function escombrosPaso(dt) { if (!ESC) return; let mov = false; for (let i = 0; i < ESCD.length; i++) { const e = ESCD[i]; if (e.t > 2.4) continue; mov = true; e.t += dt; e.u.y -= 24 * dt; e.p.addScaledVector(e.u, dt); e.r.x += e.w.x * dt; e.r.y += e.w.y * dt; e.r.z += e.w.z * dt;
+    if (e.p.y < e.s * .6) { e.p.y = e.s * .6; if (e.bote < 2 && e.u.y < -1.5) { e.u.y *= -.32; e.u.x *= .55; e.u.z *= .55; e.w.multiplyScalar(.5); e.bote++; } else { e.u.set(0, 0, 0); e.w.multiplyScalar(.9); } }
+    const k = e.t > 1.8 ? Math.max(0, 1 - (e.t - 1.8) / .6) : 1; _o.position.copy(e.p); _o.rotation.copy(e.r); _o.scale.setScalar(e.s * k); _o.updateMatrix(); ESC.setMatrixAt(i, _o.matrix); }
+  if (mov) ESC.instanceMatrix.needsUpdate = true; }
+/* impacto pesado completo: capas + marca + escombros + luz */
+export function golpeSuelo(p, c, esc = 1, tipo = 'grieta') { capas(new THREE.Vector3(p.x, .7, p.z), c, esc); sale('humo', new THREE.Vector3(p.x, .4, p.z), 0x1a1410, { esc: .9 * esc, alfa: .75, brillo: 1, arriba: 1 }); marca(p, tipo, 1.6 * esc + .6, c); escombros(p, Math.round(5 + 4 * esc), .8 + esc * .25, .8 + esc * .2); }
 export function textura() { return TEX; }
 /* plano con una casilla del atlas (escudos, marcas): devuelve una malla lista para ubicar */
 export function malla(tile, c = 0xffffff, add = true, tam = 1) { const g = new THREE.PlaneGeometry(tam, tam), uv = g.attributes.uv, u0 = (tile % 4) / 4, v0 = 1 - (Math.floor(tile / 4) + 1) / 4;
