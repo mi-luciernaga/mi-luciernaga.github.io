@@ -255,8 +255,8 @@ function matMarca() {
 }
 export function iniciarTerreno(movil) { for (let i = 0; i < (movil ? 7 : 12); i++) { const m = new THREE.Mesh(plano(), matMarca()); m.visible = false; m.frustumCulled = false; m.renderOrder = 2; m.rotation.x = -Math.PI / 2; sc.add(m); MARCAS.push({ m, t: 1, d: 1, libre: true }); } escombrosIni(movil); }
 /* tipo: 'grieta' | 'crater' | 'runa'. d = segundos hasta borrarse */
-export function marca(p, tipo = 'grieta', r = 2, c = 0xff7a2a, d = 6) { if (!MARCAS.length) return; const o = tomar(MARCAS); o.libre = false; o.t = 0; o.d = d; o.m.visible = true;
-  o.m.position.set(p.x, .115 + MARCAS.indexOf(o) * .002, p.z); o.m.scale.setScalar(r); const u = o.m.material.uniforms; u.uTipo.value = tipo === 'crater' ? 1 : tipo === 'runa' ? 2 : 0; u.uSem.value = Math.random(); u.uC.value.set(c); u.uCal.value = tipo === 'runa' ? .55 : .35; u.uT.value = 0; }
+export function marca(p, tipo = 'grieta', r = 2, c = 0xff7a2a, d = 6, cal) { if (!MARCAS.length) return; const o = tomar(MARCAS); o.libre = false; o.t = 0; o.d = d; o.m.visible = true;
+  o.m.position.set(p.x, .115 + MARCAS.indexOf(o) * .002, p.z); o.m.scale.setScalar(r); const u = o.m.material.uniforms; u.uTipo.value = tipo === 'crater' ? 1 : tipo === 'runa' ? 2 : 0; u.uSem.value = Math.random(); u.uC.value.set(c); u.uCal.value = cal ?? (tipo === 'runa' ? .55 : .35); u.uT.value = 0; }
 /* escombros: rocas que saltan, caen con gravedad, rebotan y se achican */
 let ESC = null, ESC_N = 0; const ESCD = []; const _o = new THREE.Object3D();
 function escombrosIni(movil) { ESC_N = movil ? 24 : 48; }
@@ -292,7 +292,7 @@ function matAla() {
         col *= .75 + .5 * f; gl_FragColor = vec4(col, clamp(a * 1.25, 0., 1.)); }` });
 }
 const FENIX = [];
-export function iniciarFenix(movil) { for (let i = 0; i < 2; i++) { const g = new THREE.Group(); const geo = new THREE.PlaneGeometry(2.1, 1.05, 14, 4); geo.translate(1.05, 0, 0); geo.rotateX(-Math.PI / 2);
+export function iniciarFenix(movil) { for (let i = 0; i < 4; i++) { const g = new THREE.Group(); const geo = new THREE.PlaneGeometry(2.1, 1.05, 14, 4); geo.translate(1.05, 0, 0); geo.rotateX(-Math.PI / 2);
     const ma = matAla(); const aD = new THREE.Mesh(geo, ma), aI = new THREE.Mesh(geo, ma); aI.scale.x = -1; aD.rotation.z = .32; aI.rotation.z = -.32; aD.frustumCulled = aI.frustumCulled = false; aD.renderOrder = aI.renderOrder = 8; g.add(aD, aI);
     const cuerpo = malla(T.nucleo, 0xffd9a0, true, 1); cuerpo.material.color.setRGB(2.6, 1.5, .5); g.add(cuerpo); const cab = malla(T.brillo, 0xffffff, true, .8); cab.material.color.setRGB(3, 2.2, 1.2); cab.position.set(0, .15, .55); g.add(cab);
     g.visible = false; sc.add(g); FENIX.push({ g, ma, cuerpo, colas: [new Cinta(0xffd45c, 16, .3), new Cinta(0xff7a1a, 16, .36), new Cinta(0xff2a3a, 14, .42)], libre: true, movil }); } }
