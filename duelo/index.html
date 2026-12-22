@@ -6,7 +6,7 @@
 <meta name="theme-color" content="#0d1a17">
 <title>Duelo del Claro · Mi Luciérnaga</title>
 <link rel="icon" href="data:,">
-<link rel="stylesheet" href="duelo.css?v=d8">
+<link rel="stylesheet" href="duelo.css?v=d9">
 <script type="importmap">{"imports":{"three":"../vendor/three/three.module.min.js","three/addons/":"../vendor/three/addons/"}}</script>
 </head>
 <body>
@@ -18,10 +18,13 @@
     <div id="nums"></div>
     <div id="joy" aria-hidden="true"><i></i></div>
     <div id="cartas" class="cartas"></div>
+    <div id="marca" class="marca"></div>
+    <div id="combo" class="combo"></div>
     <div id="btns">
       <button type="button" id="bSuper" class="bt sup" aria-label="Súper"><span class="ic">✦</span><small>Súper</small><kbd data-t="L" data-r="R"></kbd></button>
       <button type="button" id="bSkill" class="bt hab" aria-label="Habilidad"><span class="ic">⛨</span><small>Embestida</small><b class="cd"></b><kbd data-t="K" data-r="W"></kbd></button>
       <button type="button" id="bDodge" class="bt esq" aria-label="Esquivar"><span class="ic">➶</span><small>Esquivar</small><b class="cd"></b><kbd data-t="␣" data-r="E"></kbd></button>
+      <button type="button" id="bBloq" class="bt blq" aria-label="Guardia"><span class="ic">⛨</span><small>Guardia</small><kbd data-t="⇧" data-r="F"></kbd></button>
       <button type="button" id="bAtk" class="bt atk" aria-label="Atacar"><span class="ic">✊</span><small>Atacar</small><kbd data-t="J" data-r="Q"></kbd></button>
     </div>
     <div id="teclas">W A S D mover · J atacar · K embestida · L súper · Espacio esquivar</div>
@@ -34,6 +37,7 @@
       <p class="sub">Elige tu campeón. La rival sale al azar.</p>
       <div id="elige" class="elige"></div>
       <p id="eligeD" class="eligeD"></p>
+      <div id="dif" class="ctlsel"><span>Rival:</span><button type="button" data-v="facil">Fácil</button><button type="button" data-v="normal">Normal</button><button type="button" data-v="dificil">Difícil</button></div>
       <div id="ctl" class="ctlsel"><span>Controles en PC:</span><button type="button" data-v="tec">Teclado · W A S D</button><button type="button" data-v="raton">Ratón · estilo LoL</button></div>
       <p id="eligeS" class="eligeS"></p>
       <ul class="ctl">
@@ -56,6 +60,6 @@
     </div>
   </div>
 </div>
-<script type="module" src="duelo.js?v=d8"></script>
+<script type="module" src="duelo.js?v=d9"></script>
 </body>
 </html>

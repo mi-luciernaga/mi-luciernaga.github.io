@@ -142,3 +142,28 @@ body.raton #cv{cursor:crosshair}
 .jtag i{position:absolute;inset:0;border-radius:50%;background:conic-gradient(#FFD45C calc(var(--p)*1%),rgba(10,20,18,.75) 0);-webkit-mask:radial-gradient(circle,transparent 58%,#000 60%);mask:radial-gradient(circle,transparent 58%,#000 60%)}
 .jtag b{font:900 17px inherit;color:#FFE7A3;text-shadow:0 2px 3px #000}
 .jtag b.ab{font-size:12px;white-space:nowrap;color:#9dffb0}
+
+/* g142 · guardia */
+.bt.blq{width:56px;height:56px;right:172px;bottom:62px}
+.bt.blq .ic{font-size:20px}
+.bt.blq.on{box-shadow:0 0 0 3px #bff4ff,0 0 18px #7fd8ff}
+.tag .ge{height:4px;width:70px;margin:3px auto 0;border-radius:3px;background:rgba(255,255,255,.12);overflow:hidden;opacity:0;transition:opacity .2s}
+.tag .ge.on{opacity:1}
+.tag .ge i{display:block;height:100%;width:100%;background:linear-gradient(90deg,#7fd8ff,#bff4ff)}
+.tag .ge.baja i{background:#ff8a8a}
+
+/* g142 · marcador de rondas y contador de golpes */
+.marca{position:absolute;left:50%;top:max(10px,env(safe-area-inset-top));transform:translateX(-50%);display:flex;align-items:center;gap:10px;padding:5px 12px;border-radius:20px;background:rgba(8,20,17,.72);border:1px solid rgba(233,196,104,.4);pointer-events:none}
+.marca b{font-size:12px;letter-spacing:.06em;color:#FFE7A3;text-transform:uppercase}
+.marca span{display:flex;gap:4px}
+.marca i{width:11px;height:11px;border-radius:50%;border:1.5px solid rgba(255,255,255,.4)}
+.marca i.on.yo{background:#9BF57A;border-color:#d8ffc8;box-shadow:0 0 8px #9BF57A}
+.marca i.on.el{background:#FF8A8A;border-color:#ffd0d0;box-shadow:0 0 8px #FF8A8A}
+.combo{position:absolute;right:max(24px,env(safe-area-inset-right));top:32%;text-align:center;pointer-events:none;opacity:0;transform:scale(.6);transition:opacity .25s,transform .25s;color:#FFE7A3;text-shadow:0 3px 0 #6a3a08,0 0 18px rgba(255,190,80,.6)}
+.combo.on{opacity:1;transform:scale(1)}
+.combo b{display:block;font:900 54px/1 inherit;font-style:italic}
+.combo small{font-size:13px;font-weight:800;letter-spacing:.1em;text-transform:uppercase}
+.combo.fuego b{color:#FF9A3C}
+.combo.pop{animation:cPop .22s ease-out}
+@keyframes cPop{0%{transform:scale(1.45)}100%{transform:scale(1)}}
+@media (max-width:760px){.combo{top:24%;right:14px}.combo b{font-size:40px}.marca{top:max(12px,env(safe-area-inset-top));}}
