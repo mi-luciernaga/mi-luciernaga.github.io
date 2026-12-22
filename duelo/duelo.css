@@ -210,3 +210,80 @@ body.raton #cv{cursor:crosshair}
 .bt kbd[data-r="Clic"]{font-size:8px}
 @media (max-height:640px){#btns{transform:scale(.9);transform-origin:100% 100%}}
 @media (hover:none){.bt.sup::after{content:'V'}}
+
+/* =====================================================================
+   g149 · HUD PREMIUM (Lost Ark / LoL / Brawl): botones de metal y cristal oscuro, íconos SVG,
+   recarga radial con número, jerarquía clara, barras de vida con estela de daño, carteles de cine.
+   ===================================================================== */
+.bt{--m1:#e3c07a;--m2:#6e5022;--m3:#f6dc98;--m4:#4c3412;--glow:rgba(255,214,120,.55);
+  border:2.5px solid transparent!important;
+  background:radial-gradient(circle at 50% 30%,rgba(46,72,66,.9),rgba(10,19,18,.94) 68%) padding-box,linear-gradient(150deg,var(--m1),var(--m2) 38%,var(--m3) 62%,var(--m4)) border-box!important;
+  box-shadow:inset 0 2px 5px rgba(255,255,255,.14),inset 0 -7px 14px rgba(0,0,0,.6),0 5px 12px rgba(0,0,0,.55)!important;
+  -webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);color:#F4E7C8;transition:transform .08s,filter .15s,box-shadow .2s}
+.bt small{display:none!important}
+.bt .ic{display:grid;place-items:center;width:100%;height:100%;filter:none!important;font-size:0!important}
+.bt .ic svg{width:50%;height:50%;filter:drop-shadow(0 1px 1px rgba(0,0,0,.9)) drop-shadow(0 0 5px rgba(255,226,160,.3))}
+.bt.atk .ic svg{width:46%;height:46%}
+.bt.hab{--m1:#d1a066;--m2:#5c3a1b;--m3:#eabd84;--m4:#3e2510}
+.bt.esq,.bt.blq{--m1:#d5dee2;--m2:#46525a;--m3:#eef4f6;--m4:#2c353b;--glow:rgba(200,230,255,.45)}
+.bt.iden{--m1:#bfeaff;--m2:#2a5468;--m3:#e6f8ff;--m4:#183444;--glow:rgba(143,216,255,.7)}
+.bt.sup{--m1:#9a8a6a;--m2:#3c3224;--m3:#b8a88a;--m4:#2a2218}
+.bt.sup.listo{--m1:#ffe08a;--m2:#b0222c;--m3:#ffd45c;--m4:#6e0f16;--glow:rgba(255,120,80,.7)}
+.bt:active,.bt.on{transform:scale(.9);filter:brightness(1.2)}
+/* brillo exterior solo si está lista */
+.bt.hab:not(.esp){box-shadow:inset 0 2px 5px rgba(255,255,255,.16),inset 0 -7px 14px rgba(0,0,0,.6),0 5px 12px rgba(0,0,0,.55),0 0 12px -2px var(--glow)!important}
+.bt.hab.esp .ic{opacity:.45}
+.bt .cd{inset:2px!important;background:conic-gradient(rgba(3,8,8,.78) calc(var(--c,0)*1%),transparent 0)!important}
+.bt .n{position:absolute;inset:0;display:grid;place-items:center;font:900 19px/1 "Nunito",system-ui,sans-serif;color:#fff;text-shadow:0 0 3px #000,0 2px 0 #000,0 0 8px rgba(0,0,0,.9);pointer-events:none;letter-spacing:-.02em}
+.bt.esq .n{font-size:16px}
+/* ultimate: borde dorado/carmesí y pulso cuando está lista; aro de carga mientras no */
+.bt.sup.listo{animation:ultL 1.2s ease-in-out infinite}
+@keyframes ultL{50%{box-shadow:inset 0 2px 5px rgba(255,255,255,.2),inset 0 -7px 14px rgba(0,0,0,.55),0 0 0 3px rgba(255,212,92,.35),0 0 26px 4px rgba(255,90,60,.65)}}
+.bt.sup:not(.listo){filter:saturate(.55) brightness(.85)}
+.bt.sup.listo .ic svg{color:#fff3c8;filter:drop-shadow(0 0 6px rgba(255,190,90,.9)) drop-shadow(0 1px 1px #000)}
+/* identidad Z: aro propio; lista = aura eléctrica cian que pulsa (sin texto) */
+.bt.iden small{display:none!important}
+.bt.iden::before{inset:-7px!important;background:conic-gradient(#8fe6ff calc(var(--p)*1%),rgba(255,255,255,.08) 0)!important}
+.bt.iden.listo{animation:idZ 1s ease-in-out infinite!important}
+.bt.iden.listo .ic svg{color:#e8fbff;filter:drop-shadow(0 0 6px #8fe6ff) drop-shadow(0 0 2px #fff)}
+.bt.iden.listo::after{content:'';position:absolute;inset:-12px;border-radius:50%;border:2px solid rgba(160,235,255,.7);animation:idOnda 1s ease-out infinite;pointer-events:none}
+@keyframes idZ{50%{box-shadow:inset 0 2px 5px rgba(255,255,255,.2),inset 0 -7px 14px rgba(0,0,0,.5),0 0 22px 5px rgba(120,220,255,.75)}}
+@keyframes idOnda{0%{transform:scale(.8);opacity:.9}100%{transform:scale(1.25);opacity:0}}
+.bt.iden.act{box-shadow:0 0 0 2px #8fe6ff,0 0 26px #8fe6ff!important}
+.bt.iden.act::before{background:conic-gradient(#ffe7a3 calc(var(--p)*1%),rgba(255,255,255,.08) 0)!important}
+.bt.iden:not(.listo):not(.act) .ic svg{opacity:.55}
+/* básico: el más grande, con aro de munición */
+.bt.atk{--m1:#f0cf86;--m2:#7a5a26;--m3:#ffe6a6;--m4:#4c3412}
+.bt.atk::before{inset:-8px!important}
+.bt kbd{background:#0B1715!important;border-color:rgba(233,196,104,.7)!important;box-shadow:0 2px 4px rgba(0,0,0,.6)}
+/* barras de vida estilo ARPG: borde oscuro, bisel, gradiente, marcas y estela de daño */
+.tag{width:126px!important}
+.tag b{font-size:11.5px!important;letter-spacing:.06em!important;text-transform:uppercase;text-shadow:0 1px 0 #000,0 0 6px rgba(0,0,0,.9)!important}
+.tag .hp{height:11px!important;border-radius:3px!important;border:1px solid #05090a!important;background:linear-gradient(180deg,#160e0c,#251614)!important;box-shadow:0 0 0 1px rgba(214,176,104,.55),0 2px 4px rgba(0,0,0,.7),inset 0 1px 3px rgba(0,0,0,.9)!important}
+.tag .hp i{background:linear-gradient(180deg,#d8ffb0 0,#7be35a 35%,#38a83c 75%,#26802c)!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.45);transition:width .08s!important;z-index:2}
+.tag.ene .hp i{background:linear-gradient(180deg,#ffc0b8 0,#ff6a5a 35%,#d22c3a 75%,#9a1826)!important}
+.tag .hp u{background:linear-gradient(180deg,#fff7d0,#ffd56a)!important;opacity:.95!important;transition:width .55s cubic-bezier(.4,0,.2,1) .28s!important;z-index:1}
+.tag .hp::after{content:'';position:absolute;inset:0;z-index:3;pointer-events:none;background:repeating-linear-gradient(90deg,transparent 0 calc(10% - 1px),rgba(0,0,0,.4) calc(10% - 1px) 10%),linear-gradient(180deg,rgba(255,255,255,.18),transparent 45%)}
+/* números flotantes: más pesados y limpios */
+.num{font-family:"Nunito",system-ui,sans-serif!important;font-weight:900!important;-webkit-text-stroke:1px rgba(0,0,0,.55);text-shadow:0 2px 0 rgba(0,0,0,.75),0 0 10px rgba(0,0,0,.55)!important;animation:nPop .85s cubic-bezier(.2,1.4,.3,1) forwards!important}
+@keyframes nPop{0%{opacity:0;transform:translate(-50%,-30%) scale(.4)}14%{opacity:1;transform:translate(-50%,-60%) scale(1.25)}28%{transform:translate(-50%,-70%) scale(1)}100%{opacity:0;transform:translate(-50%,-160%) scale(.92)}}
+.num.cr{font-size:32px!important;color:#ffe07a!important}
+/* carteles de cine: tipografía pesada, espaciado, trazo oscuro, entrada rápida y salida suave */
+.ban{background:none!important;-webkit-text-fill-color:initial!important;color:#fff!important;top:26%!important;font:900 clamp(24px,5vw,44px)/1 "Nunito",system-ui,sans-serif!important;letter-spacing:.12em!important;text-transform:uppercase;animation:banPop 1.5s cubic-bezier(.2,1.2,.3,1) forwards!important;pointer-events:none}
+.ban span{background:linear-gradient(180deg,#ffffff 0,#fff3c8 45%,#f2b84a 100%);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;filter:drop-shadow(0 3px 0 rgba(40,18,0,.9)) drop-shadow(0 0 14px rgba(255,170,60,.45))}
+.ban::before{content:'';position:absolute;left:-12%;right:-12%;top:50%;height:2px;transform:translateY(-50%);background:linear-gradient(90deg,transparent,rgba(255,214,120,.85),transparent);z-index:-1;animation:banLin 1.5s ease-out forwards}
+.ban.sale{animation:banFuera .25s ease-in forwards!important}
+@keyframes banPop{0%{opacity:0;transform:translate(-50%,-50%) scale(1.45);filter:blur(6px)}10%{opacity:1;transform:translate(-50%,-50%) scale(.96);filter:blur(0)}18%{transform:translate(-50%,-50%) scale(1)}78%{opacity:1;transform:translate(-50%,-50%) scale(1.02)}100%{opacity:0;transform:translate(-50%,-62%) scale(1.04)}}
+@keyframes banLin{0%{transform:translateY(-50%) scaleX(0)}20%{transform:translateY(-50%) scaleX(1)}100%{opacity:0;transform:translateY(-50%) scaleX(1.1)}}
+@keyframes banFuera{to{opacity:0;transform:translate(-50%,-58%) scale(.96)}}
+/* aviso de Chrome: píldora de una línea con X */
+.aviso{top:max(8px,env(safe-area-inset-top))!important;width:auto!important;max-width:min(92vw,520px)!important;padding:5px 6px 5px 12px!important;border-radius:999px!important;font-size:11.5px!important;line-height:1.2!important;display:flex;align-items:center;gap:8px;white-space:nowrap;background:rgba(8,16,15,.86)!important;border:1px solid rgba(201,161,90,.6)!important;-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);z-index:7}
+.aviso span{overflow:hidden;text-overflow:ellipsis}
+.aviso button{flex:none;width:22px;height:22px;border-radius:50%;border:1px solid rgba(233,196,104,.6);background:#0b1715;color:#FFE7A3;font:900 11px/1 inherit;cursor:pointer;pointer-events:auto}
+@media (max-width:760px){.aviso{top:52px!important}}
+.aviso{pointer-events:auto}
+.bt .ic{position:absolute!important;inset:0!important;width:auto!important;height:auto!important}
+.bt .ic svg{width:54%!important;height:54%!important}
+.bt.atk .ic svg{width:48%!important;height:48%!important}
+.bt.esq .ic svg,.bt.blq .ic svg{width:50%!important;height:50%!important}
+.ban span{filter:drop-shadow(0 3px 0 rgba(40,18,0,.95)) drop-shadow(0 0 2px #000) drop-shadow(0 0 16px rgba(255,170,60,.5))}
