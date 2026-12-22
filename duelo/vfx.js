@@ -256,7 +256,7 @@ function matMarca() {
 export function iniciarTerreno(movil) { for (let i = 0; i < (movil ? 7 : 12); i++) { const m = new THREE.Mesh(plano(), matMarca()); m.visible = false; m.frustumCulled = false; m.renderOrder = 2; m.rotation.x = -Math.PI / 2; sc.add(m); MARCAS.push({ m, t: 1, d: 1, libre: true }); } escombrosIni(movil); }
 /* tipo: 'grieta' | 'crater' | 'runa'. d = segundos hasta borrarse */
 export function marca(p, tipo = 'grieta', r = 2, c = 0xff7a2a, d = 6, cal) { if (!MARCAS.length) return; const o = tomar(MARCAS); o.libre = false; o.t = 0; o.d = d; o.m.visible = true;
-  o.m.position.set(p.x, .115 + MARCAS.indexOf(o) * .002, p.z); o.m.scale.setScalar(r); const u = o.m.material.uniforms; u.uTipo.value = tipo === 'crater' ? 1 : tipo === 'runa' ? 2 : 0; u.uSem.value = Math.random(); u.uC.value.set(c); u.uCal.value = cal ?? (tipo === 'runa' ? .55 : .35); u.uT.value = 0; }
+  o.m.position.set(p.x, .115 + MARCAS.indexOf(o) * .002, p.z); o.m.scale.setScalar(r); const u = o.m.material.uniforms; u.uTipo.value = tipo === 'crater' ? 1 : tipo === 'runa' ? 2 : 0; u.uSem.value = Math.random(); u.uC.value.set(c); u.uCal.value = cal ?? (tipo === 'runa' ? .55 : .35); u.uT.value = 0; return o; }   /* g159 · devuelve la marca para poder apagarla antes */
 /* escombros: rocas que saltan, caen con gravedad, rebotan y se achican */
 let ESC = null, ESC_N = 0; const ESCD = []; const _o = new THREE.Object3D();
 function escombrosIni(movil) { ESC_N = movil ? 24 : 48; }

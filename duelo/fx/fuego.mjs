@@ -475,7 +475,7 @@ void main(){
   gl_FragColor = vec4(off * uHaze * clamp(acc / (R * 1.6 + .05), 0., 1.), 0., 0.);
 }`;
 
-export function createFireFX(THREE, { renderer, scene, camera, seed = 7 } = {}) {
+export function createFireFX(THREE, opts = {}) { const { renderer, scene, camera, seed = 7 } = opts;
   const V3 = THREE.Vector3;
   const rnd = mulberry32(seed);
   const R = (a = 0, b = 1) => a + (b - a) * rnd();
@@ -1343,7 +1343,7 @@ export function createFireFX(THREE, { renderer, scene, camera, seed = 7 } = {}) 
 
   // ---------------------------------------------------------------- render targets and post
   const rtOpts = { type: THREE.HalfFloatType, format: THREE.RGBAFormat, depthBuffer: true, samples: 0, minFilter: THREE.LinearFilter, magFilter: THREE.LinearFilter };
-  const rtColor = new THREE.WebGLRenderTarget(1, 1, rtOpts);
+  const rtColor = new THREE.WebGLRenderTarget(1, 1, { ...rtOpts, samples: opts.msaa || 0 });   // Mi Luciérnaga g159: MSAA en la escena (antes salía sin antialias)
   const rtDistort = new THREE.WebGLRenderTarget(1, 1, { ...rtOpts, depthBuffer: false });
   const rtFlame = new THREE.WebGLRenderTarget(1, 1, { ...rtOpts, depthBuffer: false });
   const flameOverMat = new THREE.ShaderMaterial({
