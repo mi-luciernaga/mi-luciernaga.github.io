@@ -394,3 +394,9 @@ body::before{top:0}body::after{bottom:0}
 body.cine::before,body.cine::after{height:9vh}
 .hb.est{background:linear-gradient(90deg,rgba(255,212,92,.12),rgba(208,112,255,.08));border-color:rgba(255,212,92,.35)}.hb.est .hi{border-color:#fff0b0;color:#fff0b0;box-shadow:0 0 16px rgba(255,212,92,.55),0 0 26px rgba(208,112,255,.3)}.hb.est .ht b{background:linear-gradient(90deg,#fff6d0,#ffd45c,#ff9a3a);-webkit-background-clip:text;background-clip:text;color:transparent}
 .cmbs span.est{color:#fff6d0;font-weight:800;background:linear-gradient(90deg,rgba(255,212,92,.25),rgba(208,112,255,.2),rgba(90,216,255,.2));border-color:rgba(255,230,150,.6);box-shadow:0 0 14px rgba(255,200,90,.35)}
+
+/* g158 · jerarquía de números: chico y blanco, grande, crítico dorado; los textos de combo siguen arriba */
+.num.n{font-size:15px!important;color:#f4f4f4!important}
+.num.g{font-size:21px!important;color:#ffe9b0!important}
+.num.cr{font-size:31px!important;color:#ffd45c!important;filter:drop-shadow(0 0 8px rgba(255,180,60,.6))}
+.num.yo.n,.num.yo.g{color:#ff9a9a!important}
