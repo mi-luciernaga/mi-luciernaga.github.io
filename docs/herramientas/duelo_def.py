@@ -34,5 +34,9 @@ with sync_playwright() as p:
     for i in range(10):
         K.press('KeyJ'); W(300)
         if E(J+".fin"): break
-    print('marca',E(J+".marca")); W(4200); W(2600); print('ronda',E(J+".ronda"),'on',E(J+".on")); g.screenshot(path=O+'5ronda2.png')
+    print('marca',E(J+".marca")); W(3400)
+    try:
+        g.wait_for_selector('.mejoras .mj',timeout=15000); W(700); g.screenshot(path=O+'5mejoras.png',timeout=120000); print('mejoras', g.locator('.mejoras .mj b').all_inner_texts()); g.locator('.mejoras .mj').first.click()
+    except Exception as ex: print('sin mejoras', str(ex)[:80])
+    W(3200); print('ronda',E(J+".ronda"),'on',E(J+".on")); g.screenshot(path=O+'5ronda2.png')
     print('ERR',errs[:6]); c.close(); b.close()
