@@ -311,7 +311,9 @@ class Luchador {
     this.pos.addScaledVector(this.vel, dt);
     /* mirar: hacia donde va, o hacia la rival si está quieta cerca */
     const caraAnt = this.cara, sp = this.vel.length();
-    if (this.st === 'libre') { if (this.apuntaT > 0) { this.apuntaT -= dt; } if (sp > .6 || (this.pivota > 0 && objetivo.lengthSq())) { const dv = this.pivota > 0 && objetivo.lengthSq() ? objetivo : this.vel, ob = Math.atan2(dv.x, dv.z), df = angDif(this.cara, ob); this.cara += df * Math.min(1, dt * (this.pivota > 0 ? 22 : 14)); } else if (rival && rival.st !== 'muerto') this.mirarA(rival, dt * 6); }
+    if (this.st === 'libre' && this.apuntaT > 0) { this.apuntaT -= dt; this.cara += angDif(this.cara, this.apunta) * Math.min(1, dt * 30); }   /* g153 · al disparar gira al toque hacia lo apuntado, aunque camine */
+    else if (this.st === 'libre' && this.jugador && sp <= .6 && haciaRaton(this)) { const d = haciaRaton(this); this.cara += angDif(this.cara, Math.atan2(d.x, d.z)) * Math.min(1, dt * 8); }   /* quieta en PC: mira al puntero */
+    else if (this.st === 'libre') { if (sp > .6 || (this.pivota > 0 && objetivo.lengthSq())) { const dv = this.pivota > 0 && objetivo.lengthSq() ? objetivo : this.vel, ob = Math.atan2(dv.x, dv.z), df = angDif(this.cara, ob); this.cara += df * Math.min(1, dt * (this.pivota > 0 ? 22 : 14)); } else if (rival && rival.st !== 'muerto') this.mirarA(rival, dt * 6); }
     this.giro = angDif(caraAnt, this.cara) / Math.max(dt, 1e-4);
     /* animación de base según el estado */
     if (this.st === 'libre') { const n = sp > 4.6 ? this.def.corre : sp > 2.3 ? 'Jog_Fwd_Loop' : sp > .45 ? 'Walk_Loop' : this.def.quieto; this.anim(n, { fade: n === 'Walk_Loop' || this.anA === 'Walk_Loop' ? .14 : .2 }); this.anA = n;
@@ -371,7 +373,8 @@ const dist = (a, b) => Math.hypot(a.pos.x - b.pos.x, a.pos.z - b.pos.z);
 const vivo = r => r && r.st !== 'muerto';
 /* golpe cuerpo a cuerpo genérico: anima, se acerca si está a tiro, estela en la mano y golpe en el cuadro justo */
 function golpe(y, r, P) {   /* P = {n, vel, hit, dmg, tipo, emp, corte, avance, rango, mano, c} */
-  if (vivo(r) && dist(y, r) < (y.jugador ? 3 : 4.2)) { const d0 = va.subVectors(r.pos, y.pos); if (!y.jugador || y.aimDir || Math.abs(angDif(y.cara, Math.atan2(d0.x, d0.z))) < .7) y.mirarA(r); }   /* g151 · la jugadora solo se corrige un poco hacia adelante */
+  const hr = y.jugador && !y.aimDir ? haciaRaton(y) : null; if (hr) y.cara = Math.atan2(hr.x, hr.z);   /* g153 · PC: el golpe sale hacia el puntero */
+  else if (vivo(r) && dist(y, r) < (y.jugador ? 3 : 4.2)) { const d0 = va.subVectors(r.pos, y.pos); if (!y.jugador || y.aimDir || !PC || Math.abs(angDif(y.cara, Math.atan2(d0.x, d0.z))) < .7) y.mirarA(r); }   /* celular: toque = se vuelve hacia la rival cercana */
   const D = y.anim(P.n, { una: 1, vel: P.vel, fade: .07, desde: P.desde || 0 }), dur = D * (P.corte || .72), th = D * (P.hit - (P.desde || 0)), f = frente(y);
   const dr = vivo(r) ? dist(y, r) : 9, lun = dr < 3.2 ? clamp((dr - 1.15) / Math.max(th, .05), (P.avance || 1) * 3.2, 11) : (P.avance || 1) * 3.2;
   y.hacer({ combo: 1, corte: th, dur, estela: [th * .35, th + .08, P.mano || 'R_Hand', P.c || y.def.c], mov: t => t < th ? f.clone().multiplyScalar(lun) : null,
@@ -424,7 +427,7 @@ const KITS = {
     esq(y, r, q) { rueda(y, q || y.quiere, .9); } },
   /* MAGA: orbes, bomba en el piso, lluvia de orbes */
   maga: { cerca: 0, mun: 3, rec: .9, nh: 'Bomba arcana', ihab: '✺', ns: 'Lluvia de orbes', atkI: '✦', cdh: 6.5,
-    atk(y, r) { dispara(y, r, d => { y.nTiro = (y.nTiro || 0) + 1; for (const a of (y.nTiro % 3 === 0 ? [-.32, -.16, 0, .16, .32] : [-.17, 0, .17])) bala(y, d.clone().applyAxisAngle(V3(0, 1, 0), a), { c: 0xd070ff, vel: 19, dmg: 6, vida: .52, tam: 1.3 }); }); },   /* g142 · abanico de 3: de cerca pega fuerte, de lejos raspa */
+    atk(y, r) { dispara(y, r, d => { y.nTiro = (y.nTiro || 0) + 1; for (const a of (y.nTiro % 3 === 0 ? [-.32, -.16, 0, .16, .32] : [-.17, 0, .17])) bala(y, d.clone().applyAxisAngle(V3(0, 1, 0), a), { c: 0xd070ff, vel: 25, dmg: 6, vida: .42, tam: 1.3 }); }); },   /* g142 · abanico de 3: de cerca pega fuerte, de lejos raspa */
     hab(y, r) { if (y.st !== 'libre' || y.cds.hab > 0 || !vivo(r)) return; y.cds.hab = 6.5; y.mirarA(r);
       const D = y.anim('OverhandThrow', { una: 1, vel: 1.35, fade: .08 }); const p = y.aimPt ? y.aimPt.clone() : r.pos.clone().addScaledVector(r.vel, .5);
       y.hacer({ dur: D * .8, ev: [[D * .42, () => bomba(y, r, p, 0xff4d6d)]] }); },
@@ -472,6 +475,7 @@ const MOTOR = {
   puedeActuar(y) { return !!y && vivo(y) && JUEGO.on && !JUEGO.fin && !(JUEGO.prep > 0) && y.st !== 'golpe' && y.st !== 'caido'; },
 };
 const DIRA = (y, r) => apuntarA(y, r);
+function masCerca(y, alc) { let m = null, dm = alc; for (const o of RIVALES(y)) { const d = dist(y, o); if (d < dm && vivo(o)) { dm = d; m = o; } } return m; }   /* g153 · ayuda de apuntado del celular (toque rápido) */
 function golpePantalla(k = .6, c = 0xff2a1a) { GOLPE_K = Math.max(GOLPE_K, k); if (GOLPE) GOLPE.uniforms.uC.value.set(c); const g = $('golpeV'); if (g) g.style.setProperty('--gc', '#' + new THREE.Color(c).getHexString()); }
 function golpeTick(dt) { GOLPE_K = Math.max(0, GOLPE_K - dt * 2.6); const k = +GOLPE_K.toFixed(3); if (GOLPE) { GOLPE.enabled = k > .005; GOLPE.uniforms.uK.value = k; } const g = $('golpeV'); if (g && g._k !== k) { g._k = k; g.style.opacity = (COMP && BLOOM_ON) ? k * .35 : k; } }
 function impactoUlt(p, c, r = 2.5) { VFX.golpeSuelo(p, c, r / 2, 'crater'); VFX.escombros(p, 6, 1.3, 1.2); const q = V3(p.x, .7, p.z); VFX.capas(q, c, r / 2); VFX.onda(p, c, r * 1.25, .6, 2.8); setTimeout(() => VFX.onda(p, 0xffffff, r * .8, .4, 1.6), 70); VFX.luz(q, c, 9, .3); sacudeDir(V3(0, -1, .4), .9); congela(.045); }
@@ -549,7 +553,7 @@ const HABS = {
   ],
   maga: [
     { n: 'Bomba arcana', i: '✺', cd: 6.5, d: 'Marca el piso donde va la rival y estalla (17, aturde).', f(y, r) { const a0 = y.acc; y.cds.hab = 0; y.st === 'libre' || y.libre(); KITS.maga.hab(y, r); return y.acc !== a0 ? true : false; }, bot: (y, r, L) => L < 10 },
-    { n: 'Parpadeo arcano', i: '⟡', cd: 7, d: 'Saltas 6 m hacia donde apuntas y dejas una explosión (12) donde estabas.', f(y, r) { const a = y.pos.clone(); let d = y.aimDir ? y.aimDir.clone() : y.jugador ? (CTL.v === 'raton' && !TOQUE ? haciaRaton(y) : (y.quiere && y.quiere.lengthSq() > .05 ? y.quiere.clone().normalize() : null)) : null;
+    { n: 'Parpadeo arcano', i: '⟡', cd: 7, d: 'Saltas 6 m hacia donde apuntas y dejas una explosión (12) donde estabas.', f(y, r) { const a = y.pos.clone(); let d = y.aimDir ? y.aimDir.clone() : y.jugador ? (haciaRaton(y) || (y.quiere && y.quiere.lengthSq() > .05 ? y.quiere.clone().normalize() : null)) : null;
         if (!d) d = vivo(r) ? y.pos.clone().sub(r.pos).setY(0).normalize() : frente(y).multiplyScalar(-1); const p = a.clone().addScaledVector(d, 6); const L = Math.hypot(p.x, p.z); if (L > ARENA) p.multiplyScalar(ARENA / L);
         y.pos.copy(p); y.inv = .2; VFX.sale('destello', y.pecho(), 0xd070ff, { esc: 1 }); VFX.magia(y.pecho(), 0xd070ff, 1);
         setTimeout(() => { VFX.sale('aro', a.clone().setY(.06), 0xd070ff, { esc: 2.4 }); VFX.sale('nucleo', a.clone().setY(.8), 0xd070ff, { esc: 1.4 }); VFX.magia(a.clone().setY(.8), 0xd070ff, 1.3); VFX.golpeSuelo(a, 0xd070ff, 1, 'runa'); sacude(.3); area(a, 2.3, y, 12, 'fuerte', 0xd070ff, { emp: 6 }); }, 120); }, bot: (y, r, L) => L < 3.2 },
@@ -690,7 +694,7 @@ const G_BALA = new THREE.SphereGeometry(.15, 10, 8), M_BALA = new THREE.MeshBasi
 function mGlow(c) { return M_GLOW[c] || (M_GLOW[c] = new THREE.SpriteMaterial({ map: GLOW, color: new THREE.Color(c).multiplyScalar(1.8), transparent: true, blending: THREE.AdditiveBlending, depthWrite: false })); }
 function apuntarA(y, r) {   /* hacia dónde dispara: lo apuntado (g146), el cursor en modo ratón, si no a la rival (un poco adelantada) o al frente */
   if (y.aimDir) return y.aimDir.clone();
-  if (y.jugador && CTL.v === 'raton' && !TOQUE) { const d = haciaRaton(y); if (d) return d; }
+  if (y.jugador) { const d = haciaRaton(y); if (d) return d; if (!PC) { const o = masCerca(y, 12); if (o) return o.pos.clone().sub(y.pos).setY(0).normalize(); } }   /* g153 · PC: al puntero; celular sin apuntar: a la rival más cercana a tiro */
   if (!y.jugador && vivo(r) && dist(y, r) < 13) { const d = r.pos.clone().addScaledVector(r.vel, (y.punt ?? .18)).sub(y.pos); d.y = 0; if (!y.jugador && y.desv) d.applyAxisAngle(V3(0, 1, 0), rnd(-y.desv, y.desv)); return d.normalize(); }
   return frente(y);
 }
@@ -706,8 +710,9 @@ function dispara(y, r, fn, clip = 'Spell_Simple_Shoot', vel = 2) {
   if (!(y.st === 'libre' || (y.st === 'accion' && y.acc && y.acc.tiro && y.acc.t > .12)) || y.cds.atk > 0) return; y.cds.atk = .16;
   const d = apuntarA(y, r), mov = y.quiere && y.quiere.lengthSq() > .05 && y.vel.length() > 1;
   y.apunta = Math.atan2(d.x, d.z); y.apuntaT = .32;
+  { const f0 = fn; fn = dd => { VFX.sale('destello', y.mano(), y.def.c, { esc: .45, brillo: 2.6 }); VFX.sale('chispas', y.mano(), y.def.c, { dir: dd, esc: .35, brillo: 2.2 }); y.emp.addScaledVector(dd, -1.3); y.retro = .14; f0(dd); }; }   /* g153 · destello en la mano y retroceso: se siente cada tiro */
   if (mov) { fn(d); y.retro = .12; y.acc = { t: 0, dur: .01, ev: [], tiro: 1 }; y.st = 'libre'; return 'mov'; }
-  y.cara = y.apunta; const D = y.anim(clip, { una: 1, vel, fade: .05, desde: .12 }); y.hacer({ dur: Math.min(.36, D * .5), tiro: 1, combo: 1, corte: .1, ev: [[.06, () => fn(d)]] });
+  y.cara = y.apunta; const D = y.anim(clip, { una: 1, vel, fade: .05, desde: .12 }); y.hacer({ dur: Math.min(.36, D * .5), tiro: 1, combo: 1, corte: .1, ev: [[.04, () => fn(d)]] });
 }
 function orbe(y, r, desvio = 0, dmg = 8, o = {}) {
   const p = y.mano(); p.y = Math.max(p.y, .9); const to = r.pecho().addScaledVector(r.vel, .25), d = to.sub(p); d.y = 0; d.normalize().applyAxisAngle(V3(0, 1, 0), desvio);
@@ -779,7 +784,7 @@ function pintarCartas() { const y = JUEGO.yo, box = $('cartas'); if (!y) return;
     return `<button type="button" class="cc" data-i="${i}" style="--rc:${RAR[C.r].c}" title="${C.n}: ${C.d}"><kbd>${i + 1}</kbd><span class="ci">${C.i}</span><small>${C.n}</small><b class="ccd"></b></button>`; }).join('');
   box.querySelectorAll('button.cc').forEach(b => b.addEventListener('pointerdown', e => { e.stopPropagation(); e.preventDefault(); IN.carta = +b.dataset.i; IN.cartaT = 1; })); }
 function refrescaCartas() { const y = JUEGO.yo; if (!y) return; document.querySelectorAll('#cartas button.cc').forEach(b => { const c = y.cartas[+b.dataset.i]; if (!c) return; b.querySelector('.ccd').style.setProperty('--c', c.cd / CARTAS[c.k].cd * 100); b.classList.toggle('lista', c.cd <= 0); }); }
-function apunte(y, r) { if (y.aimPt) return y.aimPt.clone(); if (y.jugador && CTL.v === 'raton' && !TOQUE) { const p = piso(RATON.x, RATON.y); if (p) return p; } return vivo(r) ? r.pos.clone() : y.pos.clone().addScaledVector(frente(y), 5); }
+function apunte(y, r) { if (y.aimPt) return y.aimPt.clone(); if (y.jugador && PC && RATON.ok) { const p = piso(RATON.x, RATON.y); if (p) return p; } return vivo(r) ? r.pos.clone() : y.pos.clone().addScaledVector(frente(y), 5); }
 function usarCarta(y, r, i) {
   const c = y.cartas[i]; if (!c || c.cd > 0 || !vivo(y) || !(y.st === 'libre' || (y.st === 'accion' && y.acc && y.acc.combo))) return false;
   const C = CARTAS[c.k], ok = PODER[c.k](y, r); if (ok === false) return false; c.cd = C.cd; if (y.jugador) refrescaCartas(); return true;
@@ -825,7 +830,7 @@ const PODER = {
   escudo(y) { y.escudo = (y.escudo || 0) + 45; y.escT = 6; anillo(y.pos, 0xbff4ff, .3, 1.6, .4); },
   tornado(y, r) { if (y.aimDir) y.cara = Math.atan2(y.aimDir.x, y.aimDir.z); else if (vivo(r) && dist(y, r) < 10) y.mirarA(r); const f = frente(y), g = new THREE.Group();
     g.position.copy(y.pos).addScaledVector(f, 1); sc.add(g); TORN.push({ g, v: f.multiplyScalar(6), t: 0, de: y, ya: 0 }); y.anim('OverhandThrow', { una: 1, vel: 1.5, fade: .06 }); y.hacer({ dur: .45 }); },
-  destello(y) { const d = (y.jugador && CTL.v === 'raton' && !TOQUE ? haciaRaton(y) : null) || (y.quiere && y.quiere.lengthSq() > .02 ? y.quiere.clone().normalize() : frente(y)); particula({ p: y.pecho(), c: 0xffffff, s0: 1.4, s1: 0, d: .25 });
+  destello(y) { const d = (y.jugador ? haciaRaton(y) : null) || (y.quiere && y.quiere.lengthSq() > .02 ? y.quiere.clone().normalize() : frente(y)); particula({ p: y.pecho(), c: 0xffffff, s0: 1.4, s1: 0, d: .25 });
     y.pos.addScaledVector(d, 5); const L = Math.hypot(y.pos.x, y.pos.z); if (L > ARENA) { y.pos.x *= ARENA / L; y.pos.z *= ARENA / L; } y.cara = Math.atan2(d.x, d.z); particula({ p: y.pecho(), c: 0xfff6c8, s0: .2, s1: 1.8, d: .25 }); y.inv = .25; },
   hielo(y) { y.anim('Spell_Simple_Enter', { una: 1, vel: 1.6, fade: .05 }); anillo(y.pos, 0xbff4ff, .4, 3.4, .45); chispas(y.pecho(), 0xbff4ff, 24, 1.2); sacude(.35);
     for (const o of [JUEGO.yo, JUEGO.el]) if (o !== y && vivo(o) && dist(o, y) < 3.2) { o.recibir(12, y, 'leve', { emp: 4, c: 0xbff4ff }); o.buf.lento = 3; } y.hacer({ dur: .5 }); },
@@ -980,36 +985,30 @@ const TEC = {}, IN = { mv: V3(), atk: 0, hab: 0, sup: 0, esq: 0, dest: null, per
 const DIFS = { facil: { n: 'Fácil', reac: .45, dmg: .72, desv: .26, punt: .05, guard: .12, piensa: .24 }, normal: { n: 'Normal', reac: 1, dmg: .9, desv: .12, punt: .14, guard: .4, piensa: .14 }, dificil: { n: 'Difícil', reac: 1.8, dmg: 1.06, desv: .035, punt: .22, guard: .8, piensa: .08 } };
 const DIF = { v: (() => { try { return localStorage.getItem('nw:duelo:dif') || 'normal'; } catch (e) { return 'normal'; } })() };
 const QC = { v: (() => { try { return localStorage.getItem('nw:duelo:qc') || 'rapido'; } catch (e) { return 'rapido'; } })() };   /* 'rapido' = lanzamiento al apretar · 'mantener' = indicador mientras se mantiene */
-const CTL = { v: (() => { try { return localStorage.getItem('nw:duelo:ctl') || 'tec'; } catch (e) { return 'tec'; } })() };
-const ray = new THREE.Raycaster(), PLANO = new THREE.Plane(V3(0, 1, 0), 0), RATON = { x: 0, y: 0, abajo: 0 };
-function piso(cx, cy) { ray.setFromCamera({ x: cx / W.w * 2 - 1, y: -(cy / W.h) * 2 + 1 }, cam); const p = V3(); return ray.ray.intersectPlane(PLANO, p) ? p : null; }
-function sobreRival(cx, cy) { const e = JUEGO.el; if (!vivo(e)) return false; const v = e.pecho().project(cam); return Math.hypot((v.x + 1) / 2 * W.w - cx, (1 - v.y) / 2 * W.h - cy) < 70; }
-function clicRaton(cx, cy, marca) { if (sobreRival(cx, cy)) { IN.persigue = 1; IN.dest = null; if (marca) anillo(JUEGO.el.pos, 0xff7a8e, 1.4, .5, .3); return; }
-  const p = piso(cx, cy); if (!p) return; IN.persigue = 0; IN.dest = p; if (marca) anillo(p, 0x9cffc0, .7, .15, .35, .06); }
-addEventListener('keydown', e => { TEC[e.code] = 1; const R = CTL.v === 'raton'; const m = /^(Digit|Numpad)([1-5])$/.exec(e.code); if (m) { IN.carta = +m[2] - 1; IN.cartaT = 1; }
-  /* g144 · ratón (estilo LoL): Q W E habilidades, R ultimate, A atacar hacia el puntero, D o Espacio esquivar, F guardia */
-
-  /* teclado: J atacar, U (o K) I O habilidades, L ultimate */
-  else { if (e.code === 'KeyJ') IN.atk = 1;  }
-  if (e.code === 'Space') { IN.esq = 1; e.preventDefault(); } });
+/* g153 · UN SOLO ESQUEMA EN PC (estilo Hades / Battlerite): W A S D mueven (relativo a la cámara), todo sale hacia el puntero.
+   Clic izq. básico (mantener = seguido) · Q E R F habilidades · Z identidad · V ulti · Espacio dash · Clic der. o Shift guardia · 1–5 cartas. */
+const PC = !TOQUE; const CTL = { v: PC ? 'raton' : 'tactil' };
+const ray = new THREE.Raycaster(), PLANO = new THREE.Plane(V3(0, 1, 0), 0), RATON = { x: -1, y: -1, abajo: 0, ok: 0 };
+function piso(cx, cy) { const rc = cv.getBoundingClientRect(); cx -= rc.left; cy -= rc.top; ray.setFromCamera({ x: cx / W.w * 2 - 1, y: -(cy / W.h) * 2 + 1 }, cam); const p = V3(); return ray.ray.intersectPlane(PLANO, p) ? p : null; }
+addEventListener('keydown', e => { TEC[e.code] = 1; const m = /^(Digit|Numpad)([1-5])$/.exec(e.code); if (m) { IN.carta = +m[2] - 1; IN.cartaT = 1; }
+  if (e.code === 'Space') { IN.esq = 1; e.preventDefault(); } if (JUEGO.on && /^(Key[QERFZV]|Space|Shift)/.test(e.code)) e.preventDefault(); });
 addEventListener('keyup', e => { TEC[e.code] = 0; const k = teclaApunta(e.code); if (k && AIM && AIM.k === k && AIM.src === 'tec') soltarApunte(); });
 /* g146 · teclas que apuntan: mantener = ver el indicador, soltar = lanzar */
-/* g147 · CONTROLADOR ÚNICO: PC y celular producen las mismas acciones (h0..h3 habilidades, sup = ultimate V, iden = identidad Z, esq = dash, atk = básico)
-   Ratón (Lost Ark): Q W E R habilidades · Z identidad · V ultimate · Espacio dash · clic básico/moverse · Shift guardia. Reservadas para crecer: A S D F (habilidades 5–8) y X (identidad 2).
-   Teclado: W A S D mover · J básico · U I O P habilidades · Z identidad · V (o L) ultimate · Espacio dash · Shift guardia. */
-const TECLAS = { raton: { KeyQ: 'h0', KeyW: 'h1', KeyE: 'h2', KeyR: 'h3', KeyV: 'sup', KeyZ: 'iden' }, tec: { KeyU: 'h0', KeyK: 'h0', KeyI: 'h1', KeyO: 'h2', KeyP: 'h3', KeyV: 'sup', KeyL: 'sup', KeyZ: 'iden' }, reservadas: ['KeyA', 'KeyS', 'KeyD', 'KeyF', 'KeyX'] };
-function teclaApunta(c) { const k = (CTL.v === 'raton' ? TECLAS.raton : TECLAS.tec)[c]; return k === 'iden' ? null : k; }
+/* g147 · CONTROLADOR ÚNICO: PC y celular producen las mismas acciones (h0..h3 habilidades, sup = ultimate V, iden = identidad Z, esq = dash, atk = básico).
+   g153 · PC: Q E R F habilidades (W queda para moverse) · Z identidad · V ultimate. Reservadas para crecer: X (identidad 2), C, G, T. */
+const TECLAS = { KeyQ: 'h0', KeyE: 'h1', KeyR: 'h2', KeyF: 'h3', KeyV: 'sup', KeyZ: 'iden' };
+function teclaApunta(c) { const k = TECLAS[c]; return k === 'iden' ? null : k; }
 addEventListener('keydown', e => { if (e.repeat) return; if (e.code === 'KeyZ' && JUEGO.on) { ACCION('iden'); return; } const k = teclaApunta(e.code); if (k && JUEGO.on) empezarApunte(k, 'tec'); });
 function ACCION(a, o = {}) { const y = JUEGO.yo; if (!y || !JUEGO.on || JUEGO.fin) return false; if (a === 'iden') { if (usarIden(y)) return true; if ((y.iden || 0) >= 100) PEND = { prueba: () => usarIden(y), t: .18 }; return false; } if (a === 'esq') { IN.esq = 1; return true; } if (a === 'atk') { IN.atk = 1; return true; } return lanzarApuntado(a, o.dir || null, o.pt || null, o.ap); }
 const joy = $('joy'), jb = joy.querySelector('i'); let jId = null, j0 = null;
 cv.addEventListener('pointerdown', e => { if (!JUEGO.on) return;
-  if (e.pointerType === 'mouse') { if (CTL.v === 'raton') { RATON.abajo = 1; clicRaton(e.clientX, e.clientY, 1); } else if (e.button === 2) IN.h0 = 1; else IN.atk = 1; return; }
+  if (e.pointerType === 'mouse') { RATON.x = e.clientX; RATON.y = e.clientY; RATON.ok = 1; if (e.button === 2) { IN.bloqR = 1; return; } if (e.button === 0) { RATON.abajo = 1; IN.atk = 1; IN.atkH = 1; } return; }
   if (jId !== null) return; jId = e.pointerId; j0 = [e.clientX, e.clientY]; joy.style.left = e.clientX + 'px'; joy.style.top = e.clientY + 'px'; joy.classList.add('on'); jb.style.transform = ''; });
-addEventListener('pointermove', e => { if (e.pointerType === 'mouse') { RATON.x = e.clientX; RATON.y = e.clientY; if (RATON.abajo && CTL.v === 'raton' && JUEGO.on && !IN.persigue) clicRaton(e.clientX, e.clientY, 0); }
+addEventListener('pointermove', e => { if (e.pointerType === 'mouse') { RATON.x = e.clientX; RATON.y = e.clientY; RATON.ok = 1; }
   if (e.pointerId !== jId) return; let dx = e.clientX - j0[0], dy = e.clientY - j0[1]; const L = Math.hypot(dx, dy), M = 54; if (L > M) { dx *= M / L; dy *= M / L; } jb.style.transform = `translate(${dx}px,${dy}px)`; IN.jx = dx / M; IN.jy = dy / M; });
-const sueltaJ = e => { RATON.abajo = 0; if (e.pointerId !== jId) return; jId = null; IN.jx = IN.jy = 0; joy.classList.remove('on'); };
+const sueltaJ = e => { if (e.pointerType === 'mouse') { if (e.button === 2) IN.bloqR = 0; else { RATON.abajo = 0; IN.atkH = 0; } } if (e.pointerId !== jId) return; jId = null; IN.jx = IN.jy = 0; joy.classList.remove('on'); };
 addEventListener('pointerup', sueltaJ); addEventListener('pointercancel', sueltaJ);
-cv.addEventListener('contextmenu', e => e.preventDefault());
+cv.addEventListener('contextmenu', e => e.preventDefault()); addEventListener('blur', () => { for (const k in TEC) TEC[k] = 0; IN.atkH = 0; IN.bloqR = 0; RATON.abajo = 0; });
 { const b = $('bBloq'); if (b) { const on = e => { e.stopPropagation(); e.preventDefault(); IN.bloqH = 1; b.classList.add('on'); }, off = () => { IN.bloqH = 0; b.classList.remove('on'); };
   b.addEventListener('pointerdown', on); b.addEventListener('pointerup', off); b.addEventListener('pointerleave', off); b.addEventListener('pointercancel', off); } }
 const btn = (id, k) => { const b = $(id); b.addEventListener('pointerdown', e => { e.stopPropagation(); e.preventDefault(); IN[k] = 1; b.classList.add('on'); if (k === 'atk') IN.atkH = 1; });
@@ -1017,8 +1016,8 @@ const btn = (id, k) => { const b = $(id); b.addEventListener('pointerdown', e =>
 btn('bDodge', 'esq');
 /* g147 · botón de ataque estilo Brawl: mantener = dispara solo (apunta a la rival); arrastrar = apuntas y sale al soltar */
 { const b = $('bAtk'); b.addEventListener('pointerdown', e => { e.stopPropagation(); e.preventDefault(); b.classList.add('on'); try { b.setPointerCapture(e.pointerId); } catch (x) {} IN.atk = 1; IN.atkH = 1; if (JUEGO.on) AIM = { k: 'atk', src: 'boton', A: apDe('atk'), t0: performance.now(), x0: e.clientX, y0: e.clientY, dx: 0, dy: 0, oculto: 1 }; });
-  b.addEventListener('pointermove', e => { if (AIM && AIM.k === 'atk') { AIM.dx = e.clientX - AIM.x0; AIM.dy = e.clientY - AIM.y0; if (Math.hypot(AIM.dx, AIM.dy) > 14) { AIM.oculto = 0; IN.atkH = 0; } } });
-  const up = () => { b.classList.remove('on'); IN.atkH = 0; if (AIM && AIM.k === 'atk') { if (AIM.oculto) { AIM = null; pintarApunte(); } else soltarApunte(); } };
+  b.addEventListener('pointermove', e => { if (AIM && AIM.k === 'atk') { AIM.dx = e.clientX - AIM.x0; AIM.dy = e.clientY - AIM.y0; AIM.maxL = Math.max(AIM.maxL || 0, Math.hypot(AIM.dx, AIM.dy)); if (Math.hypot(AIM.dx, AIM.dy) > 14) { AIM.oculto = 0; IN.atkH = 0; } } });
+  const up = () => { b.classList.remove('on'); IN.atkH = 0; if (AIM && AIM.k === 'atk') { if (AIM.oculto) { AIM = null; pintarApunte(); } else { calcApunte(); soltarApunte(); } } };
   b.addEventListener('pointerup', up); b.addEventListener('pointercancel', () => { b.classList.remove('on'); IN.atkH = 0; AIM = null; pintarApunte(); }); }
 /* =====================================================================
    g146 · APUNTAR (estilo Brawl / LoL): cada habilidad y la ultimate muestran su indicador en el piso
@@ -1040,6 +1039,12 @@ const IND = (() => { const mk = (geo, map) => { const m = new THREE.Mesh(geo, ne
   const gl = new THREE.PlaneGeometry(1, 1).rotateX(-Math.PI / 2).translate(0, 0, -.5); const uv = gl.attributes.uv; for (let i = 0; i < uv.count; i++) uv.setY(i, 1 - uv.getY(i));
   return { rango: mk(new THREE.RingGeometry(.96, 1, 72).rotateX(-Math.PI / 2)), linea: mk(gl, TEX_IND), cono: null, circ: mk(new THREE.CircleGeometry(1, 48).rotateX(-Math.PI / 2)), borde: mk(new THREE.RingGeometry(.9, 1, 48).rotateX(-Math.PI / 2)) }; })();
 const CONOS = {};
+/* g153 · RETÍCULA: dónde está el puntero en el piso (cian si la rival queda a tiro del básico, gris si no) */
+const RET = (() => { if (!PC) return null; const g = new THREE.Group(); const fondo = VFX.malla(4, 0x000000, false, 2.1); fondo.rotation.x = -Math.PI / 2; fondo.position.y = -.005; fondo.material.opacity = .55; g.add(fondo); const a = VFX.malla(4, 0x3fd8ff, true, 1.9); a.rotation.x = -Math.PI / 2; g.add(a); const p = VFX.malla(2, 0x9fefff, true, .5); p.rotation.x = -Math.PI / 2; p.position.y = .01; g.add(p);
+  g.renderOrder = 6; g.visible = false; sc.add(g); return { g, a, p }; })();
+function reticula(dt) { if (!RET) return; const y = JUEGO.yo, p = JUEGO.on && y && vivo(y) && RATON.ok ? piso(RATON.x, RATON.y) : null; RET.g.visible = !!p; if (!p) return;
+  RET.g.position.set(p.x, .14, p.z); RET.a.rotation.z += dt * 1.4; const A = APATK[y.def.kit] || APATK.tanque, d = Math.hypot(p.x - y.pos.x, p.z - y.pos.z), en = d <= (A.alc || 3) + .3;
+  RET.a.material.color.setHex(en ? 0x3fd8ff : 0x6a6f78); RET.a.material.opacity = en ? .95 : .55; const s = RATON.abajo ? .8 : 1; RET.g.scale.setScalar(s + (s - RET.g.scale.x) * 0); }
 function conoGeo(an) { const k = an.toFixed(2); if (!CONOS[k]) CONOS[k] = new THREE.CircleGeometry(1, 32, -Math.PI / 2 - an, an * 2).rotateX(-Math.PI / 2); return CONOS[k]; }
 const APATK = { tanque: { t: 'cono', alc: 2.6, an: .8 }, fuerte: { t: 'cono', alc: 2.6, an: .8 }, agil: { t: 'cono', alc: 2.8, an: .8 }, maga: { t: 'cono', alc: 10, an: .2 }, sanadora: { t: 'linea', alc: 12, an: .7 }, domadora: { t: 'linea', alc: 6, an: .9 } };
 function apDe(k) { if (k === 'atk') return APATK[JUEGO.yo.def.kit] || APATK.tanque; const kit = JUEGO.yo.def.kit, i = k === 'sup' ? 4 : +k[1]; return (AP[kit] || [])[i] || { t: 'yo', an: 2 }; }
@@ -1052,10 +1057,11 @@ function empezarApunte(k, src, ev) {
 }
 function calcApunte() {   /* devuelve { dir, pt } según la forma de jugar */
   const y = JUEGO.yo, r = JUEGO.el, A = AIM.A; let dir = null, f = 1;
-  if (AIM.src === 'boton') { const L = Math.hypot(AIM.dx, AIM.dy); if (L > 14) { dir = V3(AIM.dx, 0, AIM.dy).normalize(); f = Math.min(1, L / 80); } }
-  else if (CTL.v === 'raton' && !TOQUE) { const p = piso(RATON.x, RATON.y); if (p) { const d = p.clone().sub(y.pos).setY(0); f = Math.min(1, d.length() / (A.alc || 1)); if (d.lengthSq() > .01) dir = d.normalize(); } }
-  else { const m = leerMov(); if (m && m.lengthSq() > .05) dir = m.clone().setY(0).normalize(); }
-  let auto = false; if (!dir) { auto = true; dir = frente(y); f = .65; }   /* g151 · sin apuntar: hacia donde miras, nunca a la rival */
+  let auto = false;
+  if (AIM.src === 'boton') { const L = Math.hypot(AIM.dx, AIM.dy); AIM.maxL = Math.max(AIM.maxL || 0, L); if (L > 14) { dir = V3(AIM.dx, 0, AIM.dy).normalize(); f = Math.min(1, L / 80); } }
+  else if (PC) { const p = RATON.ok ? piso(RATON.x, RATON.y) : null; if (p) { const d = p.clone().sub(y.pos).setY(0); f = Math.min(1, d.length() / (A.alc || 1)); if (d.lengthSq() > .01) dir = d.normalize(); } }
+  if (!dir && !PC) { const o = masCerca(y, (A.alc || 6) + 1.5); if (o) { auto = true; const d = o.pos.clone().sub(y.pos).setY(0); f = Math.min(1, d.length() / (A.alc || 1)); dir = d.normalize(); } }   /* g153 · toque rápido en celular: a la rival más cercana a tiro */
+  if (!dir) { auto = true; dir = frente(y); f = .65; }
   const pt = y.pos.clone().addScaledVector(dir, (A.alc || 0) * (A.t === 'circ' ? f : 1)); pt.y = 0; const L = Math.hypot(pt.x, pt.z); if (L > ARENA) pt.multiplyScalar(ARENA / L);
   return { dir, pt, auto };
 }
@@ -1070,7 +1076,7 @@ function pintarApunte() {
   else if (A.t === 'circ') { set(IND.circ, col); IND.circ.material.opacity = .32; IND.circ.position.set(pt.x, .15, pt.z); IND.circ.scale.setScalar(A.an); set(IND.borde, col); IND.borde.position.set(pt.x, .16, pt.z); IND.borde.scale.setScalar(A.an); }
   else { set(IND.borde, col); IND.borde.position.set(y.pos.x, .16, y.pos.z); IND.borde.scale.setScalar(A.an); }
 }
-function soltarApunte(cancel) { if (!AIM) return; const a = AIM; AIM = null; pintarApunte(); if (cancel) return; const ap = (() => { AIM = a; const r = calcApunte(); AIM = null; return r; })(); lanzarApuntado(a.k, ap.dir, ap.pt, ap); }
+function soltarApunte(cancel) { if (!AIM) return; const a = AIM; AIM = null; pintarApunte(); if (a.src === 'boton' && (a.maxL || 0) > 40 && Math.hypot(a.dx, a.dy) < 16) { numero(JUEGO.yo.pecho().add(V3(0, 1, 0)), 'Cancelado', 'tx'); return; }   /* g153 · volver el dedo al centro cancela */ if (cancel) return; const ap = (() => { AIM = a; const r = calcApunte(); AIM = null; return r; })(); lanzarApuntado(a.k, ap.dir, ap.pt, ap); }
 function lanzarApuntado(k, dir, pt, ap) {
   const y = JUEGO.yo, r = JUEGO.el; if (!y) return false; const K = KITS[y.def.kit];
 
@@ -1081,18 +1087,14 @@ function lanzarApuntado(k, dir, pt, ap) {
 { const b = $('bIden'); if (b) b.addEventListener('pointerdown', e => { e.stopPropagation(); e.preventDefault(); ACCION('iden'); b.classList.add('on'); setTimeout(() => b.classList.remove('on'), 160); }); }
 for (const [id, k] of [['bSkill', 'h0'], ['bH1', 'h1'], ['bH2', 'h2'], ['bH3', 'h3'], ['bSuper', 'sup']]) { const b = $(id); if (!b) continue;
   b.addEventListener('pointerdown', e => { e.stopPropagation(); e.preventDefault(); b.classList.add('on'); try { b.setPointerCapture(e.pointerId); } catch (x) {} empezarApunte(k, 'boton', { x0: e.clientX, y0: e.clientY, id: e.pointerId }); });
-  b.addEventListener('pointermove', e => { if (AIM && AIM.k === k && AIM.src === 'boton') { AIM.dx = e.clientX - AIM.x0; AIM.dy = e.clientY - AIM.y0; } });
+  b.addEventListener('pointermove', e => { if (AIM && AIM.k === k && AIM.src === 'boton') { AIM.dx = e.clientX - AIM.x0; AIM.dy = e.clientY - AIM.y0; AIM.maxL = Math.max(AIM.maxL || 0, Math.hypot(AIM.dx, AIM.dy)); } });
   const up = e => { b.classList.remove('on'); if (AIM && AIM.k === k && AIM.src === 'boton') soltarApunte(); };
   b.addEventListener('pointerup', up); b.addEventListener('pointercancel', () => { b.classList.remove('on'); soltarApunte(true); }); }
-cv.addEventListener('pointerdown', e => { if (AIM && e.pointerType === 'mouse' && AIM.src === 'tec' && e.button === 2) soltarApunte(true); }, true);
-/* modo ratón: ir al punto marcado o perseguir a la rival y atacarla cuando está a tiro */
-function movRaton(yo, el, K) {
-  if (IN.persigue && vivo(el)) { const d = dist(yo, el), rango = K.cerca ? 1.45 : 7.5; if (d > rango) return el.pos.clone().sub(yo.pos).setY(0).normalize(); IN.atk = 1; return V3(); }
-  if (IN.dest) { const d = IN.dest.clone().sub(yo.pos).setY(0); if (d.length() < .3) { IN.dest = null; return V3(); } return d.normalize(); }
-  return V3(); }
-function haciaRaton(yo) { const p = piso(RATON.x, RATON.y); if (!p) return null; const d = p.sub(yo.pos).setY(0); return d.lengthSq() > .01 ? d.normalize() : null; }
+cv.addEventListener('pointerdown', e => { if (AIM && e.pointerType === 'mouse' && AIM.src === 'tec' && e.button === 2) { soltarApunte(true); e.stopImmediatePropagation(); } }, true);   /* con «ver indicador al mantener»: clic der. cancela */
+function haciaRaton(yo) { if (!PC || !RATON.ok) return null; const p = piso(RATON.x, RATON.y); if (!p) return null; const d = p.sub(yo.pos).setY(0); return d.lengthSq() > .01 ? d.normalize() : null; }
 function leerMov() { let x = (TEC.KeyD || TEC.ArrowRight ? 1 : 0) - (TEC.KeyA || TEC.ArrowLeft ? 1 : 0), z = (TEC.KeyS || TEC.ArrowDown ? 1 : 0) - (TEC.KeyW || TEC.ArrowUp ? 1 : 0);
-  if (IN.jx || IN.jy) { x = IN.jx; z = IN.jy; } const v = V3(x, 0, z); if (v.length() > 1) v.normalize(); return v; }
+  if (IN.jx || IN.jy) { const L = Math.hypot(IN.jx, IN.jy), DZ = .16; if (L < DZ) { x = 0; z = 0; } else { const k = Math.min(1, (L - DZ) / (1 - DZ)) / L; x = IN.jx * k; z = IN.jy * k; } }   /* g153 · zona muerta 16 % y respuesta suave */
+  const v = V3(x, 0, z); if (v.length() > 1) v.normalize(); return v; }
 
 /* ---------- partida ---------- */
 const M3 = k => ({ glb: `../modelos/3d/${k}.glb`, an: `anim/${k}.json` });
@@ -1137,11 +1139,9 @@ function arrancar(seguir) {
   yo.pos.copy(CELDA.yo); yo.cara = Math.PI; el.pos.copy(CELDA.el); el.cara = 0; el.cds.atk = .8; el.cds.hab = 1; JUEGO.prep = MOTOR.reglas.prep; for (const b of BARRERAS) b.g.visible = true; MOTOR.ev('ronda', { n: JUEGO.ronda });
   for (const f of [yo, el]) if (f.aug && f.aug.coraza) { f.escudo = 20; f.escT = 30; }
   const K = KITS[yo.def.kit], HB = HABS[yo.def.kit]; ['bSkill', 'bH1', 'bH2', 'bH3'].forEach((id, i) => { const b = $(id); if (!b || !HB[i]) return; b.querySelector('small').textContent = HB[i].n; b.querySelector('.ic').innerHTML = svg(ICO_H[HB[i].n]); if (!b.querySelector('.n')) b.insertAdjacentHTML('beforeend', '<b class="n"></b>'); b.title = HB[i].n + ': ' + HB[i].d; }); $('bSuper').querySelector('small').textContent = ULT[yo.def.kit] || 'Ultimate'; $('bSuper').querySelector('.ic').innerHTML = svg(ICO_U[yo.def.kit]); $('bSuper').title = 'Ultimate: ' + (ULT[yo.def.kit] || ''); $('bIden').querySelector('.ic').innerHTML = svg('rayo'); $('bDodge').querySelector('.ic').innerHTML = svg('dash'); $('bBloq').querySelector('.ic').innerHTML = svg('guardia'); if (!$('bDodge').querySelector('.n')) $('bDodge').insertAdjacentHTML('beforeend', '<b class="n"></b>'); { const bi = $('bIden'); if (bi && IDEN[yo.def.kit]) { bi.title = 'Identidad: ' + IDEN[yo.def.kit].n + ' — ' + IDEN[yo.def.kit].d; } } for (const f of [yo, el]) { f.cds.h0 = f.cds.h1 = f.cds.h2 = f.cds.h3 = 0; f.tHit = 0; f.iden = 0; f.idenT = 0; } el.cds.h0 = 3; el.cds.h1 = 4; el.cds.h2 = 5; $('bAtk').querySelector('.ic').innerHTML = svg(ICO_A[yo.def.kit]);
-  $('teclas').textContent = `WASD mover · J ${K.cerca ? 'combo' : 'disparo'} · U I O P habilidades · Z identidad · V ulti · Espacio dash · Shift guardia`;
-  limpiarObjetos(); climaReset(); IN.dest = null; IN.persigue = 0; for (const f of [yo, el]) { f.cartas = []; f.mun = KITS[f.def.kit].mun || 3; f.escudo = 0; f.escT = 0; for (const k in f.buf) f.buf[k] = 0; f.esc = 1; } pintarCartas();
+  limpiarObjetos(); climaReset(); for (const f of [yo, el]) { f.cartas = []; f.mun = KITS[f.def.kit].mun || 3; f.escudo = 0; f.escT = 0; for (const k in f.buf) f.buf[k] = 0; f.esc = 1; } pintarCartas();
   const S = stats(), dif = clamp((S.racha || 0) / 6, 0, 1), DD = DIFS[DIF.v] || DIFS.normal; el.dmgMul = DD.dmg + .12 * dif; el.desv = DD.desv; el.punt = DD.punt; el.dd = DD;   /* g142 · la rival según la dificultad elegida (y un poco más con la racha) */
-  const R = CTL.v === 'raton' && !TOQUE; document.body.classList.toggle('raton', R);
-  if (R) $('teclas').textContent = `Clic mover/atacar · Q W E R habilidades · Z identidad · V ulti · Espacio dash · Shift guardia`;
+  document.body.classList.toggle('raton', PC); $('teclas').textContent = PC ? 'W A S D mover · Clic izq. básico · Q E R F habilidades · Z identidad · V ulti · Espacio dash · Clic der. guardia' : '';
   $('fin').hidden = true; $('ini').hidden = true; $('hud').hidden = false; JUEGO.on = false; cartel(JUEGO.ronda > 1 ? (JUEGO.marca.yo === 1 && JUEGO.marca.el === 1 ? '¡RONDA FINAL!' : `Ronda ${JUEGO.ronda}`) : `${yo.def.n} contra ${el.def.n}`);
   JUEGO.on = true;   /* g151 · la cuenta la lleva celdas() con el reloj del juego */
 }
@@ -1273,7 +1273,6 @@ function pintarElegir() {
   const S = stats(); $('eligeS').innerHTML = S.g || S.p ? `🏆 ${S.g || 0} victorias · racha ${S.racha || 0} · mejor ${S.mejor || 0}` : '';
   document.querySelectorAll('#qc button').forEach(b => { b.classList.toggle('on', b.dataset.v === QC.v); b.onclick = () => { QC.v = b.dataset.v; try { localStorage.setItem('nw:duelo:qc', QC.v); } catch (e) {} pintarElegir(); }; });
   document.querySelectorAll('#dif button').forEach(b => { b.classList.toggle('on', b.dataset.v === DIF.v); b.onclick = () => { DIF.v = b.dataset.v; try { localStorage.setItem('nw:duelo:dif', DIF.v); } catch (e) {} pintarElegir(); }; });
-  document.querySelectorAll('#ctl button').forEach(b => { b.classList.toggle('on', b.dataset.v === CTL.v); b.onclick = () => { CTL.v = b.dataset.v; try { localStorage.setItem('nw:duelo:ctl', CTL.v); } catch (e) {} pintarElegir(); }; });
 }
 pintarElegir();
 async function empezar() {
@@ -1285,7 +1284,7 @@ async function empezar() {
     /* cada luchador necesita su propia copia del modelo (si las dos son la misma clase) */
     const copia = g => ({ scene: g.scene.parent ? cloneSk(g.scene) : g.scene });
     JUEGO.yo = new Luchador(DEF[JUEGO.elige], copia(g1), j1, true); JUEGO.el = new Luchador(DEF[rk], copia(g2), j2, false);
-    precalentar(); window.__duelo = JUEGO; JUEGO.dbg = { MOTOR, vista, aturdir, INVOC, ROCAS, CELDA, VFX, V3, usarHab, KITS, CAIDAS, nuevaCaida, atk: (y, r) => KITS[y.def.kit].atk(y, r), darCarta, usarCarta, CLIMA, jaula, caja, BOTIN, CARTAS, R, NUBE }; JUEGO.scr = f => { const v = f.pecho().project(cam); return [(v.x + 1) / 2 * innerWidth, (1 - v.y) / 2 * innerHeight]; }; b.disabled = false; b.textContent = '¡Pelear!'; arrancar();
+    precalentar(); window.__duelo = JUEGO; JUEGO.scrP = (x, z) => { const v = V3(x, 0, z).project(cam), rc = cv.getBoundingClientRect(); return [rc.left + (v.x + 1) / 2 * W.w, rc.top + (1 - v.y) / 2 * W.h]; }; JUEGO.dbg = { piso, RATON, ORBES, MOTOR, vista, aturdir, INVOC, ROCAS, CELDA, VFX, V3, usarHab, KITS, CAIDAS, nuevaCaida, atk: (y, r) => KITS[y.def.kit].atk(y, r), darCarta, usarCarta, CLIMA, jaula, caja, BOTIN, CARTAS, R, NUBE }; JUEGO.scr = f => { const v = f.pecho().project(cam); return [(v.x + 1) / 2 * innerWidth, (1 - v.y) / 2 * innerHeight]; }; b.disabled = false; b.textContent = '¡Pelear!'; arrancar();
   } catch (e) { falla('No se pudieron bajar los modelos: ' + (e && e.message || e)); console.error(e); }
 }
 $('bIni').disabled = false; $('bIni').textContent = '¡Pelear!';
@@ -1315,19 +1314,19 @@ function paso(dReal) {
   const { yo, el } = JUEGO;
   if (yo && el) {
     if (JUEGO.on && !JUEGO.fin) {
-      const K = KITS[yo.def.kit], R = CTL.v === 'raton' && !TOQUE;
-      yo.quiere = R ? movRaton(yo, el, K) : leerMov();
+      const K = KITS[yo.def.kit];
+      yo.quiere = leerMov();
       /* g141 · búfer: si apretás un poco antes de que termine el golpe, la acción sale igual apenas se puede (como en Brawl y LoL) */
       for (const k of ['esq', 'sup', 'h0', 'h1', 'h2', 'atk']) if (IN[k]) BUF[k] = .16;   /* g150 · búfer de entrada de 160 ms para todo */
       const prueba = (k, fn) => { if (BUF[k] <= 0) return; const a0 = yo.acc, c0 = yo.cds.esq, s0 = yo.sup, m0 = yo.mun; fn(); if (yo.acc !== a0 || yo.cds.esq > c0 || yo.sup < s0 || yo.mun < m0) BUF[k] = 0; else BUF[k] -= dt; };
-      prueba('esq', () => K.esq(yo, el, R ? (haciaRaton(yo) || yo.quiere) : yo.quiere)); prueba('sup', () => K.sup(yo, el)); for (const i of [0, 1, 2]) if (BUF['h' + i] > 0) { if (usarHab(yo, el, i)) BUF['h' + i] = 0; else BUF['h' + i] -= dt; }
+      prueba('esq', () => K.esq(yo, el, yo.quiere && yo.quiere.lengthSq() > .02 ? yo.quiere : (haciaRaton(yo) || yo.quiere)));   /* g153 · dash: hacia donde caminas; quieta, hacia el puntero */ prueba('sup', () => K.sup(yo, el)); for (const i of [0, 1, 2]) if (BUF['h' + i] > 0) { if (usarHab(yo, el, i)) BUF['h' + i] = 0; else BUF['h' + i] -= dt; }
       if (BUF.atk > 0) prueba('atk', () => usarAtk(yo, el)); else if (IN.atkH) usarAtk(yo, el); if (IN.carta >= 0) { if (usarCarta(yo, el, IN.carta) || (IN.cartaT -= dt) <= 0) IN.carta = -1; }
-      yo.bloq = !!(TEC.ShiftLeft || TEC.ShiftRight || IN.bloqH);
+      yo.bloq = !!(TEC.ShiftLeft || TEC.ShiftRight || IN.bloqH || IN.bloqR);
       if (PEND) { if (PEND.prueba()) PEND = null; else if ((PEND.t -= dt) <= 0) PEND = null; }
       bot(el, yo, dt);
     } else { yo.quiere = null; el.quiere = null; }
     IN.atk = IN.hab = IN.sup = IN.esq = IN.h0 = IN.h1 = IN.h2 = 0;
-    yo.actualizar(dt, el); el.actualizar(dt, yo); celdas(dt); invocaciones(dt); ardientes(dt); orbes(dt, [yo, el]); bombas(dt, [yo, el]); if (JUEGO.on && !JUEGO.fin && !(JUEGO.prep > 0)) { objetos(dt, [yo, el]); caidas(dt, [yo, el]); botin(dt, [yo, el]); clima(dt); } avisos(dt); grietas(dt); marcas(dt); fuegos(dt, [yo, el]); tornados(dt); refrescaCartas();
+    yo.actualizar(dt, el); el.actualizar(dt, yo); celdas(dt); invocaciones(dt); ardientes(dt); reticula(dt); orbes(dt, [yo, el]); bombas(dt, [yo, el]); if (JUEGO.on && !JUEGO.fin && !(JUEGO.prep > 0)) { objetos(dt, [yo, el]); caidas(dt, [yo, el]); botin(dt, [yo, el]); clima(dt); } avisos(dt); grietas(dt); marcas(dt); fuegos(dt, [yo, el]); tornados(dt); refrescaCartas();
     { const bt = $('bAtk'), mx = KITS[yo.def.kit].mun || 3; bt.style.setProperty('--m', ((yo.mun + (yo.mun < mx ? yo.munT / (KITS[yo.def.kit].rec || 1) : 0)) / mx * 100)); bt.classList.toggle('vacio', yo.mun < 1); }
     yo.hud(); el.hud(); pintarApunte(); if (JUEGO.cmbT > 0) { JUEGO.cmbT -= dt; if (JUEGO.cmbT <= 0) { JUEGO.cmb = 0; $('combo').className = 'combo'; } }
     /* botones: enfriamientos y súper */

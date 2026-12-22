@@ -1,4 +1,4 @@
-"""Duelo con controles de ratón (estilo LoL): clic para moverse, clic en la rival para atacar, Q W E R. Uso: duelo_raton.py PUERTO"""
+"""OBSOLETO desde g153 (ya no hay clic para moverse): usar duelo_apunta_pc.py. Duelo con controles de ratón estilo LoL. Uso: duelo_raton.py PUERTO"""
 import sys,threading,http.server,functools,os
 from playwright.sync_api import sync_playwright
 P=int(sys.argv[1])

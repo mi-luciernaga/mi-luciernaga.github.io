@@ -6,7 +6,7 @@
 <meta name="theme-color" content="#0d1a17">
 <title>Duelo del Claro · Mi Luciérnaga</title>
 <link rel="icon" href="data:,">
-<link rel="stylesheet" href="duelo.css?v=g152">
+<link rel="stylesheet" href="duelo.css?v=g153">
 <script type="importmap">{"imports":{"three":"../vendor/three/three.module.min.js","three/addons/":"../vendor/three/addons/","three.quarks":"../vendor/quarks/three.quarks.esm.js","quarks.core":"../vendor/quarks/quarks.core.esm.js"}}</script>
 </head>
 <body>
@@ -24,15 +24,15 @@
     <div id="btns">
       <button type="button" id="bSuper" class="bt sup" aria-label="Ultimate"><span class="ic">✦</span><small>Ultimate</small><kbd data-t="V" data-r="V"></kbd></button>
       <button type="button" id="bIden" class="bt iden" aria-label="Identidad"><span class="ic">⚡</span><small>0%</small><kbd data-t="Z" data-r="Z"></kbd></button>
-      <button type="button" id="bSkill" class="bt hab h0" aria-label="Habilidad 1"><span class="ic">⛨</span><small>Habilidad</small><b class="cd"></b><kbd data-t="U" data-r="Q"></kbd></button>
-      <button type="button" id="bH1" class="bt hab h1" aria-label="Habilidad 2"><span class="ic">⚒</span><small>Habilidad</small><b class="cd"></b><kbd data-t="I" data-r="W"></kbd></button>
-      <button type="button" id="bH2" class="bt hab h2" aria-label="Habilidad 3"><span class="ic">◈</span><small>Habilidad</small><b class="cd"></b><kbd data-t="O" data-r="E"></kbd></button>
-      <button type="button" id="bH3" class="bt hab h3" aria-label="Habilidad 4"><span class="ic">✧</span><small>Habilidad</small><b class="cd"></b><kbd data-t="P" data-r="R"></kbd></button>
+      <button type="button" id="bSkill" class="bt hab h0" aria-label="Habilidad 1"><span class="ic">⛨</span><small>Habilidad</small><b class="cd"></b><kbd data-t="Q" data-r="Q"></kbd></button>
+      <button type="button" id="bH1" class="bt hab h1" aria-label="Habilidad 2"><span class="ic">⚒</span><small>Habilidad</small><b class="cd"></b><kbd data-t="E" data-r="E"></kbd></button>
+      <button type="button" id="bH2" class="bt hab h2" aria-label="Habilidad 3"><span class="ic">◈</span><small>Habilidad</small><b class="cd"></b><kbd data-t="R" data-r="R"></kbd></button>
+      <button type="button" id="bH3" class="bt hab h3" aria-label="Habilidad 4"><span class="ic">✧</span><small>Habilidad</small><b class="cd"></b><kbd data-t="F" data-r="F"></kbd></button>
       <button type="button" id="bDodge" class="bt esq" aria-label="Dash"><span class="ic">➶</span><small>Dash</small><b class="cd"></b><kbd data-t="␣" data-r="␣"></kbd></button>
-      <button type="button" id="bBloq" class="bt blq" aria-label="Guardia"><span class="ic">⛨</span><small>Guardia</small><kbd data-t="⇧" data-r="⇧"></kbd></button>
-      <button type="button" id="bAtk" class="bt atk" aria-label="Atacar"><span class="ic">✊</span><small>Atacar</small><kbd data-t="J" data-r="Clic"></kbd></button>
+      <button type="button" id="bBloq" class="bt blq" aria-label="Guardia" title="Guardia: clic derecho (o Shift)"><span class="ic">⛨</span><small>Guardia</small><kbd data-t="Clic D" data-r="Clic D"></kbd></button>
+      <button type="button" id="bAtk" class="bt atk" aria-label="Atacar"><span class="ic">✊</span><small>Atacar</small><kbd data-t="Clic" data-r="Clic"></kbd></button>
     </div>
-    <div id="teclas">W A S D mover · J atacar · K embestida · L súper · Espacio esquivar</div>
+    <div id="teclas"></div>
     <button type="button" id="bSalir" class="salir" aria-label="Salir">✕</button>
   </div>
   <div id="ini" class="capa">
@@ -43,8 +43,7 @@
       <div id="elige" class="elige"></div>
       <p id="eligeD" class="eligeD"></p>
       <div id="dif" class="ctlsel"><span>Rival:</span><button type="button" data-v="facil">Fácil</button><button type="button" data-v="normal">Normal</button><button type="button" data-v="dificil">Difícil</button></div>
-      <div id="qc" class="ctlsel"><span>Habilidades en PC:</span><button type="button" data-v="rapido">Lanzamiento rápido</button><button type="button" data-v="mantener">Ver indicador al mantener</button></div>
-      <div id="ctl" class="ctlsel"><span>Controles en PC:</span><button type="button" data-v="tec">Teclado · W A S D</button><button type="button" data-v="raton">Ratón · estilo LoL</button></div>
+      <div id="qc" class="ctlsel"><span>Habilidades (Q E R F):</span><button type="button" data-v="rapido">Lanzamiento rápido</button><button type="button" data-v="mantener">Ver indicador al mantener</button></div>
       <p id="eligeS" class="eligeS"></p>
       <ul class="ctl">
         <li><b>Mover</b><span>joystick a la izquierda · W A S D</span></li>
@@ -66,6 +65,6 @@
     </div>
   </div>
 </div>
-<script type="module" src="duelo.js?v=g152"></script>
+<script type="module" src="duelo.js?v=g153"></script>
 </body>
 </html>

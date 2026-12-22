@@ -318,3 +318,4 @@ body.raton #cv{cursor:crosshair}
 /* g152 · golpe en pantalla (en modo liviano reemplaza al efecto de post) y barra blanca fantasma */
 #golpeV{position:absolute;inset:0;pointer-events:none;z-index:4;opacity:0;--gc:#ff2a1a;background:radial-gradient(ellipse at center,transparent 48%,color-mix(in srgb,var(--gc) 55%,transparent) 100%);mix-blend-mode:screen}
 .tag .hp u{background:linear-gradient(180deg,#ffffff,#e6e6ee)!important;opacity:.92!important}
+.bt kbd{white-space:nowrap}

@@ -14,8 +14,11 @@ with sync_playwright() as p:
     g.screenshot(path=O+'0ini.png')
     g.click(f'.ch[data-k={CH}]'); g.click('#bIni'); g.wait_for_function('window.__duelo && window.__duelo.on',timeout=300000)
     J="window.__duelo"; E=lambda s: g.evaluate(s); K=g.keyboard; W=g.wait_for_timeout
+    def atq():   # g153 · el básico de PC es el clic izquierdo hacia el puntero (en celular, el botón)
+        if tag=='cel': g.locator('#bAtk').dispatch_event('pointerdown',{'pointerId':3,'pointerType':'touch','isPrimary':True}); g.locator('#bAtk').dispatch_event('pointerup',{'pointerId':3,'pointerType':'touch','isPrimary':True}); return
+        xy=E(J+".scrP("+J+".el.pos.x,"+J+".el.pos.z)"); g.mouse.click(xy[0],xy[1])
     E(J+".botOff=1;"+J+".el.pos.set(0,0,-4);"+J+".el.hp=9999")
-    K.down('KeyD'); W(700); m0=E(J+".yo.mun"); K.press('KeyJ'); W(60); K.press('KeyJ'); W(200)
+    K.down('KeyD'); W(700); m0=E(J+".yo.mun"); atq(); W(60); atq(); W(200)
     print('disparo caminando: mun',m0,'->',E(J+".yo.mun"),'st',E(J+".yo.st"),'vel',round(E(J+".yo.vel.length()"),1),'balas',E(J+".dbg.R && 1"))
     g.screenshot(path=O+'1camina.png'); K.up('KeyD'); W(900)
     pon="const y="+J+".yo,e="+J+".el; e.pos.set(y.pos.x,0,y.pos.z-1.5); e.cara=0; y.cara=Math.PI; e.libre();"
@@ -28,11 +31,11 @@ with sync_playwright() as p:
     E(pon); E(J+".dbg.atk("+J+".el,"+J+".yo)"); W(int(E(J+".el.acc?Math.max(0,("+J+".el.acc.corte-.15)*1000):120"))); K.press('Space'); W(400); print('esquive: contra',round(E(J+".yo.contra||0"),2)); W(1000)
     # combo y rondas
     E(pon+"e.hp=60;e.hpMax=60;")
-    for i in range(8): K.press('KeyJ'); W(260)
+    for i in range(8): atq(); W(260)
     print('combo',E(J+".cmb")); g.screenshot(path=O+'4combo.png')
     E(J+".el.hp=1"); 
     for i in range(10):
-        K.press('KeyJ'); W(300)
+        atq(); W(300)
         if E(J+".fin"): break
     print('marca',E(J+".marca")); W(3400)
     try:
