@@ -215,7 +215,7 @@ function matOnda(tile, modo) {   /* modo 0 = anillo de piso, 1 = corte en arco, 
           float dentro = 1. - smoothstep(.87, .89, r), carga = 1. - smoothstep(uT - .02, uT, r); float frente = smoothstep(uT - .06, uT - .04, r) * (1. - smoothstep(uT - .01, uT, r)) * dentro;
           float rn = tile(uTile2, vec2(cos(uTiempo) * p.x - sin(uTiempo) * p.y, sin(uTiempo) * p.x + cos(uTiempo) * p.y) * .5 + .5).a * .18 * (1. - r);
           float luz = max(max(rim, frente * .85), max(vetas * dentro * (.25 + .4 * carga), rn)); float al = max(max(ext * .85, rim), max(luz, dentro * (.24 + .2 * carga)));
-          gl_FragColor = vec4(mix(uC * .08, uC * 1.15, luz), al * uB * (.9 + .1 * sin(uTiempo * 12.)));` : ''}
+          gl_FragColor = vec4(mix(uC * .08, uC * 1.15, luz), (uB < .99 ? rim * uB : al) * (.9 + .1 * sin(uTiempo * 12.)));` : ''}
         ${modo === 3 ? `float lado = 1. - smoothstep(.65, 1., abs(p.x)); float alto = smoothstep(-1., -.6, p.y) * (1. - smoothstep(.5, 1., p.y));
           float tx = tile(uTile, vec2(vUv.x * 1.4 + sin(uTiempo * 3.) * .1, vUv.y * 1.2 - uTiempo * 2.2)).a; float dis = smoothstep(.25, .55, fbm(vec2(vUv.x * 4., vUv.y * 3. - uTiempo * 3.)));
           float glow = pow(1. - clamp(length(vec2(p.x * 1.1, p.y * .7)), 0., 1.), 1.6); float al = (lado * alto * tx * dis * 1.3 + glow * .45 * (.6 + .4 * sin(uTiempo * 18. + p.y * 6.))) * uT; gl_FragColor = vec4(mix(uC, vec3(1.), tx * .5) * uB * al, al);` : ''}
@@ -275,10 +275,10 @@ function matSuelo() {
           al = borde * mix(.34 + .5 * max(fil, ban * .6), .5 + .45 * max(ban, fil), hie); al = max(al, max(max(linea, est), halo * .5));
         } else {
           float par = floor(t * 16.); vec2 sal = vec2(h(vec2(par, uS)), h(vec2(uS, par))) * 7.;                    /* los arcos cambian de lugar 16 veces por segundo */
-          float arc = max(veta(u * 2.6 + r * .9 + sal, 22.), veta(p * 2.4 - sal, 26.) * .9) * smoothstep(re + .12, re - .05, r) * (uL > 1.5 ? smoothstep(.68, .98, r / re) : 1.); float gor = max(veta(u * 2.6 + r * .9 + sal, 6.), veta(p * 2.4 - sal, 7.)) * dentro;
+          float arc = max(veta(u * 2.6 + r * .9 + sal, 22.), veta(p * 2.4 - sal, 26.) * .9) * smoothstep(re + .12, re - .05, r); float gor = max(veta(u * 2.6 + r * .9 + sal, 6.), veta(p * 2.4 - sal, 7.)) * dentro;
           float luz = max(max(linea, est), arc); col = mix(uC * .1, uC * 1.1, clamp(luz + halo + gor * .55, 0., 1.)); col = mix(col, uN, clamp(arc * mix(.6, 1.1, uG) + linea * mix(.2, .6, uG) + est, 0., 1.));
-          al = max(max(luz, halo), max(gor * (uL > 1.5 ? .08 : .5), dentro * (uL > 1.5 ? .24 : .52))); }
-        if (uL > .5 && uL < 1.5) { col = mix(uC * .08, mix(uC, uN, .25), linea); al = max(linea * .8, dentro * .16); }   /* g179 · uL = lectura limpia: 1 solo la línea (impactos secundarios) · 2 foco con los arcos pegados al borde y el centro libre */
+          al = max(max(luz, halo), max(gor * .5, dentro * .52)); }
+        if (uL > .5) { float bo = 1. - smoothstep(.03, .055, dr); col = mix(uC * .12, mix(uC, uN, .35), max(linea, est)); al = max(max(linea, est * .8), bo * .45); }   /* g180 · un solo trazo de contorno (línea clara con filo oscuro), sin disco ni arcos */
         gl_FragColor = vec4(col, clamp(al, 0., 1.) * fin); }` });
 }
 const ONDAS = [], CORTES = [], TELES = [], LUCES = [];
@@ -289,7 +289,7 @@ function tomar(L) { let s = L[0]; for (const x of L) { if (x.libre) { s = x; bre
 export function iniciarPremium() {
   piscina(ONDAS, CAL.ondas + 2, T.giro, 0);
   G_PARED = new THREE.CylinderGeometry(1, 1, 1, 64, 1, true); G_PARED.translate(0, .5, 0); for (const o of ONDAS) { o.m.material.dispose(); o.m.material = matSuelo(); o.w = new THREE.Mesh(G_PARED, matPared()); o.w.visible = false; o.w.frustumCulled = false; o.w.renderOrder = 7; sc.add(o.w); }
-  piscina(CORTES, CAL.cortes, T.traza, 1); piscina(TELES, 6, T.aro, 2);
+  surcoIni(); piscina(CORTES, CAL.cortes, T.traza, 1); piscina(TELES, 6, T.aro, 2);
   for (let i = 0; i < CAL.luces; i++) { const l = new THREE.PointLight(0xffffff, 0, 7, 2); l.position.set(0, -50, 0); sc.add(l); LUCES.push({ l, t: 1, d: 1, I: 0 }); }   /* siempre en escena: no recompila */
 }
 /* g168 · aro de fuego del color de la skill (todas pasan por acá: onda, capas, golpeSuelo, explosion y la receta 'aro').
@@ -301,9 +301,10 @@ export function onda(p, c, r = 3, d = .5, b = 2.2, limpio = 0) { if (!ONDAS.leng
   o.libre = false; o.blanco = blanco; o.r = Math.max(o.r, r); o.d = Math.max(o.d, .65, d * 1.6); const R = o.r;
   o.m.visible = true; o.m.position.set(p.x, .15, p.z); o.m.scale.setScalar(R * 1.5); o.w.position.set(p.x, .1, p.z); o.w.scale.set(R, Math.min(1.5, .45 + R * .28), R);
   const col = blanco ? new THREE.Color(.5, .55, .6) : saturado(c), F = blanco || (h.h > .28 && h.h < .47) ? 2 : h.h >= .47 && h.h < .58 ? 1 : esLuz(h.h) || h.h > .09 && h.h <= .28 ? 3 : h.h >= .58 && h.h < .9 ? 4 : 0;
-  const us = o.m.material.uniforms; us.uC.value.copy(col); us.uF.value = F; const G = us.uG.value = Math.min(1, Math.max(0, (R - 1.2) / 1.2)); if (!junto || !limpio) us.uL.value = limpio; o.w.scale.y *= (.5 + .5 * G) * (us.uL.value === 2 ? .5 : 1);   /* g179 · los aros chicos llevan pared baja */ if (!junto) us.uS.value = Math.random(); o.d = Math.max(o.d, F === 1 ? 1.5 : F === 4 ? 1 : .8);
+  const us = o.m.material.uniforms; us.uC.value.copy(col); us.uF.value = F; const G = us.uG.value = Math.min(1, Math.max(0, (R - 1.2) / 1.2)); us.uL.value = limpio || esMorado(col) ? 1 : 0; o.w.scale.y *= .5 + .5 * G;   /* g179 · los aros chicos llevan pared baja */ if (!junto) us.uS.value = Math.random(); o.d = Math.max(o.d, F === 1 ? 1.5 : F === 4 ? 1 : .8);
   const u = o.w.material.uniforms; u.uC.value.copy(col); u.uP.value = Math.max(10, Math.round(R * 7)); u.uF.value = F > 3 ? 0 : F; col.getHSL(h); u.uN.value.setHSL(h.h, h.s, F === 4 ? .66 : .72).multiplyScalar(1.1); us.uN.value.setHSL(h.h + (F === 0 ? .055 : 0), h.s, F === 0 ? .62 : .8).multiplyScalar(F === 0 ? 1.3 : 1.1);
   o.w.visible = !(CAL.fuego && F === 0) && us.uL.value !== 1; }
+const esMorado = k => { const h = {}; k.getHSL(h); return h.s > .3 && h.h > .66 && h.h < .9; };   /* g180 · sombra y arcano */
 /* corte en arco (barrido con estela de energía), orientado hacia dir */
 /* g167 · el color de la clase con cuerpo (sin lavado); un blanco puro se queda gris tenue */
 const tonoLuz = () => CAL.bloom ? .072 : .115, esLuz = t => Math.abs(t - tonoLuz()) < .001;   /* g172 · (en low no hay posproceso y el mismo tono se ve naranja) oro cálido de la luz: se reconoce al volver a entrar y no se confunde con el fuego */
@@ -313,6 +314,27 @@ export function corte2(p, dir, c, r = 2, d = .22, arco = 1.1) { if (!CORTES.leng
 export function filo(p, dir, c, r = 2, d = .22, arco = 1.1) { if (!CORTES.length) return; const o = tomar(CORTES); o.libre = false; o.t = 0; o.d = d; o.m.visible = true; o.m.position.set(p.x - dir.x * r * .45, Math.max(.95, p.y), p.z - dir.z * r * .45); o.m.rotation.set(-Math.PI / 2 + .1, (Math.random() - .5) * .5, Math.atan2(dir.x, dir.z) + Math.PI); o.m.scale.setScalar(r); const u = o.m.material.uniforms; u.uC.value.copy(saturado(c)); u.uArco.value = Math.min(arco, 1.3); u.uFino.value = 1; u.uB.value = 1; }
 /* telegrafía: marca en el piso que se carga del centro al borde en d segundos */
 export function telegrafo(p, r, d, c, op = 1) { if (!TELES.length) return null; const o = tomar(TELES); o.libre = false; o.t = 0; o.d = d; o.m.visible = true; o.m.position.set(p.x, .16, p.z); o.m.rotation.set(-Math.PI / 2, 0, 0); o.m.scale.setScalar(r); o.m.material.uniforms.uC.value.copy(saturado(c)); o.m.material.uniforms.uB.value = op; return o; }
+/* g180 · SURCO: corte direccional que corre por el piso hasta el golpe. Una sola malla: el tajo del piso (núcleo claro, borde oscuro, rajaduras finas) y
+   una sola hoja de llama inclinada (así no queda de canto a la cámara) que sube hacia UN pico en la punta. uv.x = avance (0 origen, 1 golpe) · aL = 0 piso, 1 cresta */
+const SURCOS = [];
+function surcoIni() { const pos = [], uv = [], aL = [], idx = [], N = 24; const tira = (f, l) => { const b = pos.length / 3; for (let i = 0; i <= N; i++) for (const v of [0, 1]) { const q = f(i / N, v); pos.push(q[0], q[1], q[2]); uv.push(i / N, v); aL.push(l); if (i < N && !v) { const a = b + i * 2; idx.push(a, a + 1, a + 2, a + 1, a + 3, a + 2); } } };
+  tira((x, v) => [v * 2 - 1, 0, x], 0); tira((x, v) => [.85 * v * v, v, x], 1);
+  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2)); g.setAttribute('aL', new THREE.Float32BufferAttribute(aL, 1)); g.setIndex(idx);
+  for (let i = 0; i < 2; i++) { const m = new THREE.Mesh(g, new THREE.ShaderMaterial({ transparent: true, depthWrite: false, side: THREE.DoubleSide, polygonOffset: true, polygonOffsetFactor: -6,
+    uniforms: { uK: { value: 0 }, uFin: { value: 0 }, uTiempo: { value: 0 }, uS: { value: 0 }, uC: { value: new THREE.Color(1, 1, 1) }, uN: { value: new THREE.Color(1, 1, 1) } },
+    vertexShader: 'attribute float aL; varying vec2 vUv; varying float vL; void main(){ vUv = uv; vL = aL; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.); }',
+    fragmentShader: `uniform float uK, uFin, uTiempo, uS; uniform vec3 uC, uN; varying vec2 vUv; varying float vL; ${RUIDO}
+      void main(){ float x = vUv.x; if (x > uK) discard; float t = mod(uTiempo, 200.), f = x / max(uK, .01), cola = 1. - smoothstep(-.35, .15, uFin * 1.35 - x); vec3 col; float al;   /* la cola se apaga primero */
+        if (vL < .5) { float y = vUv.y * 2. - 1. + (n2(vec2(x * 9., uS)) - .5) * .22 + (n2(vec2(x * 31., uS + 4.)) - .5) * .07; float w = mix(.12, .62, pow(x, 1.4)) * (1. - smoothstep(.94, 1., f)), d = abs(y);
+          float nu = 1. - smoothstep(w * .1, w * .22 + .015, d), bo = 1. - smoothstep(w * .45, w + .02, d + (n2(vec2(x * 16., y * 5. + uS)) - .5) * w * .7);
+          float ra = (1. - smoothstep(0., .05, abs(n2(vec2(x * 13. + uS, y * 5.)) - .5))) * bo; float br = max(nu, ra * .7) * (1. - uFin * .6); col = mix(vec3(.03, .018, .012), mix(uC, uN, nu * (1. - uFin)), br); al = max(bo * .72, nu) * cola;
+        } else { float v = vUv.y, h1 = .12 + .88 * pow(f, 3.2) * smoothstep(1., .9, f); float n = n2(vec2(x * 14. - t * 5., v * 3. - t * 6.)) * .65 + n2(vec2(x * 33. - t * 9., v * 7. - t * 11.)) * .35;
+          float den = (1. - v / h1) + (n - .55) * .9; al = smoothstep(0., .1, den) * (1. - smoothstep(.25, .75, uFin)) * cola; float cal = clamp(den, 0., 1.); col = mix(uC * .22, uC * 1.15, smoothstep(.02, .3, cal)); col = mix(col, uN, smoothstep(.6, .95, cal) * .8); }
+        if (al < .01) discard; gl_FragColor = vec4(col, al); }` })); m.visible = false; m.frustumCulled = false; m.renderOrder = 6; sc.add(m); SURCOS.push({ m, t: 1, d: 1, av: 1, libre: true }); } }
+/* de «a» hasta «b»: tarda «av» segundos en llegar y «queda» en apagarse */
+export function surco(a, b, c, ancho = 1, alto = 3, av = .3, queda = .9) { if (!SURCOS.length) return; const o = tomar(SURCOS), dx = b.x - a.x, dz = b.z - a.z; o.libre = false; o.t = 0; o.av = av; o.d = av + queda; o.m.visible = true; o.m.position.set(a.x, a.y + .17, a.z); o.m.rotation.y = Math.atan2(dx, dz); o.m.scale.set(ancho, alto, Math.max(.5, Math.hypot(dx, dz)));
+  const u = o.m.material.uniforms, k = saturado(c), h = {}; k.getHSL(h); u.uC.value.copy(k); u.uN.value.setHSL(h.h + (h.h < .1 ? .05 : 0), h.s, .66).multiplyScalar(1.25); u.uS.value = Math.random() * 40; u.uK.value = 0; u.uFin.value = 0; }
+function surcosPaso(dt) { for (const o of SURCOS) { if (o.libre) continue; o.t += dt; const u = o.m.material.uniforms, k = Math.min(1, o.t / o.av); u.uK.value = k * k * (1.6 - .6 * k); u.uFin.value = Math.max(0, Math.min(1, (o.t - o.av) / (o.d - o.av))); u.uTiempo.value = reloj; if (o.t >= o.d) { o.libre = true; o.m.visible = false; } } }
 /* luz de impacto: baña el piso y las piedras por un instante */
 export function luz(p, c, I = 6, d = .22) { if (!LUCES.length) return; let s = LUCES[0]; for (const x of LUCES) if (x.t / x.d > s.t / s.d) s = x; s.t = 0; s.d = d; s.I = I * .7; s.l.color.set(c); s.l.position.set(p.x, Math.max(.8, p.y), p.z); }
 /* capas: núcleo HDR (blanco > 1) + energía de color saturada + contraste oscuro en el piso */
@@ -332,7 +354,7 @@ export function actualizar(dt) { reloj += dt; if (BR) BR.update(dt);
   for (const L of [ONDAS, CORTES, TELES]) for (const o of L) { if (o.libre) continue; o.t += dt; const u = o.m.material.uniforms; u.uT.value = Math.min(1, o.t / o.d); u.uTiempo.value = reloj; if (o.w) { const w = o.w.material.uniforms; w.uT.value = u.uT.value; w.uTiempo.value = reloj; } if (o.t >= o.d) { o.libre = true; o.m.visible = false; if (o.w) o.w.visible = false; } }
   for (const s of LUCES) { if (s.t >= s.d) { s.l.intensity = 0; continue; } s.t += dt; const k = s.t / s.d; s.l.intensity = s.I * Math.pow(1 - Math.min(1, k), 2); }
   for (const a of AURAS_U) a.ms.forEach(m => m.material.uniforms.uTiempo.value = reloj); for (const c of CINTAS) c.actualizar(dt); rayos(dt);
-  for (const o of MARCAS) { if (o.libre) continue; o.t += dt; const u = o.m.material.uniforms; u.uT.value = Math.min(1, o.t / o.d); u.uTiempo.value = reloj; if (o.t >= o.d) { o.libre = true; o.m.visible = false; } } escombrosPaso(Math.min(dt, .05)); escarchaPaso(dt); disuelvePaso(dt); rayos3Paso(dt); esquirlasPaso(Math.min(dt, .05)); tajosPaso(dt); fenixPaso(Math.min(dt, .05)); }
+  for (const o of MARCAS) { if (o.libre) continue; o.t += dt; const u = o.m.material.uniforms; u.uT.value = Math.min(1, o.t / o.d); u.uTiempo.value = reloj; if (o.t >= o.d) { o.libre = true; o.m.visible = false; } } surcosPaso(dt); escombrosPaso(Math.min(dt, .05)); escarchaPaso(dt); disuelvePaso(dt); rayos3Paso(dt); esquirlasPaso(Math.min(dt, .05)); tajosPaso(dt); fenixPaso(Math.min(dt, .05)); }
 /* =====================================================================
    g152 · TERRENO REACTIVO: marcas que quedan en el piso (grietas incandescentes, cráteres quemados, círculos rúnicos)
    se enfrían del blanco al color y al carbón, y se borran solas. Escombros con gravedad (rocas del kit de la arena).
@@ -340,9 +362,9 @@ export function actualizar(dt) { reloj += dt; if (BR) BR.update(dt);
 const MARCAS = [];
 function matMarca() {
   return new THREE.ShaderMaterial({ transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -4,
-    uniforms: { mapa: { value: TEX }, uT: { value: 1 }, uC: { value: new THREE.Color(1, .5, .2) }, uTipo: { value: 0 }, uSem: { value: 0 }, uCal: { value: .35 }, uQ: { value: tileUV(T.quemado) }, uR: { value: tileUV(T.runa) }, uTiempo: { value: 0 } },
+    uniforms: { mapa: { value: TEX }, uT: { value: 1 }, uC: { value: new THREE.Color(1, .5, .2) }, uTipo: { value: 0 }, uSem: { value: 0 }, uMan: { value: 1 }, uCal: { value: .35 }, uQ: { value: tileUV(T.quemado) }, uR: { value: tileUV(T.runa) }, uTiempo: { value: 0 } },
     vertexShader: 'varying vec2 vUv; void main(){ vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position,1.0); }',
-    fragmentShader: `uniform sampler2D mapa; uniform float uT, uTipo, uSem, uCal, uTiempo; uniform vec3 uC; uniform vec4 uQ, uR; varying vec2 vUv; ${RUIDO}
+    fragmentShader: `uniform sampler2D mapa; uniform float uT, uTipo, uSem, uCal, uTiempo, uMan; uniform vec3 uC; uniform vec4 uQ, uR; varying vec2 vUv; ${RUIDO}
       vec4 tile(vec4 t, vec2 q){ return texture2D(mapa, t.xy + clamp(q, .01, .99) * t.zw); }
       void main(){ vec2 p = vUv * 2. - 1.; float r = length(p); if (r > 1.) discard; float a = atan(p.y, p.x);
         float rot = uSem * 6.28; vec2 q = vec2(cos(rot) * p.x - sin(rot) * p.y, sin(rot) * p.x + cos(rot) * p.y);
@@ -355,8 +377,8 @@ function matMarca() {
           float cr = step(.5, uTipo), N = mix(7., 11., cr), w = fbm(q * 3.2 + uSem * 9.) - .5, w2 = n2(q * 11. + uSem * 5.) - .5; float g = (atan(q.y, q.x) / 6.2832 + .5) * N + (w * 2.2 + w2 * .5) * smoothstep(.05, .5, r);
           float largo = .55 + .42 * h(vec2(mod(floor(g), N), floor(uSem * 50.))), d = abs(fract(g) - .5) * 6.2832 / N * r, an = .016 * (1. - smoothstep(.1, largo, r)) * smoothstep(.02, .3, r); float raja = smoothstep(.06, .16, r) * (1. - smoothstep(an * .5, an + .01, d)) * (1. - smoothstep(largo - .1, largo, r)), sombra = (1. - smoothstep(an, an + .06, d)) * (1. - smoothstep(largo - .1, largo + .04, r));
           float ram = (1. - smoothstep(.0, .02, abs(w * .6 + w2 * .4))) * (1. - smoothstep(.25, .7, r)); float cen = (1. - smoothstep(0., mix(.14, .26, cr), r + bor * .5)) * smoothstep(-.12, .2, w) * .8;
-          float brasa = clamp(max(raja, ram) * (1. - smoothstep(.15, .85, r)) + cen, 0., 1.) * (.1 + .9 * calor); float pozo = mancha * mix(.5, .85, cr);
-          col = mix(vec3(.03, .02, .016), mix(uC, uC * uC, .55) * 1.8, brasa); al = max(max(pozo, brasa), max(raja * .9, sombra * .55));
+          float brasa = clamp(max(raja, ram) * (1. - smoothstep(.15, .85, r)) + cen, 0., 1.) * (.1 + .9 * calor); float pozo = mancha * mix(.5, .85, cr) * uMan;
+          col = mix(vec3(.03, .02, .016), mix(uC, uC * uC, .55) * 1.8, brasa); al = max(max(pozo, brasa), max(raja * .9, sombra * .55 * uMan));
         } else {   /* círculo rúnico: se dibuja encendido y se apaga girando */
           float ru = tile(uR, vec2(cos(uTiempo * .4 + rot) * p.x - sin(uTiempo * .4 + rot) * p.y, sin(uTiempo * .4 + rot) * p.x + cos(uTiempo * .4 + rot) * p.y) * .5 + .5).a;
           float rim = smoothstep(.86, .92, r) * (1. - smoothstep(.95, 1., r)); float luz = (ru * .9 + rim) * (.35 + 1.4 * calor);
@@ -367,7 +389,7 @@ function matMarca() {
 export function iniciarTerreno() { for (let i = 0; i < CAL.marcas; i++) { const m = new THREE.Mesh(plano(), matMarca()); m.visible = false; m.frustumCulled = false; m.renderOrder = 2; m.rotation.x = -Math.PI / 2; sc.add(m); MARCAS.push({ m, t: 1, d: 1, libre: true }); } escombrosIni(); }
 /* tipo: 'grieta' | 'crater' | 'runa'. d = segundos hasta borrarse */
 export function marca(p, tipo = 'grieta', r = 2, c = 0xff7a2a, d = 6, cal) { if (!MARCAS.length) return; const o = tomar(MARCAS); o.libre = false; o.t = 0; o.d = d; o.m.visible = true;
-  o.m.position.set(p.x, .115 + MARCAS.indexOf(o) * .002, p.z); o.m.scale.setScalar(r); const u = o.m.material.uniforms; u.uTipo.value = tipo === 'crater' ? 1 : tipo === 'runa' ? 2 : 0; u.uSem.value = Math.random(); u.uC.value.set(c); u.uCal.value = cal ?? (tipo === 'runa' ? .55 : .35); u.uT.value = 0; return o; }   /* g159 · devuelve la marca para poder apagarla antes */
+  o.m.position.set(p.x, .115 + MARCAS.indexOf(o) * .002, p.z); o.m.scale.setScalar(r); const u = o.m.material.uniforms; u.uTipo.value = tipo === 'crater' ? 1 : tipo === 'runa' ? 2 : 0; u.uSem.value = Math.random(); u.uC.value.set(c); u.uMan.value = esMorado(u.uC.value) ? 0 : 1; u.uCal.value = cal ?? (tipo === 'runa' ? .55 : .35); u.uT.value = 0; return o; }   /* g159 · devuelve la marca para poder apagarla antes */
 /* escombros: rocas que saltan, caen con gravedad, rebotan y se achican */
 let ESC = null, ESC_N = 0; const ESCD = []; const _o = new THREE.Object3D();
 function escombrosIni() { ESC_N = CAL.escombros; }
@@ -422,7 +444,7 @@ export function malla(tile, c = 0xffffff, add = true, tam = 1) { const g = new T
   for (let i = 0; i < uv.count; i++) uv.setXY(i, u0 + uv.getX(i) * .25, v0 + uv.getY(i) * .25);
   return new THREE.Mesh(g, new THREE.MeshBasicMaterial({ map: TEX, color: new THREE.Color(c), transparent: true, blending: add ? THREE.AdditiveBlending : THREE.NormalBlending, depthWrite: false, side: THREE.DoubleSide })); }
 /* arma una vez cada receta lejos de la vista para que el celular compile todo durante la carga */
-export function calentar() { for (const k in PISC) sale(k, new THREE.Vector3(40, -30, 40)); rayo(new THREE.Vector3(40, -30, 40), new THREE.Vector3(40, -28, 40)); }
+export function calentar() { surco(new THREE.Vector3(40, -30, 40), new THREE.Vector3(42, -30, 40), 0xff7a2a); for (const k in PISC) sale(k, new THREE.Vector3(40, -30, 40)); rayo(new THREE.Vector3(40, -30, 40), new THREE.Vector3(40, -28, 40)); }
 /* g161 · Fénix con CUERPO 3D real: el águila de Quaternius (CC0) con su aleteo, teñida de fuego. Las alas planas de antes quedan
    escondidas en el mismo grupo (no se borran). clonar = SkeletonUtils.clone (lo pasa duelo.js). */
 /* =====================================================================
