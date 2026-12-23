@@ -684,9 +684,9 @@ function fuegoIni() { const q = new URLSearchParams(location.search).get('fuego'
 function fuegoTick(dt) { for (let i = FTICK.length - 1; i >= 0; i--) { const o = FTICK[i]; o.t += dt; if (o.f(o.t, dt) === false) FTICK.splice(i, 1); } }
 /* estallido de fuego: bola que hierve y se enfría, anillo de llamas que se abre, chispas y destello */
 function fuegoEstalla(p, k = 1) { if (!FUEGO && k >= .9) ondaChoque(p, k); if (!FUEGO) VFX.impactoFlip(p, 0xff7a2a, 1 + k * .6, { anillo: k >= .9 }); sonido(k > 1.2 ? 'explosion_grave' : 'explosion', Math.min(1, .6 + k * .2)); if (!FUEGO) return false; const at = V3(p.x, .7 * k, p.z);
-  const b = FUEGO.flame({ mode: 'ball', pos: at, radius: .55 * k, height: 1.5 * k, billow: .85, soot: .9, temp: 1.12, light: 6 * k, smoke: 2.2, smokeKind: 'billow', embers: 2, fadeIn: .04, heat: .8 });
+  const b = FUEGO.flame({ mode: 'ball', pos: at, radius: .55 * k, height: 1.5 * k, billow: .85, soot: 1.15, temp: 1.0, light: 4.5 * k, smoke: 2.2, smokeKind: 'billow', embers: 2, fadeIn: .04, heat: .8 });
   const ring = FUEGO.flameArc({ center: V3(p.x, 0, p.z), R: .5, w: .32 * k, height: .85 * k, a0: 0, a1: 6.3, segments: 10, lights: 2, hvar: .75, wobble: .17, smoke: 1.4, embers: 1.8, heat: .6, light: 3 });
-  FUEGO.sparks(at, { count: Math.round(50 * k), speed: [3, 10], life: [.5, 1.3], flake: .25 }); FUEGO.flash(at, 22 * k, 3.2, 1); FUEGO.ring(V3(p.x, .05, p.z), V3(0, 1, 0), { radius: 4 * k, thick: .14, life: .5, amp: .03 });
+  FUEGO.sparks(at, { count: Math.round(50 * k), speed: [3, 10], life: [.5, 1.3], flake: .25 }); FUEGO.flash(at, 8 * k, 2.6, 1);   /* g163 · antes 22: quemaba el centro a blanco */ FUEGO.ring(V3(p.x, .05, p.z), V3(0, 1, 0), { radius: 4 * k, thick: .14, life: .5, amp: .03 });
   FTICK.push({ t: 0, f: t => { if (t > .28 && !b._k) { b._k = 1; b.kill(.6); } ring.set({ R: .5 + 2.2 * k * (1 - Math.pow(1 - Math.min(1, t / 1), 3)) }); if (t > 1.3) { ring.kill(1); return false; } } }); return true; }
 /* ZONAS DE PELIGRO: lava que hierve d segundos, quema a la rival (4 cada 0,5 s) y se enfría hasta quedar roca */
 const ZONAS = [];
