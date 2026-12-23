@@ -90,15 +90,17 @@ let reloj = 0;
 const _q = new THREE.Quaternion(), _z = new THREE.Vector3(0, 0, 1), _up = new THREE.Vector3(0, 1, 0), _c = new THREE.Color();
 /* dispara una receta en p, teñida de color c, apuntando a dir (opcional), con escala de tamaño */
 const NUC = new Set(['fPuff', 'fEstria', 'destello']);
+const UNICO = { destello: 0, fPuff: 0, sombra: 0, chispas: 0, chispasArr: 0, humoN: 0 }; for (const k in UNICO) UNICO[k] = { t: -9, x: 0, y: 0, z: 0 };   /* g181 · varias funciones pedían la misma capa para el mismo golpe: sale una sola (menos de 0,1 s y 0,8 m; el humo oscuro, 0,3 s y 1,6 m) */
 export function sale(nombre, p, c = 0xffffff, o = {}) {
   if (nombre === 'aro' && ONDAS.length) return onda(p, c, 1.2 * (o.esc || 1), .42);   /* g168 · el aro plano pasa a ser el aro de fuego */
   if (nombre === 'nucleo') nombre = 'fPuff';   /* g170 · el núcleo hierve (flipbook), no es un disco liso */
-  const L = PISC[nombre]; if (!L) return; let s = L[0]; let humo = 1; if (nombre === 'humo' || nombre === 'fHumo') { _c.set(c); if (_c.r + _c.g + _c.b < .3) humo = .55; }   /* g168 · humo negro más liviano */
+  const L = PISC[nombre]; if (!L) return; let s = L[0]; let humo = 1; if (nombre === 'humo' || nombre === 'fHumo') { _c.set(c); if (_c.r + _c.g + _c.b < .3) humo = .4; }   /* g168 · humo negro más liviano */
+  const un = UNICO[humo < 1 ? 'humoN' : nombre]; if (un) { const hu = humo < 1, dt = reloj - un.t; if (dt >= 0 && dt < (hu ? .3 : .1) && Math.hypot(p.x - un.x, p.y - un.y, p.z - un.z) < (hu ? 1.6 : .8)) return; un.t = reloj; un.x = p.x; un.y = p.y; un.z = p.z; }
   for (const x of L) if (x.t < s.t) s = x;
   s.t = reloj; const ps = s.ps; ps.emitter.position.set(p.x, NUC.has(nombre) ? Math.max(p.y, (nombre === 'fEstria' ? 1 : .8) * (o.esc || 1)) : p.y, p.z);   /* g171 · más alto cuanto más grande: el piso ya no le corta una línea recta */
   if (o.dir) { _q.setFromUnitVectors(_z, o.dir.clone().normalize()); ps.emitter.quaternion.copy(_q); } else if (o.arriba) ps.emitter.quaternion.setFromUnitVectors(_z, _up); else ps.emitter.quaternion.identity();
-  ps.emitter.scale.setScalar((o.esc || 1) * (humo < 1 ? .85 : 1)); ps.emitter.updateMatrixWorld(true);
-  _c.set(c); let b = o.brillo ?? 1.6; if (NUC.has(nombre)) { _c.lerp(saturado(c), .88); b = Math.min(b, 1.4); } else if (nombre.startsWith('chispas')) { _c.lerp(saturado(c), .55); b = Math.min(b, 2); }   /* g172 · chispas del color de la clase */ else if (nombre === 'polvo') b *= .55;   /* g170 · sin blanco quemado */ ps.startColor = new ConstantColor(new Vector4(_c.r * b, _c.g * b, _c.b * b, (o.alfa ?? 1) * humo));
+  ps.emitter.scale.setScalar((o.esc || 1) * (humo < 1 ? .85 : NUC.has(nombre) ? .8 : 1)); ps.emitter.updateMatrixWorld(true);
+  _c.set(c); let b = o.brillo ?? 1.6; if (NUC.has(nombre)) { _c.copy(saturado(c)); b = Math.min(b, 1.4) * .5; }   /* g181 · el núcleo conserva su color: sumado al bloom se iba a blanco y tapaba a la rival */ else if (nombre.startsWith('chispas')) { _c.lerp(saturado(c), .8); b = Math.min(b, 2) * .7; }   /* g172 · chispas del color de la clase */ else if (nombre === 'polvo') b *= .55;   /* g170 · sin blanco quemado */ ps.startColor = new ConstantColor(new Vector4(_c.r * b, _c.g * b, _c.b * b, (o.alfa ?? 1) * humo));
   if (o.tam) ps.startSize = iv(o.tam);
   ps.restart(); ps.play();
 }
@@ -210,12 +212,11 @@ function matOnda(tile, modo) {   /* modo 0 = anillo de piso, 1 = corte en arco, 
             float vida = cab * (1. - smoothstep(.55, 1., uT)); al = max(luz, hal) * vida; col = mix(uC * .9, mix(uC, vec3(1.), .55) * 1.25, luz); }
           gl_FragColor = vec4(col, al);` : ''}
         ${modo === 2 ? `if (r > 1.) discard;   /* g169 · área con contorno: línea oscura por fuera, borde grueso del color e interior oscuro con textura (no un disco liso) */
-          float ext = smoothstep(.875, .89, r) * (1. - smoothstep(.985, 1., r)); float rim = smoothstep(.905, .918, r) * (1. - smoothstep(.95, .963, r));   /* g178 · trazo más fino */
-          float n = fbm(vec2(cos(a), sin(a)) * r * 5. + uTiempo * vec2(.35, -.5)); float vetas = smoothstep(.5, .56, n) * (1. - smoothstep(.62, .68, n));
+          float ext = smoothstep(.91, .925, r) * (1. - smoothstep(.985, 1., r)); float rim = smoothstep(.935, .945, r) * (1. - smoothstep(.96, .97, r));   /* g181 · aviso discreto: trazo fino, sin vetas y casi sin relleno; nunca compite con el golpe */
           float dentro = 1. - smoothstep(.87, .89, r), carga = 1. - smoothstep(uT - .02, uT, r); float frente = smoothstep(uT - .06, uT - .04, r) * (1. - smoothstep(uT - .01, uT, r)) * dentro;
           float rn = tile(uTile2, vec2(cos(uTiempo) * p.x - sin(uTiempo) * p.y, sin(uTiempo) * p.x + cos(uTiempo) * p.y) * .5 + .5).a * .18 * (1. - r);
-          float luz = max(max(rim, frente * .85), max(vetas * dentro * (.25 + .4 * carga), rn)); float al = max(max(ext * .85, rim), max(luz, dentro * (.24 + .2 * carga)));
-          gl_FragColor = vec4(mix(uC * .08, uC * 1.15, luz), (uB < .99 ? rim * uB : al) * (.9 + .1 * sin(uTiempo * 12.)));` : ''}
+          float luz = max(max(rim, frente * .5), rn); float al = max(max(ext * .55, rim), max(luz * .9, dentro * (.08 + .1 * carga))); if (uB > 1.2) al = max(max(ext * .85, rim), dentro * (.24 + .2 * carga));   /* zona que se queda (Santuario): borde firme e interior oscuro */
+          gl_FragColor = vec4(mix(uC * .08, uC, luz), (uB < .99 ? rim * uB : al) * (.9 + .1 * sin(uTiempo * 12.)));` : ''}
         ${modo === 3 ? `float lado = 1. - smoothstep(.65, 1., abs(p.x)); float alto = smoothstep(-1., -.6, p.y) * (1. - smoothstep(.5, 1., p.y));
           float tx = tile(uTile, vec2(vUv.x * 1.4 + sin(uTiempo * 3.) * .1, vUv.y * 1.2 - uTiempo * 2.2)).a; float dis = smoothstep(.25, .55, fbm(vec2(vUv.x * 4., vUv.y * 3. - uTiempo * 3.)));
           float glow = pow(1. - clamp(length(vec2(p.x * 1.1, p.y * .7)), 0., 1.), 1.6); float al = (lado * alto * tx * dis * 1.3 + glow * .45 * (.6 + .4 * sin(uTiempo * 18. + p.y * 6.))) * uT; gl_FragColor = vec4(mix(uC, vec3(1.), tx * .5) * uB * al, al);` : ''}
@@ -264,20 +265,20 @@ function matSuelo() {
           float luz = max(max(linea, est * 1.3), max(halo * .8, bra * .8));
           if (uF < .5) { float hol = smoothstep(.3, .62, r / re) * (1. - smoothstep(.8, 1.02, r / re)) * smoothstep(.28, .55, fbm(p * 3.2 + u * (-t * .5) + uS)); 
             float cen = (1. - smoothstep(0., .55, r / re)) * (.35 + .65 * veta(p * 4. + uS, 5.));
-            col = mix(vec3(.035, .022, .016), uC * 1.15, clamp(luz + cen, 0., 1.)); al = max(max(luz, hol * .88), max(cen * .8, dentro * .42)); }
-          else { float ray = smoothstep(.45, .75, fbm(u * 7. + uS)) * dentro * (1. - r / re * .5); col = uC * mix(.07, 1.1, clamp(luz + ray * .8, 0., 1.)); al = max(luz, max(ray * .6, dentro * .5)); }   /* g178 · la luz también va sobre fondo oscuro */
+            col = mix(vec3(.035, .022, .016), uC * 1.15, clamp(luz + cen, 0., 1.)); al = max(max(luz, hol * .5), max(cen * .8, dentro * .16)); }   /* g181 · menos hollín y relleno: manda el aro */
+          else { float ray = smoothstep(.45, .75, fbm(u * 7. + uS)) * dentro * (1. - r / re * .5); col = uC * mix(.07, 1.1, clamp(luz + ray * .8, 0., 1.)); al = max(luz, max(ray * .5, dentro * .2)); }   /* g178 · la luz también va sobre fondo oscuro */
           col = mix(col, uN, clamp(linea * mix(.2, .45, uG) + est * 1.2, 0., 1.));
         } else if (uF < 2.5) {
           float hie = uF < 1.5 ? 1. : 0.; float g = a * 3. + log(r + .06) * 4.6 + t * (hie > .5 ? 4.5 : 8.); vec2 w = vec2(cos(g), sin(g));
           float m = fbm(w * 1.5 + u * 2. + r * 3. + uS); float ban = smoothstep(.1, .95, .5 + .5 * sin(g + m * 5.)); float fil = smoothstep(.55, .72, fbm(w * 4. + r * 9.)) * ban;
           float borde = 1. - smoothstep(re - .22, re + .05, r + (m - .5) * .25); float luz = max(max(linea * .9, fil), pow(ban, 4.) * .55);
           col = mix(uC * mix(.1, .06, hie), uC * .95, ban * ban); col = mix(col, uN, clamp(fil * .7 + linea * mix(.2, .5, uG) + est, 0., 1.));
-          al = borde * mix(.34 + .5 * max(fil, ban * .6), .5 + .45 * max(ban, fil), hie); al = max(al, max(max(linea, est), halo * .5));
+          al = borde * mix(.08 + .7 * max(fil, ban * .6), .04 + .75 * max(fil, pow(ban, 4.) * .6), hie);   /* g181 · solo las hebras del remolino, sin disco debajo */ al = max(al, max(max(linea, est), halo * .5));
         } else {
           float par = floor(t * 16.); vec2 sal = vec2(h(vec2(par, uS)), h(vec2(uS, par))) * 7.;                    /* los arcos cambian de lugar 16 veces por segundo */
           float arc = max(veta(u * 2.6 + r * .9 + sal, 22.), veta(p * 2.4 - sal, 26.) * .9) * smoothstep(re + .12, re - .05, r); float gor = max(veta(u * 2.6 + r * .9 + sal, 6.), veta(p * 2.4 - sal, 7.)) * dentro;
           float luz = max(max(linea, est), arc); col = mix(uC * .1, uC * 1.1, clamp(luz + halo + gor * .55, 0., 1.)); col = mix(col, uN, clamp(arc * mix(.6, 1.1, uG) + linea * mix(.2, .6, uG) + est, 0., 1.));
-          al = max(max(luz, halo), max(gor * .5, dentro * .52)); }
+          al = max(max(luz, halo), max(gor * .4, dentro * .2)); }
         if (uL > .5) { float bo = 1. - smoothstep(.03, .055, dr); col = mix(uC * .12, mix(uC, uN, .35), max(linea, est)); al = max(max(linea, est * .8), bo * .45); }   /* g180 · un solo trazo de contorno (línea clara con filo oscuro), sin disco ni arcos */
         gl_FragColor = vec4(col, clamp(al, 0., 1.) * fin); }` });
 }
@@ -301,7 +302,7 @@ export function onda(p, c, r = 3, d = .5, b = 2.2, limpio = 0) { if (!ONDAS.leng
   o.libre = false; o.blanco = blanco; o.r = Math.max(o.r, r); o.d = Math.max(o.d, .65, d * 1.6); const R = o.r;
   o.m.visible = true; o.m.position.set(p.x, .15, p.z); o.m.scale.setScalar(R * 1.5); o.w.position.set(p.x, .1, p.z); o.w.scale.set(R, Math.min(1.5, .45 + R * .28), R);
   const col = blanco ? new THREE.Color(.5, .55, .6) : saturado(c), F = blanco || (h.h > .28 && h.h < .47) ? 2 : h.h >= .47 && h.h < .58 ? 1 : esLuz(h.h) || h.h > .09 && h.h <= .28 ? 3 : h.h >= .58 && h.h < .9 ? 4 : 0;
-  const us = o.m.material.uniforms; us.uC.value.copy(col); us.uF.value = F; const G = us.uG.value = Math.min(1, Math.max(0, (R - 1.2) / 1.2)); us.uL.value = limpio || esMorado(col) ? 1 : 0; o.w.scale.y *= .5 + .5 * G;   /* g179 · los aros chicos llevan pared baja */ if (!junto) us.uS.value = Math.random(); o.d = Math.max(o.d, F === 1 ? 1.5 : F === 4 ? 1 : .8);
+  const us = o.m.material.uniforms; us.uC.value.copy(col); us.uF.value = F; const G = us.uG.value = Math.min(1, Math.max(0, (R - 1.2) / 1.2)); us.uL.value = limpio || esMorado(col) ? 1 : 0; o.w.scale.y *= .5 + .5 * G;   /* g179 · los aros chicos llevan pared baja */ if (!junto) us.uS.value = Math.random(); o.d = Math.max(o.d, F === 1 ? .9 : F === 4 ? 1 : .8);
   const u = o.w.material.uniforms; u.uC.value.copy(col); u.uP.value = Math.max(10, Math.round(R * 7)); u.uF.value = F > 3 ? 0 : F; col.getHSL(h); u.uN.value.setHSL(h.h, h.s, F === 4 ? .66 : .72).multiplyScalar(1.1); us.uN.value.setHSL(h.h + (F === 0 ? .055 : 0), h.s, F === 0 ? .62 : .8).multiplyScalar(F === 0 ? 1.3 : 1.1);
   o.w.visible = !(CAL.fuego && F === 0) && us.uL.value !== 1; }
 const esMorado = k => { const h = {}; k.getHSL(h); return h.s > .3 && h.h > .66 && h.h < .9; };   /* g180 · sombra y arcano */
@@ -340,7 +341,7 @@ export function luz(p, c, I = 6, d = .22) { if (!LUCES.length) return; let s = L
 /* capas: núcleo HDR (blanco > 1) + energía de color saturada + contraste oscuro en el piso */
 export function capas(p, c, esc = 1, o = {}) {
   const s = saturado(c); sale('fPuff', p, s, { esc: .55 * esc, brillo: 1.05 }); sale('destello', p, s, { esc: .5 * esc, brillo: 1 }); if (esc >= .5) sale('chispasArr', p, s, { esc: 1.1 * esc, brillo: 2.4 });   /* g168 · núcleo que hierve (flipbook) y chispas radiales, no un disco de luz */
-  sale('chispas', p, c, { dir: o.dir || new THREE.Vector3(0, 1, 0), esc: esc, brillo: 2.4 }); sale('sombra', new THREE.Vector3(p.x, .06, p.z), 0x000000, { esc: 2.2 * esc, alfa: .9, brillo: 1 });
+  sale('chispas', p, c, { dir: o.dir || new THREE.Vector3(0, 1, 0), esc: esc, brillo: 2.4 }); sale('sombra', new THREE.Vector3(p.x, .06, p.z), 0x000000, { esc: 1.8 * esc, alfa: .5, brillo: 1 });
   if (o.onda !== false) onda(p, c, 1.6 * esc, .45); luz(p, c, 5 * esc, .2);
 }
 /* aura de cuerpo con shader (dos planos cruzados que siguen al personaje) */
