@@ -98,7 +98,7 @@ export function sale(nombre, p, c = 0xffffff, o = {}) {
   s.t = reloj; const ps = s.ps; ps.emitter.position.set(p.x, NUC.has(nombre) ? Math.max(p.y, (nombre === 'fEstria' ? 1 : .8) * (o.esc || 1)) : p.y, p.z);   /* g171 · más alto cuanto más grande: el piso ya no le corta una línea recta */
   if (o.dir) { _q.setFromUnitVectors(_z, o.dir.clone().normalize()); ps.emitter.quaternion.copy(_q); } else if (o.arriba) ps.emitter.quaternion.setFromUnitVectors(_z, _up); else ps.emitter.quaternion.identity();
   ps.emitter.scale.setScalar((o.esc || 1) * (humo < 1 ? .85 : 1)); ps.emitter.updateMatrixWorld(true);
-  _c.set(c); let b = o.brillo ?? 1.6; if (NUC.has(nombre)) { _c.lerp(saturado(c), .7); b = Math.min(b, 1.4); } else if (nombre === 'polvo') b *= .55;   /* g170 · sin blanco quemado */ ps.startColor = new ConstantColor(new Vector4(_c.r * b, _c.g * b, _c.b * b, (o.alfa ?? 1) * humo));
+  _c.set(c); let b = o.brillo ?? 1.6; if (NUC.has(nombre)) { _c.lerp(saturado(c), .88); b = Math.min(b, 1.4); } else if (nombre.startsWith('chispas')) { _c.lerp(saturado(c), .55); b = Math.min(b, 2); }   /* g172 · chispas del color de la clase */ else if (nombre === 'polvo') b *= .55;   /* g170 · sin blanco quemado */ ps.startColor = new ConstantColor(new Vector4(_c.r * b, _c.g * b, _c.b * b, (o.alfa ?? 1) * humo));
   if (o.tam) ps.startSize = iv(o.tam);
   ps.restart(); ps.play();
 }
@@ -106,7 +106,7 @@ export function sale(nombre, p, c = 0xffffff, o = {}) {
 /* ---------- combinaciones listas para el juego ---------- */
 export function impacto(p, dir, c, fuerte) {
   sale('chispas', p, c, { dir, esc: fuerte ? 1.25 : 1, brillo: 2 });
-  sale('destello', p, 0xffffff, { esc: fuerte ? 1.1 : .7, brillo: 1.2 });
+  sale('destello', p, c, { esc: fuerte ? .95 : .6, brillo: 1.2 });   /* g172 · del color del golpe, no blanco */
   sale('nucleo', p, c, { esc: fuerte ? 1.2 : .8 });
   if (fuerte) { sale('chispasArr', p, c, { esc: 1.1, brillo: 2.2 }); sale('polvo', V(p.x, .1, p.z), 0xd8d0c0, { arriba: 1, alfa: .55, brillo: 1 }); sale('sombra', V(p.x, .06, p.z), 0x000000, { esc: 1.6, alfa: .7, brillo: 1 }); luz(p, c, 3.5, .16); }
 }
@@ -294,13 +294,14 @@ export function onda(p, c, r = 3, d = .5, b = 2.2) { if (!ONDAS.length) return; 
   if (!junto) { o.t = 0; o.d = 0; o.r = 0; o.m.rotation.set(-Math.PI / 2, 0, Math.random() * 6.28); o.w.rotation.y = Math.random() * 6.28; }
   o.libre = false; o.blanco = blanco; o.r = Math.max(o.r, r); o.d = Math.max(o.d, .65, d * 1.6); const R = o.r;
   o.m.visible = true; o.m.position.set(p.x, .15, p.z); o.m.scale.setScalar(R * 1.5); o.w.position.set(p.x, .1, p.z); o.w.scale.set(R, Math.min(1.5, .45 + R * .28), R);
-  const col = blanco ? new THREE.Color(.5, .55, .6) : saturado(c), F = blanco || (h.h > .28 && h.h < .47) ? 2 : h.h >= .47 && h.h < .58 ? 1 : h.h > .09 && h.h <= .28 ? 3 : h.h >= .58 && h.h < .9 ? 4 : 0;
+  const col = blanco ? new THREE.Color(.5, .55, .6) : saturado(c), F = blanco || (h.h > .28 && h.h < .47) ? 2 : h.h >= .47 && h.h < .58 ? 1 : esLuz(h.h) || h.h > .09 && h.h <= .28 ? 3 : h.h >= .58 && h.h < .9 ? 4 : 0;
   const us = o.m.material.uniforms; us.uC.value.copy(col); us.uF.value = F; if (!junto) us.uS.value = Math.random(); o.d = Math.max(o.d, F === 1 ? 1.5 : F === 4 ? 1 : .8);
   const u = o.w.material.uniforms; u.uC.value.copy(col); u.uP.value = Math.max(10, Math.round(R * 7)); u.uF.value = F > 3 ? 0 : F; col.getHSL(h); u.uN.value.setHSL(h.h, h.s, F === 4 ? .66 : .72).multiplyScalar(1.1); us.uN.value.setHSL(h.h + (F === 0 ? .055 : 0), h.s, F === 0 ? .62 : .8).multiplyScalar(F === 0 ? 1.3 : 1.1);
-  o.w.visible = !(CAL.fuego && !blanco && h.h < .09); }
+  o.w.visible = !(CAL.fuego && F === 0); }
 /* corte en arco (barrido con estela de energía), orientado hacia dir */
 /* g167 · el color de la clase con cuerpo (sin lavado); un blanco puro se queda gris tenue */
-function saturado(c) { const h = {}, k = new THREE.Color(c); k.getHSL(h); if (h.s > .3) { if (h.h > .012 && h.h <= .09) h.h = (CAL.fuego ? .012 : .03) + (h.h - .012) * .16; else if (h.h > .09 && h.h < .18) h.h = .082 + (h.h - .09) * .25; else if (h.h > .69 && h.h < .86) h.h = .695 + (h.h - .69) * .1; }   /* g171 · fuego naranja (no amarillo) y arcano violeta (no fucsia). Ojo: getHSL da el tono en color lineal, no el del hexadecimal */ return h.s < .05 ? k.multiplyScalar(.45) : k.setHSL(h.h, Math.max(.8, h.s), Math.min(.5, h.l)); }
+const tonoLuz = () => CAL.bloom ? .072 : .115, esLuz = t => Math.abs(t - tonoLuz()) < .001;   /* g172 · (en low no hay posproceso y el mismo tono se ve naranja) oro cálido de la luz: se reconoce al volver a entrar y no se confunde con el fuego */
+function saturado(c) { const h = {}, k = new THREE.Color(c); k.getHSL(h); if (h.s > .3 && !esLuz(h.h)) { if (h.h > .012 && h.h <= .09) h.h = (CAL.fuego ? .012 : .03) + (h.h - .012) * .16; else if (h.h > .09 && h.h < .18) h.h = tonoLuz(); else if (h.h > .69 && h.h < .86) h.h = .695 + (h.h - .69) * .1; }   /* g171 · fuego naranja (no amarillo) y arcano violeta (no fucsia). Ojo: getHSL da el tono en color lineal, no el del hexadecimal */ return h.s < .05 ? k.multiplyScalar(.45) : k.setHSL(h.h, Math.max(.8, h.s), Math.min(.5, h.l)); }
 export function corte2(p, dir, c, r = 2, d = .22, arco = 1.1) { if (!CORTES.length) return; arco = Math.min(arco, 1) * .85;   /* g167 · arco corto: nunca cierra en círculo */ const o = tomar(CORTES); o.libre = false; o.t = 0; o.d = d; o.m.visible = true; o.m.position.set(p.x, Math.max(.95, p.y), p.z); o.m.rotation.set(-Math.PI / 2 + .1, 0, -Math.atan2(dir.x, dir.z) + Math.PI); o.m.scale.setScalar(r); const u = o.m.material.uniforms; u.uC.value.copy(saturado(c)); u.uArco.value = arco; u.uB.value = TAJOS.length ? .4 : 1.2; if (TAJOS.length) tajo3d(p, dir, c, r, d, arco); }
 /* telegrafía: marca en el piso que se carga del centro al borde en d segundos */
 export function telegrafo(p, r, d, c) { if (!TELES.length) return null; const o = tomar(TELES); o.libre = false; o.t = 0; o.d = d; o.m.visible = true; o.m.position.set(p.x, .16, p.z); o.m.rotation.set(-Math.PI / 2, 0, 0); o.m.scale.setScalar(r); o.m.material.uniforms.uC.value.copy(saturado(c)); return o; }
@@ -395,7 +396,7 @@ function fenixPaso(dt) { for (const o of FENIX) { if (o.libre) continue; o.t += 
     o.ch -= dt; if (o.ch <= 0) { o.ch = CAL.fenix; sale('chispas', atras, 0xffc04a, { esc: .45, brillo: 2.2 }); sale('llama', atras, 0xff9a3a, { esc: .55 * o.esc, brillo: 1.4 }); sale('humo', atras, 0x2a1208, { esc: .35 * o.esc, alfa: .55, brillo: 1 }); sale('sombra', new THREE.Vector3(p.x, .06, p.z), 0x000000, { esc: .6 * o.esc, alfa: .45 }); if (Math.random() < .35) luz(p, 0xff8a2a, 3.5, .12); }
     if (k >= 1) { o.libre = true; o.g.visible = false; const q = new THREE.Vector3(o.b.x, 0, o.b.z); if (o.fin) o.fin(q); } } }
 /* rayo del cielo: 3 descargas que se ramifican + columna de luz */
-export function rayoCielo(p, c = 0xc68cff, esc = 1) { const s = new THREE.Vector3(p.x, .2, p.z); const sat = new THREE.Color(c); { const h = {}; sat.getHSL(h); sat.setHSL(h.h, Math.max(.9, h.s), .42); }
+export function rayoCielo(p, c = 0xc68cff, esc = 1) { const s = new THREE.Vector3(p.x, .2, p.z); const sat = saturado(c); { const h = {}; sat.getHSL(h); sat.setHSL(h.h, h.s < .05 ? 0 : Math.max(.9, h.s), .42); }   /* g172 · un blanco ya no sale como rayo rojo */
   /* g164 · columna en 3 capas como Lost Ark: eje grueso del color saturado (sin tubo blanco) que cae vertical, 2 ramas más finas en ángulo,
      y un parpadeo corto; el blanco queda solo en el destello del impacto */
   rayo3d(new THREE.Vector3(p.x, 12, p.z), s, sat.getHex(), 2.6 * esc, .3); rayoPlano(new THREE.Vector3(p.x, 12, p.z), s, sat.getHex(), 1.6 * esc, .22, .45);
@@ -478,7 +479,7 @@ export function cuerpo(nombre, c, tipo, esc = 1) { const C = CU[nombre]; if (!C)
 /* g167 · NÚCLEO al estilo del meteoro: bola de magma del color dado + anillo sólido. Reemplaza a los orbes tipo vidrio */
 let G_ARO3 = null; const MAT_ARO = {};
 export function aro3d(c, esc = 1) { if (!G_ARO3) G_ARO3 = new THREE.TorusGeometry(.72, .045, 6, 28); const k = saturado(c), h = k.getHex(); const m = new THREE.Mesh(G_ARO3, MAT_ARO[h] || (MAT_ARO[h] = new THREE.MeshBasicMaterial({ color: k }))); m.renderOrder = 3; m.scale.setScalar(esc); return m; }
-export function nucleo(c, esc = 1) { const m = cuerpo('orbe', saturado(c).getHex(), 'roca', .85); if (!m) return null; { const k = 'nucleo' + c; let mt = MAT_C[k]; if (!mt) { mt = m.material; if (mt.userData.csm) { const cc = saturado(c), b = new THREE.MeshStandardMaterial({ color: cc.clone().multiplyScalar(.18), emissive: cc, emissiveIntensity: .85, roughness: .9, flatShading: true }); mt = matElemento(b, 'roca', cc); mt.uniforms.uRuido.value = 2.7; mt.uniforms.uEsc.value = 6.5; mt.uniforms.uRim.value = .45; } MAT_C[k] = mt; } m.material = mt; }   /* g171 · grietas de energía sobre un cuerpo oscuro: se lee como bola, no como disco */
+export function nucleo(c, esc = 1, forma = 'orbe') { const m = cuerpo(forma, saturado(c).getHex(), 'roca', .85); if (!m) return null; { const k = 'nucleo' + c; let mt = MAT_C[k]; if (!mt) { mt = m.material; if (mt.userData.csm) { const cc = saturado(c), b = new THREE.MeshStandardMaterial({ color: cc.clone().multiplyScalar(.18), emissive: cc, emissiveIntensity: .85, roughness: .9, flatShading: true }); mt = matElemento(b, 'roca', cc); mt.uniforms.uRuido.value = 2.7; mt.uniforms.uEsc.value = 6.5; mt.uniforms.uRim.value = .45; } MAT_C[k] = mt; } m.material = mt; m.traverse(x => { if (x.isMesh) x.material = mt; }); } if (forma !== 'orbe') { m.scale.setScalar(esc); return m; }   /* g172 · mismo acabado para semillas, cristales y lanzas: malla sola, sin anillo */   /* g171 · grietas de energía sobre un cuerpo oscuro: se lee como bola, no como disco */
   const g = new THREE.Group(), a = aro3d(c); a.rotation.x = Math.PI / 2.4; g.add(m, a); g.scale.setScalar(esc); return g; }
 /* g163 E · ESCARCHA RAMIFICADA de MengTo (fx/escarcha.mjs = frost-growth.mjs, MIT): el patrón crece en la CPU una vez (≈26 ms) y se
    reusa girado; cada segmento es una instancia de un plano finito en el piso que se revela según su tiempo de llegada (tallo → púas
