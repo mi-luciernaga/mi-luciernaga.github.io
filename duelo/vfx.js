@@ -90,12 +90,13 @@ let reloj = 0;
 const _q = new THREE.Quaternion(), _z = new THREE.Vector3(0, 0, 1), _up = new THREE.Vector3(0, 1, 0), _c = new THREE.Color();
 /* dispara una receta en p, teñida de color c, apuntando a dir (opcional), con escala de tamaño */
 export function sale(nombre, p, c = 0xffffff, o = {}) {
-  const L = PISC[nombre]; if (!L) return; let s = L[0];
+  if (nombre === 'aro' && ONDAS.length) return onda(p, c, 1.2 * (o.esc || 1), .42);   /* g168 · el aro plano pasa a ser el aro de fuego */
+  const L = PISC[nombre]; if (!L) return; let s = L[0]; let humo = 1; if (nombre === 'humo' || nombre === 'fHumo') { _c.set(c); if (_c.r + _c.g + _c.b < .3) humo = .55; }   /* g168 · humo negro más liviano */
   for (const x of L) if (x.t < s.t) s = x;
   s.t = reloj; const ps = s.ps; ps.emitter.position.set(p.x, p.y, p.z);
   if (o.dir) { _q.setFromUnitVectors(_z, o.dir.clone().normalize()); ps.emitter.quaternion.copy(_q); } else if (o.arriba) ps.emitter.quaternion.setFromUnitVectors(_z, _up); else ps.emitter.quaternion.identity();
-  ps.emitter.scale.setScalar(o.esc || 1); ps.emitter.updateMatrixWorld(true);
-  _c.set(c); const b = o.brillo ?? 1.6; ps.startColor = new ConstantColor(new Vector4(_c.r * b, _c.g * b, _c.b * b, o.alfa ?? 1));
+  ps.emitter.scale.setScalar((o.esc || 1) * (humo < 1 ? .85 : 1)); ps.emitter.updateMatrixWorld(true);
+  _c.set(c); const b = o.brillo ?? 1.6; ps.startColor = new ConstantColor(new Vector4(_c.r * b, _c.g * b, _c.b * b, (o.alfa ?? 1) * humo));
   if (o.tam) ps.startSize = iv(o.tam);
   ps.restart(); ps.play();
 }
@@ -105,15 +106,15 @@ export function impacto(p, dir, c, fuerte) {
   sale('chispas', p, c, { dir, esc: fuerte ? 1.25 : 1, brillo: 2 });
   sale('destello', p, 0xffffff, { esc: fuerte ? 1.1 : .7, brillo: 1.2 });
   sale('nucleo', p, c, { esc: fuerte ? 1.2 : .8 });
-  if (fuerte) { sale('aroV', p, c, { esc: 1.2 }); sale('polvo', V(p.x, .1, p.z), 0xd8d0c0, { arriba: 1, alfa: .55, brillo: 1 }); sale('sombra', V(p.x, .06, p.z), 0x000000, { esc: 1.6, alfa: .7, brillo: 1 }); luz(p, c, 3.5, .16); }
+  if (fuerte) { sale('chispasArr', p, c, { esc: 1.1, brillo: 2.2 }); sale('polvo', V(p.x, .1, p.z), 0xd8d0c0, { arriba: 1, alfa: .55, brillo: 1 }); sale('sombra', V(p.x, .06, p.z), 0x000000, { esc: 1.6, alfa: .7, brillo: 1 }); luz(p, c, 3.5, .16); }
 }
 export function parada(p) { sale('runa', p, 0xbff4ff, { brillo: 2 }); sale('chispas', p, 0xdffaff, { esc: 1.3, brillo: 2.2 }); sale('destello', p, 0xffffff, { esc: 1.5 }); sale('aro', V(p.x, .06, p.z), 0xbff4ff, { esc: 1.4 }); }
 export function explosion(p, c = 0xff7a2a, r = 2.4) {
   const s = V(p.x, .05, p.z);
   sale('fuego', V(p.x, .5, p.z), 0xffffff, { esc: r / 2.4, brillo: 1.25 }); sale('humo', V(p.x, .9, p.z), 0x3a3430, { esc: r / 2.4, alfa: .8, brillo: 1 });
   sale('tierra', s, 0x8a7458, { arriba: 1, brillo: 1 }); sale('aro', s, c, { esc: r * .9, brillo: 1.6 }); sale('quemado', s, 0x140a06, { esc: r * 1.15, brillo: 1, alfa: .9 });
-  sale('destello', V(p.x, .8, p.z), 0xfff0c8, { esc: r * .5, brillo: 1.1 }); sale('nucleo', V(p.x, .6, p.z), c, { esc: r * .6, brillo: 1.1 });
-  sale('nucleo', V(p.x, .7, p.z), 0xffffff, { esc: r * .35, brillo: 3 }); luz(V(p.x, .9, p.z), c, 4 + r * 1.5, .25); marca(p, 'grieta', r * 1.15, c, 5.5); escombros(p, Math.round(3 + r * 1.5), .7 + r * .15, .9);   /* g152 */
+  sale('destello', V(p.x, .8, p.z), c, { esc: r * .4, brillo: 1.3 }); sale('fPuff', V(p.x, .6, p.z), c, { esc: r * .42, brillo: 1.2 }); sale('chispasArr', V(p.x, .6, p.z), c, { esc: r * .6, brillo: 2.4 });
+  luz(V(p.x, .9, p.z), c, 4 + r * 1.5, .25); marca(p, 'grieta', r * 1.15, c, 5.5); escombros(p, Math.round(3 + r * 1.5), .7 + r * .15, .9);   /* g152 */
 }
 export function llama(p) { sale('llama', p, 0xffffff, { brillo: 1.2 }); }
 export function magia(p, c, esc = 1) { sale('magia', p, c, { esc }); }
@@ -184,18 +185,17 @@ float n2(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h(i),
 float fbm(vec2 p){return n2(p)*.6+n2(p*2.3)*.3+n2(p*5.1)*.1;}`;
 const tileUV = t => new THREE.Vector4((t % 4) / 4, 1 - (Math.floor(t / 4) + 1) / 4, .25, .25);
 function matOnda(tile, modo) {   /* modo 0 = anillo de piso, 1 = corte en arco, 2 = telegrafía, 3 = aura vertical */
-  return new THREE.ShaderMaterial({ transparent: true, depthWrite: false, blending: modo === 2 ? THREE.NormalBlending : THREE.AdditiveBlending, side: THREE.DoubleSide,
+  return new THREE.ShaderMaterial({ transparent: true, depthWrite: false, blending: modo === 2 || modo === 0 ? THREE.NormalBlending : THREE.AdditiveBlending, side: THREE.DoubleSide,
     uniforms: { mapa: { value: TEX }, uT: { value: 0 }, uC: { value: new THREE.Color(1, 1, 1) }, uB: { value: 2 }, uTile: { value: tileUV(tile) }, uTile2: { value: tileUV(T.runa) }, uTiempo: { value: 0 }, uArco: { value: 1.2 } },
     vertexShader: 'varying vec2 vUv; void main(){ vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position,1.0); }',
     fragmentShader: `uniform sampler2D mapa; uniform float uT, uB, uTiempo, uArco; uniform vec3 uC; uniform vec4 uTile, uTile2; varying vec2 vUv; ${RUIDO}
       vec4 tile(vec4 t, vec2 q){ return texture2D(mapa, t.xy + fract(q) * t.zw); }
       void main(){ vec2 p = vUv * 2. - 1.; float r = length(p), a = atan(p.y, p.x); float e = 1. - pow(1. - clamp(uT, 0., 1.), 4.);   /* easeOut */
         float ru = fbm(vec2(a * 2.2 + uTiempo * .7, r * 3. - uTiempo * 1.5));
-        ${modo === 0 ? `float bor = smoothstep(e - .22, e - .03, r) * (1. - smoothstep(e, e + .02, r));
-          float tx = tile(uTile, vec2(a / 6.2831 + uTiempo * .35, r * .9 - uTiempo * .6)).a;
-          float dis = smoothstep(uT * .95 - .05, uT * .95 + .12, ru);   /* se erosiona por los bordes al final */
-          float al = bor * (.45 + .9 * tx) * dis; vec3 col = mix(uC, vec3(1.), pow(bor, 6.) * .7) * uB;
-          if (r > 1.) discard; gl_FragColor = vec4(col * al, al);` : ''}
+        ${modo === 0 ? `if (r > 1.) discard; float re = mix(.15, 1., e) / 1.15;   /* g168 · piso del aro de fuego: borde ardiente irregular + interior oscuro (contraste, sin halo) */
+          float n = fbm(vec2(cos(a), sin(a)) * 5. + vec2(uTiempo * 1.3, r * 6. - uTiempo * 2.)); float fin = 1. - smoothstep(.55, 1., uT);
+          float bor = 1. - smoothstep(.015, .05 + .09 * n, abs(r - re + (n - .5) * .07)); float osc = (1. - smoothstep(re - .3, re, r)) * .34 * fin;
+          float al = max(bor * fin, osc); gl_FragColor = vec4(mix(uC * .05, uC * 1.25, bor), al);` : ''}
         ${modo === 1 ? `float ang = abs(a - 1.5708); float arco = 1. - smoothstep(uArco * .8, uArco, ang); float bor = smoothstep(.55, .78, r) * (1. - smoothstep(.9, 1., r));
           float tx = tile(uTile, vec2(a * .4 - uTiempo * 2.5, r)).a; float cab = smoothstep(-uArco + uT * uArco * 2.6 - .5, -uArco + uT * uArco * 2.6, (a - 1.5708));   /* barre de un lado al otro */
           float dis = smoothstep(uT - .1, uT + .15, ru); float al = arco * bor * cab * (.5 + tx) * dis; gl_FragColor = vec4(uC * uB * al, al);` : ''}
@@ -207,17 +207,48 @@ function matOnda(tile, modo) {   /* modo 0 = anillo de piso, 1 = corte en arco, 
           float glow = pow(1. - clamp(length(vec2(p.x * 1.1, p.y * .7)), 0., 1.), 1.6); float al = (lado * alto * tx * dis * 1.3 + glow * .45 * (.6 + .4 * sin(uTiempo * 18. + p.y * 6.))) * uT; gl_FragColor = vec4(mix(uC, vec3(1.), tx * .5) * uB * al, al);` : ''}
       }` });
 }
+/* g168 · ARO DE FUEGO ELEMENTAL: pared de llamas animada (cilindro + ruido que sube y no tiene costura) que se abre desde el centro.
+   Mismo dibujo para todos los elementos; el color sale de cada skill: base clara de su tono, cuerpo saturado y puntas oscuras. */
+let G_PARED = null;
+function matPared() {
+  return new THREE.ShaderMaterial({ transparent: true, depthWrite: false, side: THREE.DoubleSide,
+    uniforms: { uT: { value: 0 }, uTiempo: { value: 0 }, uP: { value: 16 }, uC: { value: new THREE.Color(1, 1, 1) }, uN: { value: new THREE.Color(1, 1, 1) } },
+    vertexShader: `uniform float uT; varying vec2 vUv; void main(){ vUv = uv; vec3 p = position; float e = 1. - pow(1. - clamp(uT, 0., 1.), 4.);
+      p.xz *= mix(.15, 1., e) * (1. + .1 * uv.y); p.y *= smoothstep(0., .1, uT) * (1. - .6 * smoothstep(.5, 1., uT)); gl_Position = projectionMatrix * modelViewMatrix * vec4(p, 1.0); }`,
+    fragmentShader: `uniform float uT, uTiempo, uP; uniform vec3 uC, uN; varying vec2 vUv;
+      float h(vec2 p){ return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
+      float pn(vec2 p, float P){ vec2 i = floor(p), f = fract(p); f = f * f * (3. - 2. * f); float x0 = mod(i.x, P), x1 = mod(i.x + 1., P);
+        return mix(mix(h(vec2(x0, i.y)), h(vec2(x1, i.y)), f.x), mix(h(vec2(x0, i.y + 1.)), h(vec2(x1, i.y + 1.)), f.x), f.y); }
+      void main(){ float x = vUv.x * uP, v = vUv.y, t = mod(uTiempo, 200.);
+        float n = pn(vec2(x, v * 2.2 - t * 3.2), uP) * .55 + pn(vec2(x * 2., v * 4.5 - t * 5.), uP * 2.) * .3 + pn(vec2(x * 4., v * 8. - t * 8.), uP * 4.) * .15;
+        float alto = .35 + .65 * pn(vec2(x, t * 1.6), uP);   /* cada lengua con su altura */
+        float den = n + (1. - v / alto) * .8 - .62 - smoothstep(.45, 1., uT) * .85; float al = smoothstep(0., .16, den); if (al < .01) discard;
+        float cal = clamp(den * 1.35, 0., 1.) * (1. - v * .4);
+        vec3 col = mix(uC * .3, uC * 1.1, smoothstep(0., .3, cal)); col = mix(col, uN, smoothstep(.4, .85, cal));
+        gl_FragColor = vec4(col, al * .95); }` });
+}
 const ONDAS = [], CORTES = [], TELES = [], LUCES = [];
 let G_PLANO = null;
 function plano() { return G_PLANO || (G_PLANO = new THREE.PlaneGeometry(2, 2)); }
 function piscina(L, n, tile, modo) { for (let i = 0; i < n; i++) { const m = new THREE.Mesh(plano(), matOnda(tile, modo)); m.visible = false; m.frustumCulled = false; m.renderOrder = modo === 2 ? 3 : 7; sc.add(m); L.push({ m, t: 1, d: 1, libre: true }); } }
 function tomar(L) { let s = L[0]; for (const x of L) { if (x.libre) { s = x; break; } if (x.t / x.d > s.t / s.d) s = x; } return s; }
 export function iniciarPremium() {
-  piscina(ONDAS, CAL.ondas, T.giro, 0); piscina(CORTES, CAL.cortes, T.traza, 1); piscina(TELES, 6, T.aro, 2);
+  piscina(ONDAS, CAL.ondas + 2, T.giro, 0);
+  G_PARED = new THREE.CylinderGeometry(1, 1, 1, 64, 1, true); G_PARED.translate(0, .5, 0); for (const o of ONDAS) { o.w = new THREE.Mesh(G_PARED, matPared()); o.w.visible = false; o.w.frustumCulled = false; o.w.renderOrder = 7; sc.add(o.w); }
+  piscina(CORTES, CAL.cortes, T.traza, 1); piscina(TELES, 6, T.aro, 2);
   for (let i = 0; i < CAL.luces; i++) { const l = new THREE.PointLight(0xffffff, 0, 7, 2); l.position.set(0, -50, 0); sc.add(l); LUCES.push({ l, t: 1, d: 1, I: 0 }); }   /* siempre en escena: no recompila */
 }
-/* onda de energía en el piso (con disolución) */
-export function onda(p, c, r = 3, d = .5, b = 2.2) { if (!ONDAS.length) return; const o = tomar(ONDAS); o.libre = false; o.t = 0; o.d = d; o.m.visible = true; o.m.position.set(p.x, .09, p.z); o.m.rotation.set(-Math.PI / 2, 0, Math.random() * 6.28); o.m.scale.setScalar(r); o.m.material.uniforms.uC.value.set(c); o.m.material.uniforms.uB.value = b * .45; }   /* g164 · la onda del piso queda de guía, no como disco claro */
+/* g168 · aro de fuego del color de la skill (todas pasan por acá: onda, capas, golpeSuelo, explosion y la receta 'aro').
+   Si ya nació otro en el mismo lugar se suman en uno solo. Con el fuego real de MengTo, el naranja solo lleva el borde del piso. */
+export function onda(p, c, r = 3, d = .5, b = 2.2) { if (!ONDAS.length) return; const h = {}, k0 = new THREE.Color(c); k0.getHSL(h); const blanco = h.s < .3 || h.l > .97;
+  let o = ONDAS.find(x => !x.libre && x.t < .12 && Math.hypot(x.m.position.x - p.x, x.m.position.z - p.z) < .8); const junto = !!o;
+  if (junto && (blanco || r <= o.r) && !(o.blanco && !blanco)) return; if (!junto) o = tomar(ONDAS);
+  if (!junto) { o.t = 0; o.d = 0; o.r = 0; o.m.rotation.set(-Math.PI / 2, 0, Math.random() * 6.28); o.w.rotation.y = Math.random() * 6.28; }
+  o.libre = false; o.blanco = blanco; o.r = Math.max(o.r, r); o.d = Math.max(o.d, .65, d * 1.6); const R = o.r;
+  o.m.visible = true; o.m.position.set(p.x, .15, p.z); o.m.scale.setScalar(R * 1.15); o.w.position.set(p.x, .1, p.z); o.w.scale.set(R, Math.min(1.5, .45 + R * .28), R);
+  const col = blanco ? new THREE.Color(.5, .55, .6) : saturado(c); o.m.material.uniforms.uC.value.copy(col);
+  const u = o.w.material.uniforms; u.uC.value.copy(col); u.uP.value = Math.max(10, Math.round(R * 7)); col.getHSL(h); u.uN.value.setHSL(h.h, h.s, .72).multiplyScalar(1.2);
+  o.w.visible = !(CAL.fuego && !blanco && h.h > .02 && h.h < .105); }
 /* corte en arco (barrido con estela de energía), orientado hacia dir */
 /* g167 · el color de la clase con cuerpo (sin lavado); un blanco puro se queda gris tenue */
 function saturado(c) { const h = {}, k = new THREE.Color(c); k.getHSL(h); return h.s < .05 ? k.multiplyScalar(.45) : k.setHSL(h.h, Math.max(.8, h.s), Math.min(.5, h.l)); }
@@ -228,7 +259,7 @@ export function telegrafo(p, r, d, c) { if (!TELES.length) return null; const o 
 export function luz(p, c, I = 6, d = .22) { if (!LUCES.length) return; let s = LUCES[0]; for (const x of LUCES) if (x.t / x.d > s.t / s.d) s = x; s.t = 0; s.d = d; s.I = I; s.l.color.set(c); s.l.position.set(p.x, Math.max(.8, p.y), p.z); }
 /* capas: núcleo HDR (blanco > 1) + energía de color saturada + contraste oscuro en el piso */
 export function capas(p, c, esc = 1, o = {}) {
-  sale('nucleo', p, c, { esc: .55 * esc, brillo: 1.4 }); sale('destello', p, c, { esc: 1 * esc, brillo: 1.6 });   /* g164 · el núcleo toma el color y es chico: no más centro blanco quemado */
+  const s = saturado(c); sale('fPuff', p, s, { esc: .55 * esc, brillo: 1.3 }); sale('destello', p, s, { esc: .7 * esc, brillo: 1.4 }); if (esc >= .5) sale('chispasArr', p, s, { esc: 1.1 * esc, brillo: 2.4 });   /* g168 · núcleo que hierve (flipbook) y chispas radiales, no un disco de luz */
   sale('chispas', p, c, { dir: o.dir || new THREE.Vector3(0, 1, 0), esc: esc, brillo: 2.4 }); sale('sombra', new THREE.Vector3(p.x, .06, p.z), 0x000000, { esc: 2.2 * esc, alfa: .9, brillo: 1 });
   if (o.onda !== false) onda(p, c, 2.2 * esc, .45); luz(p, c, 5 * esc, .2);
 }
@@ -240,7 +271,7 @@ export class Aura {
   actualizar(dt, on, pos, y = 0) { this.k += ((on ? 1 : 0) - this.k) * Math.min(1, dt * 6); this.g.visible = this.k > .02; if (!this.g.visible) return; this.g.position.set(pos.x, 1.05 + y, pos.z); this.g.rotation.y += dt * 1.5; for (const m of this.ms) m.material.uniforms.uT.value = this.k; }
 }
 export function actualizar(dt) { reloj += dt; if (BR) BR.update(dt);
-  for (const L of [ONDAS, CORTES, TELES]) for (const o of L) { if (o.libre) continue; o.t += dt; const u = o.m.material.uniforms; u.uT.value = Math.min(1, o.t / o.d); u.uTiempo.value = reloj; if (o.t >= o.d) { o.libre = true; o.m.visible = false; } }
+  for (const L of [ONDAS, CORTES, TELES]) for (const o of L) { if (o.libre) continue; o.t += dt; const u = o.m.material.uniforms; u.uT.value = Math.min(1, o.t / o.d); u.uTiempo.value = reloj; if (o.w) { const w = o.w.material.uniforms; w.uT.value = u.uT.value; w.uTiempo.value = reloj; } if (o.t >= o.d) { o.libre = true; o.m.visible = false; if (o.w) o.w.visible = false; } }
   for (const s of LUCES) { if (s.t >= s.d) { s.l.intensity = 0; continue; } s.t += dt; const k = s.t / s.d; s.l.intensity = s.I * Math.pow(1 - Math.min(1, k), 2); }
   for (const a of AURAS_U) a.ms.forEach(m => m.material.uniforms.uTiempo.value = reloj); for (const c of CINTAS) c.actualizar(dt); rayos(dt);
   for (const o of MARCAS) { if (o.libre) continue; o.t += dt; const u = o.m.material.uniforms; u.uT.value = Math.min(1, o.t / o.d); u.uTiempo.value = reloj; if (o.t >= o.d) { o.libre = true; o.m.visible = false; } } escombrosPaso(Math.min(dt, .05)); escarchaPaso(dt); disuelvePaso(dt); rayos3Paso(dt); esquirlasPaso(Math.min(dt, .05)); tajosPaso(dt); fenixPaso(Math.min(dt, .05)); }
@@ -327,7 +358,7 @@ export function rayoCielo(p, c = 0xc68cff, esc = 1) { const s = new THREE.Vector
 export function impactoFlip(p, c, k = 1, o = {}) { const q = new THREE.Vector3(p.x, Math.max(.35, p.y), p.z);
   sale('fPuff', q, c, { esc: .5 + Math.min(k, 1.6) * .28, brillo: 1 });   /* g164 · el núcleo no crece como disco en los impactos grandes */ sale('fPuff', q, 0xffffff, { esc: .16 + k * .08, brillo: .5 });
   sale('fEstria', q, c, { esc: .45 + k * .4, brillo: 1.5 });
-  if (k >= 1.2 || o.anillo) sale('fAnillo', new THREE.Vector3(p.x, .12, p.z), c, { esc: .5 + k * .45, brillo: 1.3 });
+  if (k >= 1.2 || o.anillo) onda(p, c, .8 + k * .7, .4);
   if (o.humo !== false) sale('fHumo', new THREE.Vector3(p.x, .4, p.z), o.cHumo ?? 0x1a120c, { esc: .5 + k * .35, alfa: .8, brillo: 1 }); }
 export function textura() { return TEX; }
 /* plano con una casilla del atlas (escudos, marcas): devuelve una malla lista para ubicar */
@@ -390,7 +421,8 @@ export function matCuerpo(c, tipo = 'energia', nombre) { const k = tipo + c + (t
   else if (tipo === 'roca') m = new THREE.MeshStandardMaterial({ color: 0x3a1a10, emissive: col, emissiveIntensity: 1.1, roughness: .9, flatShading: true });
   else if (tipo === 'viento') m = new THREE.MeshStandardMaterial({ color: col.clone().multiplyScalar(.75), emissive: col, emissiveIntensity: 1.05, roughness: .25, flatShading: true });   /* g164 · viento opaco: silueta limpia */
   else { const hsl = {}; col.getHSL(hsl); const sat = new THREE.Color().setHSL(hsl.h, Math.max(.75, hsl.s), Math.min(.55, hsl.l)); m = new THREE.MeshStandardMaterial({ color: sat.clone().multiplyScalar(.7), emissive: sat, emissiveIntensity: 1.15, roughness: .3, metalness: .15, flatShading: true }); }   /* g161 · color saturado, sin quemar a blanco (el blanco queda solo en el núcleo chico) */
-  if (MAT_EL_ON && tipo !== 'metal') { try { m = matElemento(m, tipo, col); } catch (e) { console.warn('matElemento', e); } }   /* g163 · borde Fresnel + ruido + disolución */
+  const magma = tipo === 'energia' && c !== 0xffb030; if (magma) { m.color.multiplyScalar(.35); m.roughness = .8; m.metalness = 0; }   /* g168 · sin brillo de vidrio; el sello del cofre (0xffb030) no cambia */
+  if (MAT_EL_ON && tipo !== 'metal') { try { m = matElemento(m, tipo, col); if (magma) m.uniforms.uRuido.value = 1.6; } catch (e) { console.warn('matElemento', e); } }   /* g163 · borde Fresnel + ruido + disolución */
   return (MAT_C[k] = m); }
 export function cuerpo(nombre, c, tipo, esc = 1) { const C = CU[nombre]; if (!C) return null; const m = new THREE.Mesh(C.geo, matCuerpo(c, tipo, nombre)); m.scale.setScalar(esc); m.castShadow = true;
   if (C.guarda) { const g = new THREE.Mesh(C.guarda, m.material); m.add(g); } return m; }
