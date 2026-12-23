@@ -1,0 +1,2 @@
+escarcha.mjs = frost-growth.mjs del repo MengTo/Skills (agent-skills/game-combat/ice-frost-skill-vfx/assets), MIT © 2026 Meng To.
+Sin cambios. Ver LICENCIA-mengto-skills.txt.

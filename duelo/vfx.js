@@ -10,7 +10,8 @@
    ===================================================================== */
 import * as THREE from 'three';
 import { LightningStrike } from 'three/addons/geometries/LightningStrike.js';
-import CSM from '../vendor/csm/three-custom-shader-material.es.js';   /* g163 · THREE-CustomShaderMaterial 6.4 (MIT) */   /* g161 · rayos reales (three.js r150, MIT) */
+import CSM from '../vendor/csm/three-custom-shader-material.es.js';
+import { growFrost } from './fx/escarcha.mjs';   /* g163 · escarcha ramificada de MengTo (MIT) */   /* g163 · THREE-CustomShaderMaterial 6.4 (MIT) */   /* g161 · rayos reales (three.js r150, MIT) */
 import { BatchedRenderer, ParticleSystem, RenderMode, ConstantValue, IntervalValue, ConstantColor, Vector4, Vector3 as QV3,
   SphereEmitter, ConeEmitter, PointEmitter, CircleEmitter, ColorOverLife, SizeOverLife, SpeedOverLife, ApplyForce, RotationOverLife, Gradient, PiecewiseBezier, Bezier, FrameOverLife,
   ParticleMeshStandardMaterial, RandomQuatGenerator, Rotation3DOverLife, AxisAngleGenerator, EmitSubParticleSystem, SubParticleEmitMode } from 'three.quarks';
@@ -238,7 +239,7 @@ export function actualizar(dt) { reloj += dt; if (BR) BR.update(dt);
   for (const L of [ONDAS, CORTES, TELES]) for (const o of L) { if (o.libre) continue; o.t += dt; const u = o.m.material.uniforms; u.uT.value = Math.min(1, o.t / o.d); u.uTiempo.value = reloj; if (o.t >= o.d) { o.libre = true; o.m.visible = false; } }
   for (const s of LUCES) { if (s.t >= s.d) { s.l.intensity = 0; continue; } s.t += dt; const k = s.t / s.d; s.l.intensity = s.I * Math.pow(1 - Math.min(1, k), 2); }
   for (const a of AURAS_U) a.ms.forEach(m => m.material.uniforms.uTiempo.value = reloj); for (const c of CINTAS) c.actualizar(dt); rayos(dt);
-  for (const o of MARCAS) { if (o.libre) continue; o.t += dt; const u = o.m.material.uniforms; u.uT.value = Math.min(1, o.t / o.d); u.uTiempo.value = reloj; if (o.t >= o.d) { o.libre = true; o.m.visible = false; } } escombrosPaso(Math.min(dt, .05)); disuelvePaso(dt); rayos3Paso(dt); esquirlasPaso(Math.min(dt, .05)); tajosPaso(dt); fenixPaso(Math.min(dt, .05)); }
+  for (const o of MARCAS) { if (o.libre) continue; o.t += dt; const u = o.m.material.uniforms; u.uT.value = Math.min(1, o.t / o.d); u.uTiempo.value = reloj; if (o.t >= o.d) { o.libre = true; o.m.visible = false; } } escombrosPaso(Math.min(dt, .05)); escarchaPaso(dt); disuelvePaso(dt); rayos3Paso(dt); esquirlasPaso(Math.min(dt, .05)); tajosPaso(dt); fenixPaso(Math.min(dt, .05)); }
 /* =====================================================================
    g152 · TERRENO REACTIVO: marcas que quedan en el piso (grietas incandescentes, cráteres quemados, círculos rúnicos)
    se enfrían del blanco al color y al carbón, y se borran solas. Escombros con gravedad (rocas del kit de la arena).
@@ -413,6 +414,26 @@ export function matCuerpo(c, tipo = 'energia', nombre) { const k = tipo + c + (t
   return (MAT_C[k] = m); }
 export function cuerpo(nombre, c, tipo, esc = 1) { const C = CU[nombre]; if (!C) return null; const m = new THREE.Mesh(C.geo, matCuerpo(c, tipo, nombre)); m.scale.setScalar(esc); m.castShadow = true;
   if (C.guarda) { const g = new THREE.Mesh(C.guarda, m.material); m.add(g); } return m; }
+/* g163 E · ESCARCHA RAMIFICADA de MengTo (fx/escarcha.mjs = frost-growth.mjs, MIT): el patrón crece en la CPU una vez (≈26 ms) y se
+   reusa girado; cada segmento es una instancia de un plano finito en el piso que se revela según su tiempo de llegada (tallo → púas
+   → sub-púas), con la punta más brillante, y después se apaga. 3 patrones en caché y 3 piscinas (una sola llamada de dibujo cada una). */
+const ESC_PAT = [], ESC_POOL = []; let ESC_GEO = null;
+function escarchaIni() { if (ESC_GEO) return; ESC_GEO = new THREE.PlaneGeometry(1, 1); ESC_GEO.rotateX(-Math.PI / 2); ESC_GEO.translate(.5, 0, 0);
+  const R = 2.6; for (let s = 0; s < 3; s++) { const F = growFrost({ seed: 11 + s * 7, origin: [0, 0], dir: [1, 0], radius: R, area: [-R - .2, -R - .2, R + .2, R + .2], density: MOVIL ? .6 : 1, symmetric: 6 + s, stems: 7 + s }); for (let i = 0; i < F.count; i++) { const b = i * 12; for (const k of [0, 1, 2, 3, 6, 7]) F.seg[b + k] /= R; } ESC_PAT.push(F); }   /* crece a tamaño real y se normaliza a radio 1 */
+  const MAXI = ESC_PAT.reduce((m, F) => Math.max(m, F.count), 0);
+  for (let i = 0; i < 3; i++) { const g = ESC_GEO.clone(); const aT = new THREE.InstancedBufferAttribute(new Float32Array(MAXI * 3), 3); g.setAttribute('aT', aT);
+    const mt = new THREE.ShaderMaterial({ transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, uniforms: { uT: { value: 0 }, uDur: { value: 1 }, uFin: { value: 0 }, uC: { value: new THREE.Color(0x9fe8ff) } },
+      vertexShader: 'attribute vec3 aT; varying float vU; varying vec3 vT; void main(){ vU = position.x; vT = aT; gl_Position = projectionMatrix * modelViewMatrix * instanceMatrix * vec4(position, 1.); }',
+      fragmentShader: 'uniform float uT; uniform float uDur; uniform float uFin; uniform vec3 uC; varying float vU; varying vec3 vT; void main(){ float t = uT * uDur; float g = clamp((t - vT.x) / max(.001, vT.y - vT.x), 0., 1.); if (vU > g || g <= 0.) discard; float punta = smoothstep(.75, 1., vU / max(g, .001)) * (1. - step(.999, g)); float a = (1. - vT.z * .22) * (1. - uFin); gl_FragColor = vec4(uC * (1.1 + punta * 2.2) * a, a); }' });
+    const im = new THREE.InstancedMesh(g, mt, MAXI); im.count = 0; im.frustumCulled = false; im.renderOrder = 2; im.visible = false; sc.add(im); ESC_POOL.push({ im, mt, aT, libre: true, t: 0 }); } }
+export function escarchaDbg() { return ESC_POOL.map(o => ({ libre: o.libre, n: o.im.count, vis: o.im.visible, t: +o.t.toFixed(2), uT: o.mt.uniforms.uT.value })); }
+export function escarcha(p, r = 2.4, vida = 3, c = 0x9fe8ff) { try { escarchaIni(); } catch (e) { console.warn('escarcha', e); ESC_GEO = ESC_GEO || 1; return; } const o = ESC_POOL.find(x => x.libre) || ESC_POOL[0]; const F = ESC_PAT[Math.floor(Math.random() * ESC_PAT.length)];
+  const rot = Math.random() * 6.283, cr = Math.cos(rot), sr = Math.sin(rot), m4 = new THREE.Matrix4(), q = new THREE.Quaternion(), e = new THREE.Euler(), v = new THREE.Vector3(), sv = new THREE.Vector3(); const S = F.seg;
+  for (let i = 0; i < F.count; i++) { const b = i * 12; let x0 = S[b] * r, z0 = S[b + 1] * r, x1 = S[b + 2] * r, z1 = S[b + 3] * r; [x0, z0] = [x0 * cr - z0 * sr, x0 * sr + z0 * cr]; [x1, z1] = [x1 * cr - z1 * sr, x1 * sr + z1 * cr];
+    const dx = x1 - x0, dz = z1 - z0, L = Math.hypot(dx, dz) || .001, w = Math.max(.04 - S[b + 8] * .01, (S[b + 6] + S[b + 7]) * r * 2.4);   /* g163 · ancho legible desde la cámara */
+    e.set(0, -Math.atan2(dz, dx), 0); q.setFromEuler(e); m4.compose(v.set(p.x + x0, .12 + S[b + 8] * .003, p.z + z0), q, sv.set(L, 1, w)); o.im.setMatrixAt(i, m4); o.aT.setXYZ(i, S[b + 4] / F.duration, S[b + 5] / F.duration, S[b + 8]); }
+  o.im.count = F.count; o.im.instanceMatrix.needsUpdate = true; o.aT.needsUpdate = true; o.mt.uniforms.uC.value.set(c); o.mt.uniforms.uFin.value = 0; o.mt.uniforms.uT.value = 0; o.libre = false; o.t = 0; o.vida = vida; o.crece = Math.min(.9, vida * .3); o.im.visible = true; }
+function escarchaPaso(dt) { for (const o of ESC_POOL) { if (o.libre) continue; o.t += dt; o.mt.uniforms.uT.value = Math.min(1, o.t / o.crece); o.mt.uniforms.uFin.value = o.t > o.vida - .5 ? Math.min(1, (o.t - (o.vida - .5)) / .5) : 0; if (o.t >= o.vida) { o.libre = true; o.im.visible = false; } } }
 /* g163 B · ENJAMBRE de esquirlas como partículas de MALLA de three.quarks (RenderMode.Mesh + instancingGeometry de cuerpos.glb):
    cientos de cristales 3D en pocas llamadas de dibujo, que giran y caen; al morir, un sub-emisor suelta 2-3 chispas estiradas.
    El sub-emisor comparte UN solo sistema de chispas por receta (no se clona, no se multiplica en cadena) y todo pasa por el
