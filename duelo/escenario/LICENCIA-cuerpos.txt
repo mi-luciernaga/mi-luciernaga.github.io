@@ -1,0 +1,5 @@
+cuerpos.glb (g161) · cuerpos 3D de las habilidades del Duelo.
+- tajo, hielo, lanza, lanza_guarda, cristal, esquirla, orbe, semilla, bomba, eslabon: modelados por script en Blender 4.0
+  (docs/herramientas/3d/cuerpos_blender.py) para este juego. Uso libre dentro de Mi Luciérnaga.
+- dagger_1, shield_1, grimoire_1, one_handed_axe_1, staff_1: «Medieval Weapon Pack» de System G6 en OpenGameArt (CC0).
+  https://opengameart.org/content/medieval-weapon-pack

@@ -1,0 +1,3 @@
+fenix.glb = «Eagle» del Animal Pack Vol.2 de Quaternius (CC0, dominio público).
+Fuente: https://opengameart.org/content/animated-animales-low-poly
+Exportado con Blender 4.0 con sus animaciones «Flying» e «Idle». En el juego se tiñe de fuego y se envuelve con las llamas de MengTo y estelas de three.quarks.

@@ -9,6 +9,7 @@
    Todo con piscinas: nada se crea en plena pelea, solo se reutiliza.
    ===================================================================== */
 import * as THREE from 'three';
+import { LightningStrike } from 'three/addons/geometries/LightningStrike.js';   /* g161 · rayos reales (three.js r150, MIT) */
 import { BatchedRenderer, ParticleSystem, RenderMode, ConstantValue, IntervalValue, ConstantColor, Vector4, Vector3 as QV3,
   SphereEmitter, ConeEmitter, PointEmitter, CircleEmitter, ColorOverLife, SizeOverLife, SpeedOverLife, ApplyForce, RotationOverLife, Gradient, PiecewiseBezier, Bezier } from 'three.quarks';
 
@@ -137,10 +138,17 @@ export class Cinta {
 
 /* ---------- rayos: cinta con textura de relámpago que mira a la cámara ---------- */
 const RAYOS = []; let G_RAYO = null;
-export function rayo(a, b, c = 0xbfe8ff, ancho = 1.2, vida = .18) {
+/* g161 · RAYO REAL: LightningStrike de three.js (rama, subrayos y parpadeo). El rayo plano de antes queda detrás, tenue, como brillo. */
+const RAYOS3 = []; let RAYO_T = 0;
+function rayosIni() { const N = MOVIL ? 5 : 8; for (let i = 0; i < N; i++) { const P = { sourceOffset: new THREE.Vector3(), destOffset: new THREE.Vector3(0, 1, 0), radius0: .06, radius1: .03, minRadius: 2.5, maxIterations: MOVIL ? 6 : 7, isEternal: true, timeScale: .9, propagationTimeFactor: .05, vanishingTimeFactor: .95, subrayPeriod: 2.5, subrayDutyCycle: .6, maxSubrayRecursion: 3, ramification: 6, recursionProbability: .55, roughness: .85, straightness: .62 };
+    const g = new LightningStrike(P), m = new THREE.Mesh(g, new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false })); m.frustumCulled = false; m.visible = false; m.renderOrder = 9; sc.add(m); RAYOS3.push({ m, g, P, libre: true, t: 0, vida: .2 }); } }
+function rayo3d(a, b, c, ancho, vida) { if (!RAYOS3.length) rayosIni(); const o = RAYOS3.find(x => x.libre) || RAYOS3[0]; o.libre = false; o.t = 0; o.vida = Math.max(.16, vida * 1.3); o.P.sourceOffset.copy(a); o.P.destOffset.copy(b); o.P.radius0 = .045 * ancho; o.P.radius1 = .025 * ancho; o.m.material.color.set(c).multiplyScalar(2.6); o.m.visible = true; }
+function rayos3Paso(dt) { RAYO_T += dt; for (const o of RAYOS3) { if (o.libre) continue; o.t += dt; const k = o.t / o.vida; if (k >= 1) { o.libre = true; o.m.visible = false; continue; } o.g.update(RAYO_T); o.m.material.opacity = (k < .1 ? 1 : 1 - (k - .1) / .9) * (.75 + .25 * Math.sin(RAYO_T * 90)); } }
+export function rayo(a, b, c = 0xbfe8ff, ancho = 1.2, vida = .18) { rayo3d(a, b, c, ancho, vida); rayoPlano(a, b, c, ancho * .7, vida, .35); }
+function rayoPlano(a, b, c = 0xbfe8ff, ancho = 1.2, vida = .18, br = 1) {
   if (!G_RAYO) { G_RAYO = new THREE.PlaneGeometry(1, 1); const uv = G_RAYO.attributes.uv; const t = T.rayo, u0 = (t % 4) / 4, v0 = 1 - (Math.floor(t / 4) + 1) / 4;
     for (let i = 0; i < uv.count; i++) uv.setXY(i, u0 + uv.getX(i) * .25, v0 + uv.getY(i) * .25); }
-  const m = new THREE.Mesh(G_RAYO, new THREE.MeshBasicMaterial({ map: TEX, color: new THREE.Color(c).multiplyScalar(2.2), transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide }));
+  const m = new THREE.Mesh(G_RAYO, new THREE.MeshBasicMaterial({ map: TEX, color: new THREE.Color(c).multiplyScalar(2.2 * br), transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide }));
   m.renderOrder = 8; sc.add(m); RAYOS.push({ m, a: a.clone(), b: b.clone(), t: 0, vida, ancho });
 }
 const _d = new THREE.Vector3(), _v = new THREE.Vector3(), _x = new THREE.Vector3(), _m = new THREE.Matrix4();
@@ -197,7 +205,7 @@ export function iniciarPremium(movil) {
 /* onda de energía en el piso (con disolución) */
 export function onda(p, c, r = 3, d = .5, b = 2.2) { if (!ONDAS.length) return; const o = tomar(ONDAS); o.libre = false; o.t = 0; o.d = d; o.m.visible = true; o.m.position.set(p.x, .09, p.z); o.m.rotation.set(-Math.PI / 2, 0, Math.random() * 6.28); o.m.scale.setScalar(r); o.m.material.uniforms.uC.value.set(c); o.m.material.uniforms.uB.value = b; }
 /* corte en arco (barrido con estela de energía), orientado hacia dir */
-export function corte2(p, dir, c, r = 2, d = .22, arco = 1.1) { if (!CORTES.length) return; const o = tomar(CORTES); o.libre = false; o.t = 0; o.d = d; o.m.visible = true; o.m.position.set(p.x, p.y, p.z); o.m.rotation.set(-Math.PI / 2 + .25, 0, -Math.atan2(dir.x, dir.z) + Math.PI); o.m.scale.setScalar(r); const u = o.m.material.uniforms; u.uC.value.set(c); u.uArco.value = arco; u.uB.value = 2.4; }
+export function corte2(p, dir, c, r = 2, d = .22, arco = 1.1) { if (!CORTES.length) return; const o = tomar(CORTES); o.libre = false; o.t = 0; o.d = d; o.m.visible = true; o.m.position.set(p.x, p.y, p.z); o.m.rotation.set(-Math.PI / 2 + .25, 0, -Math.atan2(dir.x, dir.z) + Math.PI); o.m.scale.setScalar(r); const u = o.m.material.uniforms; u.uC.value.set(c); u.uArco.value = arco; u.uB.value = TAJOS.length ? 1.2 : 2.4; if (TAJOS.length) tajo3d(p, dir, c, r, d, arco); }
 /* telegrafía: marca en el piso que se carga del centro al borde en d segundos */
 export function telegrafo(p, r, d, c) { if (!TELES.length) return null; const o = tomar(TELES); o.libre = false; o.t = 0; o.d = d; o.m.visible = true; o.m.position.set(p.x, .1, p.z); o.m.rotation.set(-Math.PI / 2, 0, 0); o.m.scale.setScalar(r); o.m.material.uniforms.uC.value.set(c); return o; }
 /* luz de impacto: baña el piso y las piedras por un instante */
@@ -219,7 +227,7 @@ export function actualizar(dt) { reloj += dt; if (BR) BR.update(dt);
   for (const L of [ONDAS, CORTES, TELES]) for (const o of L) { if (o.libre) continue; o.t += dt; const u = o.m.material.uniforms; u.uT.value = Math.min(1, o.t / o.d); u.uTiempo.value = reloj; if (o.t >= o.d) { o.libre = true; o.m.visible = false; } }
   for (const s of LUCES) { if (s.t >= s.d) { s.l.intensity = 0; continue; } s.t += dt; const k = s.t / s.d; s.l.intensity = s.I * Math.pow(1 - Math.min(1, k), 2); }
   for (const a of AURAS_U) a.ms.forEach(m => m.material.uniforms.uTiempo.value = reloj); for (const c of CINTAS) c.actualizar(dt); rayos(dt);
-  for (const o of MARCAS) { if (o.libre) continue; o.t += dt; const u = o.m.material.uniforms; u.uT.value = Math.min(1, o.t / o.d); u.uTiempo.value = reloj; if (o.t >= o.d) { o.libre = true; o.m.visible = false; } } escombrosPaso(Math.min(dt, .05)); fenixPaso(Math.min(dt, .05)); }
+  for (const o of MARCAS) { if (o.libre) continue; o.t += dt; const u = o.m.material.uniforms; u.uT.value = Math.min(1, o.t / o.d); u.uTiempo.value = reloj; if (o.t >= o.d) { o.libre = true; o.m.visible = false; } } escombrosPaso(Math.min(dt, .05)); rayos3Paso(dt); esquirlasPaso(Math.min(dt, .05)); tajosPaso(dt); fenixPaso(Math.min(dt, .05)); }
 /* =====================================================================
    g152 · TERRENO REACTIVO: marcas que quedan en el piso (grietas incandescentes, cráteres quemados, círculos rúnicos)
    se enfrían del blanco al color y al carbón, y se borran solas. Escombros con gravedad (rocas del kit de la arena).
@@ -299,7 +307,7 @@ export function iniciarFenix(movil) { for (let i = 0; i < 4; i++) { const g = ne
 /* vuela desde «a» hasta «b» en «d» segundos; al llegar llama a fin(b) */
 export function fenix(a, b, c1 = 0xffc04a, c2 = 0xff3a1a, d = .95, fin, esc = 1) { const o = FENIX.find(x => x.libre) || FENIX[0]; if (!o) { if (fin) fin(b); return; }
   o.libre = false; o.t = 0; o.d = d; o.a = a.clone(); o.b = b.clone(); o.fin = fin; o.esc = esc; o.g.visible = true; o.g.scale.setScalar(.01); o.ma.uniforms.uC1.value.set(c1); o.ma.uniforms.uC2.value.set(c2); o.ch = 0; o.prev = a.clone();
-  capas(a.clone().setY(1.4), c1, .45, { onda: false }); sale('chispasArr', a.clone().setY(.4), c1, { esc: 1.2, brillo: 2.4 }); marca(a, 'runa', 1.5, c1, 1.2); luz(a.clone().setY(1.5), c1, 7, .35); }
+  capas(a.clone().setY(1.4), c1, .45, { onda: false }); sale('chispasArr', a.clone().setY(.4), c1, { esc: 1.2, brillo: 2.4 }); marca(a, 'runa', 2.9, c1, 1.6, .5); luz(a.clone().setY(1.5), c1, 7, .35); return o; }   /* g161 · círculo rúnico amplio que ancla al Fénix */
 function fenixPaso(dt) { for (const o of FENIX) { if (o.libre) continue; o.t += dt; const k = Math.min(1, o.t / o.d), u = k < .62 ? k / .62 : 1;
     /* trayecto: sube y avanza en arco (62 %), después picada acelerada */
     const alto = 1.5 * o.esc; let p;
@@ -308,6 +316,7 @@ function fenixPaso(dt) { for (const o of FENIX) { if (o.libre) continue; o.t += 
     const dir = p.clone().sub(o.prev); if (dir.lengthSq() > 1e-5) { o.g.lookAt(o.g.position.clone().add(dir)); } o.g.position.copy(p); o.prev.copy(p);
     const nace = Math.min(1, o.t / .18); o.g.scale.setScalar(o.esc * (1 - Math.pow(1 - nace, 3)) * (k > .62 ? 1 + (k - .62) * .9 : 1));
     o.ma.uniforms.uT.value = reloj; o.ma.uniforms.uA.value = k < .62 ? .55 : .2 + (1 - k) * .4; o.ma.uniforms.uB.value = 1;
+    if (o.mix) { o.mix.timeScale = k < .62 ? 1 : 1.9; o.mix.update(dt); const fl = .85 + .3 * Math.sin(reloj * 31 + o.t * 7) * Math.sin(reloj * 13); for (const mt of o.mats) mt.emissiveIntensity = mt.userData.base * fl * (k > .62 ? 1.25 : 1); }   /* g161 · aletea y titila; en la picada pliega más rápido */
     const atras = new THREE.Vector3(0, 0, -.7 * o.esc).applyQuaternion(o.g.quaternion).add(p), lado = new THREE.Vector3(.22 * o.esc, 0, 0).applyQuaternion(o.g.quaternion);
     o.colas.forEach((c, i) => { const off = lado.clone().multiplyScalar(i - 1); c.agrega(atras.clone().add(off), atras.clone().add(off).add(new THREE.Vector3(0, .32 * o.esc, 0))); });
     o.ch -= dt; if (o.ch <= 0) { o.ch = o.movil ? .06 : .035; sale('chispas', atras, 0xffc04a, { esc: .45, brillo: 2.2 }); sale('llama', atras, 0xff9a3a, { esc: .55 * o.esc, brillo: 1.4 }); sale('humo', atras, 0x2a1208, { esc: .35 * o.esc, alfa: .55, brillo: 1 }); sale('sombra', new THREE.Vector3(p.x, .06, p.z), 0x000000, { esc: .6 * o.esc, alfa: .45 }); if (Math.random() < .35) luz(p, 0xff8a2a, 3.5, .12); }
@@ -324,4 +333,48 @@ export function malla(tile, c = 0xffffff, add = true, tam = 1) { const g = new T
   return new THREE.Mesh(g, new THREE.MeshBasicMaterial({ map: TEX, color: new THREE.Color(c), transparent: true, blending: add ? THREE.AdditiveBlending : THREE.NormalBlending, depthWrite: false, side: THREE.DoubleSide })); }
 /* arma una vez cada receta lejos de la vista para que el celular compile todo durante la carga */
 export function calentar() { for (const k in PISC) sale(k, new THREE.Vector3(40, -30, 40)); rayo(new THREE.Vector3(40, -30, 40), new THREE.Vector3(40, -28, 40)); }
+/* g161 · Fénix con CUERPO 3D real: el águila de Quaternius (CC0) con su aleteo, teñida de fuego. Las alas planas de antes quedan
+   escondidas en el mismo grupo (no se borran). clonar = SkeletonUtils.clone (lo pasa duelo.js). */
+export function fenixModelo(gltf, clonar) { const clip = gltf.animations.find(a => a.name === 'Flying') || gltf.animations[0];
+  const M = { Wings: [0x3a0c02, 0xff5a12, 2.4], Head: [0x5a1a04, 0xffa63a, 2.8], Beak: [0x7a4a10, 0xffe0a0, 1.6], Claws: [0x1a0602, 0xff3a00, .9] };
+  for (const o of FENIX) { if (o.mod) continue; o.g.children.forEach(c => { c.visible = false; }); o.viejas = o.g.children.slice();
+    const m = clonar(gltf.scene); m.scale.setScalar(.3); o.mats = [];
+    m.traverse(x => { if (!x.isMesh) return; const v = M[x.material.name] || M.Wings; x.material = new THREE.MeshStandardMaterial({ color: v[0], emissive: v[1], emissiveIntensity: v[2], roughness: .55, metalness: .1, flatShading: true }); x.material.userData.base = v[2]; o.mats.push(x.material); x.frustumCulled = false; x.castShadow = false; });
+    o.g.add(m); o.mod = m; o.mix = new THREE.AnimationMixer(m); if (clip) { const ac = o.mix.clipAction(clip); ac.play(); ac.timeScale = 1.8; } } }
+/* =====================================================================
+   g161 · CUERPOS 3D de las habilidades (cuerpos.glb). Regla de Pablo: proyectiles, armas, invocaciones y pickups con
+   volumen real; los planos, aros y decals quedan solo como guía o brillo secundario.
+   ===================================================================== */
+const CU = {}, MAT_C = {}, ESQ = {}, ESTELAS = [], TAJOS = [];
+export function hayCuerpos() { return !!CU.orbe; }
+export function ponerCuerpos(g) { g.scene.updateMatrixWorld(true); g.scene.traverse(m => { if (!m.isMesh) return; const geo = m.geometry.clone(); geo.applyMatrix4(m.matrixWorld); geo.computeBoundingBox(); const b = geo.boundingBox, c = new THREE.Vector3(); b.getCenter(c); geo.translate(-c.x, -c.y, -c.z); geo.computeVertexNormals(); CU[m.name] = { geo, mat: m.material }; });
+  if (CU.lanza && CU.lanza_guarda) { const g2 = CU.lanza_guarda.geo.clone(); g2.translate(0, 0, .22); CU.lanza.guarda = g2; }
+  for (let i = 0; i < 10 && CU.tajo; i++) { const m = new THREE.Mesh(CU.tajo.geo, new THREE.MeshStandardMaterial({ color: 0xffffff, emissive: 0xffffff, emissiveIntensity: 2, roughness: .3, transparent: true, depthWrite: false, flatShading: true })); m.visible = false; m.frustumCulled = false; m.renderOrder = 6; sc.add(m); TAJOS.push({ m, libre: true, t: 0, d: .2 }); }
+  for (let i = 0; i < 24; i++) { const c = new Cinta(0xffffff, 12, .2); ESTELAS.push({ c, libre: true }); } }
+/* material del elemento: energia (brilla del color), hielo (cristal frío), metal (conserva el arma y la tiñe), roca, viento */
+export function matCuerpo(c, tipo = 'energia', nombre) { const k = tipo + c + (tipo === 'metal' ? nombre : ''); if (MAT_C[k]) return MAT_C[k]; const col = new THREE.Color(c); let m;
+  if (tipo === 'hielo') m = new THREE.MeshStandardMaterial({ color: 0xd8f6ff, emissive: col, emissiveIntensity: .75, roughness: .06, metalness: .45, transparent: true, opacity: .9, flatShading: true });
+  else if (tipo === 'metal') { m = (CU[nombre] && CU[nombre].mat ? CU[nombre].mat.clone() : new THREE.MeshStandardMaterial({ color: 0xaaaaaa, metalness: .8, roughness: .3 })); m.emissive = col; m.emissiveIntensity = .55; }
+  else if (tipo === 'roca') m = new THREE.MeshStandardMaterial({ color: 0x3a1a10, emissive: col, emissiveIntensity: 1.1, roughness: .9, flatShading: true });
+  else if (tipo === 'viento') m = new THREE.MeshStandardMaterial({ color: col.clone().multiplyScalar(.6), emissive: col, emissiveIntensity: 1.3, roughness: .2, transparent: true, opacity: .72, depthWrite: false, flatShading: true });
+  else m = new THREE.MeshStandardMaterial({ color: col.clone().multiplyScalar(.45), emissive: col, emissiveIntensity: 1.9, roughness: .3, metalness: .15, flatShading: true });
+  return (MAT_C[k] = m); }
+export function cuerpo(nombre, c, tipo, esc = 1) { const C = CU[nombre]; if (!C) return null; const m = new THREE.Mesh(C.geo, matCuerpo(c, tipo, nombre)); m.scale.setScalar(esc); m.castShadow = true;
+  if (C.guarda) { const g = new THREE.Mesh(C.guarda, m.material); m.add(g); } return m; }
+/* esquirlas 3D: fragmentos del mismo material que salen volando con gravedad, rebotan y se apagan */
+export function esquirlas(p, nombre = 'esquirla', c = 0xffffff, tipo = 'energia', n = 10, fuerza = 1, tam = 1) { const C = CU[nombre]; if (!C) return; const k = nombre + tipo + c;
+  let E = ESQ[k]; if (!E) { const im = new THREE.InstancedMesh(C.geo, matCuerpo(c, tipo, nombre), 40); im.frustumCulled = false; im.castShadow = false; im.count = 40; const d = []; for (let i = 0; i < 40; i++) { d.push({ p: new THREE.Vector3(0, -50, 0), u: new THREE.Vector3(), w: new THREE.Vector3(), r: new THREE.Euler(), s: 0, t: 9 }); _o.position.set(0, -50, 0); _o.scale.setScalar(0); _o.updateMatrix(); im.setMatrixAt(i, _o.matrix); } sc.add(im); E = ESQ[k] = { im, d }; }
+  for (let j = 0; j < n; j++) { let e = E.d[0]; for (const x of E.d) if (x.t > e.t) e = x; const a = Math.random() * 6.283, v = (2 + Math.random() * 4.5) * fuerza;
+    e.p.set(p.x, Math.max(.3, p.y), p.z); e.u.set(Math.cos(a) * v, (2.5 + Math.random() * 5) * fuerza, Math.sin(a) * v); e.w.set(Math.random() * 16 - 8, Math.random() * 16 - 8, Math.random() * 16 - 8); e.s = (.08 + Math.random() * .13) * tam; e.t = 0; } }
+function esquirlasPaso(dt) { for (const k in ESQ) { const E = ESQ[k]; let mov = false; E.d.forEach((e, i) => { if (e.t > 1.3) return; mov = true; e.t += dt; e.u.y -= 18 * dt; e.p.addScaledVector(e.u, dt); e.r.x += e.w.x * dt; e.r.y += e.w.y * dt; e.r.z += e.w.z * dt;
+    if (e.p.y < e.s * .5) { e.p.y = e.s * .5; e.u.y = Math.abs(e.u.y) * .3; e.u.x *= .6; e.u.z *= .6; }
+    const f = e.t > .8 ? Math.max(0, 1 - (e.t - .8) / .5) : 1; _o.position.copy(e.p); _o.rotation.copy(e.r); _o.scale.setScalar(e.s * f); _o.updateMatrix(); E.im.setMatrixAt(i, _o.matrix); }); if (mov) E.im.instanceMatrix.needsUpdate = true; } }
+/* estelas para los cuerpos en vuelo */
+export function estela(c, vida = .2) { const e = ESTELAS.find(x => x.libre) || null; if (!e) return null; e.libre = false; e.c.color(c); e.c.vida = vida; e.c.pts.length = 0; return e; }
+export function soltarEstela(e) { if (e) e.libre = true; }
+/* medialuna 3D con volumen que barre en el arco (la plana de antes queda debajo, más tenue, como brillo) */
+function tajo3d(p, dir, c, r, d, arco) { const o = TAJOS.find(x => x.libre) || TAJOS[0]; if (!o) return; o.libre = false; o.t = 0; o.d = d * 1.15; o.c = c; o.r = r; o.arco = arco; o.p = p.clone(); o.dir = dir.clone().setY(0); if (o.dir.lengthSq() < 1e-4) o.dir.set(0, 0, 1); o.dir.normalize(); o.m.visible = true; o.m.material.emissive.set(c); o.m.material.color.set(c).lerp(new THREE.Color(0xffffff), .5); o.sg = Math.random() < .5 ? 1 : -1; o.inc = (Math.random() - .5) * .5; }
+function tajosPaso(dt) { for (const o of TAJOS) { if (o.libre) continue; o.t += dt; const k = Math.min(1, o.t / o.d); const ry = Math.atan2(o.dir.x, o.dir.z) + o.sg * (k - .45) * o.arco * .9;
+    o.m.rotation.set(0, ry, o.inc + .18 * o.sg); o.m.position.copy(o.p).addScaledVector(o.dir, -o.r * .55); const s = o.r * .62 * (.7 + .45 * Math.sin(Math.min(1, k * 1.4) * Math.PI * .5)); o.m.scale.set(s, s * (1 + k * .3), s);
+    o.m.material.opacity = k < .2 ? k / .2 : Math.pow(1 - (k - .2) / .8, 1.4); o.m.material.emissiveIntensity = 2.4 * (1 - k * .5); if (k >= 1) { o.libre = true; o.m.visible = false; } } }
 export function fenixDbg() { return FENIX.map(o => ({ libre: o.libre, t: +(o.t || 0).toFixed(2), vis: o.g.visible, p: o.g.position.toArray().map(v => +v.toFixed(2)), s: +o.g.scale.x.toFixed(2) })); }
