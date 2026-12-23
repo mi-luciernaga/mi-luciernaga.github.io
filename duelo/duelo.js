@@ -19,7 +19,7 @@ import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js'
 import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
 import { SMAAPass } from 'three/addons/postprocessing/SMAAPass.js';   /* g161 · antialias de respaldo cuando no hay MSAA */
 import { ShaderPass } from 'three/addons/postprocessing/ShaderPass.js';
-import * as VFX from './vfx.js?v=g163j';
+import * as VFX from './vfx.js?v=g164a';
 import { createFireFX } from './fx/fuego.mjs?v=g159';   /* g156 · fuego real de volumen (MengTo/Skills, MIT) */
 
 const $ = id => document.getElementById(id);
@@ -72,7 +72,7 @@ const ONDAS_P = [];
 function ondaChoque(p, k = 1) { if (FUEGO && BLOOM_ON) { const n = cam.position.clone().sub(p).normalize(); FUEGO.ring(V3(p.x, .8, p.z), n, { radius: 3.4 * k, thick: .2, life: .45 + .1 * k, amp: .045 * k }); return; }   /* con fuego real: anillo de presión de MengTo */
   if (!ONDA) return; const s = p.clone().setY(.5).project(cam); ONDAS_P.push({ c: new THREE.Vector2(s.x * .5 + .5, s.y * .5 + .5), t: 0, d: .45 + .1 * k, a: .028 * k }); if (ONDAS_P.length > 3) ONDAS_P.shift(); }
 function ondasTick(dt) { if (!ONDA) return; let vivas = 0; for (let i = 0; i < 3; i++) { const o = ONDAS_P[i]; if (o) { o.t += dt; if (o.t > o.d) { ONDAS_P.splice(i, 1); i--; continue; } } } for (let i = 0; i < 3; i++) { const o = ONDAS_P[i]; ONDA.uniforms.uT.value[i] = o ? o.t / o.d : 9; if (o) { ONDA.uniforms.uC.value[i].copy(o.c); ONDA.uniforms.uA.value[i] = o.a; vivas++; } } ONDA.uniforms.uAsp.value = (W.w || 1) / (W.h || 1); ONDA.enabled = vivas > 0; }   /* g152 · GOLPE = borde de color + colores separados al recibir un golpe fuerte */
-if (!LIV) { try { COMP = new EffectComposer(R, new THREE.WebGLRenderTarget(256, 256, { type: THREE.HalfFloatType, samples: MSAA })); COMP.addPass(new RenderPass(sc, cam)); BLOOM = new UnrealBloomPass(new THREE.Vector2(256, 256), TOQUE ? .6 : .75, .45, 1.0); const ss = BLOOM.setSize.bind(BLOOM), f = TOQUE ? .55 : .7; BLOOM.setSize = (w, h) => ss(Math.max(64, w * f), Math.max(64, h * f)); COMP.addPass(BLOOM); COMP.addPass(new OutputPass()); ONDA = new ShaderPass(ONDA_SH); ONDA.enabled = false; COMP.addPass(ONDA); if (!MSAA) { try { COMP.addPass(new SMAAPass(256, 256)); } catch (e) {} } GOLPE = new ShaderPass({ uniforms: { tDiffuse: { value: null }, uK: { value: 0 }, uC: { value: new THREE.Color(1, .15, .1) } }, vertexShader: 'varying vec2 vUv; void main(){ vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position,1.0); }',
+if (!LIV) { try { COMP = new EffectComposer(R, new THREE.WebGLRenderTarget(256, 256, { type: THREE.HalfFloatType, samples: MSAA })); COMP.addPass(new RenderPass(sc, cam)); BLOOM = new UnrealBloomPass(new THREE.Vector2(256, 256), TOQUE ? .45 : .55, .35, 1.15);   /* g164 · menos bloom y umbral más alto: el pico del impacto conserva color y silueta */ const ss = BLOOM.setSize.bind(BLOOM), f = TOQUE ? .55 : .7; BLOOM.setSize = (w, h) => ss(Math.max(64, w * f), Math.max(64, h * f)); COMP.addPass(BLOOM); COMP.addPass(new OutputPass()); ONDA = new ShaderPass(ONDA_SH); ONDA.enabled = false; COMP.addPass(ONDA); if (!MSAA) { try { COMP.addPass(new SMAAPass(256, 256)); } catch (e) {} } GOLPE = new ShaderPass({ uniforms: { tDiffuse: { value: null }, uK: { value: 0 }, uC: { value: new THREE.Color(1, .15, .1) } }, vertexShader: 'varying vec2 vUv; void main(){ vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position,1.0); }',
   fragmentShader: 'uniform sampler2D tDiffuse; uniform float uK; uniform vec3 uC; varying vec2 vUv; void main(){ vec2 d = (vUv - .5); float r = length(d); vec2 o = d * uK * .013; vec3 c = vec3(texture2D(tDiffuse, vUv + o).r, texture2D(tDiffuse, vUv).g, texture2D(tDiffuse, vUv - o).b); float v = smoothstep(.35, .78, r) * uK; gl_FragColor = vec4(mix(c, uC * .5, v * .55) * (1. - v * .25), 1.); }' }); GOLPE.enabled = false; COMP.addPass(GOLPE); } catch (e) { console.warn('bloom', e); COMP = null; BLOOM_ON = false; } }
 VFX.iniciar(sc, cam, TOQUE); VFX.iniciarPremium(TOQUE); VFX.iniciarTerreno(TOQUE); VFX.iniciarFenix(TOQUE);
 addEventListener('resize', tam); tam(); if (window.ResizeObserver) new ResizeObserver(tam).observe(cv);
@@ -679,7 +679,7 @@ ESTRELLA.tiradora = (y, r) => { estelarCine(y, C_TIR); y.oculta = 2.2; y.hacer({
 const FTICK = [];
 function fuegoIni() { const q = new URLSearchParams(location.search).get('fuego'); if (FUEGO || q === '0' || ((LIV || TOQUE) && q !== '1')) return;
   try { FUEGO = createFireFX(THREE, { renderer: R, scene: sc, camera: cam, seed: 23, msaa: MSAA }); FUEGO.options.shake = 0; FUEGO.options.fisheye = .2; FUEGO.options.flashes = 'safe';
-    FUEGO.bloomPre.uThreshold.value = 1.05; FUEGO.bloomPre.uKnee.value = .5; FUEGO.post.uBloom.value = .5; FUEGO.post.uVignette.value = .22; FUEGO.post.uGrain.value = .0012; FUEGO.post.uBloomTint.value.set(1, .9, .85);
+    FUEGO.bloomPre.uThreshold.value = 1.25; FUEGO.bloomPre.uKnee.value = .4; FUEGO.post.uBloom.value = .38;   /* g164 */ FUEGO.post.uVignette.value = .22; FUEGO.post.uGrain.value = .0012; FUEGO.post.uBloomTint.value.set(1, .9, .85);
     const pr = R.getPixelRatio(); FUEGO.setSize(W.w * pr, W.h * pr, pr); FUEGO.warmup(); } catch (e) { console.warn('fuego real no disponible', e); FUEGO = null; } }
 function fuegoTick(dt) { for (let i = FTICK.length - 1; i >= 0; i--) { const o = FTICK[i]; o.t += dt; if (o.f(o.t, dt) === false) FTICK.splice(i, 1); } }
 /* estallido de fuego: bola que hierve y se enfría, anillo de llamas que se abre, chispas y destello */
@@ -1089,7 +1089,7 @@ function auraIden(y, dt) {   /* aura continua mientras dura el buff, pegada al c
 }
 /* pico breve de bloom (ultimate e identidad) */
 let BLOOM_PICO = 0, BLOOM_BASE = null;
-function pulsoBloom(t = .6, extra = 1.2) { if (!BLOOM) return; if (BLOOM_BASE === null) BLOOM_BASE = BLOOM.strength; BLOOM_PICO = Math.max(BLOOM_PICO, t); BLOOM.strength = BLOOM_BASE + extra; }
+function pulsoBloom(t = .6, extra = 1.2) { if (!BLOOM) return; if (BLOOM_BASE === null) BLOOM_BASE = BLOOM.strength; BLOOM_PICO = Math.max(BLOOM_PICO, t); BLOOM.strength = BLOOM_BASE + extra * .55; }   /* g164 · el pulso ya no lava a blanco */
 /* pasivas: siempre activas, se ven en la tarjeta de inicio */
 const PAS = {
   tiradora: { n: 'Filo del viento', d: 'Cada 3.er golpe seguido a la misma rival hace 12 de daño extra.' },
@@ -1154,7 +1154,7 @@ function cura(y, n) { if (!vivo(y)) return; const a = Math.min(n, y.hpMax - y.hp
   for (let i = 0; i < 6; i++) particula({ p: y.pos.clone().add(V3(rnd(-.6, .6), rnd(.1, .4), rnd(-.6, .6))), v: V3(0, rnd(1.5, 3), 0), c: 0x9dffb0, s0: .25, s1: 0, d: .7 }); }
 const ORBES = [];
 /* g142 · balas de rango estilo Brawl: rápidas, se disparan caminando; cada clase con su forma */
-const M_NUCLEO = new THREE.SpriteMaterial({ map: null, color: new THREE.Color(3, 3, 3), transparent: true, blending: THREE.AdditiveBlending, depthWrite: false });
+const M_NUCLEO = new THREE.SpriteMaterial({ map: null, color: new THREE.Color(1.5, 1.5, 1.5), transparent: true, blending: THREE.AdditiveBlending, depthWrite: false });
 const G_BALA = new THREE.SphereGeometry(.15, 10, 8), M_BALA = new THREE.MeshBasicMaterial({ color: new THREE.Color(2.4, 2.4, 2.4) }), M_GLOW = {};
 function mGlow(c) { return M_GLOW[c] || (M_GLOW[c] = new THREE.SpriteMaterial({ map: GLOW, color: new THREE.Color(c).multiplyScalar(1.8), transparent: true, blending: THREE.AdditiveBlending, depthWrite: false })); }
 function apuntarA(y, r) {   /* hacia dónde dispara: lo apuntado (g146), el cursor en modo ratón, si no a la rival (un poco adelantada) o al frente */

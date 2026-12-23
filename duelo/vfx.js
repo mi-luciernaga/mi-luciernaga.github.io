@@ -341,7 +341,7 @@ export function rayoCielo(p, c = 0xc68cff, esc = 1) { const s = new THREE.Vector
   rayo(new THREE.Vector3(p.x, 11, p.z), s, c, 1.3 * esc, .1); capas(new THREE.Vector3(p.x, .8, p.z), c, .8 * esc, { onda: true }); sale('chispasArr', s, c, { esc: 1.6 * esc, brillo: 3 }); marca(s, 'grieta', 2.6 * esc, c, 5.5); escombros(s, 8, 1.1 * esc, 1); luz(new THREE.Vector3(p.x, 2, p.z), c, 6, .25); }
 /* g163 · impacto por capas (estándar Lost Ark): núcleo claro chico + estrías del color + anillo en los grandes + humo oscuro que ancla */
 export function impactoFlip(p, c, k = 1, o = {}) { const q = new THREE.Vector3(p.x, Math.max(.35, p.y), p.z);
-  sale('fPuff', q, c, { esc: .55 + k * .35, brillo: 1.25 }); sale('fPuff', q, 0xffffff, { esc: .2 + k * .1, brillo: .8 });
+  sale('fPuff', q, c, { esc: .55 + k * .35, brillo: 1.05 }); sale('fPuff', q, 0xffffff, { esc: .16 + k * .08, brillo: .5 });
   sale('fEstria', q, c, { esc: .45 + k * .4, brillo: 1.5 });
   if (k >= 1.2 || o.anillo) sale('fAnillo', new THREE.Vector3(p.x, .12, p.z), c, { esc: .5 + k * .45, brillo: 1.3 });
   if (o.humo !== false) sale('fHumo', new THREE.Vector3(p.x, .4, p.z), o.cHumo ?? 0x1a120c, { esc: .5 + k * .35, alfa: .8, brillo: 1 }); }
