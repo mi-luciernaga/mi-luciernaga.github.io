@@ -19,7 +19,7 @@ import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js'
 import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
 import { SMAAPass } from 'three/addons/postprocessing/SMAAPass.js';   /* g161 · antialias de respaldo cuando no hay MSAA */
 import { ShaderPass } from 'three/addons/postprocessing/ShaderPass.js';
-import * as VFX from './vfx.js?v=g174';
+import * as VFX from './vfx.js?v=g175';
 import { CALIDAD, MENOS, fila, elegirCalidad } from './calidad.js?v=g166';   /* g165 · tabla única de calidad */
 import { createFireFX } from './fx/fuego.mjs?v=g159';   /* g156 · fuego real de volumen (MengTo/Skills, MIT) */
 
@@ -398,7 +398,7 @@ class Luchador {
     /* estela de la mano que pega */
     const E = this.acc && this.acc.estela; if (E && this.acc.t >= E[0] && this.acc.t <= E[1]) { const h = this.B[E[2]], fa = this.B[E[2].replace('Hand', 'Forearm')];
       if (h) { const p = h.getWorldPosition(V3()), b = fa ? fa.getWorldPosition(V3()) : this.pecho(), dir = p.clone().sub(b).normalize(), largo = this.def.kit === 'agil' ? 1.05 : .4;   /* g143 · estela de cinta: la espada deja un arco */
-        if (!this.cinta) this.cinta = new VFX.Cinta(E[3], 16, .17); if (this.cintaA !== this.acc) { this.cintaA = this.acc; this.cinta.pts.length = 0; } this.cinta.color(E[3]); this.cinta.agrega(p.clone().addScaledVector(dir, largo * .15), p.clone().addScaledVector(dir, largo)); } }
+        if (!this.cinta) this.cinta = new VFX.Cinta(E[3], 16, .17); if (this.cintaA !== this.acc) { this.cintaA = this.acc; this.cinta.pts.length = 0; } this.cinta.color(E[3]); this.cinta.agrega(p.clone().addScaledVector(dir, largo * (this.def.kit === 'agil' ? .86 : .15)), p.clone().addScaledVector(dir, largo)); } }
   }
   hud() {
     const v = this.pos.clone().add(V3(0, (ALTO * (this.def.alto || 1) + .45) * this.esc + this.y, 0)).project(cam), t = this.tag, H = this._h || (this._h = { i: t.querySelector('i'), u: t.querySelector('u'), s: [...t.querySelectorAll('s')], mu: t.querySelector('.mu'), cs: t.querySelector('.cs'), k: {} }), K = H.k;
@@ -426,7 +426,7 @@ function golpe(y, r, P) {   /* P = {n, vel, hit, dmg, tipo, emp, corte, avance, 
   const D = y.anim(P.n, { una: 1, vel: P.vel, fade: .07, desde: P.desde || 0 }), dur = D * (P.corte || .72), th = D * (P.hit - (P.desde || 0)), f = frente(y);
   const dr = vivo(r) ? dist(y, r) : 9, lun = dr < 3.2 ? clamp((dr - 1.15) / Math.max(th, .05), (P.avance || 1) * 3.2, 11) : (P.avance || 1) * 3.2;
   y.hacer({ combo: 1, corte: th, dur, estela: [th * .35, th + .08, P.mano || 'R_Hand', P.c || y.def.c], mov: t => t < th ? f.clone().multiplyScalar(lun) : null,
-    ev: [[th, () => { if (P.fx) P.fx(); VFX.corte2(y.pecho().addScaledVector(frente(y), y.def.kit === 'agil' ? 1.15 : .55).setY(1.05), frente(y), P.c || y.def.c, y.def.kit === 'agil' ? 1.7 : 1.1, .2, P.tipo === 'fuerte' ? 1.4 : 1); if (vivo(r) && y.delante(r, P.rango || 1.7)) { sacudeDir(frente(y), P.tipo === 'fuerte' ? .35 : .15); r.recibir(P.cr ? Math.round(P.dmg * 1.35) : P.dmg, y, P.tipo || 'leve', { emp: P.emp ?? 2.2, aturde: .5, c: P.c || y.def.c, cr: P.cr }); congela(P.tipo === 'fuerte' ? .11 : .055); sacude(P.tipo === 'fuerte' ? .38 : .16); }
+    ev: [[th, () => { if (P.fx) P.fx(); VFX[y.def.kit === 'agil' ? 'filo' : 'corte2'](y.pecho().addScaledVector(frente(y), y.def.kit === 'agil' ? 1.15 : .55).setY(1.05), frente(y), P.c || y.def.c, y.def.kit === 'agil' ? 1.9 : 1.1, .2, P.tipo === 'fuerte' ? 1.4 : 1); if (vivo(r) && y.delante(r, P.rango || 1.7)) { sacudeDir(frente(y), P.tipo === 'fuerte' ? .35 : .15); r.recibir(P.cr ? Math.round(P.dmg * 1.35) : P.dmg, y, P.tipo || 'leve', { emp: P.emp ?? 2.2, aturde: .5, c: P.c || y.def.c, cr: P.cr }); congela(P.tipo === 'fuerte' ? .11 : .055); sacude(P.tipo === 'fuerte' ? .38 : .16); }
       else polvo(y.pos.clone().addScaledVector(f, 1), 2, .5); }]] });
 }
 function puedeGolpe(y) { return y.st === 'libre' || (y.st === 'accion' && y.acc && y.acc.combo && y.acc.t > y.acc.corte); }
@@ -649,10 +649,10 @@ const ESTRELLA = {
       const a = i / 4 * 6.283 + .5, desde = ce.clone().add(V3(Math.cos(a) * 5, 0, Math.sin(a) * 5)), hasta = ce.clone().add(V3(-Math.cos(a) * 4, 0, -Math.sin(a) * 4)), dir = hasta.clone().sub(desde).normalize(), ci = cin[i];
       ci.color(C_ASE2); g.position.copy(desde); g.rotation.y = Math.atan2(dir.x, dir.z); VFX.sale('humo', desde.clone().setY(.8), 0x2a1f3a, { esc: .7, alfa: .85, brillo: 1 }); VFX.magia(desde.clone().setY(1), c, .8);
       const t0 = performance.now(); let pego = false; const paso = () => { const k = Math.min(1, (performance.now() - t0) / 200); g.position.lerpVectors(desde, hasta, k * k * (3 - 2 * k)); ci.agrega(g.position.clone().setY(.35), g.position.clone().setY(1.7));
-        if (!pego && k > .5) { pego = true; if (vivo(r)) { r.recibir(9, y, i === 3 ? 'derriba' : 'leve', { emp: 1, c }); VFX.corte2(r.pecho(), dir, c, 2.4, .3, 1.4); VFX.sale('chispas', r.pecho(), c, { dir, esc: .9, brillo: 2.4 }); congela(.04); sacude(.25); } }
+        if (!pego && k > .5) { pego = true; if (vivo(r)) { r.recibir(9, y, i === 3 ? 'derriba' : 'leve', { emp: 1, c }); VFX.filo(r.pecho(), dir, c, 2.4, .3, 1.4); VFX.sale('chispas', r.pecho(), c, { dir, esc: .9, brillo: 2.4 }); congela(.04); sacude(.25); } }
         if (k < 1) requestAnimationFrame(paso); else setTimeout(() => { VFX.sale('humo', g.position.clone().setY(.8), 0x2a1f3a, { esc: .6, alfa: .8, brillo: 1 }); sc.remove(g); }, 120); }; paso(); }, 120 + i * 170);
     setTimeout(() => { if (JUEGO.fin || !vivo(r)) return; const b = frente(r).multiplyScalar(-1.3); y.pos.copy(r.pos).add(b).setY(0); y.mirarA(r); y.anim('Sword_Regular_C', { una: 1, vel: 2, fade: .03 });
-      const d = r.pos.clone().sub(y.pos).setY(0).normalize(); VFX.corte2(r.pecho(), d.clone().applyAxisAngle(V3(0, 1, 0), .8), c, 3, .35, 1.6); VFX.corte2(r.pecho(), d.clone().applyAxisAngle(V3(0, 1, 0), -.8), c, 3, .35, 1.6);
+      const d = r.pos.clone().sub(y.pos).setY(0).normalize(); VFX.filo(r.pecho(), d.clone().applyAxisAngle(V3(0, 1, 0), .8), c, 3, .35, 1.6); VFX.filo(r.pecho(), d.clone().applyAxisAngle(V3(0, 1, 0), -.8), c, 3, .35, 1.6);
       VFX.onda(r.pos, c, 3, .45, 2.6); golpeSombra(r.pos, 1.5); VFX.sale('chispas', r.pecho(), c, { esc: 1, brillo: 2.2 }); r.recibir(20, y, 'fuerte', { emp: 7, c }); levantar(r, y, 2.4); sacude(.6); pulsoBloom(.3, .6); congela(.08); }, 120 + 4 * 170 + 160); },
   maga(y, r) { const p = puntoEn(y, r, 11), c = 0xffc04a; estelarCine(y, c); y.mirarA({ pos: p }); y.anim('Spell_Simple_Enter', { una: 1, vel: 1.2, fade: .05 }); y.hacer({ dur: .7 }); const a = y.pos.clone().addScaledVector(frente(y), -1.2);
     fenixV(a, p, 0xffd45c, 0xff2a1a, 1.25, q => { fenixCae(y, q, 1.7); fuegoSuelo(q, 3, y); VFX.onda(q, 0xff6a1a, 5.5, .7, 3); pulsoBloom(.3, .6); }, 2.5);
@@ -897,10 +897,14 @@ const CAST = {
    ===================================================================== */
 const SEG = {}, SEG_VIEJOS = {}, SEG_ICO = { agil: 'tajo', maga: 'mira', domadora: 'hielo', sanadora: 'cura', tiradora: 'cuchillas' };
 function usarSeg(y, r) { const S = SEG[y.def.kit]; if (!S || (y.segCd || 0) > 0 || !libreH(y) || JUEGO.prep > 0 || !vivo(y)) return false; if (y.st !== 'libre') y.libre(); MOTOR.ev('seg', { quien: y.def.n, n: S.n }); if (S.carga) { y.cargaS = .0001; S.ini(y); } else { y.segCd = S.cd; S.f(y, r); } return true; }
-SEG.agil = { n: 'Tajo frontal', i: '⟋', cd: 2.6, d: 'Un corte rápido hacia adelante (10); 35 % de probabilidad de derribar.', bot: (y, r, L) => L < 2.6,
-  f(y, r) { const d = DIRA(y, r); y.cara = Math.atan2(d.x, d.z); y.anim('Sword_Regular_A', { una: 1, vel: 2.4, fade: .03 }); sonido('tajo', .7);
-    y.hacer({ dur: .26, ev: [[.07, () => { const p = y.pecho().addScaledVector(d, 1.6); VFX.corte2(p, d, C_ASE, 2.6, .22, 1.4); VFX.sale('chispas', p, C_ASE, { dir: d, esc: .8, brillo: 2 });
-      for (const o of RIVALES(y)) if (enCono(y, o, 2.6, .75)) { const v = Math.random() < .35; o.recibir(10, y, v ? 'derriba' : 'leve', { emp: v ? 4 : 2, c: C_ASE }); sonido('metal', .6); if (v) { numero(o.pecho().add(V3(0, 1.4, 0)), '¡VOLTEADA!', 'combo'); congela(.07); sacude(.35); } } }]] }); } };
+SEG.agil = { n: 'Tajo frontal', i: '⟋', cd: 4.5, d: 'Dash largo de 5,5 m hacia donde apuntas (10). Si alcanzas a la rival, la lanza por el aire.', bot: (y, r, L) => L > 1.2 && L < 5,
+  f(y, r) { const d = DIRA(y, r), a = y.pos.clone(), dest = a.clone(); y.cara = Math.atan2(d.x, d.z); y.anim('Sword_Dash_RM', { una: 1, vel: 2.2, fade: .03 }); sonido('dash', .8); sonido('tajo', .6);
+    for (let s = .2; s <= 5.5; s += .2) { const q = a.clone().addScaledVector(d, s); if (Math.hypot(q.x, q.z) > ARENA - .4 || ROCAS.some(p => Math.hypot(q.x - p.x, q.z - p.z) < p.r + .5)) break; dest.copy(q); }
+    const ya = new Set(), cin = cintasE()[7]; cin.color(C_ASE2); golpeSombra(a, .7); y.hacer({ dur: .3 }); const A = y.acc;
+    FTICK.push({ t: 0, f: t => { if (y.acc !== A || !vivo(y)) return false; const k = Math.min(1, t / .22), y0 = y.pos.clone(); y.pos.lerpVectors(a, dest, 1 - (1 - k) * (1 - k)); cin.agrega(y.pos.clone().setY(.95), y.pos.clone().setY(1.15));
+      const v = y.pos.clone().sub(y0).setY(0), L = v.length(); for (const o of RIVALES(y)) if (!ya.has(o)) { const w = o.pos.clone().sub(y0).setY(0), u = clamp(w.dot(d), 0, L + .7); if (w.addScaledVector(d, -u).length() > 1) continue; ya.add(o);   /* tramo recorrido en este cuadro: no la saltea aunque el cuadro sea largo */
+        if (o.recibir(10, y, 'leve', { emp: 0, c: C_ASE }) && vivo(o)) { levantar(o, y, 1.5); golpeSombra(o.pos, 1); VFX.filo(o.pecho(), d, C_ASE, 2.2, .24, 1.2); sonido('metal', .7); congela(.06); sacude(.3); } }
+      if (k >= 1) { VFX.onda(y.pos, C_ASE, 1.2, .3); return false; } } }); } };
 SEG_VIEJOS.maga = { n: 'Nova de escarcha', i: '❆', cd: 7, d: 'Estalla escarcha a tu alrededor: 8 de daño y frena 2 s a quien esté cerca.', bot: (y, r, L) => L < 3,
   f(y) { y.anim('Spell_Simple_Enter', { una: 1, vel: 1.8, fade: .05 }); y.hacer({ dur: .25 }); sonido('hielo', .7); VFX.onda(y.pos, 0x9fe8ff, 3, .4, 2.4); VFX.marca(y.pos, 'runa', 2.8, 0x9fe8ff, 1.5, .4); VFX.sale('chispasArr', y.pos.clone().setY(.3), 0x9fe8ff, { esc: 1.2, brillo: 2 });
     for (const o of RIVALES(y)) if (dist(o, y) < 3) { o.recibir(8, y, 'leve', { emp: 4, c: 0x9fe8ff }); o.buf.lento = 2; } } };
@@ -928,10 +932,10 @@ SEG.fuerte = undefined;
    ===================================================================== */
 HABS_VIEJAS.agil = HABS.agil.slice(); HABS_VIEJAS.domadora = HABS.domadora.slice();
 const C_ASE = 0xb08bff, C_ASE2 = 0x7a3cff;   /* g174 · ASE2: violeta profundo para estelas */
-function golpeSombra(p, k = 1) { p = V3(p.x, 0, p.z); VFX.onda(p, C_ASE, 1.4 * k, .35); VFX.marca(p, 'grieta', 1.5 * k, C_ASE2, 1.8); VFX.esquirlas(p.clone().setY(.7), 'cristal', C_ASE, 'energia', Math.round(8 * k), .9, .6); VFX.sale('chispasArr', p.clone().setY(.4), C_ASE, { esc: .8 * k, brillo: 2 }); }   /* g174 · dónde sale o cae la Asesina: aro de arcos, grieta y esquirlas */
+function golpeSombra(p, k = 1) { p = V3(p.x, 0, p.z); VFX.onda(p, C_ASE, 1.4 * k, .35); VFX.marca(p, 'grieta', 1.5 * k, C_ASE2, 1.8); VFX.sale('chispasArr', p.clone().setY(.4), C_ASE, { esc: .8 * k, brillo: 2 }); }   /* g174 · dónde sale o cae la Asesina: aro de arcos, grieta y chispas */
 function garrazo(y, r) { const d = DIRA(y, r); y.cara = Math.atan2(d.x, d.z); const a = y.pos.clone(); let paso = 2; if (vivo(r)) { const v = r.pos.clone().sub(a).setY(0), t = v.dot(d); if (t > 0 && v.clone().addScaledVector(d, -t).length() < 1.2) paso = Math.max(0, Math.min(2, t - .9)); } const dest = a.clone().addScaledVector(d, paso);   /* g160 · frena delante de la rival */ y.anim('Zombie_Scratch', { una: 1, vel: 2.4, fade: .03, desde: .32 });   /* g160 · zarpazo real (UAL2) */ sonido('tajo', .9); y.inv = Math.max(y.inv || 0, .12);
   FTICK.push({ t: 0, f: t => { const k = Math.min(1, t / .12); y.pos.lerpVectors(a, dest, 1 - Math.pow(1 - k, 2)); return k < 1; } });
-  y.hacer({ dur: .34, ev: [[.1, () => { const p = y.pecho().addScaledVector(d, 1.7); VFX.corte2(p, d.clone().applyAxisAngle(V3(0, 1, 0), .5), C_ASE, 2.8, .26, 1.6); VFX.corte2(p, d.clone().applyAxisAngle(V3(0, 1, 0), -.5), C_ASE, 2.6, .22, 1.5); VFX.marca(p, 'grieta', 1.5, C_ASE2, 1.8); VFX.sale('chispas', p, C_ASE, { dir: d, esc: 1, brillo: 2.4 });
+  y.hacer({ dur: .34, ev: [[.1, () => { const p = y.pecho().addScaledVector(d, 1.7); VFX.filo(p, d.clone().applyAxisAngle(V3(0, 1, 0), .5), C_ASE, 2.8, .26, 1.6); VFX.filo(p, d.clone().applyAxisAngle(V3(0, 1, 0), -.5), C_ASE, 2.6, .22, 1.5); VFX.marca(p, 'grieta', 1.5, C_ASE2, 1.8); VFX.sale('chispas', p, C_ASE, { dir: d, esc: 1, brillo: 2.4 });
     for (const o of RIVALES(y)) if (enCono(y, o, 2.8, .9)) { o.recibir(14, y, 'derriba', { emp: 4, c: C_ASE }); sonido('metal', .8); congela(.07); sacude(.35); VFX.luz(o.pecho(), C_ASE, 6, .18); golpeSombra(o.pos, 1); } }]] }); }
 function doblePaso(y, r) { y.pasoN = (y.pasoN ?? 2) - 1; let d = y.aimDir ? y.aimDir.clone() : y.jugador ? (haciaRaton(y) || (y.quiere && y.quiere.lengthSq() > .05 ? y.quiere.clone().normalize() : null)) : null;
   if (!d) d = vivo(r) ? r.pos.clone().sub(y.pos).setY(0).normalize() : frente(y); const a = y.pos.clone(), dest = a.clone().addScaledVector(d, 4.2); { const L = Math.hypot(dest.x, dest.z); if (L > ARENA - .4) dest.multiplyScalar((ARENA - .4) / L); }
@@ -940,14 +944,20 @@ function doblePaso(y, r) { y.pasoN = (y.pasoN ?? 2) - 1; let d = y.aimDir ? y.ai
   y.cara = Math.atan2(d.x, d.z); y.anim('Sword_Dash_RM', { una: 1, vel: 2.4, fade: .03 }); y.inv = Math.max(y.inv || 0, .2); sonido('dash', .7); const cin = cintasE()[7]; cin.color(C_ASE2); golpeSombra(a, .8);
   FTICK.push({ t: 0, f: t => { const k = Math.min(1, t / .16); y.pos.lerpVectors(a, dest, 1 - Math.pow(1 - k, 3)); cin.agrega(y.pos.clone().setY(.4), y.pos.clone().setY(1.5)); if (k >= 1) VFX.onda(y.pos, C_ASE, 1.2, .3); return k < 1; } }); y.hacer({ dur: .18 });
   VFX.sale('humo', a.clone().setY(.5), 0x2a1f3a, { esc: .5, alfa: .7, brillo: 1 }); if (y.pasoN > 0) { numero(y.pecho().add(V3(0, 1, 0)), '1 paso más', 'tx'); return 'carga'; } y.pasoN = 2; return true; }
+/* g175 · R al estilo de la W de Talon: 5 orbes en abanico (0,3 s de ida), quietos 0,48 s, y vuelven al cuerpo. Ida 4 c/u; la vuelta pega 10 una sola vez entre todos. Las dos frenan 1,5 s */
+const CONO = { ida: .3, quieta: .48, vel: 30, vuelta: 26 };
 function corteCono(y, r) { const d = DIRA(y, r); y.cara = Math.atan2(d.x, d.z); y.anim('Sword_Regular_C', { una: 1, vel: 2.2, fade: .05 }); sonido('corte', .9);
-  y.hacer({ dur: .32, ev: [[.08, () => { for (const a of [-.42, -.21, 0, .21, .42]) bala(y, d.clone().applyAxisAngle(V3(0, 1, 0), a), { c: C_ASE2, vel: 24, dmg: 6, vida: .3, atr: 1, largo: 2.4, cu: 'dagger_1', mt: 'luz', tam: 1.3 });
-    for (const a of [-.35, .35]) VFX.corte2(y.pecho().addScaledVector(d.clone().applyAxisAngle(V3(0, 1, 0), a), 2), d.clone().applyAxisAngle(V3(0, 1, 0), a), C_ASE, 2.2, .24, 1.2); VFX.marca(y.pos.clone().addScaledVector(d, 1.6), 'grieta', 1.6, C_ASE2, 1.8); }]] }); }
+  y.hacer({ dur: .32, ev: [[.08, () => { const grupo = new Set(); for (const a of [-.42, -.21, 0, .21, .42]) { const B = bala(y, d.clone().applyAxisAngle(V3(0, 1, 0), a), { c: C_ASE2, vel: CONO.vel, dmg: 4, vida: 4, atr: 1, tam: .7, cu: 'orbe', pega: o => { if (o.st !== 'guardia') { o.buf.lento = Math.max(o.buf.lento || 0, 1.5); VFX.sale('chispas', o.pecho(), C_ASE, { esc: .5, brillo: 2 }); } } }); B.cono = { grupo, k: 0 }; }
+    VFX.filo(y.pecho().addScaledVector(d, 1.6), d, C_ASE, 2.4, .24, 1.2); }]] }); }
+function conoPaso(o, dt) { const C = o.cono, p = o.g.position; o.f = 1;   /* fase por tiempo: ida que frena → quieta → vuelta */
+  if (!C.k) { const u = o.t / CONO.ida; if (u >= 1 || ROCAS.some(r => Math.hypot(p.x - r.x, p.z - r.z) < r.r + .25) || Math.hypot(p.x, p.z) > ARENA - .2) { C.k = 1; C.t = 0; } else { o.f = Math.max(.05, 1 - u * u); return; } }
+  if (C.k === 1) { o.f = 0; C.t += dt; if (C.t < CONO.quieta) return; C.k = 2; o.ya = C.grupo; o.dmg = 10; o.f = 1; if (o.de === JUEGO.yo) sonido('corte', .3); }
+  const w = o.de.pecho().sub(p), L = w.length(); if (L < .7 || !vivo(o.de)) { C.fin = 1; return; } o.v.copy(w.setLength(CONO.vuelta)); }
 const MARCAS_D = [];
 function corteDimensional(y, r) { if (y.st !== 'libre' || y.sup < 100) return; y.sup = 0; const p = puntoEn(y, r, 9), a = y.pos.clone(); cartel('¡CORTE DIMENSIONAL!'); sonido('rayo', .7); sonido('tajo', 1, 0);
   VFX.sale('humo', a.clone().setY(.8), 0x2a1f3a, { esc: .8, alfa: .9, brillo: 1 }); VFX.magia(a.clone().setY(1), C_ASE, 1.2); y.pos.copy(p); y.inv = .5; if (vivo(r) && dist(y, r) < 6) y.mirarA(r);
   y.anim('Sword_Regular_Combo', { una: 1, vel: 2.2, fade: .03, desde: .45 }); y.hacer({ dur: .5 }); const d = frente(y);
-  for (const k of [-.5, .5]) VFX.corte2(p.clone().setY(1.1), d.clone().applyAxisAngle(V3(0, 1, 0), k), C_ASE, 3.6, .3, .9);   /* g167 · dos cortes cortos al frente, sin halo */ VFX.marca(p, 'grieta', 3, C_ASE, 4, .3); VFX.escombros(p, 8, 1, 1); VFX.luz(p.clone().setY(1.5), C_ASE, 9, .35);
+  for (const k of [-.5, .5]) VFX.filo(p.clone().setY(1.1), d.clone().applyAxisAngle(V3(0, 1, 0), k), C_ASE, 3.6, .3, .9);   /* g167 · dos cortes cortos al frente, sin halo */ VFX.marca(p, 'grieta', 3, C_ASE, 4, .3); VFX.escombros(p, 8, 1, 1); VFX.luz(p.clone().setY(1.5), C_ASE, 9, .35);
   congela(.09); sacude(.75); pulsoBloom(.35, .7); impactoUlt(p, C_ASE, 2.2);
   for (const o of RIVALES(y)) if (Math.hypot(o.pos.x - p.x, o.pos.z - p.z) < 2.6) { o.recibir(22, y, 'derriba', { emp: 5, c: C_ASE }); const tg = VFX.telegrafo(o.pos, 1.6, 5, C_ASE), cr = VFX.nucleo(C_ASE, .7, 'cristal'); if (cr) sc.add(cr); MARCAS_D.push({ o, de: y, t: 0, tg, cr }); VFX.esquirlas(o.pecho(), 'cristal', C_ASE, 'energia', 10, .9, .6); numero(o.pecho().add(V3(0, 1.6, 0)), 'MARCADA · 5 s', 'tx'); } }
 function marcasD(dt) { for (let i = MARCAS_D.length - 1; i >= 0; i--) { const M = MARCAS_D[i]; M.t += dt; if (M.tg && M.tg.m) M.tg.m.position.set(M.o.pos.x, .1, M.o.pos.z); if (M.cr) { M.cr.position.set(M.o.pos.x, 2.5 + Math.sin(M.t * 4) * .12, M.o.pos.z); M.cr.rotation.y += dt * (2 + M.t * 1.5); M.cr.scale.setScalar(.7 + M.t * .08); }
@@ -957,7 +967,7 @@ function marcasD(dt) { for (let i = MARCAS_D.length - 1; i >= 0; i--) { const M 
 HABS.agil = [
   { n: 'Garrazo', i: '⟋', cd: 5, d: 'Corte rápido hacia adelante que derriba al piso (14).', f(y, r) { garrazo(y, r); }, bot: (y, r, L) => L < 3 },
   { n: 'Doble paso', i: '»', cd: 7, d: 'Dash de 4 m con 2 cargas seguidas; deja una sombra atrás y no te pueden pegar mientras pasas.', f(y, r) { return doblePaso(y, r); }, bot: (y, r, L) => L > 5 || y.hp < y.hpMax * .4 },
-  { n: 'Corte en cono', i: '✧', cd: 6, d: 'Abanico de 5 cuchillas afiladas hacia donde apuntas (6 c/u, atraviesan).', f(y, r) { corteCono(y, r); }, bot: (y, r, L) => L < 6 },
+  { n: 'Corte en cono', i: '✧', cd: 6, d: 'Abanico de 5 orbes de sombra (4 c/u): se detienen medio segundo y vuelven a ti (10). A la ida y a la vuelta frenan 1,5 s.', f(y, r) { corteCono(y, r); }, bot: (y, r, L) => L < 6 },
   HABS_VIEJAS.agil[2],
 ];
 KITS.agil.sup = corteDimensional;
@@ -1051,7 +1061,7 @@ HABS.tanque[1] = Object.assign({}, HABS.tanque[1], { d: 'Golpe al piso: una grie
 ESTRELLA_N.domadora = 'Cataclismo'; ESTRELLA_D.domadora = 'Tres meteoros de fuego caen sobre la rival mientras una ventisca la congela.'; ESTRELLA_I.domadora = 'sol';
 ESTRELLA.domadora = (y, r) => { estelarCine(y, C_FUE); y.hacer({ dur: .7 }); const c0 = vivo(r) ? r.pos.clone().setY(0) : puntoEn(y, r, 9); ventisca(Object.assign(Object.create(y), { aimPt: c0, mirarA() {}, anim() { return 0; }, hacer() {} }), r);
   for (let i = 0; i < 3; i++) setTimeout(() => { const a = i * 2.1, q = c0.clone().add(V3(Math.cos(a) * 1.2, 0, Math.sin(a) * 1.2)); aviso3d(q, 2.4, .7, C_FUE, qq => meteoroCae(qq, y, 18, 2.2)); }, 300 + i * 450); };
-COMBOS.agil = ['Garrazo (derriba) → Corte en cono ×1,5', 'Corte dimensional (derriba + marca) → Garrazo → ¡Detonación! a los 5 s', 'Doble paso → Paso sombra → contraataque ×1,6'];
+COMBOS.agil = ['Garrazo (derriba) → Corte en cono ×1,5', 'Corte dimensional (derriba + marca) → Garrazo → ¡Detonación! a los 5 s', 'Doble paso → Paso sombra → contraataque ×1,6', 'Tajo frontal (levanta) → básicos en el aire → Corte en cono'];
 COMBOS.domadora = ['Ventisca (congela) → Bola de fuego: ¡Derretir! ×1,5', 'Bombas de luz empujan → hacia la Ventisca', 'Sobrecarga → Bola de fuego + Bombas de luz otra vez'];
 Object.assign(REMATES, { 'Garrazo': [1.3, 1], 'Corte en cono': [1.5, 1], 'Bola de fuego': [1.3, 1.4], 'Bombas de luz': [1.3, 1.6] });
 for (const k in HABS) for (const H of HABS[k]) if (REMATES[H.n]) { H.remate = REMATES[H.n][0]; H.remT = REMATES[H.n][1]; }
@@ -1208,17 +1218,17 @@ function orbes(dt, todos) {
       if (A.fin) A.fin(m.clone()); if (B.fin) B.fin(m.clone()); sc.remove(A.g); sc.remove(B.g); ORBES.splice(a, 1); ORBES.splice(b, 1); a--; break; } }
   for (let i = ORBES.length - 1; i >= 0; i--) { const o = ORBES[i]; o.t += dt;
     if (o.sigue && vivo(o.sigue) && o.t > .25) { const want = o.sigue.pecho().sub(o.g.position); want.y = 0; want.setLength(o.v.length()); o.v.lerp(want, Math.min(1, dt * 2.6)); }
-    o.g.position.addScaledVector(o.v, dt); const p = o.g.position; if (o.sigue) p.y = .9 + Math.sin(o.t * 9) * .15;
+    if (o.cono) conoPaso(o, dt); o.g.position.addScaledVector(o.v, dt * (o.cono ? o.f : 1)); const p = o.g.position; if (o.sigue) p.y = .9 + Math.sin(o.t * 9) * .15;
     if (Math.random() < .8) particula({ p: p.clone(), c: o.c, s0: o.cu === 'dagger_1' ? .2 : .32, s1: 0, d: .25 });
     if (o.cu === 'orbe' && Math.random() < .35) particula({ p: p.clone().add(V3(rnd(-.3, .3), rnd(-.3, .3), rnd(-.3, .3))), c: o.c, s0: .16, s1: 0, d: .35 });   /* g167 · chispas sueltas */
     if (o.m) { if (o.gira) { o.m.rotation.z += dt * o.gira; o.m.rotation.y += dt * o.gira * .6; } if (o.cu === 'dagger_1') o.m.rotation.y += dt * 22; } if (o.est) { const w = .16 * (o.tam || 1); o.est.c.agrega(V3(p.x, p.y - w, p.z), V3(p.x, p.y + w, p.z)); }   /* g161 */
     if (o.vuelve && o.ida && o.t > o.vida * .5) { o.ida = 0; o.ya.clear(); }
     if (o.vuelve && !o.ida) { const w = o.de.pecho().sub(p); w.y = 0; const Lw = w.length(); o.v.lerp(w.setLength(o.v.length()), Math.min(1, dt * 9)); if (Lw < .6) o.t = 99; }
-    let fin = o.t > (o.vida || (o.sigue ? 3.2 : 2)) * (o.vuelve ? 2.2 : 1) || Math.hypot(p.x, p.z) > ARENA + 2 || (!o.vuelve && ROCAS.some(r => Math.hypot(p.x - r.x, p.z - r.z) < r.r));
+    let fin = o.t > (o.vida || (o.sigue ? 3.2 : 2)) * (o.vuelve ? 2.2 : 1) || Math.hypot(p.x, p.z) > ARENA + 2 || (o.cono && o.cono.fin) || (!o.vuelve && !o.cono && ROCAS.some(r => Math.hypot(p.x - r.x, p.z - r.z) < r.r));
     for (const f of todos) if (f !== o.de && vivo(f) && !o.ya.has(f) && Math.hypot(p.x - f.pos.x, p.z - f.pos.z) < .62 * f.esc && Math.abs(p.y - (f.y + 1)) < 1.4) {
-      if (f.st === 'guardia' && (f.guardT < .25 || f.def.kit === 'tanque' || f.def.kit === 'fuerte') && f.mira0(p)) { if (f.guardT >= .25) { sonido('metal', .8); numero(f.pecho().add(V3(0, 1, 0)), '¡REFLEJO!', 'cu'); VFX.sale('aroV', f.pecho().addScaledVector(frente(f), .7), 0xffd45c, { esc: 1.1 }); o.v.multiplyScalar(-1.15); o.de = f; o.ya.clear(); o.t = Math.min(o.t, .1); o.ida = 1; continue; } o.v.multiplyScalar(-1.15); o.de = f; o.ya.clear(); o.t = Math.min(o.t, .1); o.ida = 1; f.parada(null); continue; }   /* parada perfecta: la bala vuelve */
+      if (f.st === 'guardia' && (f.guardT < .25 || f.def.kit === 'tanque' || f.def.kit === 'fuerte') && f.mira0(p)) { if (o.cono) { o.cono = null; o.vida = .5; o.ya = new Set(); if (o.v.length() < 1) o.v.copy(p).sub(f.pos).setY(0).setLength(-CONO.vel); } if (f.guardT >= .25) { sonido('metal', .8); numero(f.pecho().add(V3(0, 1, 0)), '¡REFLEJO!', 'cu'); VFX.sale('aroV', f.pecho().addScaledVector(frente(f), .7), 0xffd45c, { esc: 1.1 }); o.v.multiplyScalar(-1.15); o.de = f; o.ya.clear(); o.t = Math.min(o.t, .1); o.ida = 1; continue; } o.v.multiplyScalar(-1.15); o.de = f; o.ya.clear(); o.t = Math.min(o.t, .1); o.ida = 1; f.parada(null); continue; }   /* parada perfecta: la bala vuelve */
       o.ya.add(f); const ok = f.recibir(o.dmg, o.de, o.tipo || 'leve', { emp: 2.5, c: o.c, bala: 1 }); if (o.pega) o.pega(f, o); if (ok) { congela(.035); if (o.roba) cura(o.de, o.roba); } if (!o.atr) fin = true; }
-    if (fin) { chispas(p.clone(), o.c, 8, .7); impactoCuerpo(o, p); if (o.fin) o.fin(p.clone()); VFX.soltarEstela(o.est); sc.remove(o.g); ORBES.splice(i, 1); } }
+    if (fin) { chispas(p.clone(), o.c, o.cono ? 4 : 8, .7); if (!o.cono) impactoCuerpo(o, p); if (o.fin) o.fin(p.clone()); VFX.soltarEstela(o.est); sc.remove(o.g); ORBES.splice(i, 1); } }
 }
 function impactoCuerpo(o, p) { const t = o.tam || 1, n = Math.round(Math.min(14, 5 + t * 4)); VFX.esquirlas(p, o.esq, o.c, o.mt === 'metal' || o.mt === 'luz' ? 'energia' : o.mt, n, .55 + t * .2, .7 + t * .25);   /* g161 · el cuerpo se parte en fragmentos de su material */
   if (o.cu === 'hielo' || o.cu === 'cristal') { VFX.sale('chispasArr', p.clone(), 0xcff6ff, { esc: .6 + t * .2, brillo: 2.2 }); sonido('hielo', .35); } VFX.impactoFlip(p, o.c, Math.min(1.8, .45 + t * .45), { humo: t >= 1.3 });   /* g163 · impacto en capas con flipbook; los básicos quedan limpios (sin humo) */

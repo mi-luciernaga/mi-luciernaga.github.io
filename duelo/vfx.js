@@ -190,9 +190,9 @@ float fbm(vec2 p){return n2(p)*.6+n2(p*2.3)*.3+n2(p*5.1)*.1;}`;
 const tileUV = t => new THREE.Vector4((t % 4) / 4, 1 - (Math.floor(t / 4) + 1) / 4, .25, .25);
 function matOnda(tile, modo) {   /* modo 0 = anillo de piso, 1 = corte en arco, 2 = telegrafía, 3 = aura vertical */
   return new THREE.ShaderMaterial({ transparent: true, depthWrite: false, blending: modo !== 3 ? THREE.NormalBlending : THREE.AdditiveBlending, side: THREE.DoubleSide,
-    uniforms: { mapa: { value: TEX }, uT: { value: 0 }, uC: { value: new THREE.Color(1, 1, 1) }, uB: { value: 2 }, uTile: { value: tileUV(tile) }, uTile2: { value: tileUV(T.runa) }, uTiempo: { value: 0 }, uArco: { value: 1.2 } },
+    uniforms: { mapa: { value: TEX }, uT: { value: 0 }, uC: { value: new THREE.Color(1, 1, 1) }, uB: { value: 2 }, uTile: { value: tileUV(tile) }, uTile2: { value: tileUV(T.runa) }, uTiempo: { value: 0 }, uArco: { value: 1.2 }, uFino: { value: 0 } },
     vertexShader: 'varying vec2 vUv; void main(){ vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position,1.0); }',
-    fragmentShader: `uniform sampler2D mapa; uniform float uT, uB, uTiempo, uArco; uniform vec3 uC; uniform vec4 uTile, uTile2; varying vec2 vUv; ${RUIDO}
+    fragmentShader: `uniform sampler2D mapa; uniform float uT, uB, uTiempo, uArco, uFino; uniform vec3 uC; uniform vec4 uTile, uTile2; varying vec2 vUv; ${RUIDO}
       vec4 tile(vec4 t, vec2 q){ return texture2D(mapa, t.xy + fract(q) * t.zw); }
       void main(){ vec2 p = vUv * 2. - 1.; float r = length(p), a = atan(p.y, p.x); float e = 1. - pow(1. - clamp(uT, 0., 1.), 4.);   /* easeOut */
         float ru = fbm(vec2(a * 2.2 + uTiempo * .7, r * 3. - uTiempo * 1.5));
@@ -203,7 +203,12 @@ function matOnda(tile, modo) {   /* modo 0 = anillo de piso, 1 = corte en arco, 
         ${modo === 1 ? `float ang = abs(a - 1.5708); float arco = 1. - smoothstep(uArco * .45, uArco, ang);   /* g169 · las puntas se afinan (antes se cortaban de golpe) y el ruido no usa la textura, que dejaba una línea en el empalme */
           float fino = mix(.9, .62, arco); float bor = smoothstep(fino, fino + .1, r) * (1. - smoothstep(.93, .98, r)); float tx = fbm(vec2(a * 6. - uTiempo * 9., r * 7.));
           float cab = smoothstep(-uArco + uT * uArco * 2.6 - .5, -uArco + uT * uArco * 2.6, (a - 1.5708)); float dis = smoothstep(uT - .1, uT + .15, ru);
-          float filo = smoothstep(.8, .87, r); float al = smoothstep(0., .3, arco) * bor * cab * (.45 + .55 * max(tx, filo)) * dis * clamp(uB * 2., 0., 1.); gl_FragColor = vec4(uC * mix(.45, 1.2, filo), al);` : ''}
+          float filo = smoothstep(.8, .87, r); float al = smoothstep(0., .3, arco) * bor * cab * (.45 + .55 * max(tx, filo)) * dis * clamp(uB * 2., 0., 1.); vec3 col = uC * mix(.45, 1.2, filo);
+          if (uFino > .5) { float d = a - 1.5708, luz = 0., hal = 0.;   /* g175 · filos: tres rayitos finos y quebrados que barren el arco, sin cuerpo */
+            for (int i = 0; i < 3; i++) { float fi = float(i), q = (n2(vec2(d * 9. + fi * 17., floor(uTiempo * 24.) + fi)) - .5) * .11; float dl = abs(r - (.88 - .15 * fi) - q), ar = 1. - smoothstep(uArco * (.35 - .06 * fi), uArco * (1. - .16 * fi), ang);
+              luz = max(luz, (1. - smoothstep(.007, .012 + .012 * ar, dl)) * smoothstep(0., .2, ar)); hal = max(hal, exp(-dl * 26.) * ar * .4); }
+            float vida = cab * (1. - smoothstep(.55, 1., uT)); al = max(luz, hal) * vida; col = mix(uC * .9, mix(uC, vec3(1.), .55) * 1.25, luz); }
+          gl_FragColor = vec4(col, al);` : ''}
         ${modo === 2 ? `if (r > 1.) discard;   /* g169 · área con contorno: línea oscura por fuera, borde grueso del color e interior oscuro con textura (no un disco liso) */
           float ext = smoothstep(.835, .85, r) * (1. - smoothstep(.985, 1., r)); float rim = smoothstep(.87, .885, r) * (1. - smoothstep(.95, .965, r));
           float n = fbm(vec2(cos(a), sin(a)) * r * 5. + uTiempo * vec2(.35, -.5)); float vetas = smoothstep(.5, .56, n) * (1. - smoothstep(.62, .68, n));
@@ -302,7 +307,9 @@ export function onda(p, c, r = 3, d = .5, b = 2.2) { if (!ONDAS.length) return; 
 /* g167 · el color de la clase con cuerpo (sin lavado); un blanco puro se queda gris tenue */
 const tonoLuz = () => CAL.bloom ? .072 : .115, esLuz = t => Math.abs(t - tonoLuz()) < .001;   /* g172 · (en low no hay posproceso y el mismo tono se ve naranja) oro cálido de la luz: se reconoce al volver a entrar y no se confunde con el fuego */
 function saturado(c) { const h = {}, k = new THREE.Color(c); k.getHSL(h); if (h.s > .3 && !esLuz(h.h)) { if (h.h > .012 && h.h <= .09) h.h = (CAL.fuego ? .012 : .03) + (h.h - .012) * .16; else if (h.h > .09 && h.h < .18) h.h = tonoLuz(); else if (h.h > .69 && h.h < .86) h.h = .695 + (h.h - .69) * .1; }   /* g171 · fuego naranja (no amarillo) y arcano violeta (no fucsia). Ojo: getHSL da el tono en color lineal, no el del hexadecimal */ return h.s < .05 ? k.multiplyScalar(.45) : k.setHSL(h.h, Math.max(.8, h.s), Math.min(.5, h.l)); }
-export function corte2(p, dir, c, r = 2, d = .22, arco = 1.1) { if (!CORTES.length) return; arco = Math.min(arco, 1) * .85;   /* g167 · arco corto: nunca cierra en círculo */ const o = tomar(CORTES); o.libre = false; o.t = 0; o.d = d; o.m.visible = true; o.m.position.set(p.x, Math.max(.95, p.y), p.z); o.m.rotation.set(-Math.PI / 2 + .1, 0, -Math.atan2(dir.x, dir.z) + Math.PI); o.m.scale.setScalar(r); const u = o.m.material.uniforms; u.uC.value.copy(saturado(c)); u.uArco.value = arco; u.uB.value = TAJOS.length ? .4 : 1.2; if (TAJOS.length) tajo3d(p, dir, c, r, d, arco); }
+export function corte2(p, dir, c, r = 2, d = .22, arco = 1.1) { if (!CORTES.length) return; arco = Math.min(arco, 1) * .85;   /* g167 · arco corto: nunca cierra en círculo */ const o = tomar(CORTES); o.libre = false; o.t = 0; o.d = d; o.m.visible = true; o.m.position.set(p.x, Math.max(.95, p.y), p.z); o.m.rotation.set(-Math.PI / 2 + .1, 0, Math.atan2(dir.x, dir.z) + Math.PI); o.m.scale.setScalar(r); const u = o.m.material.uniforms; u.uC.value.copy(saturado(c)); u.uArco.value = arco; u.uFino.value = 0; u.uB.value = TAJOS.length ? .4 : 1.2; if (TAJOS.length) tajo3d(p, dir, c, r, d, arco); }
+/* g175 · filo: rayitos finos en arco (Asesina). Reemplaza a la medialuna sólida */
+export function filo(p, dir, c, r = 2, d = .22, arco = 1.1) { if (!CORTES.length) return; const o = tomar(CORTES); o.libre = false; o.t = 0; o.d = d; o.m.visible = true; o.m.position.set(p.x - dir.x * r * .45, Math.max(.95, p.y), p.z - dir.z * r * .45); o.m.rotation.set(-Math.PI / 2 + .1, (Math.random() - .5) * .5, Math.atan2(dir.x, dir.z) + Math.PI); o.m.scale.setScalar(r); const u = o.m.material.uniforms; u.uC.value.copy(saturado(c)); u.uArco.value = Math.min(arco, 1.3); u.uFino.value = 1; u.uB.value = 1; }
 /* telegrafía: marca en el piso que se carga del centro al borde en d segundos */
 export function telegrafo(p, r, d, c) { if (!TELES.length) return null; const o = tomar(TELES); o.libre = false; o.t = 0; o.d = d; o.m.visible = true; o.m.position.set(p.x, .16, p.z); o.m.rotation.set(-Math.PI / 2, 0, 0); o.m.scale.setScalar(r); o.m.material.uniforms.uC.value.copy(saturado(c)); return o; }
 /* luz de impacto: baña el piso y las piedras por un instante */
