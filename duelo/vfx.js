@@ -357,7 +357,7 @@ export function matCuerpo(c, tipo = 'energia', nombre) { const k = tipo + c + (t
   else if (tipo === 'metal') { m = (CU[nombre] && CU[nombre].mat ? CU[nombre].mat.clone() : new THREE.MeshStandardMaterial({ color: 0xaaaaaa, metalness: .8, roughness: .3 })); m.emissive = col; m.emissiveIntensity = .55; }
   else if (tipo === 'roca') m = new THREE.MeshStandardMaterial({ color: 0x3a1a10, emissive: col, emissiveIntensity: 1.1, roughness: .9, flatShading: true });
   else if (tipo === 'viento') m = new THREE.MeshStandardMaterial({ color: col.clone().multiplyScalar(.6), emissive: col, emissiveIntensity: 1.3, roughness: .2, transparent: true, opacity: .72, depthWrite: false, flatShading: true });
-  else m = new THREE.MeshStandardMaterial({ color: col.clone().multiplyScalar(.45), emissive: col, emissiveIntensity: 1.9, roughness: .3, metalness: .15, flatShading: true });
+  else { const hsl = {}; col.getHSL(hsl); const sat = new THREE.Color().setHSL(hsl.h, Math.max(.75, hsl.s), Math.min(.55, hsl.l)); m = new THREE.MeshStandardMaterial({ color: sat.clone().multiplyScalar(.7), emissive: sat, emissiveIntensity: 1.15, roughness: .3, metalness: .15, flatShading: true }); }   /* g161 · color saturado, sin quemar a blanco (el blanco queda solo en el núcleo chico) */
   return (MAT_C[k] = m); }
 export function cuerpo(nombre, c, tipo, esc = 1) { const C = CU[nombre]; if (!C) return null; const m = new THREE.Mesh(C.geo, matCuerpo(c, tipo, nombre)); m.scale.setScalar(esc); m.castShadow = true;
   if (C.guarda) { const g = new THREE.Mesh(C.guarda, m.material); m.add(g); } return m; }
