@@ -27,14 +27,14 @@ export const CALIDAD = {
     nube: 700, lluvia: 350, puas: 28, seg: 40, caramb: 5,
     ondas: 5, cortes: 4, luces: 2, marcas: 7, escombros: 24, rayos: 5, rayoIt: 6, escarcha: .6, fenix: .06,
   },
-  high: {   /* = lo que tenía la PC en g164 */
+  high: {   /* = lo que tenía la PC en g164 + g166: más partículas, chispas de esquirlas, marcas, escombros y escarcha (medido: sin costo apreciable) */
     pr: 2, prMin: { pc: .75, cel: 1 },
     aa: true, msaa: 4,
     sombra: 2048, sombraSuave: true,
     bloom: .55, bloomRes: .7, fuego: { pc: true, cel: false }, bloomFuego: .38,
-    part: 1, sub: .55, subN: 3, flip: 'full',
+    part: 1.2, sub: .7, subN: 4, flip: 'full',
     nube: 1400, lluvia: 800, puas: 44, seg: 64, caramb: 9,
-    ondas: 8, cortes: 6, luces: 3, marcas: 12, escombros: 48, rayos: 8, rayoIt: 7, escarcha: 1, fenix: .035,
+    ondas: 8, cortes: 6, luces: 3, marcas: 16, escombros: 64, rayos: 8, rayoIt: 7, escarcha: 1.2, fenix: .035,
   },
 };
 export const CLAVE = 'nw:duelo:calidad', MENOS = { high: 'medium', medium: 'low' };
