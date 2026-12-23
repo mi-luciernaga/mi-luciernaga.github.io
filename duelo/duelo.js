@@ -237,7 +237,7 @@ const NV = 33, rayaV = new THREE.Vector3(1, 1, 1);
 function POS(o = {}) { const v = new Float32Array(NV), m = (i, a) => { if (a) for (let k = 0; k < a.length; k++) v[i + k] = a[k]; }; m(0, o.h); m(3, o.hr); m(6, o.t); m(9, o.c); if (o.L) { m(12, o.L); v[15] = o.lw ?? 1; } if (o.R) { m(16, o.R); v[19] = o.rw ?? 1; } m(20, o.pL); m(23, o.pR); m(26, o.g); m(29, o.gp); v[32] = o.w ?? 1; return v; }
 const CURVA = { in: k => k * k * k, out: k => 1 - Math.pow(1 - k, 3), io: k => k * k * (3 - 2 * k), lin: k => k, seco: k => k < .55 ? .12 * k / .55 : .12 + .88 * Math.pow((k - .55) / .45, 1.6), pasa: k => 1 + 2.2 * Math.pow(k - 1, 3) + 1.2 * Math.pow(k - 1, 2) };
 function mezclaV(d, a, b, k) { for (let i = 0; i < NV; i++) d[i] = a[i] + (b[i] - a[i]) * k; for (const i of [12, 16]) { const wa = a[i + 3], wb = b[i + 3]; if (wa < .01 || wb < .01) { const f = wa < .01 ? b : a; d[i] = f[i]; d[i + 1] = f[i + 1]; d[i + 2] = f[i + 2]; } } return d; }
-function gesto(y, n, tm = {}) { const L = GESTOS[y.def.kit], K = L && L[n]; if (!K) return; cuerpoIni(y); const a = tm.golpe || .15, b = Math.max(a + .01, tm.dur || a + .3), c = tm.cola ?? .4, at = u => u <= 1 ? u * a : u <= 2 ? a + (u - 1) * (b - a) : b + (u - 2) * c;
+function gesto(y, n, tm = {}) { const L = GESTOS[y.def.kit], K = L && (furia(y) ? n === 'esquiva' ? ruedaF(y) : L[n + 'F'] || L[n] : L[n]); if (!K) return; cuerpoIni(y); const a = tm.golpe || .15, b = Math.max(a + .01, tm.dur || a + .3), c = tm.cola ?? .4, at = u => u <= 1 ? u * a : u <= 2 ? a + (u - 1) * (b - a) : b + (u - 2) * c;
   const C = y.cg; for (const i of [26, 27, 28]) C.v[i] = angDif(0, C.v[i]); C.ini.set(C.v); C.G = { n, k: K.map(e => ({ t: at(e[0]), p: e[1], c: CURVA[e[2] || 'io'] })), t: 0, fin: b, real: tm.real }; }
 function cuerpoIni(y) { if (!y.cg) y.cg = { v: new Float32Array(NV), B: new Float32Array(NV), ini: new Float32Array(NV), t1: new Float32Array(NV), G: null, r: { a: 0, va: 0, x: 0, z: 1, c: 0, vc: 0, t: 0, k: 0 }, fase: 0, act: 0, arr: null }; }
 /* el mezclador no reescribe un hueso si el clip no lo movió: hay que devolverle la pose limpia antes de cada cuadro o los giros se acumulan */
@@ -300,7 +300,7 @@ function cuerpoTick(y, dt) { const C = y.cg; if (!C) return; const sp = y.vel.le
     if (b.FacialBone && W > .01) { const f = b.FacialBone.getWorldPosition(c_p[0]).sub(b.Head.getWorldPosition(c_p[1])); const ac = Math.atan2(f.dot(_X), f.dot(_Z)); giraHueso(b.Head, _Y, clamp(angDif(ac, v[10]), -1.6, 1.6) * W); } else giraHueso(b.Head, _Y, v[10]);
     giraHueso(b.Head, _X, v[9]); giraHueso(b.Head, _Z, v[11]); b.Head.updateWorldMatrix(false, true); }
   if (v[15] > .01) { _T.set(v[12], v[13], v[14]).applyMatrix4(M); _H.set(0, 0, 0).addScaledVector(_X, .75).addScaledVector(_Y, -.6).addScaledVector(_Z, -.45).normalize(); ik2(b.L_Upperarm, b.L_Forearm, b.L_Hand, _T, _H, v[15]); }
-  if (v[19] > .01) { _T.set(v[16], v[17], v[18]).applyMatrix4(M); _H.set(0, 0, 0).addScaledVector(_X, -.75).addScaledVector(_Y, -.6).addScaledVector(_Z, -.45).normalize(); ik2(b.R_Upperarm, b.R_Forearm, b.R_Hand, _T, _H, v[19]); }
+  if (v[19] > .01) { _T.set(v[16], v[17], v[18]); if (G && G.n === 'esquiva' && y.espL && y.espL.ruta && furia(y)) { const e = ejeRueda(y, y.espL), k = 1 - clamp((G.t / G.fin - .62) * 6, 0, 1); _T.lerp(_s.set(e[2] * .56, .62, e[3] * .62), k * Math.min(1, G.t * 14)); } _T.applyMatrix4(M); _H.set(0, 0, 0).addScaledVector(_X, -.75).addScaledVector(_Y, -.6).addScaledVector(_Z, -.45).normalize(); ik2(b.R_Upperarm, b.R_Forearm, b.R_Hand, _T, _H, v[19]); }
 }
 let DREAL = 1 / 60;
 class Luchador {
@@ -323,14 +323,14 @@ class Luchador {
     this.buf = { bendi: 0, hora: 0, halcon: 0, furia: 0, veloz: 0, gigante: 0, chico: 0, lento: 0, turbo: 0, vampiro: 0, frenesi: 0, cabezona: 0 }; this.mun = 3; this.munT = 0; this.cartas = []; this.esc = 1; this.vel = V3(); this.emp = V3(); this.cara = 0; this.giro = 0; this.y = 0;
     this.cPrep = new THREE.Color(0xffffff); this.lean = { r: 0, p: 0, vr: 0, vp: 0 }; this.mira = 0; this.hs = 0; this.hv = 0; this.sq = 0; this.sqv = 0; this.flash = 0; this.velAnt = 0;
     this.tag = document.createElement('div'); this.tag.className = 'tag' + (jugador ? '' : ' ene'); this.tag.innerHTML = `<b>${def.n}</b><div class="hp"><u></u><i></i></div><div class="sp">${'<s></s>'.repeat(5)}</div><div class="mu"></div><div class="agb"><i></i></div><div class="ge"><i></i></div><div class="cs"></div>`; $('tags').appendChild(this.tag);
-    this.anim(def.quieto);
+    this.anim(def.quieto); if (IDEN[def.kit] && IDEN[def.kit].desp) tomaEspadon(this);
   }
   get pos() { return this.root.position; }
   /* g182 · el modelo vuelve a la caché como vino: sin silueta y con su material. Antes la silueta quedaba adentro y cada pelea la duplicaba (2, 4, 8, 16 mallas) */
   quitar() { this.ida = 1; this.mx.stopAllAction(); for (const s of this.sils) s.removeFromParent(); for (const [o, m] of this.orig) o.material = m; this.sk.dispose(); this.fix.clear(); sc.remove(this.root); this.tag.remove();
     for (const c of [this.cinta, this.estelaD, this.estelaI]) if (c) { c.pts.length = 0; c.m.visible = false; guardaR(c); }
     if (this.auraS) { this.auraS.k = 0; this.auraS.g.visible = false; guardaR(this.auraS); } if (this.mk) { for (const k of ['g', 'hie', 'esc', 'hex', 'blo']) this.mk[k].visible = false; guardaR(this.mk); }
-    if (this.esc3d) { this.esc3d.visible = false; guardaR(this.escR); } if (this.comp) { this.comp.visible = false; guardaR(this.comp); } }
+    if (this.esc3d) { this.esc3d.visible = false; guardaR(this.escR); } if (this.comp) { this.comp.visible = false; guardaR(this.comp); } if (this.espL) { this.espL.g.visible = this.espL.sil.visible = false; this.espL.cin.pts.length = 0; guardaR(this.espL); } }
   /* después de armar las nuevas (así no se recompila nada): materiales propios y, si la clase ya no pelea, sus mallas y texturas de la placa. Si vuelve, three.js las sube otra vez */
   liberar(clase) { for (const m of this.mats) m.dispose(); this.sil.dispose(); if (clase) for (const [o, m] of this.orig) { o.geometry.dispose(); for (const k in m) if (m[k] && m[k].isTexture) m[k].dispose(); } }
   anim(n, o = {}) { { const S = CLIP_BASE[this.def.kit], c = S && S[n]; if (c && this.A[n] && !this.ida) { const D = this.A[n].getClip().duration / (o.vel || 1); this.anim0(c[0], { fade: .09 }); if (c[1]) this.cur.setEffectiveTimeScale(c[1]); return D; } }   /* g183 · el gesto lo hace el cuerpo por código; la duración que devuelve sigue siendo la del clip, así ningún tiempo cambia */
@@ -488,7 +488,7 @@ class Luchador {
     if (rival && rival.st !== 'muerto' && this.st !== 'caido' && this.st !== 'muerto') {   /* torso y cabeza miran a la rival */
       const d = va.subVectors(rival.pos, this.pos), ap = this.apuntaT > 0, quieto = ap || (tq0 && this.enLid) ? 1 : this.st === 'libre' ? clamp(1 - sp / 1.5, 0, 1) : 1; const ob = clamp(angDif(this.caraV, ap ? this.apunta : Math.atan2(d.x, d.z)), ap ? -1.5 : -.9, ap ? 1.5 : .9) * quieto;   /* g142 · al disparar caminando, el torso gira hacia el tiro */ this.mira += (ob - this.mira) * Math.min(1, dt * (this.apuntaT > 0 ? 18 : 6));
       giraHueso(this.B.Waist, up, this.mira * .3); giraHueso(this.B.Spine02, up, this.mira * .3); if (this.retro > 0) { this.retro -= dt; giraHueso(this.B.Spine02, izq, -this.retro * 1.6); } giraHueso(this.B.Head, up, this.mira * .3); }
-    if (POSTURA[this.def.kit]) cuerpoIni(this); cuerpoTick(this, dt);
+    if (POSTURA[this.def.kit]) cuerpoIni(this); cuerpoTick(this, dt); if (this.espL) espadonLava(this, dt);
     this.flash = Math.max(0, this.flash - dt * 7); const fe = this.flash * this.flash;
     { const A = this.acc, inm = A && A.inm && this.st === 'accion', pr = A && A.prep && this.st === 'accion', pu = .5 + .5 * Math.sin(T * 22);   /* g160 · dorado = súper armadura, color de la clase = preparando */
       let cr = inm ? .32 + .18 * pu : pr ? this.cPrep.r * (.2 + .25 * pu) : 0, cg = inm ? .24 + .12 * pu : pr ? this.cPrep.g * (.2 + .25 * pu) : 0, cb = inm ? .04 : pr ? this.cPrep.b * (.2 + .25 * pu) : 0;
@@ -1194,7 +1194,7 @@ for (const k in HABS) for (const H of HABS[k]) if (REMATES[H.n]) { H.remate = RE
    ===================================================================== */
 const CLIP_BASE = { tanque: { Punch_Jab: ['Idle_Loop'], Punch_Cross: ['Idle_Loop'], Melee_Hook: ['Idle_Loop'], Punch_Enter: ['Idle_Loop'], Sword_Block: ['Idle_Loop'], Jump_Land: ['Idle_Loop'], Shield_OneShot: ['Idle_Loop'], Spell_Simple_Enter: ['Idle_Loop'], Idle_Shield_Loop: ['Idle_Loop'], Roll: ['Idle_Loop'], Shield_Dash_RM: ['Sprint_Loop', 1.75] } };
 const POSTURA = { tanque(y, B, sp, dt, C) {
-  if (y.st === 'guardia') { B.set(P_GUARDIA); C.act = 0; return; }
+  const F = furia(y); if (y.st === 'guardia') { B.set(F ? F_GUARDIA : P_GUARDIA); C.act = 0; return; }
   if (y.st !== 'libre') { B.set(P_LISTA); return; }
   const q = clamp(1 - sp / 1.4, 0, 1), cur = y.cur, fa = cur ? cur.time / cur.getClip().duration * 6.283 : 0, vel = clamp(sp / 5.4, 0, 1.2), c = 1 - q, fw = Math.max(0, y.av ?? 1);
   C.act += dt; const re = Math.sin(C.act * 2.1), re2 = Math.sin(C.act * 1.05);   /* respira hondo y cambia el peso de pie */
@@ -1202,10 +1202,16 @@ const POSTURA = { tanque(y, B, sp, dt, C) {
   B[12] = P_LISTA[12]; B[13] = P_LISTA[13]; B[14] = P_LISTA[14]; B[16] = P_LISTA[16]; B[17] = P_LISTA[17]; B[18] = P_LISTA[18];
   B[0] += re2 * .014 * q; B[1] += (re * .01 - .008) * q; B[6] += re * .035 * q; B[13] += re * .012 * q; B[17] += re * .012 * q; B[9] -= re * .03 * q;
   /* carrera de toro: cabeza baja, hombros que empujan, el cuerpo cae sobre cada paso */
-  B[1] += c * (-.045 - .035 * Math.abs(Math.sin(fa))) * vel; B[6] += c * (.12 + (.08 + .22 * vel) * fw); B[8] += c * Math.sin(fa) * .13 * vel; B[7] += c * Math.sin(fa) * .3 * vel; B[9] -= c * .16 * vel * fw; B[28] += c * Math.sin(fa) * .05 * vel; } };
+  B[1] += c * (-.045 - .035 * Math.abs(Math.sin(fa))) * vel; B[6] += c * (.12 + (.08 + .22 * vel) * fw); B[8] += c * Math.sin(fa) * .13 * vel; B[7] += c * Math.sin(fa) * .3 * vel; B[9] -= c * .16 * vel * fw; B[28] += c * Math.sin(fa) * .05 * vel;
+  if (F) { const k = clamp(sp / 4, 0, 1), s = Math.sin(fa) * c * vel; for (let i = 0; i < 26; i++) if (i > 11 && i < 20) B[i] = F_QUIETO[i] + (F_CORRE[i] - F_QUIETO[i]) * k; else B[i] += (F_QUIETO[i] - P_LISTA[i]) * q;   /* despierto: la derecha arrastra el espadón, la izquierda empuja */
+    B[6] += .08 * c * fw; B[7] -= .3 * c + s * .14; B[10] += .22 * c; B[13] += re * .012 * q; B[14] += s * .09; B[17] += re * .01 * q; } } };
 const P_LISTA = POS({ h: [0, -.07, 0], t: [.16, .22, 0], c: [.02, 0, 0], L: [.36, .55, .2], R: [-.37, .52, .16], pL: [.05, 0, .06], pR: [-.07, 0, -.02], w: .9 });
 const P_GUARDIA = POS({ h: [0, -.15, -.02], t: [.3, .12, 0], c: [.3, 0, 0], L: [-.07, .84, .37], R: [.08, .73, .41], pL: [.06, 0, .14], pR: [-.09, 0, -.12] });
-const P_LISTA_G = P_LISTA.slice(); P_LISTA_G[26] = 6.2832;   /* termina la vuelta completa: es la misma postura */
+/* Despertar: quieto (la punta descansa en el piso), corriendo (una mano atrás) y en guardia (hoja cruzada delante, la izquierda la sostiene por el plano) */
+const F_QUIETO = POS({ h: [.02, -.1, 0], t: [.16, -.34, .03], c: [.02, .3, 0], L: [.36, .56, .24], R: [-.5, .52, -.16], pL: [.07, 0, .13], pR: [-.1, 0, -.1], w: .95 });
+const F_CORRE = POS({ L: [.33, .62, .34], R: [-.5, .55, -.34] });
+const F_GUARDIA = POS({ h: [0, -.17, -.12], t: [.04, .1, 0], c: [-.12, -.08, 0], L: [.2, .72, .13], R: [-.34, .58, .46], pL: [.07, 0, .16], pR: [-.1, 0, -.16] });
+const P_LISTA_G = P_LISTA.slice(); P_LISTA_G[26] = 6.2832; const F_QUIETO_G = F_QUIETO.slice(); F_QUIETO_G[26] = 6.2832;   /* termina la vuelta completa: es la misma postura */
 const GESTOS = { tanque: (() => { const P = POS;
   /* golpes: el pie de adelante pisa, la cadera gira y el puño llega último */
   const fin1 = P({ h: [0, -.1, .1], t: [.3, .8, .05], c: [.05, .1, 0], L: [.3, .68, -.06], R: [-.02, .74, .58], pL: [.04, 0, .2], pR: [-.08, 0, -.12] });
@@ -1249,11 +1255,14 @@ const GESTOS = { tanque: (() => { const P = POS;
     [1.25, P({ h: [.02, -.2, .1], t: [.35, .7, 0], c: [-.05, 0, 0], L: [.06, .72, .5], R: [-.04, .82, .56], pL: [.05, 0, .32], pR: [-.08, 0, -.2] }), 'io'],
     [1.7, P({ h: [-.06, -.26, -.2], hr: [0, -.5, 0], t: [-.3, -1.0, -.12], c: [.1, .1, 0], L: [-.12, .56, .2], R: [-.42, .52, -.24], pL: [.05, 0, .32], pR: [-.1, 0, -.2], g: [-.16, 0, 0], gp: [0, 0, -.14] }), 'out'],
     [2.3, P({ h: [-.04, -.18, -.1], t: [.05, -.6, 0], c: [.05, 0, 0], L: [.02, .62, .3], R: [-.4, .52, -.08], pL: [.05, 0, .2], pR: [-.1, 0, -.12] })], [3, null]],
-  /* FURIA: los dos puños al piso y un rugido con los cuernos al cielo */
-  furia: [[1, P({ h: [0, -.28, .06], t: [1.15, 0, 0], c: [-.2, 0, 0], L: [.2, .12, .4], R: [-.2, .12, .4], pL: [.12, 0, .06], pR: [-.13, 0, -.04] }), 'in'],
-    [1.45, P({ h: [0, -.28, .06], t: [1.18, 0, 0], c: [-.25, 0, 0], L: [.21, .11, .4], R: [-.21, .11, .4], pL: [.12, 0, .06], pR: [-.13, 0, -.04] })],
-    [2, P({ h: [0, -.08, .06], t: [-.45, 0, 0], c: [-.65, 0, 0], L: [.54, .86, -.02], R: [-.54, .86, -.02], pL: [.13, 0, .06], pR: [-.14, 0, -.04], gp: [0, .03, 0] }), 'pasa'],
-    [2.6, P({ h: [0, -.1, .05], t: [-.4, 0, 0], c: [-.6, 0, 0], L: [.55, .8, .02], R: [-.55, .8, .02], pL: [.13, 0, .06], pR: [-.14, 0, -.04] })], [3, null]],
+  /* DESPERTAR: se encoge, ruge con los cuernos al cielo, arranca el espadón de las llamas y lo baja hacia atrás */
+  furia: [[1, P({ h: [0, -.28, .04], t: [.95, 0, 0], c: [.25, 0, 0], L: [.2, .42, .34], R: [-.2, .42, .34], pL: [.12, 0, .06], pR: [-.13, 0, -.04] }), 'in'],
+    [1.25, P({ h: [0, -.3, .04], t: [1.0, 0, 0], c: [.3, 0, 0], L: [.18, .4, .34], R: [-.18, .4, .34], pL: [.12, 0, .06], pR: [-.13, 0, -.04] })],
+    [1.8, P({ h: [0, -.06, .06], t: [-.42, 0, 0], c: [-.6, 0, 0], L: [.56, .82, 0], R: [-.56, .8, .02], pL: [.13, 0, .06], pR: [-.14, 0, -.04], gp: [0, .03, 0] }), 'pasa'],
+    [2.12, P({ h: [-.03, -.18, .02], t: [.3, -.35, -.1], c: [-.1, .2, 0], L: [.46, .66, .16], R: [-.56, .36, .2], pL: [.13, 0, .1], pR: [-.14, 0, -.06] }), 'io'],
+    [2.42, P({ h: [.03, -.02, .02], t: [-.2, -.2, .1], c: [-.2, .1, .1], L: [.46, .56, .14], R: [-.6, 1.2, .06], pL: [.12, 0, .1], pR: [-.14, 0, -.08] }), 'out'],
+    [2.62, P({ h: [0, -.03, .02], t: [-.18, -.25, .1], c: [-.18, .15, .1], L: [.46, .56, .14], R: [-.62, 1.16, .02], pL: [.12, 0, .1], pR: [-.14, 0, -.08] })],
+    [2.86, P({ h: [.02, -.17, 0], t: [.3, -.45, .04], c: [-.02, .35, 0], L: [.38, .52, .28], R: [-.52, .46, -.18], pL: [.08, 0, .14], pR: [-.11, 0, -.12] }), 'in'], [3, null]],
   /* CIERRE del Despertar: suelta el aire, los hombros caen y se endereza */
   cierre: [[1, P({ h: [0, -.2, 0], t: [.62, 0, 0], c: [.35, 0, 0], L: [.36, .34, .2], R: [-.36, .32, .18], pL: [.09, 0, .06], pR: [-.1, 0, -.04] }), 'out'],
     [2, P({ h: [0, -.18, 0], t: [.55, 0, 0], c: [.3, 0, 0], L: [.37, .36, .18], R: [-.37, .34, .16], pL: [.09, 0, .06], pR: [-.1, 0, -.04] })],
@@ -1281,9 +1290,100 @@ const GESTOS = { tanque: (() => { const P = POS;
   /* GUARDIA: el golpe la hunde y vuelve; la parada perfecta aparta el arma con los antebrazos */
   bloqueo: [[1, P({ h: [0, -.2, -.12], t: [.08, .12, 0], c: [.42, 0, 0], L: [-.07, .86, .26], R: [.08, .76, .3], pL: [.06, 0, .16], pR: [-.09, 0, -.18], g: [-.1, 0, 0], gp: [0, 0, -.1] }), 'out'], [2, null, 'pasa']],
   parada: [[1, P({ h: [0, -.12, .12], t: [-.1, .6, 0], c: [0, 0, 0], L: [.5, .98, .22], R: [-.38, .96, .24], pL: [.06, 0, .2], pR: [-.09, 0, -.1], gp: [0, 0, .08] }), 'out'], [2, P({ h: [0, -.12, .08], t: [0, .4, 0], L: [.46, .8, .24], R: [-.38, .8, .26], pL: [.06, 0, .16], pR: [-.09, 0, -.1] })], [3, null]],
+  /* las mismas tres con el espadón: el golpe empuja la hoja contra el cuerpo, la parada la adelanta de un empujón y la rueda la lleva pegada al costado */
+  bloqueoF: [[1, P({ h: [0, -.22, -.2], t: [-.04, .1, 0], c: [-.04, -.08, 0], L: [.2, .68, .08], R: [-.34, .54, .4], pL: [.07, 0, .18], pR: [-.1, 0, -.2], g: [-.1, 0, 0], gp: [0, 0, -.1] }), 'out'], [2, null, 'pasa']],
+  paradaF: [[1, P({ h: [0, -.12, .12], t: [.02, -.1, 0], c: [-.15, .1, 0], L: [.2, .8, .2], R: [-.32, .66, .56], pL: [.07, 0, .22], pR: [-.1, 0, -.12], gp: [0, 0, .08] }), 'out'], [2, P({ h: [0, -.13, .06], t: [0, -.12, 0], c: [-.1, .1, 0], L: [.2, .76, .16], R: [-.33, .62, .52], pL: [.07, 0, .18], pR: [-.1, 0, -.12] })], [3, null]],
+  esquivaF: [[.16, P({ h: [0, -.2, .02], t: [1.0, 0, 0], c: [.6, 0, 0], L: [.14, .5, .3], R: [-.5, .55, -.1], pL: [-.02, .14, .12], pR: [.02, .14, .12], g: [.9, 0, 0], gp: [0, -.12, 0] }), 'in'],
+    [.92, P({ h: [0, -.2, .02], t: [1.1, 0, 0], c: [.7, 0, 0], L: [.12, .5, .28], R: [-.5, .55, -.1], pL: [-.02, .16, .14], pR: [.02, .16, .14], g: [5.7, 0, 0], gp: [0, -.14, 0] }), 'lin'],
+    [1.08, P({ h: [0, -.28, 0], t: [.8, -.3, 0], c: [-.2, .2, 0], L: [.2, .12, .42], R: [-.52, .5, -.1], pL: [.12, 0, .2], pR: [-.12, 0, -.2], g: [6.283, 0, 0] }), 'out'],
+    [1.6, P({ h: [0, -.26, .02], t: [.72, -.3, 0], c: [-.2, .25, 0], L: [.2, .13, .42], R: [-.52, .5, -.14], pL: [.12, 0, .2], pR: [-.12, 0, -.18], g: [6.283, 0, 0] })], [2.2, P({ h: [0, -.16, 0], t: [.36, -.32, 0], c: [0, .28, 0], L: [.32, .42, .32], R: [-.51, .51, -.16], pL: [.09, 0, .14], pR: [-.1, 0, -.12], g: [6.283, 0, 0] })], [2.999, F_QUIETO_G]],
 }; })() };
 GESTOS.fuerte = GESTOS.tanque; CLIP_BASE.fuerte = CLIP_BASE.tanque; POSTURA.fuerte = POSTURA.tanque;
-function furiaRoca(y, p, r) { for (const [k, h] of [[.3, .5], [.58, .38], [.92, .26]]) VFX.losas(p, { r: r * k, alto: h, vel: 9, vida: .85, tam: .24 }); VFX.marca(p, 'crater', r * .95, 0xff6a1a, 4); VFX.escombros(p, 10, 1.2, 1); VFX.luz(y.pecho(), C_TAN, 9, .35); setTimeout(() => { if (vivo(y)) { VFX.estallido(y.pecho().add(V3(0, .1, 0)), V3(0, 1, 0), C_TAN, 1.7, 1); VFX.sale('chispasArr', y.pecho(), C_TAN, { esc: 1.5, brillo: 2.2 }); sacude(.4); } }, 260); }
+/* =====================================================================
+   DESPERTAR DEL TANQUE · lo que se VE (la mecánica está en IDEN / usarIden / auraIden). furia(y) es el único lugar que pregunta
+   «¿normal o despierto?»; mirar la espada nunca cambia vida, alcance, velocidad ni posición.
+   ===================================================================== */
+const furia = y => y.idenT > 0 && !!IDEN[y.def.kit].desp;
+/* fuego en lugar de rocas: llamarada en el centro, un aro de llamas que corre hasta el radio real del golpe y, con el rugido, la columna */
+function furiaFuego(y, p, r) { const poco = Q.nivel === 'low', aros = [[0, .3, 5], [.06, .62, 7], [.13, .95, 9]]; let f = 0, rug = 0;
+  VFX.onda(p, 0xff6a1a, r * 1.1, .5, 2.6); VFX.quemado(p, r * .6); VFX.luz(y.pecho(), C_TAN, 9, .35); VFX.sale('fuego', V3(p.x, .5, p.z), 0xffffff, { esc: 1.1, brillo: 1.2 }); VFX.sale('chispasArr', y.pecho(), C_TAN, { esc: 1.5, brillo: 2.2 });
+  if (FUEGO) FUEGO.sparks(V3(p.x, .5, p.z), { count: 50, speed: [4, 10], life: [.4, 1], flake: .2 });
+  FTICK.push({ t: 0, f(t) { while (f < 3 && t >= aros[f][0]) { const [, k, n0] = aros[f], n = poco ? Math.ceil(n0 * .6) : n0; for (let i = 0; i < n; i++) { const a = i / n * 6.283 + f * 1.1; VFX.sale('llama', V3(p.x + Math.cos(a) * r * k, .35, p.z + Math.sin(a) * r * k), 0xffffff, { esc: .75 + .2 * f, brillo: 1.15 }); } f++; }
+    if (!rug && t >= .2) { rug = 1; if (vivo(y)) { const q = y.pecho(); VFX.estallido(q.clone().add(V3(0, .1, 0)), V3(0, 1, 0), C_TAN, 1.7, 1); VFX.sale('fuego', q.clone().add(V3(0, .5, 0)), 0xffffff, { esc: .75, brillo: 1.15 }); VFX.sale('chispasArr', q, C_TAN, { esc: 1.5, brillo: 2.2 }); sacude(.4); } }
+    return !(f > 2 && rug); } }); }
+/* ESPADÓN DE LAVA (diseño C): la misma hoja del Espadón Celestial, en roca oscura con una vena que corre del mango a la punta. Una sola malla:
+   aFilo marca el borde encendido. uH = hasta dónde existe la hoja (nace y se apaga con un frente de brasa) · uC = calor · uT = la lava fluye */
+let G_LAVA = null;
+function hojaLava() { if (!G_LAVA) { espadaTierra(); const E = G_ESP; G_LAVA = mergeGeometries([[E.h, 0], [E.f, 1], [E.m, 0], [E.c.clone().rotateZ(Math.PI).translate(0, .5, 0), 0]].map(([o, k]) => { const g = o.index ? o.toNonIndexed() : o.clone(); g.deleteAttribute('uv'); g.setAttribute('aFilo', new THREE.BufferAttribute(new Float32Array(g.attributes.position.count).fill(k), 1)); return g; })); }
+  const U = { uT: { value: 0 }, uH: { value: 9 }, uC: { value: 1 } }, m = new THREE.MeshStandardMaterial({ color: 0x2b2529, roughness: .8, metalness: .15, flatShading: true });
+  m.onBeforeCompile = s => { Object.assign(s.uniforms, U); s.vertexShader = 'attribute float aFilo; varying float vFi; varying vec3 vLp;\n' + s.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\nvLp = position; vFi = aFilo;');
+    s.fragmentShader = `varying vec3 vLp; varying float vFi; uniform float uT, uH, uC;
+      vec2 lvH(vec2 p){ return fract(sin(vec2(dot(p, vec2(127.1, 311.7)), dot(p, vec2(269.5, 183.3)))) * 43758.5453); }
+      float lvG(vec2 p){ vec2 n = floor(p), f = fract(p); float a = 8., b = 8.; for (int j = -1; j <= 1; j++) for (int i = -1; i <= 1; i++) { vec2 g = vec2(float(i), float(j)), r = g + lvH(n + g) - f; float d = dot(r, r); if (d < a) { b = a; a = d; } else if (d < b) b = d; } return sqrt(b) - sqrt(a); }
+    ` + s.fragmentShader.replace('#include <emissivemap_fragment>', `#include <emissivemap_fragment>
+      { vec2 q = vLp.xy; if (q.y > uH) discard; vec3 osc = vec3(.95, .11, .01), cla = vec3(2.1, .85, .16), e;
+        if (vFi > .5) { diffuseColor.rgb = vec3(0.); e = vec3(1.15, .24, .03); }
+        else { float x = q.x + .045 * sin(q.y * 7.) + .02 * sin(q.y * 17. + 1.), an = .055 * (1. - smoothstep(1.9, 2.3, q.y)) * smoothstep(.4, .7, q.y) + .004, hoja = step(.32, q.y);
+          float flu = .55 + .45 * sin(q.y * 9. - uT * 3. + sin(q.x * 14. + uT) * 1.3), g = 1. - smoothstep(.02, .13, lvG(q * vec2(6.5, 3.4) + vec2(3.1, 0.)));
+          float k = max((1. - smoothstep(an * .45, an, abs(x))) * (.65 + .35 * flu), g * .5 * (1. - smoothstep(.05, .2, abs(x)))); e = (mix(osc, cla, k * k) * k * (.8 + .2 * sin(uT * 2.2 - q.y * 3.)) + osc * exp(-abs(x) * 16.) * .35) * hoja; }
+        totalEmissiveRadiance += e * uC + cla * 1.3 * exp((q.y - uH) * 7.); }`); };
+  m.customProgramCacheKey = () => 'hojaLava'; const g = new THREE.Mesh(G_LAVA, m), sil = new THREE.Mesh(G_LAVA); g.renderOrder = 3; sil.renderOrder = 1; g.frustumCulled = sil.frustumCulled = false; g.visible = sil.visible = false; sc.add(g, sil);
+  return { g, sil, U, cin: new VFX.Cinta(C_TAN, 14, .2), D: V3(), N: V3(), A: V3() }; }
+function tomaEspadon(y) { const S = y.espL = recicla('espL', hojaLava); S.sil.material = y.sil; S.h = S.w = S.atr = S.f = S.fv = S.ch = 0; S.piso = false; S.yaw = null; S.D.set(-.4, -.2, -.9).normalize(); S.N.set(0, 1, 0); S.A.set(0, .5, 0); S.ruta = null;
+  const c = y.A.Sword_Idle && y.A.Sword_Idle.getClip(); S.dedos = []; if (c) for (const t of c.tracks) { const m = /^(R_(?:Pinky|Ring|Mid|Index|Thumb)\d)\.quaternion/.exec(t.name); if (m && y.B[m[1]]) S.dedos.push([y.B[m[1]], new THREE.Quaternion().fromArray(t.values, 0)]); }
+  if (!S.listo && R.compile) { S.listo = 1; const rt = R.getRenderTarget(); R.setRenderTarget(COMP ? COMP.readBuffer : null); for (const o of [S.g, S.sil, S.cin.m]) R.compile(o, cam, sc); R.setRenderTarget(rt); } }   /* precalentado: que la primera Z no se trabe */
+/* rueda con el espadón: la mano se queda en un extremo del EJE del giro (el que da a su derecha o a su espalda), así el cuerpo da la vuelta y la hoja sigue
+   al costado sin barrer el piso. Mientras rueda, el cuerpo se va volviendo hacia la rival: por eso el eje se recalcula en cada cuadro */
+function ejeRueda(y, S) { const a = y.cg.rd != null ? angDif(y.caraV, y.cg.rd) : 0, c = Math.cos(a), s = Math.sin(a), R = S.ruta; R[0] = s; R[1] = c; R[2] = R[4] * c; R[3] = -R[4] * s; return R; }
+function ruedaF(y) { const S = y.espL, r = RIVALES(y)[0], f = frente(y), a = vivo(r) && dist(y, r) < 30 ? angDif(Math.atan2(r.pos.x - y.pos.x - f.x * 1.6, r.pos.z - y.pos.z - f.z * 1.6), y.cara) : 0; S.ruta = [0, 1, -1, 0, Math.cos(a) < Math.sin(a) + .15 ? 1 : -1]; return GESTOS.tanque.esquivaF; }
+const ESP_K = [.62, .74], ESP_BORDE = [[0, -.34], [.28, .52], [-.28, .52], [0, 2.62], [.2, 2.4], [-.2, 2.4], [.36, 2.08], [-.36, 2.08], [.38, 1.78], [-.38, 1.78], [.3, 1.1], [-.3, 1.1]], ESP_VIA = V3(-.62, .05, .8).normalize();
+/* el cuerpo resumido en esferas (hueso, largo del hueso, radio): si la hoja va a tocar una, se aparta */
+const ESP_CPO = [['Head', .2, .27], ['Spine01', .06, .2], ['Pelvis', .03, .18], ['L_Upperarm', .1, .17], ['L_Forearm', .07, .12], ['L_Hand', .04, .08], ['R_Upperarm', .08, .14], ['L_Thigh', .06, .14], ['R_Thigh', .06, .14], ['L_Calf', .08, .11], ['R_Calf', .08, .11],
+  ['Head', .17, .12, .15, .36], ['L_Clavicle', .2, .1, 0, -.35], ['R_Clavicle', .27, .1, .5, .18]];   /* cuerno y alas: con su corrimiento de costado */
+const l_v = V3(), l_w = V3(), l_d = V3(), l_n = V3(), l_x = V3(), l_o = V3(), l_t = V3(), l_u = V3(), l_r = V3(), l_f = V3(), l_p = V3(), l_c = V3(), l_m = new THREE.Matrix4(), l_q = new THREE.Quaternion();
+/* cada cuadro, después del cuerpo: dónde está la mano, hacia dónde cae la hoja y que nunca cruce el cuerpo ni el piso */
+function espadonLava(y, dt) { const S = y.espL, U = S.U, G = y.cg && y.cg.G, n = G ? G.n : '', on = furia(y) && vivo(y) && !JUEGO.fin, nace = n === 'furia', gira = n === 'esquiva' && y.st === 'accion', E = y.esc || 1; if (y.congT > 0) dt = 0;
+  const meta = on && n !== 'espadon' && !(nace && G.t < .36) ? 1 : 0;   /* la ultimate arranca su propio espadón de la tierra: mientras tanto esta hoja se apaga */
+  S.h += clamp(meta - S.h, -dt * (on ? 9 : vivo(y) && !JUEGO.fin ? 2.2 : 6), dt * (nace ? 3.4 : 6)); const ve = S.h > .01; S.g.visible = ve; S.sil.visible = S.h > .98; S.g.castShadow = S.h > .98; if (!ve) { S.w = S.atr = 0; S.piso = false; S.yaw = null; return; }
+  const c = Math.cos(y.caraV), s = Math.sin(y.caraV), mundo = v => v.set(v.x * c + v.z * s, v.y, -v.x * s + v.z * c), local = v => v.set(v.x * c - v.z * s, v.y, v.x * s + v.z * c), sp = y.vel.length(), T1 = l_t, cae = y.st === 'golpe' || y.st === 'caido' || y.st === 'muerto' || y.enAire;
+  /* pegando con los puños (hasta la etapa 3) la lleva a la espalda */
+  S.atr = on && !gira && !nace && (y.st === 'accion' || y.st === 'salta') ? .4 : cae || gira || y.st === 'guardia' ? 0 : Math.max(0, S.atr - dt); S.w += ((S.atr > 0 ? 1 : 0) - S.w) * (1 - Math.exp(-dt * 16));
+  const Pq = b => y.B[b].getWorldPosition(new THREE.Vector3()); l_c.copy(Pq('Spine02')); l_u.copy(Pq('NeckTwist01')).sub(Pq('Waist')).normalize(); l_r.copy(Pq('R_Upperarm')).sub(Pq('L_Upperarm')).normalize().multiplyScalar(.35).add(mundo(l_f.set(-.65, 0, 0))).normalize(); l_f.crossVectors(l_u, l_r).normalize(); l_r.crossVectors(l_f, l_u);
+  /* giros: la hoja llega tarde y se abre hacia afuera, nunca hacia el cuerpo */
+  const dy = S.yaw === null ? 0 : Math.abs(angDif(S.yaw, y.caraV)); S.yaw = y.caraV; S.fv += dy * 5.5 + (-S.f * 70 - S.fv * 12) * dt; S.f = clamp(S.f + S.fv * dt, 0, .9);
+  let r = 14, plana = 0; const k = clamp(sp / 4, 0, 1), piso = -(S.A.y - .05) / (1.65 * E);
+  if (S.atr > 0) { T1.copy(l_r).multiplyScalar(-.8).addScaledVector(l_u, -.55).addScaledVector(l_f, -.08); local(T1); r = 18; }
+  else if (y.st === 'guardia') { T1.set(.86, .4, .2); r = 30; plana = 1; }
+  else if (gira && S.ruta && G.t < G.fin * .66) { const [tx, tz, ex, ez] = ejeRueda(y, S); const o = Math.max(0, -tx); T1.set(-tx * (.92 - .5 * o) + ex * .42, piso, -tz * .92 + ez * (.42 + .5 * o)); r = 26;   /* hacia su derecha la hoja iría a la izquierda: queda más atrás para volver sin cruzar las piernas */ }
+  else if (nace && G.t < .82) { T1.set(-.42, 1, -.16); r = 16; }
+  else if (cae) { T1.copy(S.A).sub(l_c); T1.y *= .3; local(T1); if (T1.lengthSq() < .01) T1.set(-1, 0, 0); r = 12; }
+  else { const h = Math.sqrt(Math.max(.05, 1 - piso * piso)), a = .5 - .16 * k + S.f + .25 * k * (1 - clamp(y.av ?? 1, 0, 1)); T1.set(-Math.sin(a) * h, piso, -Math.cos(a) * h); }
+  T1.normalize(); if (S.w < .3 && S.atr <= 0 && ((T1.x > .1 && T1.z > -.1 && S.D.z < -.1) || (S.D.x > .1 && S.D.z > -.1 && T1.z < -.1))) T1.copy(ESP_VIA), r = Math.max(r, 24);   /* de atrás a cruzada delante: da la vuelta por afuera */
+  if (S.D.dot(T1) < -.9) S.D.x -= .3; S.D.lerp(T1, 1 - Math.exp(-dt * r)).normalize();
+  /* la muñeca acompaña y los dedos cierran */
+  mundo(l_d.copy(S.D)); const B = y.B, mano = 1 - S.w; if (mano > .05) { for (const [b, q] of S.dedos) b.quaternion.slerp(q, mano); l_n.copy(Pq('R_Index1')).sub(Pq('R_Pinky1')).normalize(); l_q.setFromUnitVectors(l_n, l_d); const an = 2 * Math.acos(clamp(l_q.w, -1, 1)); if (an > .01) giraQ(B.R_Hand, new THREE.Quaternion().slerp(l_q, Math.min(1, 1.25 / an) * mano)); }
+  S.A.copy(Pq('R_Hand')).lerp(Pq('R_Mid1'), .6);
+  /* el plano de la hoja busca la cámara (así la vena se lee siempre); en guardia mira a la rival */
+  if (plana) mundo(l_n.set(-.1, .15, 1)); else if (gira && S.ruta) mundo(l_n.set(S.ruta[2], .35, S.ruta[3])).normalize(); else if (S.atr > 0) l_n.copy(l_f); else l_n.copy(cam.position).sub(S.A).normalize(); if (l_n.dot(S.N) < 0) l_n.negate(); S.N.lerp(l_n, 1 - Math.exp(-dt * 14));
+  const base = () => { l_n.copy(S.N).addScaledVector(l_d, -S.N.dot(l_d)); if (l_n.lengthSq() < 1e-4) l_n.set(l_d.y, l_d.z, l_d.x).addScaledVector(l_d, -(l_d.y * l_d.x + l_d.z * l_d.y + l_d.x * l_d.z)); l_n.normalize(); l_x.crossVectors(l_d, l_n);
+    l_o.copy(S.A).addScaledVector(l_d, -.2 * E); if (S.w > .001) l_o.lerp(l_p.copy(l_c).addScaledVector(l_r, .46 * E).addScaledVector(l_u, .5 * E).addScaledVector(l_f, -(.43 + (S.ex || 0)) * E), S.w).addScaledVector(l_f, -1.5 * S.w * (1 - S.w) * E).addScaledVector(l_r, .7 * S.w * (1 - S.w) * E); };
+  const bajo = () => { let m = 9, j = 0; ESP_BORDE.forEach(([x, z], i) => { const h = l_o.y + (l_x.y * x * ESP_K[0] + l_d.y * z * ESP_K[1] - Math.abs(l_n.y) * .07) * E; if (h < m) { m = h; j = i; } }); return [m, ESP_BORDE[j][1] * ESP_K[1] * E]; };
+  base(); { const cp = ESP_CPO.map(([b, l, ra, a = 0, c = 0]) => { const o = B[b]; if (!o) return null; o.updateWorldMatrix(true, false); return [V3(a / 1.7, l / 1.7, c / 1.7).applyMatrix4(o.matrixWorld), ra * E, (a || c ? .17 : .3) * E]; }); let ex = 0;
+    for (let i = 0; i < 3; i++) { let hubo = 0; for (const q of cp) { if (!q) continue; const p = l_p.copy(q[0]).sub(l_o), al = p.dot(l_d); if (al < q[2] || al > 1.95 * E) continue; const x = p.dot(l_x), n = p.dot(l_n), dx = Math.max(0, Math.abs(x) - .2 * E) * Math.sign(x), di = Math.hypot(dx, n), f = q[1] + .05 * E - di; if (f <= 0) continue;
+        if (S.w > .5) { ex = Math.max(ex, (S.ex || 0) + f / E); continue; }
+        hubo = 1; if (q[2] < .2 * E) { l_v.copy(l_o).sub(l_c).addScaledVector(l_w.copy(l_d), -l_v.dot(l_d)).normalize(); l_d.addScaledVector(l_v, Math.min(.22, f / al)).normalize(); base(); continue; } const u = l_v.copy(l_n).multiplyScalar(-n).addScaledVector(l_x, -dx).multiplyScalar(1 / Math.max(.02, di)).addScaledVector(l_w.copy(l_o).sub(l_c).setY(0).normalize(), .25).normalize(); l_d.addScaledVector(u, f / al).normalize(); base(); } if (!hubo) break; }
+    S.ex = S.w > .5 ? clamp(ex > (S.ex || 0) ? ex : (S.ex || 0) - dt * .4, 0, .4) : 0; if (ex) base(); }
+  for (let i = 0; i < 4; i++) { const [m, L] = bajo(); if (m >= .012 || L < .4 * E) break; l_d.y += (.016 - m) / (L - .2 * E); l_d.normalize(); base(); } { const [m] = bajo(); if (m < .008) l_o.y += .008 - m; } local(S.D.copy(l_d));
+  l_m.makeBasis(l_x, l_d, l_n); S.g.quaternion.setFromRotationMatrix(l_m); S.g.position.copy(l_o); S.g.scale.set(ESP_K[0] * E, ESP_K[1] * E, ESP_K[0] * E); S.sil.position.copy(S.g.position); S.sil.quaternion.copy(S.g.quaternion); S.sil.scale.copy(S.g.scale);
+  /* lava: late con la respiración, arde los 6 s de protección y se enfría a latidos los últimos 3 */
+  const av = y.idenT < 3 ? Math.max(0, y.idenT / 3) : 1; if (Q.nivel !== 'low') U.uT.value += dt; U.uH.value = S.h > .99 ? 9 : -.4 + S.h * 3.05; U.uC.value = ((av < 1 ? .18 + .5 * av + .5 * Math.max(0, Math.sin(y.idenT * 9.42)) * (.4 + .6 * av) : 1 + .25 * Math.min(1, y.protT || 0))) * (1 + .1 * Math.sin((y.cg ? y.cg.act : 0) * 2.1));
+  if (!dt) return; const P = l_p.copy(l_o).addScaledVector(l_d, 2.55 * ESP_K[1] * E);
+  if (S.h < .98) { S.ch -= dt; if (S.ch <= 0) { S.ch = .025; const q = l_o.clone().addScaledVector(l_d, (-.4 + S.h * 3.05) * ESP_K[1] * E); particula({ p: q, v: V3(rnd(-.5, .5), rnd(.3, 1.1), rnd(-.5, .5)), c: meta || Math.random() < .4 ? 0xff7a2a : 0x6b625c, s0: rnd(.14, .26), s1: 0, d: rnd(.35, .7) }); } }
+  /* la punta en el piso: línea fina de brasas; chispas fuertes solo al apoyarla, arrancar, girar y frenar */
+  const toca = S.h > .98 && P.y < .2 && S.w < .3, vP = S.P ? S.P.distanceTo(P) / dt : 0; (S.P || (S.P = V3())).copy(P);
+  if (toca && !S.piso) { VFX.sale('chispas', P.clone().setY(.08), C_TAN, { esc: .55, brillo: 2 }); S.fz = 0; } S.piso = toca; if (!toca || vP < 1.6 || vP > 40) return;
+  S.cin.agrega(P.clone().setY(.03), P.clone().setY(.17)); const fz = dy / dt > 4 || y.frena > 0 || y.pivota > 0 || gira || (S.sp0 || 0) < sp - .12; S.sp0 = sp; S.ch -= dt;
+  if (S.ch <= 0) { S.ch = fz ? .07 : .06; if (fz) VFX.sale('chispas', P.clone().setY(.08), C_TAN, { esc: .4, brillo: 1.9 }); else particula({ p: P.clone().setY(.06), v: V3(rnd(-.3, .3), rnd(.3, .9), rnd(-.3, .3)), c: 0xff7a2a, s0: rnd(.1, .18), s1: 0, d: rnd(.3, .55) }); } }
 /* cada acción arranca su gesto; la mecánica de adentro no se toca */
 { const con = (o, k, n, tm) => { const f0 = o[k]; o[k] = (y, r, ...m) => { const a0 = y.acc, v = f0(y, r, ...m); if (v !== false && y.acc && y.acc !== a0) gesto(y, n, tm(y.acc)); return v; }; }, H = HABS.tanque;
   con(H[1], 'f', 'pisoton', A => ({ golpe: .12, dur: A.dur, cola: .5 })); con(H[2], 'f', 'fortaleza', A => ({ golpe: .05, dur: A.dur, cola: .55 })); con(H[3], 'f', 'gancho', A => ({ golpe: .12, dur: A.dur, cola: .45 }));
@@ -1296,7 +1396,7 @@ function furiaRoca(y, p, r) { for (const [k, h] of [[.3, .5], [.58, .38], [.92, 
 const IDEN = {
   agil: { n: 'Tormenta', d: 'Onda eléctrica que aturde 0,9 s alrededor tuyo; después corres 40 % más 6 s con un aura de rayos.', c: 0x8fd8ff, cf: 0x5f8cff /* g174 · color de los efectos: eléctrico, no hielo. `c` sigue para la interfaz y las runas */, dur: 6, r: 3.6,
     f(y) { for (const o of RIVALES(y)) if (dist(o, y) < 3.6) { o.recibir(10, y, 'leve', { emp: 4, c: 0x8fd8ff }); aturdir(o, .9, y); VFX.rayo(y.pecho(), o.pecho(), 0xbfe8ff, .9, .25); } y.buf.veloz = Math.max(y.buf.veloz, 6); } },
-  tanque: { n: 'Guerrero de Furia', d: 'Despiertas 30 s, una vez por ronda. Al despertar pegas 12, levantas a quien esté cerca y recibes 40 % menos daño 6 s.', c: 0xffd45c, dur: 30, r: 3.4, /* DESPERTAR: dur = reloj del estado (idenT), prot = reloj de la reducción (protT) */ desp: 1, prot: 6,
+  tanque: { n: 'Guerrero de Furia', d: 'Despiertas 30 s, una vez por ronda. Al despertar pegas 12, levantas a quien esté cerca y recibes 40 % menos daño 6 s.', c: 0xffd45c, cf: 0xff7a2a /* brasa: color de los efectos */, dur: 30, r: 3.4, /* DESPERTAR: dur = reloj del estado (idenT), prot = reloj de la reducción (protT) */ desp: 1, prot: 6,
     f(y) { for (const o of RIVALES(y)) if (dist(o, y) < 3.4) { o.recibir(12, y, 'leve', { emp: 2, c: 0xffd45c }); levantar(o, y, 2.6); } } },
   maga: { n: 'Sobrecarga arcana', d: 'Onda que frena; durante 6 s tus disparos se recargan al instante.', c: 0xd070ff, dur: 6, r: 3.6,
     f(y) { for (const o of RIVALES(y)) if (dist(o, y) < 3.6) { o.recibir(8, y, 'leve', { emp: 5, c: 0xd070ff }); o.buf.lento = 2.5; } y.mun = KITS.maga.mun; } },
@@ -1312,7 +1412,7 @@ function cargaIden(y, n) { if (y && y.aug && y.aug.idenR) n *= 1.5; if (!y || !I
 function usarIden(y) {
   const I = IDEN[y.def.kit]; if (!I || (y.iden || 0) < 100 || y.idenT > 0 || y.despU || !vivo(y) || !(y.st === 'libre' || y.st === 'guardia' || (y.st === 'accion' && y.acc && y.acc.combo))) return false;
   if (JUEGO.prep > 0) return false; sonido(y.def.kit === 'agil' ? 'rayo' : 'hechizo', .8); if (y.st !== 'libre') y.libre(); y.iden = 0; y.idenT = I.dur; if (I.desp) { y.despU = 1; y.despC = 0; y.protT = I.prot; } MOTOR.ev('identidad', { quien: y.def.n, n: I.n }); cartel(I.n.toUpperCase() + '!'); sacude(.5); congela(.08); pulsoBloom(.5, .8);
-  const cf = I.cf || I.c; const p = y.pos.clone(); if (POSTURA[y.def.kit]) furiaRoca(y, p, I.r); else { VFX.capas(y.pecho(), cf, 1.5, { onda: false }); VFX.onda(p, cf, I.r * 1.15, .55, 3); VFX.marca(p, 'runa', I.r * 1.2, I.c, 4); VFX.escombros(p, 6, 1, .8);   /* g181 · sin el segundo aro blanco */ VFX.luz(y.pecho(), cf, 10, .32); VFX.sale('runa', y.pecho(), I.c, { esc: 1.4, brillo: 2 }); VFX.sale('chispasArr', y.pecho(), cf, { esc: 1.8, brillo: 2.4 }); } sacudeDir(V3(0, -1, 0), .7);
+  const cf = I.cf || I.c; const p = y.pos.clone(); if (POSTURA[y.def.kit]) furiaFuego(y, p, I.r); else { VFX.capas(y.pecho(), cf, 1.5, { onda: false }); VFX.onda(p, cf, I.r * 1.15, .55, 3); VFX.marca(p, 'runa', I.r * 1.2, I.c, 4); VFX.escombros(p, 6, 1, .8);   /* g181 · sin el segundo aro blanco */ VFX.luz(y.pecho(), cf, 10, .32); VFX.sale('runa', y.pecho(), I.c, { esc: 1.4, brillo: 2 }); VFX.sale('chispasArr', y.pecho(), cf, { esc: 1.8, brillo: 2.4 }); } sacudeDir(V3(0, -1, 0), .7);
   if (RIVALES(y).some(o => dist(o, y) < I.r)) congela(.045);
   if (y.def.kit === 'agil') for (let i = 0; i < 6; i++) { const a = i / 6 * 6.283; VFX.rayo(y.pecho(), y.pos.clone().add(V3(Math.cos(a) * I.r, .1, Math.sin(a) * I.r)), 0xbfe8ff, .7, .22); }
   y.anim('Spell_Simple_Enter', { una: 1, vel: 1.6, fade: .05 }); y.hacer({ dur: .35 }); gesto(y, 'furia', { golpe: .07, dur: .35, cola: .75 }); I.f(y); return true;
@@ -1324,9 +1424,9 @@ function auraIden(y, dt) {   /* aura continua mientras dura el buff, pegada al c
   if (y.auraS) y.auraS.actualizar(dt, y.idenT > 0 && vivo(y) && !POSTURA[y.def.kit], y.pos, y.y);   /* g183 · el Tanque en Furia se pone al rojo (ver flash) en vez de llevar un plano de luz que le tapaba la cara */
   if (y.idenT > 0 && !(IDEN[y.def.kit].desp && !(y.protT > 0)) && y.vel.length() > 2.2) y.estelaI.agrega(y.pos.clone().setY(.35 + y.y), y.pos.clone().setY(1.55 + y.y));
   if (!(y.idenT > 0)) return; y.idenT -= dt; const I = IDEN[y.def.kit], c = I.cf || I.c, calma = I.desp && !(y.protT > 0); if (I.desp) y.protT = Math.max(0, y.protT - dt);   /* calma: pasada la protección, solo brasas sueltas */
-  if (Math.random() < dt * (calma ? 7 : 26)) particula({ p: y.pos.clone().add(V3(rnd(-.5, .5), rnd(.1, 1.7) + y.y, rnd(-.5, .5))), v: V3(0, rnd(.6, 1.6), 0), c, s0: rnd(.25, .4), s1: 0, d: .45 });
+  if (Math.random() < dt * (calma ? 7 : 26)) particula({ p: y.pos.clone().add(V3(rnd(-.5, .5), rnd(.1, 1.7) + y.y, rnd(-.5, .5))), v: V3(0, rnd(.6, 1.6), 0), c: I.desp ? C_TAN : c, s0: I.desp ? rnd(.12, .22) : rnd(.25, .4), s1: 0, d: .45 });
   y.auraT = (y.auraT || 0) - dt; if (y.auraT <= 0) { y.auraT = y.def.kit === 'agil' ? .12 : calma ? .7 : .3; const a = y.pecho().add(V3(rnd(-.4, .4), rnd(-.5, .6), rnd(-.4, .4)));
-    if (y.def.kit === 'agil') VFX.rayo(a, a.clone().add(V3(rnd(-.8, .8), rnd(-.6, .6), rnd(-.8, .8))), 0xbfe8ff, .35, .1); else if (POSTURA[y.def.kit]) { if (y.vel.length() > 2 && !calma) VFX.losas(y.pos, { r: .34, alto: .14, vida: .5, tam: .15 }); else VFX.sale('chispasArr', a.setY(.2), C_TAN, { esc: .45, brillo: 1.6 }); } else VFX.sale('magia', a, c, { esc: .5 }); }
+    if (y.def.kit === 'agil') VFX.rayo(a, a.clone().add(V3(rnd(-.8, .8), rnd(-.6, .6), rnd(-.8, .8))), 0xbfe8ff, .35, .1); else if (POSTURA[y.def.kit]) VFX.sale('chispasArr', a.setY(.2), C_TAN, { esc: .45, brillo: 1.6 }); else VFX.sale('magia', a, c, { esc: .5 }); }
   if (y.idenT <= 0 && I.desp) { y.idenT = 0; y.despC = 1; return; }
   if (y.idenT <= 0) { y.idenT = 0; numero(y.pecho().add(V3(0, 1, 0)), I.n + ' terminó', 'tx'); VFX.sale('aroV', y.pecho(), c, { esc: 1.2, alfa: .6 }); }
 }
@@ -1864,7 +1964,7 @@ ULT.sanadora = 'Juicio y gracia';
 IDEN.sanadora = Object.assign({}, IDEN.sanadora, { n: 'Luz protectora' });
 /* g161 · identidades (Z) con cuerpo: púas de roca del Tanque, cristales arcanos de la Maga, burbuja de la Sanadora, cristales de sombra de la Asesina (las funciones originales siguen adentro) */
 { const envolver = (k, fx) => { const I = IDEN[k]; if (!I || !I.f) return; const f0 = I.f; IDEN[k] = Object.assign({}, I, { f(y, r) { const v = f0.call(this, y, r); fx(y); return v; } }); };
-  envolver('tanque', y => { VFX.losas(y.pos, { r: 1.7, alto: .4, vida: .9 }); humoSuelo(y.pos, 1.6, 4); ondaChoque(y.pos, .8); });
+  envolver('tanque', y => { humoSuelo(y.pos, 1.6, 4); ondaChoque(y.pos, .8); });
   envolver('maga', y => { VFX.esquirlas(y.pecho(), 'cristal', 0xd070ff, 'energia', 14, 1.1, .7); VFX.marca(y.pos, 'runa', 3.4, 0xd070ff, 1.6, .4); orbitan(y, 'cristal', 0xd070ff, 'energia', 3, 1.1, 6, .4, 1.4); });
   envolver('sanadora', y => { burbuja(y, 0xfff2a0, 6, 1.3); VFX.marca(y.pos, 'runa', 3, C_SAN, 1.6, .4); });
   envolver('agil', y => { VFX.esquirlas(y.pecho(), 'cristal', C_ASE, 'energia', 12, 1.1, .6); humoSuelo(y.pos, 1.4, 4); });
