@@ -19,7 +19,7 @@ import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js'
 import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
 import { SMAAPass } from 'three/addons/postprocessing/SMAAPass.js';   /* g161 · antialias de respaldo cuando no hay MSAA */
 import { ShaderPass } from 'three/addons/postprocessing/ShaderPass.js';
-import * as VFX from './vfx.js?v=g165';
+import * as VFX from './vfx.js?v=g167';
 import { CALIDAD, MENOS, fila, elegirCalidad } from './calidad.js?v=g166';   /* g165 · tabla única de calidad */
 import { createFireFX } from './fx/fuego.mjs?v=g159';   /* g156 · fuego real de volumen (MengTo/Skills, MIT) */
 
@@ -607,7 +607,7 @@ function congelar(o, t, de) { if (!vivo(o) || o.inv > 0) return; if (imparable(o
 function aturdir(o, t, de) { if (!vivo(o) || o.inv > 0 || o.congT > 0) return; if (imparable(o)) { numero(o.pecho().add(V3(0, 1.2, 0)), 'IMPARABLE', 'tx'); return; } if (o.tenaz > 0) { t *= MOTOR.reglas.tenazFactor; numero(o.pecho().add(V3(0, 1.3, 0)), 'Tenaz', 'tx'); } else o.tenaz = t + MOTOR.reglas.tenaz; MOTOR.ev('aturdida', { quien: o.def.n, t: +t.toFixed(2) }); cortaPrep(o); o.acc = null; const d1 = o.anim('Hit_Head', { una: 1, vel: .9, fade: .05 }); o.hacer({ st: 'golpe', dur: Math.max(d1 * .8, t) }); o.aturT = t; eslabon(de, o); numero(o.pecho().add(V3(0, 1, 0)), '¡Aturdida!', 'tx'); }
 function enCono(y, o, rango, ang) { if (!vivo(o)) return false; const d = va.subVectors(o.pos, y.pos); d.y = 0; const L = d.length(); if (L > rango) return false; return L < .9 || Math.abs(angDif(y.cara, Math.atan2(d.x, d.z))) < ang; }
 function puntoEn(y, r, alc) { const p = apunte(y, r); p.y = 0; if (p.distanceTo(y.pos) > alc) p.sub(y.pos).setLength(alc).add(y.pos); const L = Math.hypot(p.x, p.z); if (L > ARENA - .3) p.multiplyScalar((ARENA - .3) / L); return p; }
-function fenixV(a, b, c1, c2, d, fin, esc = 1) { const o = VFX.fenix(a, b, c1, c2, d, fin, esc); if (!o || !FUEGO) return o;   /* g161 · el cuerpo 3D va envuelto en llamas de MengTo */
+function fenixV(a, b, c1, c2, d, fin, esc = 1) { const o = VFX.fenix(a, b, c1, c2, d, fin, esc); if (!o || !FUEGO) return o;   /* el golpe de fuego va envuelto en llamas de MengTo */
   const cuerpo = FUEGO.flame({ mode: 'ball', pos: o.g.position.clone(), radius: .3 * esc, height: .75 * esc, temp: 1.1, light: 3 * esc, smoke: .9, smokeKind: 'billow', embers: 2.2, heat: .5 }), cola = FUEGO.flame({ mode: 'ball', pos: o.g.position.clone(), radius: .22 * esc, height: .9 * esc, temp: 1.02, light: 1.5, smoke: 1.3, smokeKind: 'billow', embers: 2.6 });
   const atras = new THREE.Vector3();
   FTICK.push({ t: 0, f: () => { if (o.libre || !o.g.visible) { cuerpo.kill(.15); cola.kill(.25); return false; } cuerpo.pos.copy(o.g.position); atras.set(0, .05, -.75 * esc).applyQuaternion(o.g.quaternion).add(o.g.position); cola.pos.copy(atras); } }); return o; }
@@ -769,9 +769,9 @@ function marcas(dt) { for (const m of MARCAS) if (m.m.visible) { m.t += dt; cons
 /* estados visibles sobre las afectadas: estrellas si está aturdida, anillo helado si está lenta, burbuja hexagonal si tiene escudo */
 function estados(f, dt) {
   if (!f.mk) { const g = new THREE.Group(); const est = []; for (let i = 0; i < 3; i++) { const s = VFX.malla(1, 0xffe07a, true, .42); est.push(s); g.add(s); } const hie = VFX.malla(4, 0x9fe8ff, true, 1.7); hie.rotation.x = -Math.PI / 2; const esc = VFX.malla(4, 0x8fe6ff, true, 2.6), hex = VFX.malla(15, 0x8fe6ff, true, 2.2);
-    const blo = new THREE.Mesh(new THREE.IcosahedronGeometry(1, 1), new THREE.MeshStandardMaterial({ color: 0xbfefff, emissive: 0x2a88b8, emissiveIntensity: .3, roughness: .05, metalness: .25, flatShading: true, transparent: true, opacity: .55, depthWrite: false })); blo.visible = false; blo.renderOrder = 5;
+    const blo = VFX.aro3d(0x3aa8f0); blo.rotation.order = 'YXZ'; blo.rotation.x = Math.PI / 2 - .3; blo.visible = false;   /* g167 · anillo en lugar del bloque de vidrio celeste; los cristales de hieloEn siguen */
     sc.add(g); sc.add(hie); sc.add(esc); sc.add(hex); sc.add(blo); f.mk = { g, est, hie, esc, hex, blo }; }
-  { const B = f.mk.blo, cg = (f.congT || 0) > 0 && vivo(f); B.visible = cg; if (cg) { const k = Math.min(1, (f.congT0 = cg && !B._on ? 0 : (f.congT0 || 0) + dt) / .15); B._on = 1; B.position.set(f.pos.x, .95, f.pos.z); B.scale.set(.78 * k, 1.2 * k, .78 * k); B.rotation.y = f.cara; } else B._on = 0; }   /* g154 · bloque de hielo */
+  { const B = f.mk.blo, cg = (f.congT || 0) > 0 && vivo(f); B.visible = cg; if (cg) { const k = Math.min(1, (f.congT0 = cg && !B._on ? 0 : (f.congT0 || 0) + dt) / .15); B._on = 1; B.position.set(f.pos.x, .95, f.pos.z); B.scale.setScalar(Math.max(.01, 1.15 * k)); B.rotation.y += dt * 3; if (Math.random() < .25) particula({ p: B.position.clone().add(V3(rnd(-.6, .6), rnd(-.5, .7), rnd(-.6, .6))), c: 0x5fc8ff, s0: .16, s1: 0, d: .4 }); } else B._on = 0; }   /* g154 · congelada */
   const M = f.mk, at = (f.aturT || 0) > 0 && (f.st === 'golpe' || f.st === 'caido') && vivo(f); if (f.aturT > 0) f.aturT -= dt;
   M.g.visible = at; if (at) { M.g.position.set(f.pos.x, ALTO * f.esc + .35 + f.y, f.pos.z); M.est.forEach((s, i) => { const a = T * 5 + i * 2.09; s.position.set(Math.cos(a) * .42, Math.sin(T * 9 + i) * .05, Math.sin(a) * .42); s.quaternion.copy(cam.quaternion); }); }
   M.hie.visible = f.buf.lento > 0 && vivo(f); if (M.hie.visible) { M.hie.position.set(f.pos.x, .12, f.pos.z); M.hie.rotation.z += dt * 1.5; M.hie.material.opacity = .5 + .2 * Math.sin(T * 6); }
@@ -943,7 +943,7 @@ const MARCAS_D = [];
 function corteDimensional(y, r) { if (y.st !== 'libre' || y.sup < 100) return; y.sup = 0; const p = puntoEn(y, r, 9), a = y.pos.clone(); cartel('¡CORTE DIMENSIONAL!'); sonido('rayo', .7); sonido('tajo', 1, 0);
   VFX.sale('humo', a.clone().setY(.8), 0x2a1f3a, { esc: .8, alfa: .9, brillo: 1 }); VFX.magia(a.clone().setY(1), C_ASE, 1.2); y.pos.copy(p); y.inv = .5; if (vivo(r) && dist(y, r) < 6) y.mirarA(r);
   y.anim('Sword_Regular_Combo', { una: 1, vel: 2.2, fade: .03, desde: .45 }); y.hacer({ dur: .5 }); const d = frente(y);
-  for (const k of [-.9, 0, .9]) VFX.corte2(p.clone().setY(1.1), d.clone().applyAxisAngle(V3(0, 1, 0), k), k ? C_ASE : 0xffffff, 4.2, .4, 2.2); VFX.onda(p, C_ASE, 4, .5, 2.8); VFX.marca(p, 'grieta', 3, C_ASE, 4, .3); VFX.escombros(p, 8, 1, 1); VFX.luz(p.clone().setY(1.5), C_ASE, 9, .35);
+  for (const k of [-.5, .5]) VFX.corte2(p.clone().setY(1.1), d.clone().applyAxisAngle(V3(0, 1, 0), k), C_ASE, 3.6, .3, .9);   /* g167 · dos cortes cortos al frente, sin halo */ VFX.marca(p, 'grieta', 3, C_ASE, 4, .3); VFX.escombros(p, 8, 1, 1); VFX.luz(p.clone().setY(1.5), C_ASE, 9, .35);
   congela(.09); sacude(.75); pulsoBloom(.35, .7); impactoUlt(p, C_ASE, 2.2);
   for (const o of RIVALES(y)) if (Math.hypot(o.pos.x - p.x, o.pos.z - p.z) < 2.6) { o.recibir(22, y, 'derriba', { emp: 5, c: C_ASE }); const tg = VFX.telegrafo(o.pos, 1.6, 5, C_ASE), cr = VFX.cuerpo('cristal', C_ASE, 'energia', .7); if (cr) sc.add(cr); MARCAS_D.push({ o, de: y, t: 0, tg, cr }); VFX.esquirlas(o.pecho(), 'cristal', C_ASE, 'energia', 10, .9, .6); numero(o.pecho().add(V3(0, 1.6, 0)), 'MARCADA · 5 s', 'tx'); } }
 function marcasD(dt) { for (let i = MARCAS_D.length - 1; i >= 0; i--) { const M = MARCAS_D[i]; M.t += dt; if (M.tg && M.tg.m) M.tg.m.position.set(M.o.pos.x, .1, M.o.pos.z); if (M.cr) { M.cr.position.set(M.o.pos.x, 2.5 + Math.sin(M.t * 4) * .12, M.o.pos.z); M.cr.rotation.y += dt * (2 + M.t * 1.5); M.cr.scale.setScalar(.7 + M.t * .08); }
@@ -1171,12 +1171,12 @@ function bala(y, dir, o) {
   const p = o.desde ? o.desde.clone() : y.pos.clone().addScaledVector(dir, .55); if (!o.desde) p.y = 1.05; const g = new THREE.Group(), t = o.tam || 1; g.position.copy(p);
   /* g161 · CUERPO 3D: cada proyectil tiene malla con volumen (orbe facetado, lanza de hielo, daga, semilla, medialuna…) + estela;
      la esfera vieja queda solo si todavía no cargó cuerpos.glb */
-  const cu = o.cu || (o.largo ? 'hielo' : 'orbe'), mt = o.mt || (cu === 'hielo' || cu === 'cristal' ? 'hielo' : cu === 'dagger_1' || cu === 'one_handed_axe_1' ? 'metal' : 'energia');
+  const cu = o.cu || (o.largo ? 'hielo' : 'orbe'), mt = o.mt || (cu === 'hielo' || cu === 'cristal' ? 'hielo' : cu === 'dagger_1' || cu === 'one_handed_axe_1' ? 'metal' : cu === 'orbe' ? 'roca' : 'energia');
   const ESC_CU = { orbe: .52, hielo: 1.6, lanza: 2, dagger_1: .9, semilla: 1, bomba: .75, tajo: .8, esquirla: .5, cristal: 1.1, one_handed_axe_1: .8 };   /* g161 · escala con presencia en pantalla */
-  let m = VFX.cuerpo(cu, o.c, mt, (ESC_CU[cu] || .4) * t * (o.largo && cu !== 'hielo' && cu !== 'lanza' ? Math.min(1.6, o.largo * .6) : 1));
+  let m = cu === 'orbe' ? VFX.nucleo(o.c, ESC_CU.orbe * t) : VFX.cuerpo(cu, o.c, mt, (ESC_CU[cu] || .4) * t * (o.largo && cu !== 'hielo' && cu !== 'lanza' ? Math.min(1.6, o.largo * .6) : 1));
   if (!m) { m = new THREE.Mesh(G_BALA, M_BALA); m.scale.set(t * (o.largo ? .7 : 1), t * (o.largo ? .7 : 1), t * (o.largo || 1)); }
   if (cu === 'dagger_1') m.rotation.x = Math.PI / 2; g.add(m); g.rotation.y = Math.atan2(dir.x, dir.z);
-  const s = new THREE.Sprite(mGlow(o.c)); s.scale.setScalar(1.05 * t * (o.largo ? 1.2 : 1)); g.add(s); if (!M_NUCLEO.map) { M_NUCLEO.map = GLOW; M_NUCLEO.needsUpdate = true; } s.material = mGlowSuave(o.c); const nu = new THREE.Sprite(M_NUCLEO);   /* g164 · halo más tenue: manda el cuerpo 3D */ nu.scale.setScalar(.32 * t); g.add(nu); sc.add(g);   /* capas: cuerpo 3D + núcleo blanco chico + halo del color */
+  const s = new THREE.Sprite(mGlow(o.c)); s.scale.setScalar(1.05 * t * (o.largo ? 1.2 : 1)); g.add(s); if (!M_NUCLEO.map) { M_NUCLEO.map = GLOW; M_NUCLEO.needsUpdate = true; } s.material = mGlowSuave(o.c); const nu = new THREE.Sprite(M_NUCLEO);   /* g164 · halo más tenue: manda el cuerpo 3D */ nu.scale.setScalar(.32 * t); if (cu !== 'orbe') g.add(nu); sc.add(g);   /* capas: cuerpo 3D + núcleo blanco chico + halo del color */
   const est = VFX.estela(o.c, cu === 'tajo' ? .2 : .34); VFX.sale('destello', p.clone(), o.c, { esc: .35 + .2 * t }); if (t >= 1.3) VFX.luz(p.clone(), o.c, 2 + t, .1);   /* destello al salir */
   ORBES.push({ g, m, cu, mt, est, gira: o.gira ?? (cu === 'orbe' || cu === 'semilla' ? 6 : cu === 'dagger_1' ? 0 : cu === 'bomba' ? 9 : 0), esq: o.esq || (cu === 'hielo' || cu === 'cristal' ? 'cristal' : 'esquirla'), v: dir.clone().multiplyScalar(o.vel), de: y, dmg: o.dmg, t: 0, c: o.c, vida: o.vida, atr: o.atr, vuelve: o.vuelve, roba: o.roba, fin: o.fin, pega: o.pega, tipo: o.tipo, tam: t, ya: new Set(), ida: 1 });
   particula({ p: p.clone(), c: o.c, s0: .25, s1: 1.1, d: .14 }); return ORBES[ORBES.length - 1];
@@ -1193,9 +1193,9 @@ function dispara(y, r, fn, clip = 'Spell_Simple_Shoot', vel = 2) {
 function orbe(y, r, desvio = 0, dmg = 8, o = {}) {
   const p = y.mano(); p.y = Math.max(p.y, .9); const to = r.pecho().addScaledVector(r.vel, .25), d = to.sub(p); d.y = 0; d.normalize().applyAxisAngle(V3(0, 1, 0), desvio);
   const g = new THREE.Group(), c = o.c || 0xd070ff, t = o.tam || 1; g.position.copy(p);
-  g.add(new THREE.Mesh(new THREE.SphereGeometry(.15 * t, 12, 10), new THREE.MeshBasicMaterial({ color: 0xffffff })));
+  const m = VFX.nucleo(c, .45 * t) || new THREE.Mesh(G_BALA, M_BALA); g.add(m);   /* g167 · núcleo + anillo */
   const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: GLOW, color: c, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false })); s.scale.setScalar(1.2 * t); g.add(s);
-  sc.add(g); ORBES.push({ g, v: d.multiplyScalar(o.vel || 12.5), de: y, dmg, t: 0, c, sigue: o.sigue ? r : null, ya: new Set(), ida: 1 }); particula({ p, c, s0: .3, s1: 1.4, d: .2 });
+  sc.add(g); ORBES.push({ g, m, cu: 'orbe', mt: 'roca', esq: 'esquirla', gira: 6, v: d.multiplyScalar(o.vel || 12.5), de: y, dmg, t: 0, c, sigue: o.sigue ? r : null, ya: new Set(), ida: 1 }); particula({ p, c, s0: .3, s1: 1.4, d: .2 });
 }
 function orbes(dt, todos) {
   /* g146 · si dos balas de rivales se cruzan, chocan y explotan */
@@ -1206,6 +1206,7 @@ function orbes(dt, todos) {
     if (o.sigue && vivo(o.sigue) && o.t > .25) { const want = o.sigue.pecho().sub(o.g.position); want.y = 0; want.setLength(o.v.length()); o.v.lerp(want, Math.min(1, dt * 2.6)); }
     o.g.position.addScaledVector(o.v, dt); const p = o.g.position; if (o.sigue) p.y = .9 + Math.sin(o.t * 9) * .15;
     if (Math.random() < .8) particula({ p: p.clone(), c: o.c, s0: .32, s1: 0, d: .25 });
+    if (o.cu === 'orbe' && Math.random() < .35) particula({ p: p.clone().add(V3(rnd(-.3, .3), rnd(-.3, .3), rnd(-.3, .3))), c: o.c, s0: .16, s1: 0, d: .35 });   /* g167 · chispas sueltas */
     if (o.m) { if (o.gira) { o.m.rotation.z += dt * o.gira; o.m.rotation.y += dt * o.gira * .6; } if (o.cu === 'dagger_1') o.m.rotation.y += dt * 22; } if (o.est) { const w = .16 * (o.tam || 1); o.est.c.agrega(V3(p.x, p.y - w, p.z), V3(p.x, p.y + w, p.z)); }   /* g161 */
     if (o.vuelve && o.ida && o.t > o.vida * .5) { o.ida = 0; o.ya.clear(); }
     if (o.vuelve && !o.ida) { const w = o.de.pecho().sub(p); w.y = 0; const Lw = w.length(); o.v.lerp(w.setLength(o.v.length()), Math.min(1, dt * 9)); if (Lw < .6) o.t = 99; }
@@ -1228,8 +1229,9 @@ function cadena3d(a, b, d) { const N = 18; if (!CADENA3) { const l0 = VFX.cuerpo
     C.im.instanceMatrix.needsUpdate = true; C.im.material.emissiveIntensity = 1.6 + .9 * Math.sin(t * 40);   /* el metal incandescente late */
     const u = (t * 5) % 1, q = a.clone().lerp(tip, u); VFX.sale('chispas', q, 0xffb347, { esc: .35, brillo: 2.2 }); if (Math.random() < .5) VFX.sale('brillo', a.clone().lerp(tip, Math.random()), 0xffd45c, { esc: .3 });   /* aura que recorre la cadena */
     if (t > .5) { C.im.visible = false; C.cab.visible = false; C.ocupada = 0; return false; } } }); return true; }
-function burbuja(y, c, dur, r = 1.2) { const m = VFX.cuerpo('orbe', c, 'viento', r * 2); if (!m) return; m.castShadow = false; try { m.material = VFX.cascaron(c); } catch (e) { m.material = m.material.clone(); m.material.opacity = .28; } sc.add(m);   /* g161 · burbuja de escudo con volumen */
-  FTICK.push({ t: 0, f: t => { m.position.set(y.pos.x, 1, y.pos.z); m.rotation.y += .02; const k = Math.min(1, t / .15); m.scale.setScalar(r * 2 * k * (1 + .03 * Math.sin(t * 9))); if (t > dur || !vivo(y) || !(y.escudo > 0) && t > .3) { sc.remove(m); VFX.esquirlas(y.pecho(), 'esquirla', c, 'energia', 8, .7, .7); return false; } } }); }
+function burbuja(y, c, dur, r = 1.2) { if (!VFX.hayCuerpos()) return; const g = new THREE.Group(), a = VFX.aro3d(c, r * 1.3), b = VFX.aro3d(c, r * 1.3); a.rotation.x = Math.PI / 2 - .35; b.rotation.x = Math.PI / 2 + .35; g.add(a, b); sc.add(g);   /* g167 · escudo: dos anillos que giran + chispas (antes cúpula de vidrio) */
+  FTICK.push({ t: 0, f: t => { g.position.set(y.pos.x, 1, y.pos.z); g.rotation.y += .05; g.scale.setScalar(Math.max(.01, Math.min(1, t / .15))); if (Math.random() < .25) { const an = rnd(0, 6.283); particula({ p: V3(y.pos.x + Math.cos(an) * r * .9, rnd(.6, 1.5), y.pos.z + Math.sin(an) * r * .9), c, s0: .18, s1: 0, d: .35 }); }
+    if (t > dur || !vivo(y) || !(y.escudo > 0) && t > .3) { sc.remove(g); VFX.esquirlas(y.pecho(), 'esquirla', c, 'energia', 8, .7, .7); return false; } } }); }
 function pilaresLuz(p, r, n, dur) { const ms = []; for (let i = 0; i < n; i++) { const m = VFX.cuerpo('cristal', 0xffb030, 'energia', 1); if (!m) return; const a = i * 6.283 / n; m.position.set(p.x + Math.cos(a) * r, 0, p.z + Math.sin(a) * r); m.rotation.y = a; m.userData.h = rnd(1.1, 1.6); sc.add(m); ms.push(m); }   /* g161 · pilares de cristal del Santuario */
   FTICK.push({ t: 0, f: t => { const k = Math.min(1, t / .3); ms.forEach(m => { const h = m.userData.h * (1 - Math.pow(1 - k, 3)); m.scale.set(.9, h * 1.4, .9); m.position.y = h * .7 - .05; m.rotation.y += .004; }); if (t > dur) { ms.forEach(m => { VFX.disolver(m, .5); VFX.esquirlas(m.position, 'cristal', 0xffb030, 'energia', 5, .7, .6); }); return false; } } }); }
 function carambano(p, r) { const a = rnd(0, 6.283), d = Math.sqrt(Math.random()) * r, q = V3(p.x + Math.cos(a) * d, 0, p.z + Math.sin(a) * d), m = VFX.cuerpo('hielo', 0x9fe8ff, 'hielo', rnd(1, 1.4)); if (!m) return; m.rotation.x = Math.PI / 2; m.scale.x *= 1.9; m.scale.y *= 1.9; m.position.set(q.x, 4, q.z); sc.add(m);   /* g164 · carámbano más grueso, cae desde menos alto (ya no parece lámina suelta) */   /* g161 · carámbano de la Ventisca */
@@ -1756,7 +1758,7 @@ const CAIT = { vida: { n: '+25 vida', c: 0xff4d5a, f: y => cura(y, 25) }, energi
 const G_CAI = new THREE.IcosahedronGeometry(.22, 0);
 function nuevaCaida(central) { const ks = central ? ['energia', 'sobre', 'vida'].filter(x => CAIT[x]) : Object.keys(CAIT), k = ks[Math.floor(Math.random() * ks.length)], C = CAIT[k]; let p;
   if (central) { p = V3(0, 0, 0); cartel('✦ ¡ORBE DEL CLARO! ✦'); MOTOR.ev('orbeCentral'); } else for (let i = 0; i < 20; i++) { const a = rnd(0, 6.283), d = rnd(1, 9); p = V3(Math.cos(a) * d, 0, Math.sin(a) * d); if (!ROCAS.some(r => Math.hypot(p.x - r.x, p.z - r.z) < r.r + .8)) break; }
-  const g = new THREE.Group(), m = VFX.cuerpo('orbe', C.c, 'energia', .55) || new THREE.Mesh(G_CAI, new THREE.MeshBasicMaterial({ color: new THREE.Color(C.c).multiplyScalar(2.2) })), s = new THREE.Sprite(new THREE.SpriteMaterial({ map: GLOW, color: new THREE.Color(C.c).multiplyScalar(1.5), transparent: true, blending: THREE.AdditiveBlending, depthWrite: false }));
+  const g = new THREE.Group(), m = VFX.nucleo(C.c, .55) || new THREE.Mesh(G_CAI, new THREE.MeshBasicMaterial({ color: new THREE.Color(C.c).multiplyScalar(2.2) })), s = new THREE.Sprite(new THREE.SpriteMaterial({ map: GLOW, color: new THREE.Color(C.c).multiplyScalar(1.5), transparent: true, blending: THREE.AdditiveBlending, depthWrite: false }));
   s.scale.setScalar(central ? 1.3 : .7); s.material.opacity = .6; if (central) m.scale.multiplyScalar(1.8); g.add(m); g.add(s); g.position.set(p.x, 11, p.z); sc.add(g); VFX.telegrafo(p, central ? 1.8 : .9, central ? 2.2 : .8, C.c); if (central) VFX.marca(p, 'runa', 3, C.c, 3, .2); CAIDAS.push({ k, g, m, p, t: 0, cae: central ? 2.2 : .8, central });   /* g158 · el orbe del centro avisa más y es más grande */
 }
 let centralT = 14;   /* g158 · cada 18 s cae un orbe grande en el centro: obliga a pelear en el medio */
@@ -1766,7 +1768,7 @@ function caidas(dt, todos) {
   for (let i = CAIDAS.length - 1; i >= 0; i--) { const o = CAIDAS[i]; o.t += dt; o.m.rotation.y += dt * 3; o.m.rotation.x += dt * 2;
     if (o.t < o.cae) { const k = o.t / o.cae; o.g.position.y = 11 * (1 - k * k) + .7 * k * k; if (Math.random() < .7) particula({ p: o.g.position.clone(), c: CAIT[o.k].c, s0: .35, s1: 0, d: .3 }); continue; }
     if (!o.aterrizo) { o.aterrizo = 1; VFX.sale('aro', V3(o.p.x, .07, o.p.z), CAIT[o.k].c, { esc: 1.3 }); VFX.sale('chispasArr', o.g.position.clone(), CAIT[o.k].c, { esc: .8 }); }
-    o.g.position.y = .75 + Math.sin(o.t * 4) * .12;
+    o.g.position.y = .75 + Math.sin(o.t * 4) * .12; if (Math.random() < .12) particula({ p: o.g.position.clone().add(V3(rnd(-.35, .35), rnd(-.1, .4), rnd(-.35, .35))), c: CAIT[o.k].c, s0: .16, s1: 0, d: .45 });
     let cerca = null, dm = 3.2; for (const f of todos) if (vivo(f)) { const dd = Math.hypot(f.pos.x - o.g.position.x, f.pos.z - o.g.position.z); if (dd < dm) { dm = dd; cerca = f; } }
     if (cerca) { const v = V3(cerca.pos.x - o.g.position.x, 0, cerca.pos.z - o.g.position.z); o.vi = (o.vi || 2) + dt * 14; o.g.position.addScaledVector(v.normalize(), Math.min(dm, o.vi * dt)); o.p.set(o.g.position.x, 0, o.g.position.z);   /* imán */
       if (dm < .7) { const C = CAIT[o.k]; C.f(cerca); if (cerca.jugador) sonido('ding', .8, 0); numero(cerca.pecho().add(V3(0, 1, 0)), C.n, 'cu'); VFX.capas(cerca.pecho(), C.c, .55, { onda: false }); VFX.magia(cerca.pecho(), C.c, 1); sc.remove(o.g); CAIDAS.splice(i, 1); } } }
@@ -1796,7 +1798,7 @@ async function armarArena() {
   for (const n of G.scene.children) KIT[n.name] = n;
   { let m0 = null; KIT.rock_single_A && KIT.rock_single_A.traverse(m => { if (!m0 && m.isMesh) m0 = m; }); if (m0) VFX.ponerEscombro(m0.geometry, m0.material); }
   { let m1 = null, mejor = 0; for (const k of ['rock_single_A', 'rock_single_B', 'rock_single_C', 'rock_single_D', 'rock_single_E']) KIT[k] && KIT[k].traverse(m => { if (!m.isMesh) return; m.geometry.computeBoundingBox(); const b = m.geometry.boundingBox, q = (b.max.y - b.min.y) / Math.max(.01, b.max.x - b.min.x, b.max.z - b.min.z); if (q > mejor) { mejor = q; m1 = m; } }); if (m1) pinchosIni(m1.geometry, m1.material); }
-  GL.loadAsync('escenario/espada.glb?v=g156').then(g => { ESPADA = g.scene; }).catch(() => {}); fuegoIni(); GL.loadAsync('escenario/botin.glb?v=g162').then(g => { g.scene.traverse(n => { if (n.name === 'Cage_Small' && !BOTIN_KIT.jaula) BOTIN_KIT.jaula = n; if (n.name === 'Crate_Metal' && !BOTIN_KIT.caja) BOTIN_KIT.caja = n; }); for (const k in BOTIN_KIT) { BOTIN_KIT[k] = BOTIN_KIT[k].clone(true); BOTIN_KIT[k].position.set(0, 0, 0); } }).catch(() => {}); GL.loadAsync('escenario/cuerpos.glb?v=g162').then(g => VFX.ponerCuerpos(g)).catch(() => {}); GL.loadAsync('escenario/fenix.glb?v=g162').then(g => VFX.fenixModelo(g, cloneSk)).catch(() => {});   /* g161 · Fénix 3D con aleteo */   /* la roca más alta y fina del kit */   /* g155 · púas de roca del Tanque */   /* g152 · escombros = rocas del kit */
+  GL.loadAsync('escenario/espada.glb?v=g156').then(g => { ESPADA = g.scene; }).catch(() => {}); fuegoIni(); GL.loadAsync('escenario/botin.glb?v=g162').then(g => { g.scene.traverse(n => { if (n.name === 'Cage_Small' && !BOTIN_KIT.jaula) BOTIN_KIT.jaula = n; if (n.name === 'Crate_Metal' && !BOTIN_KIT.caja) BOTIN_KIT.caja = n; }); for (const k in BOTIN_KIT) { BOTIN_KIT[k] = BOTIN_KIT[k].clone(true); BOTIN_KIT[k].position.set(0, 0, 0); } }).catch(() => {}); GL.loadAsync('escenario/cuerpos.glb?v=g162').then(g => VFX.ponerCuerpos(g)).catch(() => {});   /* la roca más alta y fina del kit */   /* g155 · púas de roca del Tanque */   /* g152 · escombros = rocas del kit */
   const grupos = new Map(), sombra = new Set();
   const pon = (nom, x, z, o = {}) => { const src = KIT[nom]; if (!src) return; const m4 = new THREE.Matrix4().compose(V3(x, o.y || 0, z), new THREE.Quaternion().setFromEuler(new THREE.Euler(0, o.ry || 0, 0)), V3(o.s || 1, (o.s || 1) * (o.sy || 1), o.s || 1));
     src.updateMatrixWorld(true); src.traverse(m => { if (!m.isMesh) return; const key = m.material.uuid + (o.sombra ? 's' : 'n'); if (!grupos.has(key)) grupos.set(key, { mat: m.material, gs: [], s: !!o.sombra });
