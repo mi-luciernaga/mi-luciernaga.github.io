@@ -56,7 +56,7 @@ export function iniciar(escena, camara, movil) {
   /* g163 · impacto en 3 capas con flipbook: núcleo (puff), estrías y chispas (explosión), anillo de choque y humo oscuro */
   receta('fPuff', n(8), { flip: [66, 120], n: 1, vida: .42, vel: 0, tam: [1.5, 1.9], rot: [0, 6.283] });
   receta('fEstria', n(8), { flip: [18, 58], n: 1, vida: .5, vel: 0, tam: [2, 2.6], rot: [0, 6.283] });
-  receta('fAnillo', n(5), { flip: [129, 168], n: 1, vida: .4, vel: 0, tam: [2.6, 3.2], rot: [0, 6.283], modo: RenderMode.HorizontalBillBoard });
+  receta('fAnillo', n(5), { flip: [146, 186], n: 1, vida: .4, vel: 0, tam: [2.6, 3.2], rot: [0, 6.283], modo: RenderMode.HorizontalBillBoard });
   receta('fHumo', n(8), { flip: [96, 127], n: n(3), vida: [.8, 1.2], vel: [.4, 1.2], tam: [1.3, 2], add: false, rot: [0, 6.283], forma: () => new SphereEmitter({ radius: .4, thickness: 1 }), beh: () => [new ApplyForce(new QV3(0, 1, 0), new ConstantValue(.8)), new SizeOverLife(new PiecewiseBezier([[new Bezier(.7, 1, 1.2, 1.35), 0]]))] });
   receta('quemado', 6, { tile: T.quemado, n: 1, vida: 3.2, vel: 0, tam: 1, add: false, suelo: 1, modo: RenderMode.HorizontalBillBoard, beh: () => [new ColorOverLife(grad([[.85, 0], [.85, .6], [0, 1]]))] });
   receta('magia', 5, { tile: T.magia, n: n(8), vida: [.3, .55], vel: [1.5, 4], tam: [.4, .8], forma: () => new SphereEmitter({ radius: .3 }), beh: () => [new SizeOverLife(curva(1, .8, .4, 0)), new ColorOverLife(FADE), new RotationOverLife(iv([-3, 3]))] });
@@ -154,7 +154,7 @@ const RAYOS = []; let G_RAYO = null;
 const RAYOS3 = []; let RAYO_T = 0;
 function rayosIni() { const N = MOVIL ? 5 : 8; for (let i = 0; i < N; i++) { const P = { sourceOffset: new THREE.Vector3(), destOffset: new THREE.Vector3(0, 1, 0), radius0: .06, radius1: .03, minRadius: 2.5, maxIterations: MOVIL ? 6 : 7, isEternal: true, timeScale: .9, propagationTimeFactor: .05, vanishingTimeFactor: .95, subrayPeriod: 2.5, subrayDutyCycle: .6, maxSubrayRecursion: 3, ramification: 6, recursionProbability: .55, roughness: .85, straightness: .62 };
     const g = new LightningStrike(P), m = new THREE.Mesh(g, new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false })); m.frustumCulled = false; m.visible = false; m.renderOrder = 9; sc.add(m); RAYOS3.push({ m, g, P, libre: true, t: 0, vida: .2 }); } }
-function rayo3d(a, b, c, ancho, vida) { if (!RAYOS3.length) rayosIni(); const o = RAYOS3.find(x => x.libre) || RAYOS3[0]; o.libre = false; o.t = 0; o.vida = Math.max(.16, vida * 1.3); o.P.sourceOffset.copy(a); o.P.destOffset.copy(b); o.P.radius0 = .045 * ancho; o.P.radius1 = .025 * ancho; o.m.material.color.set(c).multiplyScalar(2.6); o.m.visible = true; }
+function rayo3d(a, b, c, ancho, vida) { if (!RAYOS3.length) rayosIni(); let o = RAYOS3.find(x => x.libre); if (!o) { o = RAYOS3[0]; for (const x of RAYOS3) if (x.t > o.t) o = x; } o.libre = false; o.t = 0; o.vida = Math.max(.16, vida * 1.3); o.P.sourceOffset.copy(a); o.P.destOffset.copy(b); o.P.radius0 = .045 * ancho; o.P.radius1 = .025 * ancho; o.m.material.color.set(c).multiplyScalar(1.05); o.m.visible = true; }
 function rayos3Paso(dt) { RAYO_T += dt; for (const o of RAYOS3) { if (o.libre) continue; o.t += dt; const k = o.t / o.vida; if (k >= 1) { o.libre = true; o.m.visible = false; continue; } o.g.update(RAYO_T); o.m.material.opacity = (k < .1 ? 1 : 1 - (k - .1) / .9) * (.75 + .25 * Math.sin(RAYO_T * 90)); } }
 export function rayo(a, b, c = 0xbfe8ff, ancho = 1.2, vida = .18) { rayo3d(a, b, c, ancho, vida); rayoPlano(a, b, c, ancho * .7, vida, .35); }
 function rayoPlano(a, b, c = 0xbfe8ff, ancho = 1.2, vida = .18, br = 1) {
@@ -215,16 +215,16 @@ export function iniciarPremium(movil) {
   for (let i = 0; i < (movil ? 2 : 3); i++) { const l = new THREE.PointLight(0xffffff, 0, 7, 2); l.position.set(0, -50, 0); sc.add(l); LUCES.push({ l, t: 1, d: 1, I: 0 }); }   /* siempre en escena: no recompila */
 }
 /* onda de energía en el piso (con disolución) */
-export function onda(p, c, r = 3, d = .5, b = 2.2) { if (!ONDAS.length) return; const o = tomar(ONDAS); o.libre = false; o.t = 0; o.d = d; o.m.visible = true; o.m.position.set(p.x, .09, p.z); o.m.rotation.set(-Math.PI / 2, 0, Math.random() * 6.28); o.m.scale.setScalar(r); o.m.material.uniforms.uC.value.set(c); o.m.material.uniforms.uB.value = b; }
+export function onda(p, c, r = 3, d = .5, b = 2.2) { if (!ONDAS.length) return; const o = tomar(ONDAS); o.libre = false; o.t = 0; o.d = d; o.m.visible = true; o.m.position.set(p.x, .09, p.z); o.m.rotation.set(-Math.PI / 2, 0, Math.random() * 6.28); o.m.scale.setScalar(r); o.m.material.uniforms.uC.value.set(c); o.m.material.uniforms.uB.value = b * .45; }   /* g164 · la onda del piso queda de guía, no como disco claro */
 /* corte en arco (barrido con estela de energía), orientado hacia dir */
-export function corte2(p, dir, c, r = 2, d = .22, arco = 1.1) { if (!CORTES.length) return; const o = tomar(CORTES); o.libre = false; o.t = 0; o.d = d; o.m.visible = true; o.m.position.set(p.x, p.y, p.z); o.m.rotation.set(-Math.PI / 2 + .25, 0, -Math.atan2(dir.x, dir.z) + Math.PI); o.m.scale.setScalar(r); const u = o.m.material.uniforms; u.uC.value.set(c); u.uArco.value = arco; u.uB.value = TAJOS.length ? 1.2 : 2.4; if (TAJOS.length) tajo3d(p, dir, c, r, d, arco); }
+export function corte2(p, dir, c, r = 2, d = .22, arco = 1.1) { if (!CORTES.length) return; const o = tomar(CORTES); o.libre = false; o.t = 0; o.d = d; o.m.visible = true; o.m.position.set(p.x, p.y, p.z); o.m.rotation.set(-Math.PI / 2 + .25, 0, -Math.atan2(dir.x, dir.z) + Math.PI); o.m.scale.setScalar(r); const u = o.m.material.uniforms; u.uC.value.set(c); u.uArco.value = arco; u.uB.value = TAJOS.length ? .55 : 2.4; if (TAJOS.length) tajo3d(p, dir, c, r, d, arco); }
 /* telegrafía: marca en el piso que se carga del centro al borde en d segundos */
 export function telegrafo(p, r, d, c) { if (!TELES.length) return null; const o = tomar(TELES); o.libre = false; o.t = 0; o.d = d; o.m.visible = true; o.m.position.set(p.x, .1, p.z); o.m.rotation.set(-Math.PI / 2, 0, 0); o.m.scale.setScalar(r); o.m.material.uniforms.uC.value.set(c); return o; }
 /* luz de impacto: baña el piso y las piedras por un instante */
 export function luz(p, c, I = 6, d = .22) { if (!LUCES.length) return; let s = LUCES[0]; for (const x of LUCES) if (x.t / x.d > s.t / s.d) s = x; s.t = 0; s.d = d; s.I = I; s.l.color.set(c); s.l.position.set(p.x, Math.max(.8, p.y), p.z); }
 /* capas: núcleo HDR (blanco > 1) + energía de color saturada + contraste oscuro en el piso */
 export function capas(p, c, esc = 1, o = {}) {
-  sale('nucleo', p, 0xffffff, { esc: .9 * esc, brillo: 3 }); sale('destello', p, c, { esc: 1.1 * esc, brillo: 2.6 });
+  sale('nucleo', p, c, { esc: .55 * esc, brillo: 1.4 }); sale('destello', p, c, { esc: 1 * esc, brillo: 1.6 });   /* g164 · el núcleo toma el color y es chico: no más centro blanco quemado */
   sale('chispas', p, c, { dir: o.dir || new THREE.Vector3(0, 1, 0), esc: esc, brillo: 2.4 }); sale('sombra', new THREE.Vector3(p.x, .06, p.z), 0x000000, { esc: 2.2 * esc, alfa: .9, brillo: 1 });
   if (o.onda !== false) onda(p, c, 2.2 * esc, .45); luz(p, c, 5 * esc, .2);
 }
@@ -335,13 +335,17 @@ function fenixPaso(dt) { for (const o of FENIX) { if (o.libre) continue; o.t += 
     o.ch -= dt; if (o.ch <= 0) { o.ch = o.movil ? .06 : .035; sale('chispas', atras, 0xffc04a, { esc: .45, brillo: 2.2 }); sale('llama', atras, 0xff9a3a, { esc: .55 * o.esc, brillo: 1.4 }); sale('humo', atras, 0x2a1208, { esc: .35 * o.esc, alfa: .55, brillo: 1 }); sale('sombra', new THREE.Vector3(p.x, .06, p.z), 0x000000, { esc: .6 * o.esc, alfa: .45 }); if (Math.random() < .35) luz(p, 0xff8a2a, 3.5, .12); }
     if (k >= 1) { o.libre = true; o.g.visible = false; const q = new THREE.Vector3(o.b.x, 0, o.b.z); if (o.fin) o.fin(q); } } }
 /* rayo del cielo: 3 descargas que se ramifican + columna de luz */
-export function rayoCielo(p, c = 0xc68cff, esc = 1) { const s = new THREE.Vector3(p.x, .2, p.z);
-  for (let i = 0; i < 3; i++) { const top = new THREE.Vector3(p.x + (Math.random() - .5) * 2.4 * esc, 9, p.z + (Math.random() - .5) * 2.4 * esc); const mid = top.clone().lerp(s, .55).add(new THREE.Vector3((Math.random() - .5) * 1.4, 0, (Math.random() - .5) * 1.4));
-    rayo(top, mid, i ? c : 0xf4e8ff, (i ? .9 : 1.3) * esc, .26); rayo(mid, s, i ? c : 0xf4e8ff, (i ? .8 : 1.2) * esc, .26); }
-  rayo(new THREE.Vector3(p.x, 11, p.z), s, c, 1.3 * esc, .1); capas(new THREE.Vector3(p.x, .8, p.z), c, .8 * esc, { onda: true }); sale('chispasArr', s, c, { esc: 1.6 * esc, brillo: 3 }); marca(s, 'grieta', 2.6 * esc, c, 5.5); escombros(s, 8, 1.1 * esc, 1); luz(new THREE.Vector3(p.x, 2, p.z), c, 6, .25); }
+export function rayoCielo(p, c = 0xc68cff, esc = 1) { const s = new THREE.Vector3(p.x, .2, p.z); const sat = new THREE.Color(c); { const h = {}; sat.getHSL(h); sat.setHSL(h.h, Math.max(.9, h.s), .42); }
+  /* g164 · columna en 3 capas como Lost Ark: eje grueso del color saturado (sin tubo blanco) que cae vertical, 2 ramas más finas en ángulo,
+     y un parpadeo corto; el blanco queda solo en el destello del impacto */
+  rayo3d(new THREE.Vector3(p.x, 12, p.z), s, sat.getHex(), 2.6 * esc, .3); rayoPlano(new THREE.Vector3(p.x, 12, p.z), s, sat.getHex(), 1.6 * esc, .22, .45);
+  for (let i = 0; i < 2; i++) { const a = Math.random() * 6.283, top = new THREE.Vector3(p.x + Math.cos(a) * 3.2 * esc, 10, p.z + Math.sin(a) * 3.2 * esc), mid = top.clone().lerp(s, .5).add(new THREE.Vector3((Math.random() - .5) * 1.2, 0, (Math.random() - .5) * 1.2));
+    rayo3d(top, mid, sat.getHex(), 1.1 * esc, .24); rayo3d(mid, s, sat.getHex(), .9 * esc, .24); }
+  setTimeout(() => rayo3d(new THREE.Vector3(p.x + .3, 11, p.z - .2), s, sat.getHex(), 1.6 * esc, .12), 70);
+  impactoFlip(s, sat.getHex(), 1.3 * esc, { anillo: true }); capas(new THREE.Vector3(p.x, .8, p.z), c, .8 * esc, { onda: true }); sale('chispasArr', s, c, { esc: 1.6 * esc, brillo: 3 }); marca(s, 'grieta', 2.6 * esc, c, 5.5); escombros(s, 8, 1.1 * esc, 1); luz(new THREE.Vector3(p.x, 2, p.z), c, 6, .25); }
 /* g163 · impacto por capas (estándar Lost Ark): núcleo claro chico + estrías del color + anillo en los grandes + humo oscuro que ancla */
 export function impactoFlip(p, c, k = 1, o = {}) { const q = new THREE.Vector3(p.x, Math.max(.35, p.y), p.z);
-  sale('fPuff', q, c, { esc: .55 + k * .35, brillo: 1.05 }); sale('fPuff', q, 0xffffff, { esc: .16 + k * .08, brillo: .5 });
+  sale('fPuff', q, c, { esc: .5 + Math.min(k, 1.6) * .28, brillo: 1 });   /* g164 · el núcleo no crece como disco en los impactos grandes */ sale('fPuff', q, 0xffffff, { esc: .16 + k * .08, brillo: .5 });
   sale('fEstria', q, c, { esc: .45 + k * .4, brillo: 1.5 });
   if (k >= 1.2 || o.anillo) sale('fAnillo', new THREE.Vector3(p.x, .12, p.z), c, { esc: .5 + k * .45, brillo: 1.3 });
   if (o.humo !== false) sale('fHumo', new THREE.Vector3(p.x, .4, p.z), o.cHumo ?? 0x1a120c, { esc: .5 + k * .35, alfa: .8, brillo: 1 }); }
@@ -374,7 +378,7 @@ void main(){ vec4 p = vec4(position, 1.); vec3 n = normal;
   p = instanceMatrix * p; n = mat3(instanceMatrix) * n;
 #endif
   vMundo = (modelMatrix * p).xyz; vNorm = normalize(mat3(modelMatrix) * n); }`;
-const FS_EL = `uniform float uT; uniform float uRim; uniform float uDis; uniform float uRuido; uniform float uVel; uniform vec3 uCol;
+const FS_EL = `uniform float uT; uniform float uRim; uniform float uDis; uniform float uRuido; uniform float uVel; uniform vec3 uCol; uniform float uRimA;
 varying vec3 vMundo; varying vec3 vNorm;
 float h3(vec3 p){ return fract(sin(dot(p, vec3(127.1, 311.7, 74.7))) * 43758.5453); }
 float n3(vec3 p){ vec3 i = floor(p), f = fract(p); f = f * f * (3. - 2. * f);
@@ -386,13 +390,15 @@ void main(){
   if (uDis > 0. && nz < uDis) discard;
   float borde = uDis > 0. ? smoothstep(uDis + .09, uDis, nz) : 0.;
   csm_Emissive = csm_Emissive * (1. - uRuido * .35 + nz * uRuido * .7) + uCol * (fr * uRim + borde * 3.5);
+  if (uRimA > 0.) csm_DiffuseColor.a = mix(uRimA, .95, fr) * (.85 + .3 * nz);
 }`;
-const PERFIL_EL = { energia: [1.3, .9, 1.4], hielo: [1.05, .55, .5], metal: [.7, .2, .4], roca: [.9, 1.6, .9], viento: [1.6, .8, 2.2] };   /* borde, ruido, velocidad */
+const PERFIL_EL = { energia: [.75, 1, 1.4], hielo: [.7, .6, .5], metal: [.5, .2, .4], roca: [.8, 1.6, .9], viento: [.9, 1.1, 2.2] };   /* g164 · Fresnel más fino: manda el núcleo */   /* borde, ruido, velocidad */
 function matElemento(base, tipo, col) { const P = PERFIL_EL[tipo] || PERFIL_EL.energia; const rim = (tipo === 'hielo' ? new THREE.Color(0x9ff0ff) : col.clone()).multiplyScalar(tipo === 'metal' ? .8 : 1.2);
-  const m = new CSM({ baseMaterial: THREE.MeshStandardMaterial, vertexShader: VS_EL, fragmentShader: FS_EL, uniforms: { uT: U_T, uRim: { value: P[0] }, uDis: { value: 0 }, uRuido: { value: P[1] }, uVel: { value: P[2] }, uCol: { value: rim } },
+  const m = new CSM({ baseMaterial: THREE.MeshStandardMaterial, vertexShader: VS_EL, fragmentShader: FS_EL, uniforms: { uT: U_T, uRimA: { value: 0 }, uRim: { value: P[0] }, uDis: { value: 0 }, uRuido: { value: P[1] }, uVel: { value: P[2] }, uCol: { value: rim } },
     color: base.color, emissive: base.emissive, emissiveIntensity: base.emissiveIntensity, roughness: base.roughness, metalness: base.metalness, transparent: base.transparent, opacity: base.opacity, depthWrite: base.depthWrite, flatShading: base.flatShading, map: base.map || null, side: base.side });
   m.userData.csm = 1; m.userData.tipo = tipo; m.userData.col = col.clone(); return m; }
 /* disuelve un cuerpo (con su propia copia del material) y lo saca de escena */
+export function cascaron(c, tipo = 'energia') { const base = new THREE.MeshStandardMaterial({ color: new THREE.Color(c).multiplyScalar(.5), emissive: c, emissiveIntensity: .7, roughness: .3, transparent: true, depthWrite: false, flatShading: true }); const m = matElemento(base, tipo, new THREE.Color(c)); m.uniforms.uRimA.value = .05; m.uniforms.uRim.value = 1.5; return m; }   /* g164 · cúpula que se lee por su borde */
 export function disolver(m, dur = .35, alFin) { if (!m || !m.material || !m.material.userData.csm) { if (m && m.parent) m.parent.remove(m); if (alFin) alFin(); return; } const ud = m.material.userData, mt = matElemento(m.material, ud.tipo, ud.col); mt.transparent = true; mt.uniforms.uDis.value = .001; m.material = mt;   /* material propio (uniformes propios): no toca a los demás cuerpos */ DISUELVE.push({ m, mt, t: 0, dur, alFin }); }
 const DISUELVE = [];
 function disuelvePaso(dt) { U_T.value += dt; for (let i = DISUELVE.length - 1; i >= 0; i--) { const D = DISUELVE[i]; D.t += dt; D.mt.uniforms.uDis.value = Math.min(1, .001 + D.t / D.dur); if (D.t >= D.dur) { if (D.m.parent) D.m.parent.remove(D.m); D.mt.dispose(); DISUELVE.splice(i, 1); if (D.alFin) D.alFin(); } } }
@@ -400,15 +406,15 @@ const CU = {}, MAT_C = {}, ESQ = {}, ESTELAS = [], TAJOS = [];
 export function hayCuerpos() { return !!CU.orbe; }
 export function ponerCuerpos(g) { g.scene.updateMatrixWorld(true); g.scene.traverse(m => { if (!m.isMesh) return; const geo = m.geometry.clone(); geo.applyMatrix4(m.matrixWorld); geo.computeBoundingBox(); const b = geo.boundingBox, c = new THREE.Vector3(); b.getCenter(c); geo.translate(-c.x, -c.y, -c.z); geo.computeVertexNormals(); CU[m.name] = { geo, mat: m.material }; });
   if (CU.lanza && CU.lanza_guarda) { const g2 = CU.lanza_guarda.geo.clone(); g2.translate(0, 0, .22); CU.lanza.guarda = g2; }
-  for (let i = 0; i < 10 && CU.tajo; i++) { const m = new THREE.Mesh(CU.tajo.geo, new THREE.MeshStandardMaterial({ color: 0xffffff, emissive: 0xffffff, emissiveIntensity: 2, roughness: .3, transparent: true, depthWrite: false, flatShading: true })); m.visible = false; m.frustumCulled = false; m.renderOrder = 6; sc.add(m); TAJOS.push({ m, libre: true, t: 0, d: .2 }); }
+  for (let i = 0; i < 10 && CU.tajo; i++) { const b0 = new THREE.MeshStandardMaterial({ color: 0xffffff, emissive: 0xffffff, emissiveIntensity: 1.5, roughness: .3, transparent: true, depthWrite: false, flatShading: true }); let mt = b0; try { mt = matElemento(b0, 'viento', new THREE.Color(0xffffff)); mt.uniforms.uVel.value = 4; mt.uniforms.uRuido.value = 1.4; } catch (e) {} const m = new THREE.Mesh(CU.tajo.geo, mt);   /* g164 · corte con núcleo y ruido que corre */ m.visible = false; m.frustumCulled = false; m.renderOrder = 6; sc.add(m); TAJOS.push({ m, libre: true, t: 0, d: .2 }); }
   for (let i = 0; i < 24; i++) { const c = new Cinta(0xffffff, 12, .2); ESTELAS.push({ c, libre: true }); } }
 /* material del elemento: energia (brilla del color), hielo (cristal frío), metal (conserva el arma y la tiñe), roca, viento */
 let MAT_EL_ON = true; export function materialElemento(on) { MAT_EL_ON = !!on; }
 export function matCuerpo(c, tipo = 'energia', nombre) { const k = tipo + c + (tipo === 'metal' ? nombre : ''); if (MAT_C[k]) return MAT_C[k]; const col = new THREE.Color(c); let m;
-  if (tipo === 'hielo') m = new THREE.MeshStandardMaterial({ color: 0x7fd0ff, emissive: col.clone().lerp(new THREE.Color(0x1a6aff), .6), emissiveIntensity: .5, roughness: .12, metalness: .05, transparent: true, opacity: .94, flatShading: true });   /* g163 · cian saturado (antes blanco grisáceo: hielo fantasma) */
+  if (tipo === 'hielo') m = new THREE.MeshStandardMaterial({ color: 0x4fb4f0, emissive: col.clone().lerp(new THREE.Color(0x1060e0), .6), emissiveIntensity: .42, roughness: .18, metalness: .05, flatShading: true });   /* g164 · hielo sólido (sin transparencia de vidrio): núcleo saturado y borde Fresnel cian */   /* g163 · cian saturado (antes blanco grisáceo: hielo fantasma) */
   else if (tipo === 'metal') { m = (CU[nombre] && CU[nombre].mat ? CU[nombre].mat.clone() : new THREE.MeshStandardMaterial({ color: 0xaaaaaa, metalness: .8, roughness: .3 })); m.emissive = col; m.emissiveIntensity = .55; }
   else if (tipo === 'roca') m = new THREE.MeshStandardMaterial({ color: 0x3a1a10, emissive: col, emissiveIntensity: 1.1, roughness: .9, flatShading: true });
-  else if (tipo === 'viento') m = new THREE.MeshStandardMaterial({ color: col.clone().multiplyScalar(.6), emissive: col, emissiveIntensity: 1.3, roughness: .2, transparent: true, opacity: .72, depthWrite: false, flatShading: true });
+  else if (tipo === 'viento') m = new THREE.MeshStandardMaterial({ color: col.clone().multiplyScalar(.75), emissive: col, emissiveIntensity: 1.05, roughness: .25, flatShading: true });   /* g164 · viento opaco: silueta limpia */
   else { const hsl = {}; col.getHSL(hsl); const sat = new THREE.Color().setHSL(hsl.h, Math.max(.75, hsl.s), Math.min(.55, hsl.l)); m = new THREE.MeshStandardMaterial({ color: sat.clone().multiplyScalar(.7), emissive: sat, emissiveIntensity: 1.15, roughness: .3, metalness: .15, flatShading: true }); }   /* g161 · color saturado, sin quemar a blanco (el blanco queda solo en el núcleo chico) */
   if (MAT_EL_ON && tipo !== 'metal') { try { m = matElemento(m, tipo, col); } catch (e) { console.warn('matElemento', e); } }   /* g163 · borde Fresnel + ruido + disolución */
   return (MAT_C[k] = m); }
@@ -472,8 +478,8 @@ function esquirlasPaso(dt) { for (const k in ESQ) { const E = ESQ[k]; let mov = 
 export function estela(c, vida = .2) { const e = ESTELAS.find(x => x.libre) || null; if (!e) return null; e.libre = false; e.c.color(c); e.c.vida = vida; e.c.pts.length = 0; return e; }
 export function soltarEstela(e) { if (e) e.libre = true; }
 /* medialuna 3D con volumen que barre en el arco (la plana de antes queda debajo, más tenue, como brillo) */
-function tajo3d(p, dir, c, r, d, arco) { const o = TAJOS.find(x => x.libre) || TAJOS[0]; if (!o) return; o.libre = false; o.t = 0; o.d = d * 1.15; o.c = c; o.r = r; o.arco = arco; o.p = p.clone(); o.dir = dir.clone().setY(0); if (o.dir.lengthSq() < 1e-4) o.dir.set(0, 0, 1); o.dir.normalize(); o.m.visible = true; o.m.material.emissive.set(c); o.m.material.color.set(c).lerp(new THREE.Color(0xffffff), .5); o.sg = Math.random() < .5 ? 1 : -1; o.inc = (Math.random() - .5) * .5; }
+function tajo3d(p, dir, c, r, d, arco) { { const cc = new THREE.Color(c); if (cc.r + cc.g + cc.b > 2.6) return; }   /* g164 · el corte blanco de apoyo no lleva cuerpo 3D (era el «arco blanco»); manda el del color */ const o = TAJOS.find(x => x.libre) || TAJOS[0]; if (!o) return; o.libre = false; o.t = 0; o.d = d * 1.15; o.c = c; o.r = r; o.arco = arco; o.p = p.clone(); o.dir = dir.clone().setY(0); if (o.dir.lengthSq() < 1e-4) o.dir.set(0, 0, 1); o.dir.normalize(); o.m.visible = true; { const h = {}, cc = new THREE.Color(c); cc.getHSL(h); cc.setHSL(h.h, Math.max(.8, h.s), Math.min(.5, h.l)); o.m.material.emissive.copy(cc); o.m.material.color.copy(cc).multiplyScalar(.8); o.c = cc.getHex(); }   /* g164 · color de la clase saturado, no lavanda casi blanca */ o.sg = Math.random() < .5 ? 1 : -1; o.inc = (Math.random() - .5) * .5; }
 function tajosPaso(dt) { for (const o of TAJOS) { if (o.libre) continue; o.t += dt; const k = Math.min(1, o.t / o.d); const ry = Math.atan2(o.dir.x, o.dir.z) + o.sg * (k - .45) * o.arco * .9;
     o.m.rotation.set(0, ry, o.inc + .18 * o.sg); o.m.position.copy(o.p).addScaledVector(o.dir, -o.r * .55); const s = o.r * .62 * (.7 + .45 * Math.sin(Math.min(1, k * 1.4) * Math.PI * .5)); o.m.scale.set(s, s * (1 + k * .3), s);
-    o.m.material.opacity = k < .2 ? k / .2 : Math.pow(1 - (k - .2) / .8, 1.4); o.m.material.emissiveIntensity = 2.4 * (1 - k * .5); if (k >= 1) { o.libre = true; o.m.visible = false; } } }
+    o.m.material.opacity = k < .12 ? k / .12 : k < .55 ? 1 : Math.pow(1 - (k - .55) / .45, 1.3); if (o.m.material.uniforms) o.m.material.uniforms.uCol.value.set(o.c);   /* opaco en el barrido, se apaga al final */ o.m.material.emissiveIntensity = 1.15 * (1 - k * .5); if (k >= 1) { o.libre = true; o.m.visible = false; } } }
 export function fenixDbg() { return FENIX.map(o => ({ libre: o.libre, t: +(o.t || 0).toFixed(2), vis: o.g.visible, p: o.g.position.toArray().map(v => +v.toFixed(2)), s: +o.g.scale.x.toFixed(2) })); }
