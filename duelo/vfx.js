@@ -12,7 +12,8 @@ import * as THREE from 'three';
 import { LightningStrike } from 'three/addons/geometries/LightningStrike.js';
 import CSM from '../vendor/csm/three-custom-shader-material.es.js';   /* g163 · THREE-CustomShaderMaterial 6.4 (MIT) */   /* g161 · rayos reales (three.js r150, MIT) */
 import { BatchedRenderer, ParticleSystem, RenderMode, ConstantValue, IntervalValue, ConstantColor, Vector4, Vector3 as QV3,
-  SphereEmitter, ConeEmitter, PointEmitter, CircleEmitter, ColorOverLife, SizeOverLife, SpeedOverLife, ApplyForce, RotationOverLife, Gradient, PiecewiseBezier, Bezier, FrameOverLife } from 'three.quarks';
+  SphereEmitter, ConeEmitter, PointEmitter, CircleEmitter, ColorOverLife, SizeOverLife, SpeedOverLife, ApplyForce, RotationOverLife, Gradient, PiecewiseBezier, Bezier, FrameOverLife,
+  ParticleMeshStandardMaterial, RandomQuatGenerator, Rotation3DOverLife, AxisAngleGenerator, EmitSubParticleSystem, SubParticleEmitMode } from 'three.quarks';
 
 /* casillas del atlas (4×4) */
 export const T = { traza: 0, estrella: 1, nucleo: 2, brillo: 3, aro: 4, humo: 5, humo2: 6, llama: 7, fuego: 8, magia: 9, giro: 10, quemado: 11, tierra: 12, corte: 13, rayo: 14, runa: 15 };
@@ -412,8 +413,34 @@ export function matCuerpo(c, tipo = 'energia', nombre) { const k = tipo + c + (t
   return (MAT_C[k] = m); }
 export function cuerpo(nombre, c, tipo, esc = 1) { const C = CU[nombre]; if (!C) return null; const m = new THREE.Mesh(C.geo, matCuerpo(c, tipo, nombre)); m.scale.setScalar(esc); m.castShadow = true;
   if (C.guarda) { const g = new THREE.Mesh(C.guarda, m.material); m.add(g); } return m; }
+/* g163 B · ENJAMBRE de esquirlas como partículas de MALLA de three.quarks (RenderMode.Mesh + instancingGeometry de cuerpos.glb):
+   cientos de cristales 3D en pocas llamadas de dibujo, que giran y caen; al morir, un sub-emisor suelta 2-3 chispas estiradas.
+   El sub-emisor comparte UN solo sistema de chispas por receta (no se clona, no se multiplica en cadena) y todo pasa por el
+   multiplicador de celular (MOVIL .6) y un tope de partículas por sistema. Si algo falla, quedan las esquirlas instanciadas de antes. */
+let ENJ_ON = true; const ENJ = {};
+function enjambreIni() { if (ENJ.ok || !CU.esquirla || !BR) return; ENJ.ok = 1; const k = MOVIL ? .6 : 1;
+  for (const [clave, nom] of [['esq', 'esquirla'], ['cri', 'cristal']]) {
+    const sub = new ParticleSystem({ duration: .35, looping: false, autoDestroy: false, worldSpace: true, startLife: iv([.18, .34]), startSpeed: iv([1.5, 3.5]), startSize: iv([.07, .13]),
+      startColor: new ConstantColor(new Vector4(2, 1.8, 1.4, 1)), emissionOverTime: new ConstantValue(0), emissionBursts: [{ time: 0, count: new ConstantValue(MOVIL ? 2 : 3), cycle: 1, interval: .01, probability: 1 }],
+      shape: new SphereEmitter({ radius: .05, thickness: 1 }), material: M_ADD, renderMode: RenderMode.StretchedBillBoard, rendererEmitterSettings: { speedFactor: .12, lengthFactor: 1 },
+      uTileCount: 4, vTileCount: 4, startTileIndex: new ConstantValue(T.brillo), behaviors: [new SizeOverLife(new PiecewiseBezier([[new Bezier(1, .8, .4, 0), 0]]))], renderOrder: 6 });
+    sub.emitter.name = 'vfx-enj-sub-' + clave; sc.add(sub.emitter); BR.addSystem(sub);
+    ENJ[clave] = []; const N = Math.max(3, Math.round(6 * k));
+    for (let i = 0; i < N; i++) { const mat = new ParticleMeshStandardMaterial({ color: 0xffffff, roughness: .35, metalness: .1, flatShading: true });
+      const ps = new ParticleSystem({ duration: 1, looping: false, autoDestroy: false, worldSpace: true, startLife: iv([.55, .95]), startSpeed: iv([3, 7]), startSize: iv([.1, .24]),
+        startRotation: new RandomQuatGenerator(), startColor: new ConstantColor(new Vector4(1, 1, 1, 1)), emissionOverTime: new ConstantValue(0),
+        emissionBursts: [{ time: 0, count: new ConstantValue(Math.round(14 * k)), cycle: 1, interval: .01, probability: 1 }],
+        shape: new ConeEmitter({ radius: .25, angle: 1.05, thickness: 1, arc: 6.283 }), material: mat, renderMode: RenderMode.Mesh, instancingGeometry: CU[nom].geo,
+        behaviors: [new ApplyForce(new QV3(0, -1, 0), new ConstantValue(15)), new Rotation3DOverLife(new AxisAngleGenerator(new QV3(.6, .8, .2).normalize(), new IntervalValue(-9, 9))),
+          new SizeOverLife(new PiecewiseBezier([[new Bezier(1, 1, .8, 0), 0]])), new EmitSubParticleSystem(null, true, sub.emitter, SubParticleEmitMode.Death, MOVIL ? .35 : .55)], renderOrder: 4 });
+      ps.behaviors[ps.behaviors.length - 1].particleSystem = ps; ps.emitter.name = 'vfx-enj-' + clave; sc.add(ps.emitter); BR.addSystem(ps); ps.pause(); ENJ[clave].push({ ps, t: -1e9 }); } } }
+function enjambre(p, nombre, c, tipo, n, fuerza, tam) { if (!ENJ.ok) enjambreIni(); const L = ENJ[nombre === 'cristal' ? 'cri' : 'esq']; if (!L) return false; let s = L[0]; for (const x of L) if (x.t < s.t) s = x; s.t = reloj; const ps = s.ps;
+  ps.emitter.position.set(p.x, Math.max(.3, p.y), p.z); ps.emitter.quaternion.setFromUnitVectors(_z, _up); ps.emitter.scale.setScalar(1); ps.emitter.updateMatrixWorld(true);
+  const col = new THREE.Color(c); if (tipo === 'hielo') col.lerp(new THREE.Color(0x7fd0ff), .5); const b = tipo === 'energia' ? 1.8 : tipo === 'roca' ? .9 : 1.25;
+  ps.startColor = new ConstantColor(new Vector4(col.r * b, col.g * b, col.b * b, 1)); ps.startSpeed = iv([2.5 * fuerza, 6.5 * fuerza]); ps.startSize = iv([.09 * tam, .22 * tam]);
+  ps.emissionBursts[0].count = new ConstantValue(Math.max(2, Math.round(n * (MOVIL ? .6 : 1) * 1.6))); ps.restart(); ps.play(); return true; }
 /* esquirlas 3D: fragmentos del mismo material que salen volando con gravedad, rebotan y se apagan */
-export function esquirlas(p, nombre = 'esquirla', c = 0xffffff, tipo = 'energia', n = 10, fuerza = 1, tam = 1) { const C = CU[nombre]; if (!C) return; const k = nombre + tipo + c;
+export function esquirlas(p, nombre = 'esquirla', c = 0xffffff, tipo = 'energia', n = 10, fuerza = 1, tam = 1) { const C = CU[nombre]; if (!C) return; if ((nombre === 'esquirla' || nombre === 'cristal') && ENJ_ON) { try { if (enjambre(p, nombre, c, tipo, n, fuerza, tam)) return; } catch (e) { ENJ_ON = false; console.warn('enjambre', e); } } const k = nombre + tipo + c;
   let E = ESQ[k]; if (!E) { const im = new THREE.InstancedMesh(C.geo, matCuerpo(c, tipo, nombre), 40); im.frustumCulled = false; im.castShadow = false; im.count = 40; const d = []; for (let i = 0; i < 40; i++) { d.push({ p: new THREE.Vector3(0, -50, 0), u: new THREE.Vector3(), w: new THREE.Vector3(), r: new THREE.Euler(), s: 0, t: 9 }); _o.position.set(0, -50, 0); _o.scale.setScalar(0); _o.updateMatrix(); im.setMatrixAt(i, _o.matrix); } sc.add(im); E = ESQ[k] = { im, d }; }
   for (let j = 0; j < n; j++) { let e = E.d[0]; for (const x of E.d) if (x.t > e.t) e = x; const a = Math.random() * 6.283, v = (2 + Math.random() * 4.5) * fuerza;
     e.p.set(p.x, Math.max(.3, p.y), p.z); e.u.set(Math.cos(a) * v, (2.5 + Math.random() * 5) * fuerza, Math.sin(a) * v); e.w.set(Math.random() * 16 - 8, Math.random() * 16 - 8, Math.random() * 16 - 8); e.s = (.08 + Math.random() * .13) * tam; e.t = 0; } }

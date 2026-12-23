@@ -19,7 +19,7 @@ import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js'
 import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
 import { SMAAPass } from 'three/addons/postprocessing/SMAAPass.js';   /* g161 · antialias de respaldo cuando no hay MSAA */
 import { ShaderPass } from 'three/addons/postprocessing/ShaderPass.js';
-import * as VFX from './vfx.js?v=g163c';
+import * as VFX from './vfx.js?v=g163j';
 import { createFireFX } from './fx/fuego.mjs?v=g159';   /* g156 · fuego real de volumen (MengTo/Skills, MIT) */
 
 const $ = id => document.getElementById(id);
@@ -600,7 +600,7 @@ function remate(o, de, ct, n) { de.combos = (de.combos || 0) + 1; sonido('combo'
   pulsoBloom(.35, .9); congela(.07); sacude(.4); if (de.aug && de.aug.maestra) for (const k in de.cds) if (/^h\d$/.test(k) && de.cds[k] > 0) de.cds[k] = Math.max(0, de.cds[k] - 1.5); }
 function congelar(o, t, de) { if (!vivo(o) || o.inv > 0) return; if (imparable(o)) { numero(o.pecho().add(V3(0, 1.2, 0)), 'IMPARABLE', 'tx'); return; } if (o.tenaz > 0) { t *= MOTOR.reglas.tenazFactor; numero(o.pecho().add(V3(0, 1.3, 0)), 'Tenaz', 'tx'); } else o.tenaz = t + MOTOR.reglas.tenaz;
   MOTOR.ev('congelada', { quien: o.def.n, t: +t.toFixed(2) }); sonido('hielo', .8); cortaPrep(o); o.acc = null; o.enAire = 0; o.vy = 0; o.y = 0; o.aturT = 0; o.hacer({ st: 'golpe', dur: t }); o.congT = t; o.vel.set(0, 0, 0); eslabon(de, o);
-  numero(o.pecho().add(V3(0, 1, 0)), '¡Congelada!', 'tx'); hieloEn(o, t); VFX.marca(o.pos, 'runa', 2.1, 0x5fb8e0, t + .6, .3); VFX.sale('chispas', o.pecho(), 0x9fe8ff, { esc: .7, brillo: 1.8 }); VFX.sale('brillo', o.pecho().add(V3(0, .4, 0)), 0xbff4ff, { esc: .8 }); }
+  numero(o.pecho().add(V3(0, 1, 0)), '¡Congelada!', 'tx'); hieloEn(o, t); VFX.marca(o.pos, 'runa', 2.1, 0x5fb8e0, t + .6, .2); VFX.sale('chispas', o.pecho(), 0x9fe8ff, { esc: .7, brillo: 1.8 }); VFX.sale('brillo', o.pecho().add(V3(0, .4, 0)), 0xbff4ff, { esc: .8 }); }
 function aturdir(o, t, de) { if (!vivo(o) || o.inv > 0 || o.congT > 0) return; if (imparable(o)) { numero(o.pecho().add(V3(0, 1.2, 0)), 'IMPARABLE', 'tx'); return; } if (o.tenaz > 0) { t *= MOTOR.reglas.tenazFactor; numero(o.pecho().add(V3(0, 1.3, 0)), 'Tenaz', 'tx'); } else o.tenaz = t + MOTOR.reglas.tenaz; MOTOR.ev('aturdida', { quien: o.def.n, t: +t.toFixed(2) }); cortaPrep(o); o.acc = null; const d1 = o.anim('Hit_Head', { una: 1, vel: .9, fade: .05 }); o.hacer({ st: 'golpe', dur: Math.max(d1 * .8, t) }); o.aturT = t; eslabon(de, o); numero(o.pecho().add(V3(0, 1, 0)), '¡Aturdida!', 'tx'); }
 function enCono(y, o, rango, ang) { if (!vivo(o)) return false; const d = va.subVectors(o.pos, y.pos); d.y = 0; const L = d.length(); if (L > rango) return false; return L < .9 || Math.abs(angDif(y.cara, Math.atan2(d.x, d.z))) < ang; }
 function puntoEn(y, r, alc) { const p = apunte(y, r); p.y = 0; if (p.distanceTo(y.pos) > alc) p.sub(y.pos).setLength(alc).add(y.pos); const L = Math.hypot(p.x, p.z); if (L > ARENA - .3) p.multiplyScalar((ARENA - .3) / L); return p; }
