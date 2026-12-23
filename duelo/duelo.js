@@ -238,7 +238,7 @@ function POS(o = {}) { const v = new Float32Array(NV), m = (i, a) => { if (a) fo
 const CURVA = { in: k => k * k * k, out: k => 1 - Math.pow(1 - k, 3), io: k => k * k * (3 - 2 * k), lin: k => k, seco: k => k < .55 ? .12 * k / .55 : .12 + .88 * Math.pow((k - .55) / .45, 1.6), pasa: k => 1 + 2.2 * Math.pow(k - 1, 3) + 1.2 * Math.pow(k - 1, 2) };
 function mezclaV(d, a, b, k) { for (let i = 0; i < NV; i++) d[i] = a[i] + (b[i] - a[i]) * k; for (const i of [12, 16]) { const wa = a[i + 3], wb = b[i + 3]; if (wa < .01 || wb < .01) { const f = wa < .01 ? b : a; d[i] = f[i]; d[i + 1] = f[i + 1]; d[i + 2] = f[i + 2]; } } return d; }
 function gesto(y, n, tm = {}) { const L = GESTOS[y.def.kit], K = L && (furia(y) ? n === 'esquiva' ? ruedaF(y) : L[n + 'F'] || L[n] : L[n]); if (!K) return; cuerpoIni(y); const a = tm.golpe || .15, b = Math.max(a + .01, tm.dur || a + .3), c = tm.cola ?? .4, at = u => u <= 1 ? u * a : u <= 2 ? a + (u - 1) * (b - a) : b + (u - 2) * c;
-  const C = y.cg; for (const i of [26, 27, 28]) C.v[i] = angDif(0, C.v[i]); C.ini.set(C.v); C.G = { n, k: K.map(e => ({ t: at(e[0]), p: e[1], c: CURVA[e[2] || 'io'] })), t: 0, fin: b, real: tm.real }; }
+  const C = y.cg; for (const i of [26, 27, 28]) C.v[i] = angDif(0, C.v[i]); C.ini.set(C.v); C.G = { n, k: K.map(e => ({ t: at(e[0]), p: e[1], c: CURVA[e[2] || 'io'] })), t: 0, fin: b, real: tm.real, at }; }
 function cuerpoIni(y) { if (!y.cg) y.cg = { v: new Float32Array(NV), B: new Float32Array(NV), ini: new Float32Array(NV), t1: new Float32Array(NV), G: null, r: { a: 0, va: 0, x: 0, z: 1, c: 0, vc: 0, t: 0, k: 0 }, fase: 0, act: 0, arr: null }; }
 /* el mezclador no reescribe un hueso si el clip no lo movió: hay que devolverle la pose limpia antes de cada cuadro o los giros se acumulan */
 function huesos(y, vuelve) { const C = y.cg, B = y.sk.bones, h = y.B.Hip; if (vuelve) { if (C.sq) { for (let i = 0; i < B.length; i++) B[i].quaternion.fromArray(C.sq, i * 4); h.position.fromArray(C.sp); } return; }
@@ -330,7 +330,7 @@ class Luchador {
   quitar() { this.ida = 1; this.mx.stopAllAction(); for (const s of this.sils) s.removeFromParent(); for (const [o, m] of this.orig) o.material = m; this.sk.dispose(); this.fix.clear(); sc.remove(this.root); this.tag.remove();
     for (const c of [this.cinta, this.estelaD, this.estelaI]) if (c) { c.pts.length = 0; c.m.visible = false; guardaR(c); }
     if (this.auraS) { this.auraS.k = 0; this.auraS.g.visible = false; guardaR(this.auraS); } if (this.mk) { for (const k of ['g', 'hie', 'esc', 'hex', 'blo']) this.mk[k].visible = false; guardaR(this.mk); }
-    if (this.esc3d) { this.esc3d.visible = false; guardaR(this.escR); } if (this.comp) { this.comp.visible = false; guardaR(this.comp); } if (this.espL) { this.espL.g.visible = this.espL.sil.visible = false; this.espL.cin.pts.length = 0; guardaR(this.espL); } }
+    if (this.esc3d) { this.esc3d.visible = false; guardaR(this.escR); } if (this.comp) { this.comp.visible = false; guardaR(this.comp); } if (this.espL) { this.espL.g.visible = this.espL.sil.visible = false; this.espL.cin.pts.length = 0; this.espL.est.corta(); guardaR(this.espL); } }
   /* después de armar las nuevas (así no se recompila nada): materiales propios y, si la clase ya no pelea, sus mallas y texturas de la placa. Si vuelve, three.js las sube otra vez */
   liberar(clase) { for (const m of this.mats) m.dispose(); this.sil.dispose(); if (clase) for (const [o, m] of this.orig) { o.geometry.dispose(); for (const k in m) if (m[k] && m[k].isTexture) m[k].dispose(); } }
   anim(n, o = {}) { { const S = CLIP_BASE[this.def.kit], c = S && S[n]; if (c && this.A[n] && !this.ida) { const D = this.A[n].getClip().duration / (o.vel || 1); this.anim0(c[0], { fade: .09 }); if (c[1]) this.cur.setEffectiveTimeScale(c[1]); return D; } }   /* g183 · el gesto lo hace el cuerpo por código; la duración que devuelve sigue siendo la del clip, así ningún tiempo cambia */
@@ -411,7 +411,7 @@ class Luchador {
     const roca = de && de !== this && de.def && POSTURA[de.def.kit] && tipo !== 'zona'; if (!roca) chispas(this.pecho(), o.c || 0xfff2b0, tipo === 'leve' ? 4 : 8, tipo === 'leve' ? .9 : 1.3);
     this.sup = Math.min(100, this.sup + dmg * .55); if (de) de.sup = Math.min(100, de.sup + dmg * .95);
     const dir = va.subVectors(this.pos, de ? de.pos : this.pos); dir.y = 0; if (dir.lengthSq() < .001) dir.set(0, 0, 1); dir.normalize();
-    if (roca) { const f = tipo !== 'leve' || !!o.cr, q = this.pechoV().addScaledVector(dir, -.3), d2 = dir.clone().setY(f ? .3 : .12); VFX.estallido(q, d2, C_TAN, f ? 1.25 : .8, f ? .75 : .55); VFX.sale('chispas', q, C_TAN, { dir: d2, esc: f ? 1.1 : .8, brillo: 1.8 }); VFX.luz(q, C_TAN, f ? 5 : 3, .16); if (f) VFX.sale('polvo', V3(this.pos.x, .1, this.pos.z), 0x9a8a78, { arriba: 1, alfa: .45, brillo: 1 }); }
+    if (roca) { const f = tipo !== 'leve' || !!o.cr, q = this.pechoV().addScaledVector(dir, -.3), d2 = dir.clone().setY(f ? .3 : .12); VFX.estallido(q, d2, C_TAN, f ? 1.25 : .8, f ? .75 : .55); VFX.sale('chispas', q, C_TAN, { dir: d2, esc: f ? 1.1 : .8, brillo: 1.8 }); VFX.luz(q, C_TAN, f ? 5 : 3, .16); if (f && !furia(de)) VFX.sale('polvo', V3(this.pos.x, .1, this.pos.z), 0x9a8a78, { arriba: 1, alfa: .45, brillo: 1 }); }
     else VFX.impacto(this.pecho().addScaledVector(dir, -.25), dir.clone().setY(.35), o.c || 0xfff2b0, tipo !== 'leve' || !!o.cr);   /* g143 · chispas estiradas, destello y onda con textura */
     if (!inamovible(this)) this.emp.addScaledVector(dir, o.emp ?? (tipo === 'leve' ? 2 : tipo === 'fuerte' ? 6 : 9));
     { const fz = Math.sin(this.cara) * dir.x + Math.cos(this.cara) * dir.z, fx = Math.cos(this.cara) * dir.x - Math.sin(this.cara) * dir.z, k = tipo === 'leve' ? 2.2 : 4;   /* g141 · se echa hacia el lado contrario al golpe */
@@ -497,7 +497,7 @@ class Luchador {
     if (sp > 2) for (const n of ['L_Foot', 'R_Foot']) { const f = this.B[n]; if (!f) continue; const y0 = f.getWorldPosition(va).y - this.root.position.y, k = '_p' + n, arriba = y0 > .16;
       if (this[k] && !arriba) polvo(va.clone().setY(.05), 2, .45); this[k] = arriba; }
     /* estela de la mano que pega */
-    const E = this.acc && this.acc.estela; if (E && this.acc.t >= E[0] && this.acc.t <= E[1]) { const h = this.B[E[2]], fa = this.B[E[2].replace('Hand', 'Forearm')];
+    const E = this.acc && this.acc.estela; if (E && !(this.espL && furia(this)) && this.acc.t >= E[0] && this.acc.t <= E[1]) { const h = this.B[E[2]], fa = this.B[E[2].replace('Hand', 'Forearm')];
       if (h) { const p = h.getWorldPosition(V3()), b = fa ? fa.getWorldPosition(V3()) : this.pecho(), dir = p.clone().sub(b).normalize(), largo = this.def.kit === 'agil' ? 1.05 : .4;   /* g143 · estela de cinta: la espada deja un arco */
         if (!this.cinta) this.cinta = recicla('cinta', () => new VFX.Cinta(E[3], 16, .17)); if (this.cintaA !== this.acc) { this.cintaA = this.acc; this.cinta.pts.length = 0; } this.cinta.color(E[3]); if (POSTURA[this.def.kit]) { const q = this._pu || (this._pu = p.clone()), n = p.clone().sub(q); q.copy(p); if (n.lengthSq() > 1e-5 && n.lengthSq() < 1) { n.cross(_s.copy(cam.position).sub(p)).setLength(.17); p.addScaledVector(dir, .1); this.cinta.agrega(p.clone().sub(n), p.clone().add(n)); } }   /* g183 · la estela sale del puño, del ancho del puño */
         else this.cinta.agrega(p.clone().addScaledVector(dir, largo * (this.def.kit === 'agil' ? .86 : .15)), p.clone().addScaledVector(dir, largo)); } } else this._pu = null;
@@ -528,8 +528,8 @@ function golpe(y, r, P) {   /* P = {n, vel, hit, dmg, tipo, emp, corte, avance, 
   const D = y.anim(P.n, { una: 1, vel: P.vel, fade: .07, desde: P.desde || 0 }), dur = D * (P.corte || .72), th = D * (P.hit - (P.desde || 0)), f = frente(y);
   const dr = vivo(r) ? dist(y, r) : 9, lun = dr < 3.2 ? clamp((dr - 1.15) / Math.max(th, .05), (P.avance || 1) * 3.2, 11) : (P.avance || 1) * 3.2;
   y.hacer({ combo: 1, corte: th, dur, estela: [th * .35, th + .08, P.mano || 'R_Hand', P.c || y.def.c], mov: t => t < th ? f.clone().multiplyScalar(lun) : null,
-    ev: [[th, () => { if (P.fx) P.fx(); if (!P.g) VFX[y.def.kit === 'agil' ? 'filo' : 'corte2'](y.pecho().addScaledVector(frente(y), y.def.kit === 'agil' ? 1.15 : .55).setY(1.05), frente(y), P.c || y.def.c, y.def.kit === 'agil' ? 1.9 : 1.1, .2, P.tipo === 'fuerte' ? 1.4 : 1); if (vivo(r) && y.delante(r, P.rango || 1.7)) { sacudeDir(frente(y), P.tipo === 'fuerte' ? .35 : .15); r.recibir(P.cr ? Math.round(P.dmg * 1.35) : P.dmg, y, P.tipo || 'leve', { emp: P.emp ?? 2.2, aturde: .5, c: P.c || y.def.c, cr: P.cr }); congela(P.tipo === 'fuerte' ? .11 : .055); sacude(P.tipo === 'fuerte' ? .38 : .16); }
-      else polvo(y.pos.clone().addScaledVector(f, 1), 2, .5); }]] });
+    ev: [[th, () => { if (P.fx) P.fx(); if (!P.g) VFX[y.def.kit === 'agil' ? 'filo' : 'corte2'](y.pecho().addScaledVector(frente(y), y.def.kit === 'agil' ? 1.15 : .55).setY(1.05), frente(y), P.c || y.def.c, y.def.kit === 'agil' ? 1.9 : 1.1, .2, P.tipo === 'fuerte' ? 1.4 : 1); if (vivo(r) && y.delante(r, P.rango || 1.7)) { sacudeDir(frente(y), P.tipo === 'fuerte' ? .35 : .15); r.recibir(P.cr ? Math.round(P.dmg * 1.35) : P.dmg, y, P.tipo || 'leve', { emp: P.emp ?? 2.2, aturde: .5, c: P.c || y.def.c, cr: P.cr }); congela(P.tipo === 'fuerte' ? .11 : .055); sacude(P.tipo === 'fuerte' ? .38 : .16); if (P.g && furia(y)) tajoFuria(y, r, P.g, 1); }
+      else if (P.g && furia(y)) tajoFuria(y, r, P.g, 0); else polvo(y.pos.clone().addScaledVector(f, 1), 2, .5); }]] });
   if (P.g) gesto(y, P.g, { golpe: th, dur, cola: P.tipo === 'fuerte' ? .6 : .34 });
 }
 function puedeGolpe(y) { return y.st === 'libre' || (y.st === 'accion' && y.acc && y.acc.combo && y.acc.t > y.acc.corte); }
@@ -561,7 +561,7 @@ const KITS = {
   /* TANQUE: combo de 3 puños, embestida con escudo, salto que aplasta */
   tanque: { cerca: 1, mun: 3, rec: .95, nh: 'Embestida', ihab: '⛨', ns: 'Salto aplastante', atkI: '✊', cdh: 6,
     atk(y, r) { if (!puedeGolpe(y)) return; const i = y.comboT > 0 ? (y.combo + 1) % 3 : 0; y.combo = i; y.comboT = .6;
-      golpe(y, r, [{ n: 'Punch_Jab', g: 'jab', c: C_TAN, vel: 1.55, hit: .36, dmg: 9 }, { n: 'Punch_Cross', g: 'cruzado', mano: 'L_Hand', c: C_TAN, vel: 1.55, hit: .4, dmg: 11, avance: 1.2 }, { n: 'Melee_Hook', g: 'martillo', c: C_TAN, fx: () => golpeRoca(y.pos.clone().addScaledVector(frente(y), 1.3), .8), vel: 1.3, hit: .42, dmg: 18, tipo: 'fuerte', emp: 7, corte: .6, avance: 1.6 }][i]); },
+      golpe(y, r, [{ n: 'Punch_Jab', g: 'jab', c: C_TAN, vel: 1.55, hit: .36, dmg: 9 }, { n: 'Punch_Cross', g: 'cruzado', mano: 'L_Hand', c: C_TAN, vel: 1.55, hit: .4, dmg: 11, avance: 1.2 }, { n: 'Melee_Hook', g: 'martillo', c: C_TAN, fx: () => { if (!furia(y)) golpeRoca(y.pos.clone().addScaledVector(frente(y), 1.3), .8); }, vel: 1.3, hit: .42, dmg: 18, tipo: 'fuerte', emp: 7, corte: .6, avance: 1.6 }][i]); },
     hab(y, r) { if (y.st !== 'libre' || y.cds.hab > 0) return; y.cds.hab = 6; if (vivo(r) && dist(y, r) < 9) y.mirarA(r);
       const D = y.anim('Shield_Dash_RM', { una: 1, vel: 1.25, fade: .08 }), f = frente(y); let pego = 0; VFX.losas(y.pos, { tipo: 'abanico', dir: f.clone().negate(), r: 1.5, ang: .7, alto: .26, vida: .6 });
       y.hacer({ dur: D * .85, mov: t => (t > D * .12 && t < D * .62) ? f.clone().multiplyScalar(11) : null,
@@ -1290,6 +1290,26 @@ const GESTOS = { tanque: (() => { const P = POS;
   /* GUARDIA: el golpe la hunde y vuelve; la parada perfecta aparta el arma con los antebrazos */
   bloqueo: [[1, P({ h: [0, -.2, -.12], t: [.08, .12, 0], c: [.42, 0, 0], L: [-.07, .86, .26], R: [.08, .76, .3], pL: [.06, 0, .16], pR: [-.09, 0, -.18], g: [-.1, 0, 0], gp: [0, 0, -.1] }), 'out'], [2, null, 'pasa']],
   parada: [[1, P({ h: [0, -.12, .12], t: [-.1, .6, 0], c: [0, 0, 0], L: [.5, .98, .22], R: [-.38, .96, .24], pL: [.06, 0, .2], pR: [-.09, 0, -.1], gp: [0, 0, .08] }), 'out'], [2, P({ h: [0, -.12, .08], t: [0, .4, 0], L: [.46, .8, .24], R: [-.38, .8, .26], pL: [.06, 0, .16], pR: [-.09, 0, -.1] })], [3, null]],
+  /* BÁSICOS con el espadón (etapa 3): el cuerpo lanza la hoja y la hoja lo arrastra. Cada golpe termina donde empieza el siguiente.
+     1 · barrida: la carrera ya es la carga; pisa, gira la cadera y la hoja llega última. La izquierda hace de contrapeso */
+  jabF: [[.42, P({ h: [-.03, -.17, -.07], hr: [0, -.4, 0], t: [.2, -1.0, -.08], c: [.05, .3, 0], L: [.28, .74, .36], R: [-.52, .6, -.26], pL: [.04, .05, .12], pR: [-.1, 0, -.1], g: [0, -.12, 0], gp: [0, 0, -.06] }), 'out'],
+    [.75, P({ h: [0, -.18, .04], hr: [0, 0, 0], t: [.14, -.5, 0], c: [-.08, .2, 0], L: [.44, .74, .16], R: [-.56, .56, .06], pL: [.06, 0, .26], pR: [-.1, 0, -.16], gp: [0, 0, .02] }), 'in'],
+    [1, P({ h: [.03, -.18, .13], hr: [0, .42, 0], t: [.08, .5, .06], c: [-.12, .05, 0], L: [.46, .7, -.12], R: [-.2, .55, .56], pL: [.06, 0, .28], pR: [-.1, 0, -.18], gp: [0, 0, .08] }), 'lin'],
+    [1.45, P({ h: [.05, -.19, .12], hr: [0, .55, .04], t: [.14, 1.15, .12], c: [-.08, -.15, .05], L: [.42, .6, -.3], R: [.24, .54, .52], pL: [.06, 0, .28], pR: [-.1, .02, -.14], g: [0, .22, .04], gp: [.02, 0, .1] }), 'out'],
+    [2, P({ h: [.05, -.2, .08], hr: [0, .45, 0], t: [.2, 1.05, .1], c: [-.05, -.1, 0], L: [.4, .58, -.2], R: [.24, .5, .48], pL: [.06, 0, .24], pR: [-.09, 0, -.12], g: [0, .14, 0], gp: [0, 0, .06] })],
+    [2.5, P({ h: [.02, -.15, .04], t: [.14, .2, 0], c: [-.04, 0, 0], L: [.38, .58, .1], R: [-.34, .5, .46], pL: [.06, 0, .16], pR: [-.09, 0, -.1] }), 'io'], [3, null]],
+  /* 2 · revés de caldera: se agacha con la hoja a ras del piso y se estira entero; termina con el espadón al hombro */
+  cruzadoF: [[.4, P({ h: [.06, -.29, .02], hr: [0, .4, 0], t: [.4, .95, .14], c: [-.16, -.45, 0], L: [.34, .34, .24], R: [.2, .36, .42], pL: [.07, 0, .16], pR: [-.09, 0, -.12], gp: [0, 0, -.02] }), 'out'],
+    [1, P({ h: [-.02, -.07, .13], hr: [0, -.15, 0], t: [-.02, -.05, -.04], c: [-.08, 0, 0], L: [-.02, .72, .42], R: [-.12, .82, .56], pL: [.07, 0, .16], pR: [-.07, 0, .06], gp: [0, .02, .1] }), 'seco'],
+    [1.32, P({ h: [-.04, .05, .1], hr: [0, -.4, -.05], t: [-.3, -.55, -.12], c: [-.2, .3, 0], L: [.36, .84, .2], R: [-.36, 1.08, .42], pL: [.07, .06, .02], pR: [-.05, 0, .16], g: [-.06, 0, -.04], gp: [0, .08, .08] }), 'out'],
+    [2, P({ h: [-.03, -.08, .04], t: [-.08, -.5, -.06], c: [-.02, .35, 0], L: [.38, .66, .24], R: [-.54, .84, .14], pL: [.07, 0, .04], pR: [-.08, 0, .1] }), 'io'],
+    [2.5, P({ h: [-.02, -.1, .02], t: [.06, -.45, -.04], c: [0, .35, 0], L: [.38, .6, .26], R: [-.54, .76, .06], pL: [.07, 0, .08], pR: [-.09, 0, .02] })], [3, null]],
+  /* 3 · martillo de magma: del hombro al piso con las dos manos y todo el peso; la hoja queda clavada y hay que arrancarla */
+  martilloF: [[.45, P({ h: [0, .04, -.08], t: [-.16, -.12, 0], c: [-.18, 0, 0], L: [-.04, .86, .5], R: [-.16, 1.0, .54], pL: [.06, .09, .06], pR: [-.08, .08, -.1], gp: [0, .2, -.02], g: [-.26, 0, 0] }), 'out'],
+    [1, P({ h: [0, -.28, .08], t: [.5, 0, 0], c: [-.42, 0, 0], L: [.05, .4, .42], R: [-.05, .38, .62], pL: [.09, 0, .28], pR: [-.12, 0, -.2], gp: [0, 0, .12], g: [.05, 0, 0] }), 'in'],
+    [2, P({ h: [0, -.32, .08], t: [.58, 0, 0], c: [-.5, 0, 0], L: [.05, .34, .42], R: [-.05, .32, .62], pL: [.09, 0, .28], pR: [-.12, 0, -.2], gp: [0, 0, .12], g: [.05, 0, 0] }), 'out'],
+    [2.3, P({ h: [0, -.3, .06], t: [.54, 0, 0], c: [-.44, 0, 0], L: [.05, .36, .4], R: [-.05, .34, .6], pL: [.09, 0, .26], pR: [-.12, 0, -.18], gp: [0, 0, .1] })],
+    [2.62, P({ h: [-.03, -.16, -.06], hr: [0, -.25, 0], t: [.05, -.5, -.06], c: [-.05, .3, 0], L: [.3, .62, .3], R: [-.46, .62, .3], pL: [.08, 0, .16], pR: [-.11, 0, -.14], gp: [0, 0, -.02] }), 'io'], [3, null]],
   /* las mismas tres con el espadón: el golpe empuja la hoja contra el cuerpo, la parada la adelanta de un empujón y la rueda la lleva pegada al costado */
   bloqueoF: [[1, P({ h: [0, -.22, -.2], t: [-.04, .1, 0], c: [-.04, -.08, 0], L: [.2, .68, .08], R: [-.34, .54, .4], pL: [.07, 0, .18], pR: [-.1, 0, -.2], g: [-.1, 0, 0], gp: [0, 0, -.1] }), 'out'], [2, null, 'pasa']],
   paradaF: [[1, P({ h: [0, -.12, .12], t: [.02, -.1, 0], c: [-.15, .1, 0], L: [.2, .8, .2], R: [-.32, .66, .56], pL: [.07, 0, .22], pR: [-.1, 0, -.12], gp: [0, 0, .08] }), 'out'], [2, P({ h: [0, -.13, .06], t: [0, -.12, 0], c: [-.1, .1, 0], L: [.2, .76, .16], R: [-.33, .62, .52], pL: [.07, 0, .18], pR: [-.1, 0, -.12] })], [3, null]],
@@ -1328,10 +1348,51 @@ function hojaLava() { if (!G_LAVA) { espadaTierra(); const E = G_ESP; G_LAVA = m
           float k = max((1. - smoothstep(an * .45, an, abs(x))) * (.65 + .35 * flu), g * .5 * (1. - smoothstep(.05, .2, abs(x)))); e = (mix(osc, cla, k * k) * k * (.8 + .2 * sin(uT * 2.2 - q.y * 3.)) + osc * exp(-abs(x) * 16.) * .35) * hoja; }
         totalEmissiveRadiance += e * uC + cla * 1.3 * exp((q.y - uH) * 7.); }`); };
   m.customProgramCacheKey = () => 'hojaLava'; const g = new THREE.Mesh(G_LAVA, m), sil = new THREE.Mesh(G_LAVA); g.renderOrder = 3; sil.renderOrder = 1; g.frustumCulled = sil.frustumCulled = false; g.visible = sil.visible = false; sc.add(g, sil);
-  return { g, sil, U, cin: new VFX.Cinta(C_TAN, 14, .2), D: V3(), N: V3(), A: V3() }; }
-function tomaEspadon(y) { const S = y.espL = recicla('espL', hojaLava); S.sil.material = y.sil; S.h = S.w = S.atr = S.f = S.fv = S.ch = 0; S.piso = false; S.yaw = null; S.D.set(-.4, -.2, -.9).normalize(); S.N.set(0, 1, 0); S.A.set(0, .5, 0); S.ruta = null;
+  return { g, sil, U, cin: new VFX.Cinta(C_TAN, 14, .2), est: estelaHoja(64, .2), D: V3(), N: V3(), A: V3() }; }
+/* ETAPA 3 · por dónde pasa la hoja en cada golpe. k: [u, dirección, curva] con la misma u del gesto (1 = golpe) y dirección en ejes del cuerpo (x = su izquierda,
+   y = arriba, z = adelante) · via = por dónde da la vuelta si arranca del lado contrario · corto = carga más corta si la hoja ya está adelante · dos = hasta qué u
+   la izquierda también sostiene el mango · es = estela [desde u, hasta u, ancho, llama, color 1, color 2] */
+const C_CAR = 0xff1a2e, _hj = (...d) => V3(...d).normalize();
+const HOJA = {
+  jab: { via: _hj(-1, .1, .35), corto: _hj(-1, .02, -.2), k: [[.42, _hj(-.62, -.02, -.8), 'out'], [.75, _hj(-1, 0, -.05), 'in'], [1, _hj(-.06, .04, 1), 'lin'], [1.45, _hj(.98, .04, .16), 'out'], [2, _hj(.97, -.12, .24), 'io'], [2.5, _hj(-.2, -.24, 1), 'io'], [2.85, _hj(-1, -.26, -.15), 'io']], es: [.45, 1.6, .6, 1.15, [.85, .035, .01], [1.7, .42, .03]] },
+  cruzado: { via: _hj(.15, -.2, 1), dos: 1.12, k: [[.4, _hj(.93, -.2, .36), 'out'], [1, _hj(.02, .34, 1), 'seco'], [1.32, _hj(-.3, 1, .22), 'out'], [2, _hj(-.5, .7, -.55), 'io'], [2.5, _hj(-.55, .6, -.6), 'io'], [2.85, _hj(-.95, .1, -.5), 'io']], es: [.42, 1.62, .3, .5, [1, .008, .03], [1.7, .1, .06]] },
+  martillo: { via: _hj(-.5, 1, .1), dos: 2.45, k: [[.45, _hj(-.12, 1, -.1), 'out'], [1, _hj(0, -.2, 1), 'in'], [2.3, _hj(0, -.2, 1), 'lin'], [2.62, _hj(-.72, .22, .66), 'out'], [2.86, _hj(-.96, -.24, -.1), 'io']], es: [.5, 1.15, .42, .8, [.95, .015, .015], [1.7, .28, .04]] },
+};
+/* estela de la hoja: una tira de fuego entre el medio del filo y la punta. suelo = la misma tira acostada: un surco que se enfría */
+function estelaHoja(N, vida, suelo = 0) { const g = new THREE.BufferGeometry(), pos = new Float32Array(N * 6), dat = new Float32Array(N * 6), idx = []; for (let i = 0; i < N - 1; i++) { const a = i * 2; idx.push(a, a + 1, a + 2, a + 1, a + 3, a + 2); }
+  g.setAttribute('position', new THREE.BufferAttribute(pos, 3).setUsage(THREE.DynamicDrawUsage)); g.setAttribute('dat', new THREE.BufferAttribute(dat, 3).setUsage(THREE.DynamicDrawUsage)); g.setIndex(idx);
+  const U = { uT: { value: 0 }, uW: { value: .5 }, uN: { value: 1 }, uS: { value: suelo }, uA: { value: new THREE.Color(1, .1, .03) }, uB: { value: new THREE.Color(2, .7, .1) } };
+  const m = new THREE.Mesh(g, new THREE.ShaderMaterial({ uniforms: U, transparent: true, depthWrite: false, side: THREE.DoubleSide, blending: THREE.CustomBlending, blendSrc: THREE.OneFactor, blendDst: THREE.OneMinusSrcAlphaFactor, polygonOffset: !!suelo, polygonOffsetFactor: suelo ? -5 : 0,
+    vertexShader: 'attribute vec3 dat; varying vec3 vD; void main(){ vD = dat; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.); }',
+    fragmentShader: `varying vec3 vD; uniform float uT, uW, uN, uS; uniform vec3 uA, uB;   /* vD: edad 0→1, borde 0→1 (1 = punta), recorrido en metros */
+      float eh(vec2 p){ return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); } float en(vec2 p){ vec2 i = floor(p), f = fract(p); f = f * f * (3. - 2. * f); return mix(mix(eh(i), eh(i + vec2(1, 0)), f.x), mix(eh(i + vec2(0, 1)), eh(i + vec2(1, 1)), f.x), f.y); }
+      void main(){ float x = vD.x, y = vD.y, al, os; vec3 col;
+        if (uS > .5) { float d = abs(y * 2. - 1.), n = en(vec2(vD.z * 5., y * 3.)) * .6 + en(vec2(vD.z * 14., y * 7.)) * .4, q = 1. - x, w = min(1., q * 5.);
+          float nu = 1. - smoothstep(.08, .34, d + (n - .5) * .34), br = 1. - smoothstep(.45, .95, d + (n - .5) * .5); col = mix(uA * .5, uB, nu * q * q) * (nu * (.35 + .9 * q) + br * .22 * q) * q; os = br * .72 * w; }
+        else { float n = en(vec2(vD.z * 3.2 - uT * 5., y * 5.)) * .62 + en(vec2(vD.z * 8. - uT * 9., y * 12.)) * .38, q = 1. - x, den = smoothstep(1. - uW, 1., y) * q * 1.25 + (n - .5) * .85 * uN * (1. - q * .45);
+          al = smoothstep(.1, .5, den) * smoothstep(1., .955, y) * smoothstep(0., .25, q); col = mix(uA, uB, smoothstep(.5, 1.1, den)) * al; os = al * .82; }
+        if (os < .004) discard; gl_FragColor = vec4(col, os); }` })); m.visible = false; m.frustumCulled = false; m.renderOrder = suelo ? 3 : 7; sc.add(m);
+  return { m, U, pts: [], s: 0, agrega(b, p) { const u = this.pts[0]; if (u) this.s += u.p.distanceTo(p); this.pts.unshift({ b: b.clone(), p: p.clone(), t: 0, s: this.s }); if (this.pts.length > N) this.pts.length = N; },
+    corta() { this.pts.length = 0; m.visible = false; },
+    paso(dt) { const L = this.pts; if (!L.length) { m.visible = false; return; } for (const q of L) q.t += dt; while (L.length && L[L.length - 1].t > vida) L.pop(); const k = L.length; m.visible = k > 1; if (k < 2) return; U.uT.value = (U.uT.value + dt) % 50;
+      for (let i = 0; i < k; i++) { const q = L[i], j = i * 6, e = q.t / vida; pos[j] = q.b.x; pos[j + 1] = q.b.y; pos[j + 2] = q.b.z; pos[j + 3] = q.p.x; pos[j + 4] = q.p.y; pos[j + 5] = q.p.z; dat[j] = dat[j + 3] = e; dat[j + 1] = 0; dat[j + 4] = 1; dat[j + 2] = dat[j + 5] = q.s; }
+      g.setDrawRange(0, (k - 1) * 6); g.attributes.position.needsUpdate = g.attributes.dat.needsUpdate = true; } }; }
+/* giro por el camino más corto entre dos direcciones */
+function giraDir(o, a, b, k) { const d = clamp(a.dot(b), -1, 1), w = Math.acos(d), s = Math.sin(w); if (s < .02) return o.copy(a).lerp(b, k).normalize(); const p = Math.sin((1 - k) * w) / s, q = Math.sin(k * w) / s; return o.set(a.x * p + b.x * q, a.y * p + b.y * q, a.z * p + b.z * q).normalize(); }
+function rutaHoja(S, H, G, t, o) { if (S.HG !== G) { S.HG = G; S.D0 = (S.D0 || V3()).copy(S.D); S.cto = H.corto && S.D.z > .2; S.dob = S.D0.dot(S.cto ? H.corto : H.k[0][1]) < -.25; S.corte = 1; }
+  let i = 0; while (i < H.k.length && t >= G.at(H.k[i][0])) i++; if (i >= H.k.length) return null; const d1 = !i && S.cto ? H.corto : H.k[i][1], d0 = !i ? S.D0 : i === 1 && S.cto ? H.corto : H.k[i - 1][1], t0 = i ? G.at(H.k[i - 1][0]) : 0, k = CURVA[H.k[i][2]](clamp((t - t0) / Math.max(1e-3, G.at(H.k[i][0]) - t0), 0, 1));
+  if (!i && S.dob) return k < .5 ? giraDir(o, d0, H.via, k * 2) : giraDir(o, H.via, d1, k * 2 - 1); return giraDir(o, d0, d1, k); }
+/* lo que se ve en el golpe, conecte o no. El daño, el freno y el empuje los sigue poniendo golpe() */
+function tajoFuria(y, r, n, dio) { const f = frente(y), l = V3(f.z, 0, -f.x), q = dio ? r.pechoV() : null, poco = Q.nivel === 'low';
+  if (n === 'jab') { if (dio) VFX.rayo(q.clone().addScaledVector(l, -.55).setY(q.y - .1), q.clone().addScaledVector(l, .5).setY(q.y + .25), C_CAR, .55, .13); }
+  else if (n === 'cruzado') { if (dio) { sacudeDir(V3(0, 1, 0), .3); for (let i = 0; i < (poco ? 4 : 9); i++) particula({ p: q.clone().add(V3(rnd(-.3, .3), rnd(-.5, .2), rnd(-.3, .3))), v: V3(f.x * .8 + rnd(-.7, .7), rnd(3, 6.5), f.z * .8 + rnd(-.7, .7)), g: -9, c: i % 3 ? C_CAR : 0xff8a3a, s0: rnd(.12, .22), s1: 0, d: rnd(.35, .6) }); } }
+  else { const p = y.pos.clone().addScaledVector(f, 1.6).setY(0), g = V3(p.x, .16, p.z);   /* parte el piso: aro corto, grieta al rojo y rayos que salen de la punta */
+    anillo(p, 0xff3a20, .25, 1.15, .24, .21); VFX.marca(p, 'grieta', 1.15, 0xff2a18, 1.3, .7); VFX.estallido(g.clone().setY(.2), V3(f.x * .35, 1, f.z * .35), 0xff4a1c, 1.15, .5); VFX.luz(g.clone().setY(.9), 0xff4a20, 6, .2);
+    for (const a of poco ? [0] : [-1.15, .05, 1.1]) { const d = f.clone().applyAxisAngle(V3(0, 1, 0), a); VFX.rayo(g, g.clone().addScaledVector(d, .95), C_CAR, .75, .2); } } }
+function tomaEspadon(y) { const S = y.espL = recicla('espL', hojaLava); S.sil.material = y.sil; S.h = S.w = S.atr = S.f = S.fv = S.ch = 0; S.piso = false; S.yaw = null; S.D.set(-.4, -.2, -.9).normalize(); S.N.set(0, 1, 0); S.A.set(0, .5, 0); S.ruta = S.HG = null; S.dos = 0; S.est.corta();
   const c = y.A.Sword_Idle && y.A.Sword_Idle.getClip(); S.dedos = []; if (c) for (const t of c.tracks) { const m = /^(R_(?:Pinky|Ring|Mid|Index|Thumb)\d)\.quaternion/.exec(t.name); if (m && y.B[m[1]]) S.dedos.push([y.B[m[1]], new THREE.Quaternion().fromArray(t.values, 0)]); }
-  if (!S.listo && R.compile) { S.listo = 1; const rt = R.getRenderTarget(); R.setRenderTarget(COMP ? COMP.readBuffer : null); for (const o of [S.g, S.sil, S.cin.m]) R.compile(o, cam, sc); R.setRenderTarget(rt); } }   /* precalentado: que la primera Z no se trabe */
+  S.dedosL = []; const cl = y.A.Punch_Jab && y.A.Punch_Jab.getClip(); if (cl) for (const t of cl.tracks) { const m = /^(L_(?:Pinky|Ring|Mid|Index|Thumb)\d)\.quaternion/.exec(t.name); if (m && y.B[m[1]]) S.dedosL.push([y.B[m[1]], new THREE.Quaternion().fromArray(t.values, 0)]); }
+  if (!S.listo && R.compile) { S.listo = 1; const rt = R.getRenderTarget(); R.setRenderTarget(COMP ? COMP.readBuffer : null); for (const o of [S.g, S.sil, S.cin.m, S.est.m]) R.compile(o, cam, sc); R.setRenderTarget(rt); } }   /* precalentado: que la primera Z no se trabe */
 /* rueda con el espadón: la mano se queda en un extremo del EJE del giro (el que da a su derecha o a su espalda), así el cuerpo da la vuelta y la hoja sigue
    al costado sin barrer el piso. Mientras rueda, el cuerpo se va volviendo hacia la rival: por eso el eje se recalcula en cada cuadro */
 function ejeRueda(y, S) { const a = y.cg.rd != null ? angDif(y.caraV, y.cg.rd) : 0, c = Math.cos(a), s = Math.sin(a), R = S.ruta; R[0] = s; R[1] = c; R[2] = R[4] * c; R[3] = -R[4] * s; return R; }
@@ -1342,29 +1403,30 @@ const ESP_CPO = [['Head', .2, .27], ['Spine01', .06, .2], ['Pelvis', .03, .18], 
   ['Head', .17, .12, .15, .36], ['L_Clavicle', .2, .1, 0, -.35], ['R_Clavicle', .27, .1, .5, .18]];   /* cuerno y alas: con su corrimiento de costado */
 const l_v = V3(), l_w = V3(), l_d = V3(), l_n = V3(), l_x = V3(), l_o = V3(), l_t = V3(), l_u = V3(), l_r = V3(), l_f = V3(), l_p = V3(), l_c = V3(), l_m = new THREE.Matrix4(), l_q = new THREE.Quaternion();
 /* cada cuadro, después del cuerpo: dónde está la mano, hacia dónde cae la hoja y que nunca cruce el cuerpo ni el piso */
-function espadonLava(y, dt) { const S = y.espL, U = S.U, G = y.cg && y.cg.G, n = G ? G.n : '', on = furia(y) && vivo(y) && !JUEGO.fin, nace = n === 'furia', gira = n === 'esquiva' && y.st === 'accion', E = y.esc || 1; if (y.congT > 0) dt = 0;
+function espadonLava(y, dt) { const S = y.espL, U = S.U, G = y.cg && y.cg.G, n = G ? G.n : '', on = furia(y) && vivo(y) && !JUEGO.fin, nace = n === 'furia', gira = n === 'esquiva' && y.st === 'accion', E = y.esc || 1; if (y.congT > 0) dt = 0; const H = on && HOJA[n] && (y.st === 'accion' || y.st === 'libre') ? HOJA[n] : null;
   const meta = on && n !== 'espadon' && !(nace && G.t < .36) ? 1 : 0;   /* la ultimate arranca su propio espadón de la tierra: mientras tanto esta hoja se apaga */
-  S.h += clamp(meta - S.h, -dt * (on ? 9 : vivo(y) && !JUEGO.fin ? 2.2 : 6), dt * (nace ? 3.4 : 6)); const ve = S.h > .01; S.g.visible = ve; S.sil.visible = S.h > .98; S.g.castShadow = S.h > .98; if (!ve) { S.w = S.atr = 0; S.piso = false; S.yaw = null; return; }
+  S.h += clamp(meta - S.h, -dt * (on ? 9 : vivo(y) && !JUEGO.fin ? 2.2 : 6), dt * (nace ? 3.4 : 6)); const ve = S.h > .01; S.g.visible = ve; S.sil.visible = S.h > .98; S.g.castShadow = S.h > .98; if (!ve) { S.est.paso(dt); S.w = S.atr = 0; S.piso = false; S.yaw = null; return; }
   const c = Math.cos(y.caraV), s = Math.sin(y.caraV), mundo = v => v.set(v.x * c + v.z * s, v.y, -v.x * s + v.z * c), local = v => v.set(v.x * c - v.z * s, v.y, v.x * s + v.z * c), sp = y.vel.length(), T1 = l_t, cae = y.st === 'golpe' || y.st === 'caido' || y.st === 'muerto' || y.enAire;
-  /* pegando con los puños (hasta la etapa 3) la lleva a la espalda */
-  S.atr = on && !gira && !nace && (y.st === 'accion' || y.st === 'salta') ? .4 : cae || gira || y.st === 'guardia' ? 0 : Math.max(0, S.atr - dt); S.w += ((S.atr > 0 ? 1 : 0) - S.w) * (1 - Math.exp(-dt * 16));
+  /* con las habilidades que todavía son de puños (hasta su etapa) la lleva a la espalda; en los golpes de espadón la hoja sigue su propio recorrido (HOJA) */
+  S.atr = H ? 0 : on && !gira && !nace && (y.st === 'accion' || y.st === 'salta') ? .4 : cae || gira || y.st === 'guardia' ? 0 : Math.max(0, S.atr - dt); S.w += ((S.atr > 0 ? 1 : 0) - S.w) * (1 - Math.exp(-dt * (H ? 34 : 16)));
   const Pq = b => y.B[b].getWorldPosition(new THREE.Vector3()); l_c.copy(Pq('Spine02')); l_u.copy(Pq('NeckTwist01')).sub(Pq('Waist')).normalize(); l_r.copy(Pq('R_Upperarm')).sub(Pq('L_Upperarm')).normalize().multiplyScalar(.35).add(mundo(l_f.set(-.65, 0, 0))).normalize(); l_f.crossVectors(l_u, l_r).normalize(); l_r.crossVectors(l_f, l_u);
   /* giros: la hoja llega tarde y se abre hacia afuera, nunca hacia el cuerpo */
   const dy = S.yaw === null ? 0 : Math.abs(angDif(S.yaw, y.caraV)); S.yaw = y.caraV; S.fv += dy * 5.5 + (-S.f * 70 - S.fv * 12) * dt; S.f = clamp(S.f + S.fv * dt, 0, .9);
-  let r = 14, plana = 0; const k = clamp(sp / 4, 0, 1), piso = -(S.A.y - .05) / (1.65 * E);
-  if (S.atr > 0) { T1.copy(l_r).multiplyScalar(-.8).addScaledVector(l_u, -.55).addScaledVector(l_f, -.08); local(T1); r = 18; }
+  let r = 14, plana = 0, taj = 0; const k = clamp(sp / 4, 0, 1), piso = -(S.A.y - .05) / (1.65 * E);
+  if (H && rutaHoja(S, H, G, G.t, T1)) taj = 1;
+  else if (S.atr > 0) { T1.copy(l_r).multiplyScalar(-.8).addScaledVector(l_u, -.55).addScaledVector(l_f, -.08); local(T1); r = 18; }
   else if (y.st === 'guardia') { T1.set(.86, .4, .2); r = 30; plana = 1; }
   else if (gira && S.ruta && G.t < G.fin * .66) { const [tx, tz, ex, ez] = ejeRueda(y, S); const o = Math.max(0, -tx); T1.set(-tx * (.92 - .5 * o) + ex * .42, piso, -tz * .92 + ez * (.42 + .5 * o)); r = 26;   /* hacia su derecha la hoja iría a la izquierda: queda más atrás para volver sin cruzar las piernas */ }
   else if (nace && G.t < .82) { T1.set(-.42, 1, -.16); r = 16; }
   else if (cae) { T1.copy(S.A).sub(l_c); T1.y *= .3; local(T1); if (T1.lengthSq() < .01) T1.set(-1, 0, 0); r = 12; }
   else { const h = Math.sqrt(Math.max(.05, 1 - piso * piso)), a = .5 - .16 * k + S.f + .25 * k * (1 - clamp(y.av ?? 1, 0, 1)); T1.set(-Math.sin(a) * h, piso, -Math.cos(a) * h); }
-  T1.normalize(); if (S.w < .3 && S.atr <= 0 && ((T1.x > .1 && T1.z > -.1 && S.D.z < -.1) || (S.D.x > .1 && S.D.z > -.1 && T1.z < -.1))) T1.copy(ESP_VIA), r = Math.max(r, 24);   /* de atrás a cruzada delante: da la vuelta por afuera */
+  T1.normalize(); if (taj) { l_w.crossVectors(S.D, T1); if (l_w.lengthSq() > 2e-4) (S.Nt || (S.Nt = V3(0, 1, 0))).copy(l_w).normalize(); S.D.copy(T1); } else if (S.w < .3 && S.atr <= 0 && ((T1.x > .1 && T1.z > -.1 && S.D.z < -.1) || (S.D.x > .1 && S.D.z > -.1 && T1.z < -.1))) T1.copy(ESP_VIA), r = Math.max(r, 24);   /* de atrás a cruzada delante: da la vuelta por afuera */
   if (S.D.dot(T1) < -.9) S.D.x -= .3; S.D.lerp(T1, 1 - Math.exp(-dt * r)).normalize();
   /* la muñeca acompaña y los dedos cierran */
   mundo(l_d.copy(S.D)); const B = y.B, mano = 1 - S.w; if (mano > .05) { for (const [b, q] of S.dedos) b.quaternion.slerp(q, mano); l_n.copy(Pq('R_Index1')).sub(Pq('R_Pinky1')).normalize(); l_q.setFromUnitVectors(l_n, l_d); const an = 2 * Math.acos(clamp(l_q.w, -1, 1)); if (an > .01) giraQ(B.R_Hand, new THREE.Quaternion().slerp(l_q, Math.min(1, 1.25 / an) * mano)); }
   S.A.copy(Pq('R_Hand')).lerp(Pq('R_Mid1'), .6);
   /* el plano de la hoja busca la cámara (así la vena se lee siempre); en guardia mira a la rival */
-  if (plana) mundo(l_n.set(-.1, .15, 1)); else if (gira && S.ruta) mundo(l_n.set(S.ruta[2], .35, S.ruta[3])).normalize(); else if (S.atr > 0) l_n.copy(l_f); else l_n.copy(cam.position).sub(S.A).normalize(); if (l_n.dot(S.N) < 0) l_n.negate(); S.N.lerp(l_n, 1 - Math.exp(-dt * 14));
+  if (taj && S.Nt) mundo(l_n.copy(S.Nt)); else if (plana) mundo(l_n.set(-.1, .15, 1)); else if (gira && S.ruta) mundo(l_n.set(S.ruta[2], .35, S.ruta[3])).normalize(); else if (S.atr > 0) l_n.copy(l_f); else l_n.copy(cam.position).sub(S.A).normalize(); if (l_n.dot(S.N) < 0) l_n.negate(); S.N.lerp(l_n, 1 - Math.exp(-dt * (taj ? 40 : 14)));
   const base = () => { l_n.copy(S.N).addScaledVector(l_d, -S.N.dot(l_d)); if (l_n.lengthSq() < 1e-4) l_n.set(l_d.y, l_d.z, l_d.x).addScaledVector(l_d, -(l_d.y * l_d.x + l_d.z * l_d.y + l_d.x * l_d.z)); l_n.normalize(); l_x.crossVectors(l_d, l_n);
     l_o.copy(S.A).addScaledVector(l_d, -.2 * E); if (S.w > .001) l_o.lerp(l_p.copy(l_c).addScaledVector(l_r, .46 * E).addScaledVector(l_u, .5 * E).addScaledVector(l_f, -(.43 + (S.ex || 0)) * E), S.w).addScaledVector(l_f, -1.5 * S.w * (1 - S.w) * E).addScaledVector(l_r, .7 * S.w * (1 - S.w) * E); };
   const bajo = () => { let m = 9, j = 0; ESP_BORDE.forEach(([x, z], i) => { const h = l_o.y + (l_x.y * x * ESP_K[0] + l_d.y * z * ESP_K[1] - Math.abs(l_n.y) * .07) * E; if (h < m) { m = h; j = i; } }); return [m, ESP_BORDE[j][1] * ESP_K[1] * E]; };
@@ -1374,10 +1436,15 @@ function espadonLava(y, dt) { const S = y.espL, U = S.U, G = y.cg && y.cg.G, n =
         hubo = 1; if (q[2] < .2 * E) { l_v.copy(l_o).sub(l_c).addScaledVector(l_w.copy(l_d), -l_v.dot(l_d)).normalize(); l_d.addScaledVector(l_v, Math.min(.22, f / al)).normalize(); base(); continue; } const u = l_v.copy(l_n).multiplyScalar(-n).addScaledVector(l_x, -dx).multiplyScalar(1 / Math.max(.02, di)).addScaledVector(l_w.copy(l_o).sub(l_c).setY(0).normalize(), .25).normalize(); l_d.addScaledVector(u, f / al).normalize(); base(); } if (!hubo) break; }
     S.ex = S.w > .5 ? clamp(ex > (S.ex || 0) ? ex : (S.ex || 0) - dt * .4, 0, .4) : 0; if (ex) base(); }
   for (let i = 0; i < 4; i++) { const [m, L] = bajo(); if (m >= .012 || L < .4 * E) break; l_d.y += (.016 - m) / (L - .2 * E); l_d.normalize(); base(); } { const [m] = bajo(); if (m < .008) l_o.y += .008 - m; } local(S.D.copy(l_d));
+  /* golpes a dos manos: la izquierda agarra el mango por debajo de la derecha */
+  { const w2 = taj && H.dos && G.t < G.at(H.dos) ? 1 : 0; S.dos += (w2 - S.dos) * (1 - Math.exp(-dt * (w2 ? 40 : 18))); if (S.dos > .02) { l_p.copy(l_o).addScaledVector(l_d, -.02 * E); l_v.copy(l_c).sub(l_p).setY(0).normalize().multiplyScalar(.4); mundo(l_w.set(.75, -.6, 0)).add(l_v).normalize(); ik2(B.L_Upperarm, B.L_Forearm, B.L_Hand, l_p, l_w, S.dos); for (const [b, q] of S.dedosL) b.quaternion.slerp(q, S.dos); } }
   l_m.makeBasis(l_x, l_d, l_n); S.g.quaternion.setFromRotationMatrix(l_m); S.g.position.copy(l_o); S.g.scale.set(ESP_K[0] * E, ESP_K[1] * E, ESP_K[0] * E); S.sil.position.copy(S.g.position); S.sil.quaternion.copy(S.g.quaternion); S.sil.scale.copy(S.g.scale);
   /* lava: late con la respiración, arde los 6 s de protección y se enfría a latidos los últimos 3 */
   const av = y.idenT < 3 ? Math.max(0, y.idenT / 3) : 1; if (Q.nivel !== 'low') U.uT.value += dt; U.uH.value = S.h > .99 ? 9 : -.4 + S.h * 3.05; U.uC.value = ((av < 1 ? .18 + .5 * av + .5 * Math.max(0, Math.sin(y.idenT * 9.42)) * (.4 + .6 * av) : 1 + .25 * Math.min(1, y.protT || 0))) * (1 + .1 * Math.sin((y.cg ? y.cg.act : 0) * 2.1));
-  if (!dt) return; const P = l_p.copy(l_o).addScaledVector(l_d, 2.55 * ESP_K[1] * E);
+  if (!dt) return;
+  { const e = H && H.es, va = taj && e && G.t >= G.at(e[0]) && G.t <= G.at(e[1]), O = S.eO || (S.eO = V3()), D = S.eD || (S.eD = V3()); if (va) { if (S.corte) { S.corte = 0; S.est.pts.length = 0; S.eN = 0; S.est.U.uW.value = e[2]; S.est.U.uN.value = e[3]; S.est.U.uA.value.setRGB(...e[4]); S.est.U.uB.value.setRGB(...e[5]); }
+      const m = S.eN ? Math.min(6, 1 + Math.ceil(Math.acos(clamp(D.dot(l_d), -1, 1)) / .1)) : 1; for (let i = 1; i <= m; i++) { const k = i / m; l_v.copy(S.eN ? O : l_o).lerp(l_o, k); giraDir(l_w, S.eN ? D : l_d, l_d, k); S.est.agrega(l_t.copy(l_v).addScaledVector(l_w, .55 * E), l_u.copy(l_v).addScaledVector(l_w, 1.96 * E)); } S.eN = 1; O.copy(l_o); D.copy(l_d); } else S.eN = 0; S.est.paso(dt); }
+  const P = l_p.copy(l_o).addScaledVector(l_d, 2.55 * ESP_K[1] * E);
   if (S.h < .98) { S.ch -= dt; if (S.ch <= 0) { S.ch = .025; const q = l_o.clone().addScaledVector(l_d, (-.4 + S.h * 3.05) * ESP_K[1] * E); particula({ p: q, v: V3(rnd(-.5, .5), rnd(.3, 1.1), rnd(-.5, .5)), c: meta || Math.random() < .4 ? 0xff7a2a : 0x6b625c, s0: rnd(.14, .26), s1: 0, d: rnd(.35, .7) }); } }
   /* la punta en el piso: línea fina de brasas; chispas fuertes solo al apoyarla, arrancar, girar y frenar */
   const toca = S.h > .98 && P.y < .2 && S.w < .3, vP = S.P ? S.P.distanceTo(P) / dt : 0; (S.P || (S.P = V3())).copy(P);
