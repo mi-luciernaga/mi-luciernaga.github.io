@@ -254,6 +254,17 @@ function ik2(A, B, C, T, polo, w) { if (!A || !B || !C || w < .01) return; const
   c_q[2].setFromUnitVectors(c_p[8].copy(b0).sub(a0).normalize(), n.copy(codo).sub(a0).normalize()); giraQ(A, c_q[2]); B.getWorldPosition(b0); C.getWorldPosition(c0);
   c_q[2].setFromUnitVectors(c_p[8].copy(c0).sub(b0).normalize(), n.copy(fin).sub(b0).normalize()); giraQ(B, c_q[2]); }
 const _X = V3(), _Y = V3(), _Z = V3(), _T = V3(), _H = V3(), _P = V3(0, .62, 0), _pi = V3(), _pd = V3(), _g = new THREE.Quaternion(), _s = V3();
+/* g184 · la orientación que se VE (caraV) se separa de la lógica (cara: golpes, guardia y espalda no cambian).
+   En la pelea el cuerpo da siempre el frente a la rival y las piernas van hacia donde camina; si huye de verdad, se da vuelta una sola vez. */
+function orienta(y, r, dt, sp) { if (y.caraV === undefined) y.caraV = y.cara; const C = y.cg, d = r && r.st !== 'muerto' ? Math.hypot(r.pos.x - y.pos.x, r.pos.z - y.pos.z) : 99;
+  y.enLid = d < (sp < .6 ? 30 : y.enLid ? 8.5 : 7.5); const ar = y.enLid ? Math.atan2(r.pos.x - y.pos.x, r.pos.z - y.pos.z) : 0, dv = Math.atan2(y.vel.x, y.vel.z), rueda = C && C.G && C.G.n === 'esquiva' && y.st === 'accion';
+  y.huyeT = y.st === 'libre' && y.enLid && sp > 2 && Math.abs(angDif(ar, dv)) > 2.2 ? (y.huyeT || 0) + dt : Math.max(0, Math.min(y.huyeT || 0, .85) - dt * 3);
+  let ob = y.cara, k = 13, top = 13; if (y.st === 'golpe' || y.st === 'caido' || y.st === 'muerto') ob = y.caraV; else if (rueda && y.enLid) ob = ar;
+  else if (y.st === 'accion') { k = 34; top = 40; } else if (y.st === 'libre' && y.enLid && !(y.apuntaT > 0) && y.huyeT < .8) ob = sp > .6 ? ar + Math.sin(angDif(ar, dv)) * .5 * Math.min(1, sp / 3) : ar;
+  let df = angDif(y.caraV, ob); if (Math.abs(df) > 2.5 && Math.cos(y.caraV + df / 2) < 0) df -= Math.sign(df) * 6.2832;   /* media vuelta: siempre mostrando el frente a la cámara */
+  const a = y.caraV, m = top * dt; y.caraV = angDif(0, a + clamp(df * (1 - Math.exp(-dt * k)), -m, m)); y.giro = angDif(a, y.caraV) / Math.max(dt, 1e-4);
+  const q = Math.min(1, sp / 1.2), dm = angDif(y.caraV, dv), s = 1 - Math.exp(-dt * 16); y.av = (y.av ?? 1) + (1 + (Math.cos(dm) - 1) * q - (y.av ?? 1)) * s; y.lat = (y.lat || 0) + (Math.sin(dm) * q - (y.lat || 0)) * s;
+  if (C) { if (!rueda) C.rd = null; else if (C.rd == null) C.rd = y.enLid ? y.cara : null; } }
 function cuerpoBase(y, dt, C, sp) { const B = C.B, F = POSTURA[y.def.kit]; if (!F || y.st === 'golpe' || y.st === 'caido' || y.st === 'muerto' || y.enAire) { B.fill(0); return; }
   F(y, B, sp, dt, C); }
 function cuerpoTick(y, dt) { const C = y.cg; if (!C) return; const sp = y.vel.length(), b = y.B, R0 = C.r; cuerpoBase(y, dt, C, sp); let G = C.G;
@@ -267,15 +278,18 @@ function cuerpoTick(y, dt) { const C = y.cg; if (!C) return; const sp = y.vel.le
   const v = C.v, W = v[32]; let quieta = Math.abs(R0.a) + Math.abs(R0.c) < .002 && !R0.t && !C.arr; if (quieta) for (let i = 0; i < NV; i++) if (i !== 32 && Math.abs(v[i]) > .002) { quieta = false; break; }
   y.body.position.set(0, 0, 0); if (quieta && W < .01) return;
   /* cuerpo entero: gira alrededor de su centro */
-  c_e.set(v[26], v[27], v[28], 'YXZ'); _g.setFromEuler(c_e); y.body.quaternion.premultiply(_g); y.body.position.copy(_P).sub(_s.copy(_P).applyQuaternion(_g)); y.body.position.x += v[29]; y.body.position.y += v[30]; y.body.position.z += v[31];
-  if (R0.t > 0) { const s = Math.sin(performance.now() * .19) * .05 * R0.k * Math.min(1, R0.t * 9), c = Math.cos(y.cara), n = Math.sin(y.cara); y.body.position.x += (R0.x * c - R0.z * n) * s; y.body.position.z += (R0.x * n + R0.z * c) * s; }
-  if (C.arr) { const k = C.arr.k / (y.esc || 1), c = Math.cos(y.cara), n = Math.sin(y.cara), dx = C.arr.x * k, dz = C.arr.z * k; y.body.position.x += dx * c - dz * n; y.body.position.z += dx * n + dz * c; }
+  if (C.rd != null) { const a = angDif(y.caraV, C.rd); _g.setFromAxisAngle(_T.set(Math.cos(a), 0, -Math.sin(a)), v[26]); } else { c_e.set(v[26], v[27], v[28], 'YXZ'); _g.setFromEuler(c_e); } y.body.quaternion.premultiply(_g); y.body.position.copy(_P).sub(_s.copy(_P).applyQuaternion(_g)); y.body.position.x += v[29]; y.body.position.y += v[30]; y.body.position.z += v[31];
+  if (R0.t > 0) { const s = Math.sin(performance.now() * .19) * .05 * R0.k * Math.min(1, R0.t * 9), c = Math.cos(y.caraV), n = Math.sin(y.caraV); y.body.position.x += (R0.x * c - R0.z * n) * s; y.body.position.z += (R0.x * n + R0.z * c) * s; }
+  if (C.arr) { const k = C.arr.k / (y.esc || 1), c = Math.cos(y.caraV), n = Math.sin(y.caraV), dx = C.arr.x * k, dz = C.arr.z * k; y.body.position.x += dx * c - dz * n; y.body.position.z += dx * n + dz * c; }
   y.root.updateMatrixWorld(true); const M = y.body.matrixWorld; _X.setFromMatrixColumn(M, 0).normalize(); _Y.setFromMatrixColumn(M, 1).normalize(); _Z.setFromMatrixColumn(M, 2).normalize();
   const esc = y.esc || 1, pies = (Math.abs(v[0]) + Math.abs(v[1]) + Math.abs(v[2]) + Math.abs(v[3]) + Math.abs(v[4]) + Math.abs(v[5]) + Math.abs(v[20]) + Math.abs(v[21]) + Math.abs(v[22]) + Math.abs(v[23]) + Math.abs(v[24]) + Math.abs(v[25])) > .004;
-  if (pies && b.Hip) { b.L_Foot.getWorldPosition(_pi); b.R_Foot.getWorldPosition(_pd); b.L_Foot.getWorldQuaternion(c_q[3]); const qi = c_q[3].clone(), qd = b.R_Foot.getWorldQuaternion(new THREE.Quaternion());
+  const paso = y.st === 'libre' || y.st === 'guardia' ? 1 - (y.av ?? 1) : 0;
+  if ((pies || paso > .02) && b.Hip) { b.L_Foot.getWorldPosition(_pi); b.R_Foot.getWorldPosition(_pd); b.L_Foot.getWorldQuaternion(c_q[3]); const qi = c_q[3].clone(), qd = b.R_Foot.getWorldQuaternion(new THREE.Quaternion());
     _H.set(0, 0, 0).addScaledVector(_X, v[0]).addScaledVector(_Y, v[1]).addScaledVector(_Z, v[2]).multiplyScalar(esc); b.Hip.getWorldPosition(_T).add(_H); b.Hip.parent.worldToLocal(_T); b.Hip.position.copy(_T); b.Hip.updateWorldMatrix(false, true);
     giraHueso(b.Hip, _Y, v[4]); giraHueso(b.Hip, _X, v[3]); giraHueso(b.Hip, _Z, v[5]); b.Hip.updateWorldMatrix(false, true);
     _pi.addScaledVector(_X, v[20] * esc).addScaledVector(_Y, v[21] * esc).addScaledVector(_Z, v[22] * esc); _pd.addScaledVector(_X, v[23] * esc).addScaledVector(_Y, v[24] * esc).addScaledVector(_Z, v[25] * esc);
+    if (paso > .02) for (const [p, q, l] of [[_pi, qi, .1], [_pd, qd, -.1]]) { b.Hip.getWorldPosition(_T); _H.copy(p).sub(_T); const z = _H.dot(_Z), x = _H.dot(_X), h = p.y - y.root.position.y; p.addScaledVector(_Z, z * (y.av - 1)).addScaledVector(_X, z * y.lat * .8 + (l * esc - x) * Math.min(1, Math.abs(y.lat)) * .5);
+      if (h > .1) p.y -= (h - .1) * .45 * Math.min(1, paso); }   /* g184 · camina de costado y hacia atrás de verdad */
     _T.copy(_Z).addScaledVector(_X, .35).normalize(); ik2(b.L_Thigh, b.L_Calf, b.L_Foot, _pi, _T, 1); _T.copy(_Z).addScaledVector(_X, -.35).normalize(); ik2(b.R_Thigh, b.R_Calf, b.R_Foot, _pd, _T, 1);
     for (const [f, q] of [[b.L_Foot, qi], [b.R_Foot, qd]]) { f.parent.getWorldQuaternion(c_q[0]); f.quaternion.copy(c_q[0].invert().multiply(q)); f.updateWorldMatrix(false, true); } }
   /* torso: el giro es absoluto (0 = hombros de frente) según el peso w; así un gesto se ve igual venga del clip que venga */
@@ -447,7 +461,7 @@ class Luchador {
     else if (this.st === 'libre') { if (sp > .6 || (this.pivota > 0 && objetivo.lengthSq())) { const dv = this.pivota > 0 && objetivo.lengthSq() ? objetivo : this.vel, ob = Math.atan2(dv.x, dv.z), df = angDif(this.cara, ob); this.cara += df * Math.min(1, dt * (this.pivota > 0 ? 22 : 14)); } else if (rival && rival.st !== 'muerto') this.mirarA(rival, dt * 6); }
     this.giro = angDif(caraAnt, this.cara) / Math.max(dt, 1e-4);
     /* animación de base según el estado */
-    if (this.st === 'libre') { const n = sp > 4.6 ? this.def.corre : sp > 2.3 ? 'Jog_Fwd_Loop' : sp > .45 ? 'Walk_Loop' : this.def.quieto; this.anim(n, { fade: n === 'Walk_Loop' || this.anA === 'Walk_Loop' ? .14 : .2 }); this.anA = n;
+    if (this.st === 'libre') { const n = sp > 4.6 && !(this.av < .5 && POSTURA[this.def.kit]) ? this.def.corre : sp > 2.3 ? 'Jog_Fwd_Loop' : sp > .45 ? 'Walk_Loop' : this.def.quieto; this.anim(n, { fade: n === 'Walk_Loop' || this.anA === 'Walk_Loop' ? .14 : .2 }); this.anA = n;
       if (this.cur && n !== this.def.quieto) this.cur.setEffectiveTimeScale(clamp(sp / (n === 'Jog_Fwd_Loop' ? 3.6 : n === 'Walk_Loop' ? 1.5 : 5.6), .6, 1.4)); }   /* g141 · caminar cuando va despacio (joystick a medias) */   /* el paso acompaña la velocidad: los pies no patinan */
     /* límites: la arena, las rocas y la otra */
     const L = Math.hypot(this.pos.x, this.pos.z); if (L > ARENA) { this.pos.x *= ARENA / L; this.pos.z *= ARENA / L; }
@@ -456,24 +470,24 @@ class Luchador {
     if (this.enAire) { this.vy -= 24 * dt; this.y += this.vy * dt; if (this.y <= 0 && this.vy < 0) { this.y = 0; this.vy = 0; this.enAire = 0; this.sqv += 12; sacude(.35); VFX.polvo(this.pos, 1.3); VFX.sale('tierra', this.pos.clone().setY(.05), 0x8a7458, { arriba: 1, brillo: 1, esc: .8 }); VFX.escombros(this.pos, 4, .7, .7);   /* g173 · cae sobre tierra: antes salía un remolino blanco */
      
         if (this.st !== 'muerto') { const d2 = this.anim('LayToIdle', { una: 1, vel: 1.6, desde: .3, fade: .1 }); this.hacer({ st: 'caido', dur: Math.max(.5, d2 * .55) }); } } }
-    this.root.position.y = this.y; this.root.rotation.y = this.cara;
+    this.root.position.y = this.y; if (POSTURA[this.def.kit]) orienta(this, rival, dt, sp); else this.caraV = this.cara; this.root.rotation.y = this.caraV;
     /* cuerpo en vivo encima de la captura */
     if (this.cg) huesos(this, 1); this.mx.update((this.congT || 0) > 0 ? 0 : dt); if (this.cg) huesos(this, 0);   /* congelada: la pose queda quieta */
     if (this.B.Head) { const m = this.buf.cabezona > 0 ? 2.2 : 1; this.cabS = (this.cabS || 1) + (m - (this.cabS || 1)) * Math.min(1, dt * 8); this.B.Head.scale.setScalar(this.cabS); }   /* g144 · carta Cabezona */
     if (this.hielo > 0) { this.hielo -= dt; if (Math.random() < dt * 20) particula({ p: this.pos.clone().add(V3(rnd(-.5, .5), rnd(.2, 1.6), rnd(-.5, .5))), c: 0xbff4ff, s0: .3, s1: 0, d: .5 }); }
     const L0 = this.lean, acel = (sp - this.velAnt) / Math.max(dt, 1e-4); this.velAnt = sp;
-    const tr = clamp(-this.giro * .045, -.3, .3) * Math.min(1, sp / 3), tp = clamp(sp / vmax * .1 + acel * .012, -.12, .22);
+    const tq0 = POSTURA[this.def.kit], tr = clamp(-this.giro * (tq0 ? .03 : .045), -.3, .3) * Math.min(1, sp / 3) - (tq0 ? this.lat * .1 * Math.min(1, sp / 4) : 0), tp = clamp((sp / vmax * .1 + acel * .012) * (tq0 ? this.av : 1), -.12, .22);
     L0.vr += ((tr - L0.r) * 90 - L0.vr * 14) * dt; L0.r += L0.vr * dt; L0.vp += ((tp - L0.p) * 70 - L0.vp * 12) * dt; L0.p += L0.vp * dt;
     this.body.rotation.set(L0.p, 0, L0.r);
     this.hv += (-this.hs * 160 - this.hv * 13) * dt; this.hs += this.hv * dt;
     this.sqv += (-this.sq * 200 - this.sqv * 11) * dt; this.sq += this.sqv * dt * .02;
     const sq = clamp(this.sq, -.12, .16); this.body.scale.set(1 + sq * .45, 1 - sq, 1 + sq * .45);
     this.root.updateMatrixWorld(true);
-    const izq = V3(Math.cos(this.cara), 0, -Math.sin(this.cara)), up = V3(0, 1, 0);
+    const izq = V3(Math.cos(this.caraV), 0, -Math.sin(this.caraV)), up = V3(0, 1, 0);
     giraHueso(this.B.Spine02, izq, this.hs * .06); giraHueso(this.B.NeckTwist01, izq, this.hs * .04);
     if (rival && rival.st !== 'muerto' && this.st !== 'caido' && this.st !== 'muerto') {   /* torso y cabeza miran a la rival */
-      const d = va.subVectors(rival.pos, this.pos), ap = this.apuntaT > 0, quieto = ap ? 1 : this.st === 'libre' ? clamp(1 - sp / 1.5, 0, 1) : 1; const ob = clamp(angDif(this.cara, ap ? this.apunta : Math.atan2(d.x, d.z)), ap ? -1.5 : -.9, ap ? 1.5 : .9) * quieto;   /* g142 · al disparar caminando, el torso gira hacia el tiro */ this.mira += (ob - this.mira) * Math.min(1, dt * (this.apuntaT > 0 ? 18 : 6));
-      giraHueso(this.B.Waist, up, this.mira * .3); giraHueso(this.B.Spine02, up, this.mira * .3); if (this.retro > 0) { this.retro -= dt; giraHueso(this.B.Spine02, V3(Math.cos(this.cara), 0, -Math.sin(this.cara)), -this.retro * 1.6); } giraHueso(this.B.Head, up, this.mira * .3); }
+      const d = va.subVectors(rival.pos, this.pos), ap = this.apuntaT > 0, quieto = ap || (tq0 && this.enLid) ? 1 : this.st === 'libre' ? clamp(1 - sp / 1.5, 0, 1) : 1; const ob = clamp(angDif(this.caraV, ap ? this.apunta : Math.atan2(d.x, d.z)), ap ? -1.5 : -.9, ap ? 1.5 : .9) * quieto;   /* g142 · al disparar caminando, el torso gira hacia el tiro */ this.mira += (ob - this.mira) * Math.min(1, dt * (this.apuntaT > 0 ? 18 : 6));
+      giraHueso(this.B.Waist, up, this.mira * .3); giraHueso(this.B.Spine02, up, this.mira * .3); if (this.retro > 0) { this.retro -= dt; giraHueso(this.B.Spine02, izq, -this.retro * 1.6); } giraHueso(this.B.Head, up, this.mira * .3); }
     if (POSTURA[this.def.kit]) cuerpoIni(this); cuerpoTick(this, dt);
     this.flash = Math.max(0, this.flash - dt * 7); const fe = this.flash * this.flash;
     { const A = this.acc, inm = A && A.inm && this.st === 'accion', pr = A && A.prep && this.st === 'accion', pu = .5 + .5 * Math.sin(T * 22);   /* g160 · dorado = súper armadura, color de la clase = preparando */
@@ -1182,13 +1196,13 @@ const CLIP_BASE = { tanque: { Punch_Jab: ['Idle_Loop'], Punch_Cross: ['Idle_Loop
 const POSTURA = { tanque(y, B, sp, dt, C) {
   if (y.st === 'guardia') { B.set(P_GUARDIA); C.act = 0; return; }
   if (y.st !== 'libre') { B.set(P_LISTA); return; }
-  const q = clamp(1 - sp / 1.4, 0, 1), cur = y.cur, fa = cur ? cur.time / cur.getClip().duration * 6.283 : 0, vel = clamp(sp / 5.4, 0, 1.2), c = 1 - q;
+  const q = clamp(1 - sp / 1.4, 0, 1), cur = y.cur, fa = cur ? cur.time / cur.getClip().duration * 6.283 : 0, vel = clamp(sp / 5.4, 0, 1.2), c = 1 - q, fw = Math.max(0, y.av ?? 1);
   C.act += dt; const re = Math.sin(C.act * 2.1), re2 = Math.sin(C.act * 1.05);   /* respira hondo y cambia el peso de pie */
   for (let i = 0; i < NV; i++) B[i] = P_LISTA[i] * q;
   B[12] = P_LISTA[12]; B[13] = P_LISTA[13]; B[14] = P_LISTA[14]; B[16] = P_LISTA[16]; B[17] = P_LISTA[17]; B[18] = P_LISTA[18];
   B[0] += re2 * .014 * q; B[1] += (re * .01 - .008) * q; B[6] += re * .035 * q; B[13] += re * .012 * q; B[17] += re * .012 * q; B[9] -= re * .03 * q;
   /* carrera de toro: cabeza baja, hombros que empujan, el cuerpo cae sobre cada paso */
-  B[1] += c * (-.045 - .035 * Math.abs(Math.sin(fa))) * vel; B[6] += c * (.2 + .22 * vel); B[8] += c * Math.sin(fa) * .13 * vel; B[7] += c * Math.sin(fa) * .3 * vel; B[9] -= c * .16 * vel; B[28] += c * Math.sin(fa) * .05 * vel; } };
+  B[1] += c * (-.045 - .035 * Math.abs(Math.sin(fa))) * vel; B[6] += c * (.12 + (.08 + .22 * vel) * fw); B[8] += c * Math.sin(fa) * .13 * vel; B[7] += c * Math.sin(fa) * .3 * vel; B[9] -= c * .16 * vel * fw; B[28] += c * Math.sin(fa) * .05 * vel; } };
 const P_LISTA = POS({ h: [0, -.07, 0], t: [.16, .22, 0], c: [.02, 0, 0], L: [.36, .55, .2], R: [-.37, .52, .16], pL: [.05, 0, .06], pR: [-.07, 0, -.02], w: .9 });
 const P_GUARDIA = POS({ h: [0, -.15, -.02], t: [.3, .12, 0], c: [.3, 0, 0], L: [-.07, .84, .37], R: [.08, .73, .41], pL: [.06, 0, .14], pR: [-.09, 0, -.12] });
 const P_LISTA_G = P_LISTA.slice(); P_LISTA_G[26] = 6.2832;   /* termina la vuelta completa: es la misma postura */
