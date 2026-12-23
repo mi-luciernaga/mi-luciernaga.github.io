@@ -1361,6 +1361,27 @@ function meteoroCae(p, de, dmg, r, col = 0xff7a2a) { const nar = col === 0xff7a2
 
 /* ---------- botín: jaulas que se abren con el tiempo y cajas que caen del cielo ---------- */
 const BOTIN = []; let jaulaT = 4, cajaT = 13;
+/* g163 · PISO CON CONTRASTE: oscurece las losas ~24 %, curva de contraste que hunde las juntas del dibujo, mugre con ruido y borde más
+   oscuro hacia las ruinas. Va inyectado en el material de KayKit solo donde la superficie es piso (altura < 0,35 y mirando arriba),
+   así las columnas y rocas no cambian (salvo su pie, que gana sombra de contacto). */
+function pisoContraste() { let mt = null; KIT.floor_tile_large && KIT.floor_tile_large.traverse(m => { if (!mt && m.isMesh) mt = m.material; }); if (!mt || mt.userData.piso) return; mt.userData.piso = 1;
+  mt.onBeforeCompile = sh => {
+    sh.vertexShader = sh.vertexShader.replace('void main() {', 'varying vec3 vPisoW; varying float vPisoN;\nvoid main() {').replace('#include <project_vertex>', `#include <project_vertex>
+  { vec4 wp = vec4(transformed, 1.); vec3 nn = objectNormal;
+  #ifdef USE_INSTANCING
+    wp = instanceMatrix * wp; nn = mat3(instanceMatrix) * nn;
+  #endif
+    wp = modelMatrix * wp; vPisoW = wp.xyz; vPisoN = normalize(mat3(modelMatrix) * nn).y; }`);
+    sh.fragmentShader = sh.fragmentShader.replace('void main() {', `varying vec3 vPisoW; varying float vPisoN;
+float pH(vec2 p){ return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
+float pN(vec2 p){ vec2 i = floor(p), f = fract(p); f = f * f * (3. - 2. * f); return mix(mix(pH(i), pH(i + vec2(1, 0)), f.x), mix(pH(i + vec2(0, 1)), pH(i + vec2(1, 1)), f.x), f.y); }
+void main() {`).replace('#include <map_fragment>', `#include <map_fragment>
+  if (vPisoW.y < .35 && vPisoN > .7) { vec3 c0 = diffuseColor.rgb; float lu = dot(c0, vec3(.3, .59, .11));
+    vec3 c1 = pow(c0, vec3(1.35)) * 1.05;                                   /* contraste: las juntas oscuras se hunden */
+    float mugre = pN(vPisoW.xz * .55) * .6 + pN(vPisoW.xz * 2.3) * .4; float r = length(vPisoW.xz);
+    float k = .72 - (mugre - .5) * .24 - smoothstep(${(ARENA * .55).toFixed(1)}, ${(ARENA + 1.5).toFixed(1)}, r) * .16;
+    diffuseColor.rgb = mix(c0, c1, .8) * k * mix(vec3(1.), vec3(.95, .97, 1.02), .5); }`);
+  }; mt.needsUpdate = true; }
 const BOTIN_KIT = {}, MAT_JAULA = new THREE.MeshStandardMaterial({ color: 0x4a5058, metalness: .85, roughness: .35 }), MAT_CAJA = new THREE.MeshStandardMaterial({ color: 0x6a5a48, metalness: .55, roughness: .5, emissive: 0x1a4a40, emissiveIntensity: .25 });
 function jaula() {
   let p; for (let i = 0; i < 20; i++) { const a = rnd(0, 6.283), d = rnd(0, 6.5); p = V3(Math.cos(a) * d, 0, Math.sin(a) * d); if (!ROCAS.some(r => Math.hypot(p.x - r.x, p.z - r.z) < r.r + 1.4) && !OBJS.some(o => o.p.distanceTo(p) < 2)) break; }
@@ -1777,6 +1798,7 @@ async function armarArena() {
   /* piso de baldosas de piedra (3 m) hasta el borde de la arena */
   const T = 3, S = .75; for (let gx = -6; gx <= 6; gx++) for (let gz = -6; gz <= 6; gz++) { const x = gx * T, z = gz * T, d = Math.hypot(x, z); if (d > ARENA + 2.2) continue;
     const borde = d > ARENA - 1.2, r = Math.random(); pon(borde && r < .45 ? 'floor_tile_large_rocks' : 'floor_tile_large', x, z, { s: S, ry: Math.floor(rnd(0, 4)) * Math.PI / 2, y: borde && r < .45 ? .02 : .04 }); }   /* g151 · ya no se hunden bajo el pasto en la arena grande */
+  pisoContraste();   /* g163 · losas más oscuras y con relieve */
   /* anillo de ruinas: columnas, muros rotos, escombros, rocas y antorchas */
   const NR = 18; for (let i = 0; i < NR; i++) { const a = i / NR * 6.283 + .11, R0 = ARENA + 2.1, x = Math.cos(a) * R0, z = Math.sin(a) * R0, ry = -a + Math.PI / 2;
     if (i % 2 === 0) { pon(i % 4 === 0 ? 'pillar_decorated' : 'pillar', x, z, { s: .62, ry, sombra: 1 });
