@@ -18,7 +18,7 @@ import { BatchedRenderer, ParticleSystem, RenderMode, ConstantValue, IntervalVal
 
 /* casillas del atlas (4×4) */
 export const T = { traza: 0, estrella: 1, nucleo: 2, brillo: 3, aro: 4, humo: 5, humo2: 6, llama: 7, fuego: 8, magia: 9, giro: 10, quemado: 11, tierra: 12, corte: 13, rayo: 14, runa: 15 };
-let sc = null, BR = null, TEX = null, M_ADD = null, M_NOR = null, M_SUELO = null, CAM = null, MOVIL = false, M_FLIP_ADD = null, M_FLIP_NOR = null;
+let sc = null, BR = null, TEX = null, M_ADD = null, M_NOR = null, M_SUELO = null, CAM = null, CAL = null, M_FLIP_ADD = null, M_FLIP_NOR = null;
 const PISC = {};
 
 const iv = v => Array.isArray(v) ? new IntervalValue(v[0], v[1]) : new ConstantValue(v);
@@ -27,18 +27,20 @@ const grad = alfa => new Gradient([[new QV3(1, 1, 1), 0], [new QV3(1, 1, 1), 1]]
 const FADE = grad([[1, 0], [1, .45], [.55, .7], [0, 1]]), FADE_IN = grad([[0, 0], [1, .1], [.8, .5], [0, 1]]), RAPIDO = grad([[1, 0], [1, .25], [.35, .6], [0, 1]]);
 const EXPLOTA = (a, b) => curva(a, b * .95, b, b * 1.02);   /* easeOutExpo aproximado: llega casi al final en el primer tramo y retiene */
 
-export function iniciar(escena, camara, movil) {
-  sc = escena; CAM = camara; MOVIL = !!movil;
+/* g165 · CAL = fila de la tabla CALIDAD (duelo/calidad.js); la pasa duelo.js y la cambia la calidad adaptativa */
+export function calidad(q) { CAL = q; for (const L of Object.values(ENJ)) if (Array.isArray(L)) for (const { ps } of L) for (const b of ps.behaviors) if (b.type === 'EmitSubParticleSystem') b.emitProbability = CAL.sub; }
+export function iniciar(escena, camara, q) {
+  sc = escena; CAM = camara; CAL = q;
   TEX = new THREE.TextureLoader().load(new URL('vfx/atlas.webp', import.meta.url).href); TEX.generateMipmaps = true; TEX.minFilter = THREE.LinearMipmapLinearFilter;
   M_ADD = new THREE.MeshBasicMaterial({ map: TEX, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide });
   M_NOR = new THREE.MeshBasicMaterial({ map: TEX, transparent: true, blending: THREE.NormalBlending, depthWrite: false, side: THREE.DoubleSide });
   /* g163 · atlas de flipbooks CC0 (16×12, en luminancia para teñir por elemento; sin mipmaps para que los cuadros no se mezclen) */
-  { const ft = new THREE.TextureLoader().load(MOVIL ? 'vfx/flip_movil.webp?v=g163' : 'vfx/flip.webp?v=g163'); ft.generateMipmaps = false; ft.minFilter = THREE.LinearFilter; ft.colorSpace = THREE.SRGBColorSpace;
+  { const ft = new THREE.TextureLoader().load(CAL.flip === 'movil' ? 'vfx/flip_movil.webp?v=g163' : 'vfx/flip.webp?v=g163'); ft.generateMipmaps = false; ft.minFilter = THREE.LinearFilter; ft.colorSpace = THREE.SRGBColorSpace;
     M_FLIP_ADD = new THREE.MeshBasicMaterial({ map: ft, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide });
     M_FLIP_NOR = new THREE.MeshBasicMaterial({ map: ft, transparent: true, blending: THREE.NormalBlending, depthWrite: false, side: THREE.DoubleSide }); }
   M_SUELO = new THREE.MeshBasicMaterial({ map: TEX, transparent: true, blending: THREE.NormalBlending, depthWrite: false, side: THREE.DoubleSide, polygonOffset: true, polygonOffsetFactor: -2 });
   BR = new BatchedRenderer(); BR.renderOrder = 6; sc.add(BR);
-  const k = MOVIL ? .6 : 1, n = x => Math.max(1, Math.round(x * k));
+  const k = CAL.part, n = x => Math.max(1, Math.round(x * k));
   /* --- recetas: cada una es un sistema de partículas de una sola ráfaga --- */
   receta('chispas', 6, { tile: T.traza, n: n(16), vida: [.18, .34], vel: [8, 17], tam: [.5, .85], forma: () => new ConeEmitter({ radius: .05, angle: .75 }), estira: .08, beh: () => [new SpeedOverLife(curva(1, .5, .2, 0)), new ColorOverLife(RAPIDO)] });
   receta('destello', 6, { tile: T.estrella, n: 1, vida: .18, vel: 0, tam: [1.6, 2.2], rot: [0, 1.6], beh: () => [new SizeOverLife(curva(.3, 1.25, 1.05, .15)), new ColorOverLife(RAPIDO), new RotationOverLife(iv([-1.5, 1.5]))] });
@@ -152,7 +154,7 @@ export class Cinta {
 const RAYOS = []; let G_RAYO = null;
 /* g161 · RAYO REAL: LightningStrike de three.js (rama, subrayos y parpadeo). El rayo plano de antes queda detrás, tenue, como brillo. */
 const RAYOS3 = []; let RAYO_T = 0;
-function rayosIni() { const N = MOVIL ? 5 : 8; for (let i = 0; i < N; i++) { const P = { sourceOffset: new THREE.Vector3(), destOffset: new THREE.Vector3(0, 1, 0), radius0: .06, radius1: .03, minRadius: 2.5, maxIterations: MOVIL ? 6 : 7, isEternal: true, timeScale: .9, propagationTimeFactor: .05, vanishingTimeFactor: .95, subrayPeriod: 2.5, subrayDutyCycle: .6, maxSubrayRecursion: 3, ramification: 6, recursionProbability: .55, roughness: .85, straightness: .62 };
+function rayosIni() { const N = CAL.rayos; for (let i = 0; i < N; i++) { const P = { sourceOffset: new THREE.Vector3(), destOffset: new THREE.Vector3(0, 1, 0), radius0: .06, radius1: .03, minRadius: 2.5, maxIterations: CAL.rayoIt, isEternal: true, timeScale: .9, propagationTimeFactor: .05, vanishingTimeFactor: .95, subrayPeriod: 2.5, subrayDutyCycle: .6, maxSubrayRecursion: 3, ramification: 6, recursionProbability: .55, roughness: .85, straightness: .62 };
     const g = new LightningStrike(P), m = new THREE.Mesh(g, new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false })); m.frustumCulled = false; m.visible = false; m.renderOrder = 9; sc.add(m); RAYOS3.push({ m, g, P, libre: true, t: 0, vida: .2 }); } }
 function rayo3d(a, b, c, ancho, vida) { if (!RAYOS3.length) rayosIni(); let o = RAYOS3.find(x => x.libre); if (!o) { o = RAYOS3[0]; for (const x of RAYOS3) if (x.t > o.t) o = x; } o.libre = false; o.t = 0; o.vida = Math.max(.16, vida * 1.3); o.P.sourceOffset.copy(a); o.P.destOffset.copy(b); o.P.radius0 = .045 * ancho; o.P.radius1 = .025 * ancho; o.m.material.color.set(c).multiplyScalar(1.05); o.m.visible = true; }
 function rayos3Paso(dt) { RAYO_T += dt; for (const o of RAYOS3) { if (o.libre) continue; o.t += dt; const k = o.t / o.vida; if (k >= 1) { o.libre = true; o.m.visible = false; continue; } o.g.update(RAYO_T); o.m.material.opacity = (k < .1 ? 1 : 1 - (k - .1) / .9) * (.75 + .25 * Math.sin(RAYO_T * 90)); } }
@@ -210,9 +212,9 @@ let G_PLANO = null;
 function plano() { return G_PLANO || (G_PLANO = new THREE.PlaneGeometry(2, 2)); }
 function piscina(L, n, tile, modo) { for (let i = 0; i < n; i++) { const m = new THREE.Mesh(plano(), matOnda(tile, modo)); m.visible = false; m.frustumCulled = false; m.renderOrder = modo === 2 ? 3 : 7; sc.add(m); L.push({ m, t: 1, d: 1, libre: true }); } }
 function tomar(L) { let s = L[0]; for (const x of L) { if (x.libre) { s = x; break; } if (x.t / x.d > s.t / s.d) s = x; } return s; }
-export function iniciarPremium(movil) {
-  piscina(ONDAS, movil ? 5 : 8, T.giro, 0); piscina(CORTES, movil ? 4 : 6, T.traza, 1); piscina(TELES, 6, T.aro, 2);
-  for (let i = 0; i < (movil ? 2 : 3); i++) { const l = new THREE.PointLight(0xffffff, 0, 7, 2); l.position.set(0, -50, 0); sc.add(l); LUCES.push({ l, t: 1, d: 1, I: 0 }); }   /* siempre en escena: no recompila */
+export function iniciarPremium() {
+  piscina(ONDAS, CAL.ondas, T.giro, 0); piscina(CORTES, CAL.cortes, T.traza, 1); piscina(TELES, 6, T.aro, 2);
+  for (let i = 0; i < CAL.luces; i++) { const l = new THREE.PointLight(0xffffff, 0, 7, 2); l.position.set(0, -50, 0); sc.add(l); LUCES.push({ l, t: 1, d: 1, I: 0 }); }   /* siempre en escena: no recompila */
 }
 /* onda de energía en el piso (con disolución) */
 export function onda(p, c, r = 3, d = .5, b = 2.2) { if (!ONDAS.length) return; const o = tomar(ONDAS); o.libre = false; o.t = 0; o.d = d; o.m.visible = true; o.m.position.set(p.x, .09, p.z); o.m.rotation.set(-Math.PI / 2, 0, Math.random() * 6.28); o.m.scale.setScalar(r); o.m.material.uniforms.uC.value.set(c); o.m.material.uniforms.uB.value = b * .45; }   /* g164 · la onda del piso queda de guía, no como disco claro */
@@ -273,13 +275,13 @@ function matMarca() {
         }
         gl_FragColor = vec4(col, al * fin); }` });
 }
-export function iniciarTerreno(movil) { for (let i = 0; i < (movil ? 7 : 12); i++) { const m = new THREE.Mesh(plano(), matMarca()); m.visible = false; m.frustumCulled = false; m.renderOrder = 2; m.rotation.x = -Math.PI / 2; sc.add(m); MARCAS.push({ m, t: 1, d: 1, libre: true }); } escombrosIni(movil); }
+export function iniciarTerreno() { for (let i = 0; i < CAL.marcas; i++) { const m = new THREE.Mesh(plano(), matMarca()); m.visible = false; m.frustumCulled = false; m.renderOrder = 2; m.rotation.x = -Math.PI / 2; sc.add(m); MARCAS.push({ m, t: 1, d: 1, libre: true }); } escombrosIni(); }
 /* tipo: 'grieta' | 'crater' | 'runa'. d = segundos hasta borrarse */
 export function marca(p, tipo = 'grieta', r = 2, c = 0xff7a2a, d = 6, cal) { if (!MARCAS.length) return; const o = tomar(MARCAS); o.libre = false; o.t = 0; o.d = d; o.m.visible = true;
   o.m.position.set(p.x, .115 + MARCAS.indexOf(o) * .002, p.z); o.m.scale.setScalar(r); const u = o.m.material.uniforms; u.uTipo.value = tipo === 'crater' ? 1 : tipo === 'runa' ? 2 : 0; u.uSem.value = Math.random(); u.uC.value.set(c); u.uCal.value = cal ?? (tipo === 'runa' ? .55 : .35); u.uT.value = 0; return o; }   /* g159 · devuelve la marca para poder apagarla antes */
 /* escombros: rocas que saltan, caen con gravedad, rebotan y se achican */
 let ESC = null, ESC_N = 0; const ESCD = []; const _o = new THREE.Object3D();
-function escombrosIni(movil) { ESC_N = movil ? 24 : 48; }
+function escombrosIni() { ESC_N = CAL.escombros; }
 export function ponerEscombro(geo, mat) { if (ESC || !ESC_N) return; const g = geo.clone(); g.computeBoundingSphere(); const s = 1 / (g.boundingSphere.radius || 1); g.translate(-g.boundingSphere.center.x, -g.boundingSphere.center.y, -g.boundingSphere.center.z); g.scale(s, s, s);
   ESC = new THREE.InstancedMesh(g, mat, ESC_N); ESC.castShadow = true; ESC.frustumCulled = false; ESC.count = ESC_N; for (let i = 0; i < ESC_N; i++) { ESCD.push({ v: true, p: new THREE.Vector3(), u: new THREE.Vector3(), r: new THREE.Euler(), w: new THREE.Vector3(), s: 0, t: 9 }); _o.scale.setScalar(0); _o.updateMatrix(); ESC.setMatrixAt(i, _o.matrix); } sc.add(ESC); }
 export function escombros(p, n = 8, fuerza = 1, tam = 1) { if (!ESC) return; for (let k = 0; k < n; k++) { let e = ESCD[0]; for (const x of ESCD) if (x.t > e.t) e = x; const a = Math.random() * 6.283, v = (2.5 + Math.random() * 4) * fuerza;
@@ -312,10 +314,10 @@ function matAla() {
         col *= .75 + .5 * f; gl_FragColor = vec4(col, clamp(a * 1.25, 0., 1.)); }` });
 }
 const FENIX = [];
-export function iniciarFenix(movil) { for (let i = 0; i < 4; i++) { const g = new THREE.Group(); const geo = new THREE.PlaneGeometry(2.1, 1.05, 14, 4); geo.translate(1.05, 0, 0); geo.rotateX(-Math.PI / 2);
+export function iniciarFenix() { for (let i = 0; i < 4; i++) { const g = new THREE.Group(); const geo = new THREE.PlaneGeometry(2.1, 1.05, 14, 4); geo.translate(1.05, 0, 0); geo.rotateX(-Math.PI / 2);
     const ma = matAla(); const aD = new THREE.Mesh(geo, ma), aI = new THREE.Mesh(geo, ma); aI.scale.x = -1; aD.rotation.z = .32; aI.rotation.z = -.32; aD.frustumCulled = aI.frustumCulled = false; aD.renderOrder = aI.renderOrder = 8; g.add(aD, aI);
     const cuerpo = malla(T.nucleo, 0xffd9a0, true, 1); cuerpo.material.color.setRGB(2.6, 1.5, .5); g.add(cuerpo); const cab = malla(T.brillo, 0xffffff, true, .8); cab.material.color.setRGB(3, 2.2, 1.2); cab.position.set(0, .15, .55); g.add(cab);
-    g.visible = false; sc.add(g); FENIX.push({ g, ma, cuerpo, colas: [new Cinta(0xffd45c, 16, .3), new Cinta(0xff7a1a, 16, .36), new Cinta(0xff2a3a, 14, .42)], libre: true, movil }); } }
+    g.visible = false; sc.add(g); FENIX.push({ g, ma, cuerpo, colas: [new Cinta(0xffd45c, 16, .3), new Cinta(0xff7a1a, 16, .36), new Cinta(0xff2a3a, 14, .42)], libre: true }); } }
 /* vuela desde «a» hasta «b» en «d» segundos; al llegar llama a fin(b) */
 export function fenix(a, b, c1 = 0xffc04a, c2 = 0xff3a1a, d = .95, fin, esc = 1) { const o = FENIX.find(x => x.libre) || FENIX[0]; if (!o) { if (fin) fin(b); return; }
   o.libre = false; o.t = 0; o.d = d; o.a = a.clone(); o.b = b.clone(); o.fin = fin; o.esc = esc; o.g.visible = true; o.g.scale.setScalar(.01); o.ma.uniforms.uC1.value.set(c1); o.ma.uniforms.uC2.value.set(c2); o.ch = 0; o.prev = a.clone();
@@ -331,8 +333,8 @@ function fenixPaso(dt) { for (const o of FENIX) { if (o.libre) continue; o.t += 
     if (o.mix) { o.mod.scale.setScalar(.3 * Math.min(1, 1.5 / Math.max(1, o.esc * (k > .62 ? 1 + (k - .62) * .9 : 1)))); o.mix.timeScale = k < .62 ? 1 : 1.9; o.mix.update(dt);   /* g162 · el cuerpo no crece más de ~1,5 veces aunque el Fénix grande escale el grupo */ const fl = .85 + .3 * Math.sin(reloj * 31 + o.t * 7) * Math.sin(reloj * 13); for (const mt of o.mats) mt.emissiveIntensity = mt.userData.base * fl * (k > .62 ? 1.25 : 1); }   /* g161 · aletea y titila; en la picada pliega más rápido */
     const atras = new THREE.Vector3(0, 0, -.7 * o.esc).applyQuaternion(o.g.quaternion).add(p), lado = new THREE.Vector3(.22 * o.esc, 0, 0).applyQuaternion(o.g.quaternion);
     o.colas.forEach((c, i) => { const off = lado.clone().multiplyScalar(i - 1); c.agrega(atras.clone().add(off), atras.clone().add(off).add(new THREE.Vector3(0, .32 * o.esc, 0))); });
-    if (o.mod) { o.chA = (o.chA || 0) - dt; if (o.chA <= 0) { o.chA = o.movil ? .05 : .03; const sc2 = o.g.scale.x; for (const sx of [-1, 1]) { const pt = new THREE.Vector3(sx * 1.55, .05, -.15).multiplyScalar(sc2 * Math.min(1, 1.5 / Math.max(1, o.esc))).applyQuaternion(o.g.quaternion).add(p); sale('llama', pt, 0xffb040, { esc: .45 * o.esc, brillo: 1.5 }); if (Math.random() < .5) sale('chispas', pt, 0xffd45c, { esc: .3, brillo: 2 }); } } }   /* g162 · llamas en la punta de las alas (también sin el fuego de MengTo) */
-    o.ch -= dt; if (o.ch <= 0) { o.ch = o.movil ? .06 : .035; sale('chispas', atras, 0xffc04a, { esc: .45, brillo: 2.2 }); sale('llama', atras, 0xff9a3a, { esc: .55 * o.esc, brillo: 1.4 }); sale('humo', atras, 0x2a1208, { esc: .35 * o.esc, alfa: .55, brillo: 1 }); sale('sombra', new THREE.Vector3(p.x, .06, p.z), 0x000000, { esc: .6 * o.esc, alfa: .45 }); if (Math.random() < .35) luz(p, 0xff8a2a, 3.5, .12); }
+    if (o.mod) { o.chA = (o.chA || 0) - dt; if (o.chA <= 0) { o.chA = CAL.fenix * .85; const sc2 = o.g.scale.x; for (const sx of [-1, 1]) { const pt = new THREE.Vector3(sx * 1.55, .05, -.15).multiplyScalar(sc2 * Math.min(1, 1.5 / Math.max(1, o.esc))).applyQuaternion(o.g.quaternion).add(p); sale('llama', pt, 0xffb040, { esc: .45 * o.esc, brillo: 1.5 }); if (Math.random() < .5) sale('chispas', pt, 0xffd45c, { esc: .3, brillo: 2 }); } } }   /* g162 · llamas en la punta de las alas (también sin el fuego de MengTo) */
+    o.ch -= dt; if (o.ch <= 0) { o.ch = CAL.fenix; sale('chispas', atras, 0xffc04a, { esc: .45, brillo: 2.2 }); sale('llama', atras, 0xff9a3a, { esc: .55 * o.esc, brillo: 1.4 }); sale('humo', atras, 0x2a1208, { esc: .35 * o.esc, alfa: .55, brillo: 1 }); sale('sombra', new THREE.Vector3(p.x, .06, p.z), 0x000000, { esc: .6 * o.esc, alfa: .45 }); if (Math.random() < .35) luz(p, 0xff8a2a, 3.5, .12); }
     if (k >= 1) { o.libre = true; o.g.visible = false; const q = new THREE.Vector3(o.b.x, 0, o.b.z); if (o.fin) o.fin(q); } } }
 /* rayo del cielo: 3 descargas que se ramifican + columna de luz */
 export function rayoCielo(p, c = 0xc68cff, esc = 1) { const s = new THREE.Vector3(p.x, .2, p.z); const sat = new THREE.Color(c); { const h = {}; sat.getHSL(h); sat.setHSL(h.h, Math.max(.9, h.s), .42); }
@@ -425,7 +427,7 @@ export function cuerpo(nombre, c, tipo, esc = 1) { const C = CU[nombre]; if (!C)
    → sub-púas), con la punta más brillante, y después se apaga. 3 patrones en caché y 3 piscinas (una sola llamada de dibujo cada una). */
 const ESC_PAT = [], ESC_POOL = []; let ESC_GEO = null;
 function escarchaIni() { if (ESC_GEO) return; ESC_GEO = new THREE.PlaneGeometry(1, 1); ESC_GEO.rotateX(-Math.PI / 2); ESC_GEO.translate(.5, 0, 0);
-  const R = 2.6; for (let s = 0; s < 3; s++) { const F = growFrost({ seed: 11 + s * 7, origin: [0, 0], dir: [1, 0], radius: R, area: [-R - .2, -R - .2, R + .2, R + .2], density: MOVIL ? .6 : 1, symmetric: 6 + s, stems: 7 + s }); for (let i = 0; i < F.count; i++) { const b = i * 12; for (const k of [0, 1, 2, 3, 6, 7]) F.seg[b + k] /= R; } ESC_PAT.push(F); }   /* crece a tamaño real y se normaliza a radio 1 */
+  const R = 2.6; for (let s = 0; s < 3; s++) { const F = growFrost({ seed: 11 + s * 7, origin: [0, 0], dir: [1, 0], radius: R, area: [-R - .2, -R - .2, R + .2, R + .2], density: CAL.escarcha, symmetric: 6 + s, stems: 7 + s }); for (let i = 0; i < F.count; i++) { const b = i * 12; for (const k of [0, 1, 2, 3, 6, 7]) F.seg[b + k] /= R; } ESC_PAT.push(F); }   /* crece a tamaño real y se normaliza a radio 1 */
   const MAXI = ESC_PAT.reduce((m, F) => Math.max(m, F.count), 0);
   for (let i = 0; i < 3; i++) { const g = ESC_GEO.clone(); const aT = new THREE.InstancedBufferAttribute(new Float32Array(MAXI * 3), 3); g.setAttribute('aT', aT);
     const mt = new THREE.ShaderMaterial({ transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, uniforms: { uT: { value: 0 }, uDur: { value: 1 }, uFin: { value: 0 }, uC: { value: new THREE.Color(0x9fe8ff) } },
@@ -443,12 +445,12 @@ function escarchaPaso(dt) { for (const o of ESC_POOL) { if (o.libre) continue; o
 /* g163 B · ENJAMBRE de esquirlas como partículas de MALLA de three.quarks (RenderMode.Mesh + instancingGeometry de cuerpos.glb):
    cientos de cristales 3D en pocas llamadas de dibujo, que giran y caen; al morir, un sub-emisor suelta 2-3 chispas estiradas.
    El sub-emisor comparte UN solo sistema de chispas por receta (no se clona, no se multiplica en cadena) y todo pasa por el
-   multiplicador de celular (MOVIL .6) y un tope de partículas por sistema. Si algo falla, quedan las esquirlas instanciadas de antes. */
+   multiplicador de la tabla CALIDAD (part, sub, subN) y un tope de partículas por sistema. Si algo falla, quedan las esquirlas instanciadas de antes. */
 let ENJ_ON = true; const ENJ = {};
-function enjambreIni() { if (ENJ.ok || !CU.esquirla || !BR) return; ENJ.ok = 1; const k = MOVIL ? .6 : 1;
+function enjambreIni() { if (ENJ.ok || !CU.esquirla || !BR) return; ENJ.ok = 1; const k = CAL.part;
   for (const [clave, nom] of [['esq', 'esquirla'], ['cri', 'cristal']]) {
     const sub = new ParticleSystem({ duration: .35, looping: false, autoDestroy: false, worldSpace: true, startLife: iv([.18, .34]), startSpeed: iv([1.5, 3.5]), startSize: iv([.07, .13]),
-      startColor: new ConstantColor(new Vector4(2, 1.8, 1.4, 1)), emissionOverTime: new ConstantValue(0), emissionBursts: [{ time: 0, count: new ConstantValue(MOVIL ? 2 : 3), cycle: 1, interval: .01, probability: 1 }],
+      startColor: new ConstantColor(new Vector4(2, 1.8, 1.4, 1)), emissionOverTime: new ConstantValue(0), emissionBursts: [{ time: 0, count: new ConstantValue(CAL.subN), cycle: 1, interval: .01, probability: 1 }],
       shape: new SphereEmitter({ radius: .05, thickness: 1 }), material: M_ADD, renderMode: RenderMode.StretchedBillBoard, rendererEmitterSettings: { speedFactor: .12, lengthFactor: 1 },
       uTileCount: 4, vTileCount: 4, startTileIndex: new ConstantValue(T.brillo), behaviors: [new SizeOverLife(new PiecewiseBezier([[new Bezier(1, .8, .4, 0), 0]]))], renderOrder: 6 });
     sub.emitter.name = 'vfx-enj-sub-' + clave; sc.add(sub.emitter); BR.addSystem(sub);
@@ -459,13 +461,13 @@ function enjambreIni() { if (ENJ.ok || !CU.esquirla || !BR) return; ENJ.ok = 1; 
         emissionBursts: [{ time: 0, count: new ConstantValue(Math.round(14 * k)), cycle: 1, interval: .01, probability: 1 }],
         shape: new ConeEmitter({ radius: .25, angle: 1.05, thickness: 1, arc: 6.283 }), material: mat, renderMode: RenderMode.Mesh, instancingGeometry: CU[nom].geo,
         behaviors: [new ApplyForce(new QV3(0, -1, 0), new ConstantValue(15)), new Rotation3DOverLife(new AxisAngleGenerator(new QV3(.6, .8, .2).normalize(), new IntervalValue(-9, 9))),
-          new SizeOverLife(new PiecewiseBezier([[new Bezier(1, 1, .8, 0), 0]])), new EmitSubParticleSystem(null, true, sub.emitter, SubParticleEmitMode.Death, MOVIL ? .35 : .55)], renderOrder: 4 });
+          new SizeOverLife(new PiecewiseBezier([[new Bezier(1, 1, .8, 0), 0]])), new EmitSubParticleSystem(null, true, sub.emitter, SubParticleEmitMode.Death, CAL.sub)], renderOrder: 4 });
       ps.behaviors[ps.behaviors.length - 1].particleSystem = ps; ps.emitter.name = 'vfx-enj-' + clave; sc.add(ps.emitter); BR.addSystem(ps); ps.pause(); ENJ[clave].push({ ps, t: -1e9 }); } } }
 function enjambre(p, nombre, c, tipo, n, fuerza, tam) { if (!ENJ.ok) enjambreIni(); const L = ENJ[nombre === 'cristal' ? 'cri' : 'esq']; if (!L) return false; let s = L[0]; for (const x of L) if (x.t < s.t) s = x; s.t = reloj; const ps = s.ps;
   ps.emitter.position.set(p.x, Math.max(.3, p.y), p.z); ps.emitter.quaternion.setFromUnitVectors(_z, _up); ps.emitter.scale.setScalar(1); ps.emitter.updateMatrixWorld(true);
   const col = new THREE.Color(c); if (tipo === 'hielo') col.lerp(new THREE.Color(0x7fd0ff), .5); const b = tipo === 'energia' ? 1.8 : tipo === 'roca' ? .9 : 1.25;
   ps.startColor = new ConstantColor(new Vector4(col.r * b, col.g * b, col.b * b, 1)); ps.startSpeed = iv([2.5 * fuerza, 6.5 * fuerza]); ps.startSize = iv([.09 * tam, .22 * tam]);
-  ps.emissionBursts[0].count = new ConstantValue(Math.max(2, Math.round(n * (MOVIL ? .6 : 1) * 1.6))); ps.restart(); ps.play(); return true; }
+  ps.emissionBursts[0].count = new ConstantValue(Math.max(2, Math.round(n * CAL.part * 1.6))); ps.restart(); ps.play(); return true; }
 /* esquirlas 3D: fragmentos del mismo material que salen volando con gravedad, rebotan y se apagan */
 export function esquirlas(p, nombre = 'esquirla', c = 0xffffff, tipo = 'energia', n = 10, fuerza = 1, tam = 1) { const C = CU[nombre]; if (!C) return; if ((nombre === 'esquirla' || nombre === 'cristal') && ENJ_ON) { try { if (enjambre(p, nombre, c, tipo, n, fuerza, tam)) return; } catch (e) { ENJ_ON = false; console.warn('enjambre', e); } } const k = nombre + tipo + c;
   let E = ESQ[k]; if (!E) { const im = new THREE.InstancedMesh(C.geo, matCuerpo(c, tipo, nombre), 40); im.frustumCulled = false; im.castShadow = false; im.count = 40; const d = []; for (let i = 0; i < 40; i++) { d.push({ p: new THREE.Vector3(0, -50, 0), u: new THREE.Vector3(), w: new THREE.Vector3(), r: new THREE.Euler(), s: 0, t: 9 }); _o.position.set(0, -50, 0); _o.scale.setScalar(0); _o.updateMatrix(); im.setMatrixAt(i, _o.matrix); } sc.add(im); E = ESQ[k] = { im, d }; }

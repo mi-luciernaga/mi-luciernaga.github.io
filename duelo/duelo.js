@@ -19,7 +19,8 @@ import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js'
 import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
 import { SMAAPass } from 'three/addons/postprocessing/SMAAPass.js';   /* g161 · antialias de respaldo cuando no hay MSAA */
 import { ShaderPass } from 'three/addons/postprocessing/ShaderPass.js';
-import * as VFX from './vfx.js?v=g164g';
+import * as VFX from './vfx.js?v=g165';
+import { CALIDAD, MENOS, fila, elegirCalidad } from './calidad.js?v=g165';   /* g165 · tabla única de calidad */
 import { createFireFX } from './fx/fuego.mjs?v=g159';   /* g156 · fuego real de volumen (MengTo/Skills, MIT) */
 
 const $ = id => document.getElementById(id);
@@ -38,13 +39,15 @@ addEventListener('unhandledrejection', e => falla('Error: ' + (e.reason && e.rea
 /* ¿el navegador dibuja con la placa de video o por software? (Chrome sin «aceleración por hardware» va a 5 cuadros por segundo) */
 const SOFT = (() => { try { const c = document.createElement('canvas').getContext('webgl'), x = c && c.getExtension('WEBGL_debug_renderer_info'), s = x ? String(c.getParameter(x.UNMASKED_RENDERER_WEBGL)) : ''; try { c.getExtension('WEBGL_lose_context').loseContext(); } catch (e) {} return /swiftshader|llvmpipe|software|basic render/i.test(s); } catch (e) { return false; } })();
 const FIJO = /[?&]fijo=1/.test(location.search);   /* pruebas: no bajar la calidad sola */
-let LIV = (SOFT && !/[?&]liviano=0/.test(location.search)) || /[?&]liviano=1/.test(location.search);   /* ?liviano=0 fuerza calidad completa (pruebas) */
-let R; try { R = new THREE.WebGLRenderer({ canvas: cv, antialias: !LIV, powerPreference: 'high-performance' }); }
+/* g165 · Q = fila de CALIDAD en uso (duelo/calidad.js). Los nombres de siempre (LIV, PR0, PR_MIN, MSAA, BLOOM_ON…) leen de ahí */
+const ELEGIDA = elegirCalidad(TOQUE, SOFT); let Q = fila(ELEGIDA.nivel, TOQUE);
+const LIV = Q.nivel === 'low';
+let R; try { R = new THREE.WebGLRenderer({ canvas: cv, antialias: Q.aa, powerPreference: 'high-performance' }); }
 catch (e) { falla('Tu navegador no tiene el 3D (WebGL) activado. En Chrome: Configuración › Sistema › «Usar aceleración por hardware».'); throw e; }
 const IOS = /iP(hone|ad|od)/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
-const PR0 = LIV ? .7 : Math.min(devicePixelRatio || 1, TOQUE ? 1.75 : 2), PR_MIN = LIV ? .5 : TOQUE ? 1 : .75;   /* g159 · nitidez en celular: antes 1,3 y la calidad automática podía bajarla a 0,5 para siempre (eso se veía borroso) */
+let PR0 = Math.min(devicePixelRatio || 1, Q.pr), PR_MIN = Q.prMin;   /* g159 · nitidez en celular: antes 1,3 y la calidad automática podía bajarla a 0,5 para siempre (eso se veía borroso) */
 let PR = PR0; R.setPixelRatio(PR);
-const MSAA = LIV ? 0 : (R.capabilities.isWebGL2 ? (TOQUE ? 2 : 4) : 0);   /* g159 · el bloom y el fuego dibujan en texturas sin antialias: ahora con MSAA */   /* g140 · celulares: un iPhone tiene 3 píxeles por punto; dibujar a 1.3 se ve igual de nítido y pesa 5 veces menos */
+const MSAA = R.capabilities.isWebGL2 ? Q.msaa : 0;   /* g159 · el bloom y el fuego dibujan en texturas sin antialias: ahora con MSAA */   /* g140 · celulares: un iPhone tiene 3 píxeles por punto; dibujar a 1.3 se ve igual de nítido y pesa 5 veces menos */
 /* g158 · SONIDO (Web Audio, sonidos CC0 de Kenney y OpenGameArt en duelo/sonido/): se arranca con el primer toque o clic */
 const SON = { ctx: null, buf: {}, on: (() => { try { return localStorage.getItem('nw:duelo:son') !== '0'; } catch (e) { return true; } })(), ult: {}, vivos: 0 };
 const SON_K = ['golpe', 'golpe_fuerte', 'corte', 'tajo', 'metal', 'explosion', 'explosion_grave', 'fuego', 'hielo', 'rayo', 'ding', 'mejora', 'hechizo', 'dash', 'combo', 'estalla', 'disparo'];
@@ -55,14 +58,14 @@ function sonido(k, vol = 1, tono = .06) { if (!SON.on || !SON.ctx || !SON.buf[k]
 addEventListener('pointerdown', sonIni, { passive: true }); addEventListener('keydown', sonIni);
 let FUEGO = null;   /* g156 · fuego real (se crea en fuegoIni) */
 R.outputColorSpace = THREE.SRGBColorSpace; R.toneMapping = THREE.ACESFilmicToneMapping; R.toneMappingExposure = 1.18;
-R.shadowMap.enabled = !LIV; R.shadowMap.type = TOQUE ? THREE.PCFShadowMap : THREE.PCFSoftShadowMap;
+R.shadowMap.enabled = Q.sombra > 0; R.shadowMap.type = Q.sombraSuave ? THREE.PCFSoftShadowMap : THREE.PCFShadowMap;
 const sc = new THREE.Scene();
 sc.fog = new THREE.Fog(0x2a3550, 26, 62);
 const cam = new THREE.PerspectiveCamera(40, 1, .1, 200);
 const W = { w: innerWidth, h: innerHeight };
 function tam() { const w = cv.clientWidth || innerWidth, h = cv.clientHeight || innerHeight; W.w = w; W.h = h; R.setSize(w, h, false); if (FUEGO) { const pr = R.getPixelRatio(); FUEGO.setSize(w * pr, h * pr, pr); } if (typeof COMP !== 'undefined' && COMP) { COMP.setPixelRatio(R.getPixelRatio()); COMP.setSize(w, h); } cam.aspect = w / h; cam.fov = w / h < 1 ? 58 : 40; cam.updateProjectionMatrix(); }
 /* g143 · bloom: solo brilla lo muy luminoso (chispas, rayos, fuego, balas); en celular a menor resolución */
-let COMP = null, BLOOM = null, BLOOM_ON = !LIV, GOLPE = null, GOLPE_K = 0, ONDA = null;
+let COMP = null, BLOOM = null, BLOOM_ON = Q.bloom > 0, GOLPE = null, GOLPE_K = 0, ONDA = null;
 /* g161 · ONDA DE CHOQUE en pantalla (camino sin fuego de MengTo: celular y modo liviano de PC). Basada en el ShockWaveEffect de
    pmndrs/postprocessing (Zlib): un anillo que se abre desde el impacto y desplaza la imagen. Hasta 3 a la vez. */
 const ONDA_SH = { uniforms: { tDiffuse: { value: null }, uC: { value: [new THREE.Vector2(), new THREE.Vector2(), new THREE.Vector2()] }, uT: { value: [9, 9, 9] }, uA: { value: [0, 0, 0] }, uAsp: { value: 1 } },
@@ -72,9 +75,9 @@ const ONDAS_P = [];
 function ondaChoque(p, k = 1) { if (FUEGO && BLOOM_ON) { const n = cam.position.clone().sub(p).normalize(); FUEGO.ring(V3(p.x, .8, p.z), n, { radius: 3.4 * k, thick: .2, life: .45 + .1 * k, amp: .045 * k }); return; }   /* con fuego real: anillo de presión de MengTo */
   if (!ONDA) return; const s = p.clone().setY(.5).project(cam); ONDAS_P.push({ c: new THREE.Vector2(s.x * .5 + .5, s.y * .5 + .5), t: 0, d: .45 + .1 * k, a: .028 * k }); if (ONDAS_P.length > 3) ONDAS_P.shift(); }
 function ondasTick(dt) { if (!ONDA) return; let vivas = 0; for (let i = 0; i < 3; i++) { const o = ONDAS_P[i]; if (o) { o.t += dt; if (o.t > o.d) { ONDAS_P.splice(i, 1); i--; continue; } } } for (let i = 0; i < 3; i++) { const o = ONDAS_P[i]; ONDA.uniforms.uT.value[i] = o ? o.t / o.d : 9; if (o) { ONDA.uniforms.uC.value[i].copy(o.c); ONDA.uniforms.uA.value[i] = o.a; vivas++; } } ONDA.uniforms.uAsp.value = (W.w || 1) / (W.h || 1); ONDA.enabled = vivas > 0; }   /* g152 · GOLPE = borde de color + colores separados al recibir un golpe fuerte */
-if (!LIV) { try { COMP = new EffectComposer(R, new THREE.WebGLRenderTarget(256, 256, { type: THREE.HalfFloatType, samples: MSAA })); COMP.addPass(new RenderPass(sc, cam)); BLOOM = new UnrealBloomPass(new THREE.Vector2(256, 256), TOQUE ? .45 : .55, .35, 1.15);   /* g164 · menos bloom y umbral más alto: el pico del impacto conserva color y silueta */ const ss = BLOOM.setSize.bind(BLOOM), f = TOQUE ? .55 : .7; BLOOM.setSize = (w, h) => ss(Math.max(64, w * f), Math.max(64, h * f)); COMP.addPass(BLOOM); COMP.addPass(new OutputPass()); ONDA = new ShaderPass(ONDA_SH); ONDA.enabled = false; COMP.addPass(ONDA); if (!MSAA) { try { COMP.addPass(new SMAAPass(256, 256)); } catch (e) {} } GOLPE = new ShaderPass({ uniforms: { tDiffuse: { value: null }, uK: { value: 0 }, uC: { value: new THREE.Color(1, .15, .1) } }, vertexShader: 'varying vec2 vUv; void main(){ vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position,1.0); }',
+if (Q.bloom > 0) { try { COMP = new EffectComposer(R, new THREE.WebGLRenderTarget(256, 256, { type: THREE.HalfFloatType, samples: MSAA })); COMP.addPass(new RenderPass(sc, cam)); BLOOM = new UnrealBloomPass(new THREE.Vector2(256, 256), Q.bloom, .35, 1.15);   /* g164 · menos bloom y umbral más alto: el pico del impacto conserva color y silueta */ const ss = BLOOM.setSize.bind(BLOOM); BLOOM.setSize = (w, h) => { const f = Q.bloomRes || .5; ss(Math.max(64, w * f), Math.max(64, h * f)); }; COMP.addPass(BLOOM); COMP.addPass(new OutputPass()); ONDA = new ShaderPass(ONDA_SH); ONDA.enabled = false; COMP.addPass(ONDA); if (!MSAA) { try { COMP.addPass(new SMAAPass(256, 256)); } catch (e) {} } GOLPE = new ShaderPass({ uniforms: { tDiffuse: { value: null }, uK: { value: 0 }, uC: { value: new THREE.Color(1, .15, .1) } }, vertexShader: 'varying vec2 vUv; void main(){ vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position,1.0); }',
   fragmentShader: 'uniform sampler2D tDiffuse; uniform float uK; uniform vec3 uC; varying vec2 vUv; void main(){ vec2 d = (vUv - .5); float r = length(d); vec2 o = d * uK * .013; vec3 c = vec3(texture2D(tDiffuse, vUv + o).r, texture2D(tDiffuse, vUv).g, texture2D(tDiffuse, vUv - o).b); float v = smoothstep(.35, .78, r) * uK; gl_FragColor = vec4(mix(c, uC * .5, v * .55) * (1. - v * .25), 1.); }' }); GOLPE.enabled = false; COMP.addPass(GOLPE); } catch (e) { console.warn('bloom', e); COMP = null; BLOOM_ON = false; } }
-VFX.iniciar(sc, cam, TOQUE); VFX.iniciarPremium(TOQUE); VFX.iniciarTerreno(TOQUE); VFX.iniciarFenix(TOQUE);
+VFX.iniciar(sc, cam, Q); VFX.iniciarPremium(); VFX.iniciarTerreno(); VFX.iniciarFenix();
 addEventListener('resize', tam); tam(); if (window.ResizeObserver) new ResizeObserver(tam).observe(cv);
 /* g140 · iPhone ignora «user-scalable=no»: sin esto, dos toques rápidos o pellizcar agrandan la página y parece que la cámara se acerca */
 for (const ev of ['gesturestart', 'gesturechange', 'gestureend']) document.addEventListener(ev, e => e.preventDefault(), { passive: false });
@@ -104,7 +107,7 @@ const SUELO = lienzo(1024, 1024, (g, W) => {
 /* ---------- escenario: el claro del bosque ---------- */
 sc.add(new THREE.HemisphereLight(0xb8d0ff, 0x3a2b1a, 1.05));
 const sol = new THREE.DirectionalLight(0xffe0b4, 2.6); sol.position.set(9, 18, 10); sol.castShadow = true;
-sol.shadow.mapSize.set(TOQUE ? 1024 : 2048, TOQUE ? 1024 : 2048); Object.assign(sol.shadow.camera, { left: -19, right: 19, top: 19, bottom: -19, near: 2, far: 56 }); sol.shadow.bias = -.0004; sol.shadow.normalBias = .03;
+sol.shadow.mapSize.set(Q.sombra || 1024, Q.sombra || 1024); Object.assign(sol.shadow.camera, { left: -19, right: 19, top: 19, bottom: -19, near: 2, far: 56 }); sol.shadow.bias = -.0004; sol.shadow.normalBias = .03;
 sc.add(sol); sc.add(sol.target);
 const contra = new THREE.DirectionalLight(0x9fb8ff, .9); contra.position.set(-8, 7, -12); sc.add(contra);
 { const m = new THREE.Mesh(new THREE.CircleGeometry(ARENA + 5, 96), new THREE.MeshStandardMaterial({ map: SUELO, roughness: 1 })); m.rotation.x = -Math.PI / 2; m.receiveShadow = true; sc.add(m);
@@ -157,7 +160,7 @@ function luciernagas(t) { for (let i = 0; i < NF; i++) { const b = fB[i]; fPos[i
 
 /* ---------- efectos ---------- */
 /* g140 · todas las partículas viven en dos nubes de puntos (suma de luz y normal): 2 dibujos por cuadro en vez de uno por chispa */
-const NP = TOQUE ? 700 : 1400;
+const NP = Q.nube;
 function nube(add) {
   const g = new THREE.BufferGeometry(), pos = new Float32Array(NP * 3), col = new Float32Array(NP * 3), tam0 = new Float32Array(NP), alf = new Float32Array(NP);
   g.setAttribute('position', new THREE.BufferAttribute(pos, 3).setUsage(THREE.DynamicDrawUsage)); g.setAttribute('color', new THREE.BufferAttribute(col, 3).setUsage(THREE.DynamicDrawUsage));
@@ -185,7 +188,7 @@ function chispas(p, c, n = 14, f = 1) { if (n >= 6) { VFX.sale('chispasArr', p, 
   particula({ p, c, s0: .4 * f, s1: 1.8 * f, d: .16, a: .9 }); }
 function polvo(p, n = 6, f = 1) { for (let i = 0; i < n; i++) particula({ p: p.clone().add(V3(rnd(-.3, .3), .1, rnd(-.3, .3))), v: V3(rnd(-1, 1), rnd(.3, 1.2), rnd(-1, 1)).multiplyScalar(f), c: 0xcdb48c, add: false, a: .55, s0: rnd(.3, .5) * f, s1: rnd(.9, 1.4) * f, d: rnd(.45, .8), dr: .92 }); }
 const ANILLOS = [];
-const G_ANI = new THREE.RingGeometry(.86, 1, TOQUE ? 40 : 64);
+const G_ANI = new THREE.RingGeometry(.86, 1, Q.seg);
 function anillo(p, c, r0, r1, d = .45, alto = .05) { if (r1 > r0 * 1.4 && alto < .2) { VFX.sale('aro', V3(p.x, alto + .02, p.z), c, { esc: r1 / 1.2 }); return null; }   /* g146 · ondas que crecen: textura de Kenney */ const m = new THREE.Mesh(G_ANI, new THREE.MeshBasicMaterial({ color: c, transparent: true, opacity: .9, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide }));
   m.rotation.x = -Math.PI / 2; m.position.set(p.x, alto, p.z); m.scale.setScalar(r0); sc.add(m); ANILLOS.push({ m, t: 0, d, r0, r1 }); return m; }
 function efectos(dt) {
@@ -620,7 +623,7 @@ const ESTRELLA_D = { tiradora: 'Te vuelves viento: ocho ráfagas caen sobre la r
 const ESTRELLA_I = { tiradora: 'torbellino', tanque: 'impacto', fuerte: 'impacto', agil: 'luna', maga: 'fenix', sanadora: 'sol', domadora: 'enjambre' };
 let PIN = null; const PIND = []; const _p = new THREE.Object3D();
 function pinchosIni(geo, mat) { const g = geo.clone(); g.computeBoundingBox(); const b = g.boundingBox, s = 1 / Math.max(b.max.x - b.min.x, b.max.y - b.min.y, b.max.z - b.min.z); g.translate(-(b.min.x + b.max.x) / 2, -b.min.y, -(b.min.z + b.max.z) / 2); g.scale(s, s, s);
-  const N = TOQUE ? 28 : 44; PIN = new THREE.InstancedMesh(g, mat, N); PIN.castShadow = true; PIN.frustumCulled = false; for (let i = 0; i < N; i++) { PIND.push({ t: 9, p: V3(), h: 1, ry: 0, tx: 0, tz: 0 }); _p.scale.setScalar(0); _p.updateMatrix(); PIN.setMatrixAt(i, _p.matrix); } sc.add(PIN); }
+  const N = Q.puas; PIN = new THREE.InstancedMesh(g, mat, N); PIN.castShadow = true; PIN.frustumCulled = false; for (let i = 0; i < N; i++) { PIND.push({ t: 9, p: V3(), h: 1, ry: 0, tx: 0, tz: 0 }); _p.scale.setScalar(0); _p.updateMatrix(); PIN.setMatrixAt(i, _p.matrix); } sc.add(PIN); }
 function pincho(p, h = 1) { if (!PIN) return; let e = PIND[0]; for (const x of PIND) if (x.t > e.t) e = x; e.t = 0; e.p.copy(p); e.h = h; e.ry = rnd(0, 6.28); e.tx = rnd(-.25, .25); e.tz = rnd(-.25, .25); }
 function pinchos(dt) { if (!PIN) return; let mov = false; PIND.forEach((e, i) => { if (e.t > 2) return; mov = true; e.t += dt; const sube = Math.min(1, e.t / .11), baja = e.t > 1.4 ? Math.min(1, (e.t - 1.4) / .5) : 0, k = (1 - Math.pow(1 - sube, 3)) * (1 - baja);
     _p.position.set(e.p.x, -.08 - baja * 1.2, e.p.z); _p.rotation.set(e.tx, e.ry, e.tz); _p.scale.set(1.05 * e.h, 3.4 * e.h * k + .001, 1.05 * e.h); _p.updateMatrix(); PIN.setMatrixAt(i, _p.matrix); }); if (mov) PIN.instanceMatrix.needsUpdate = true; }
@@ -677,10 +680,10 @@ ESTRELLA.tiradora = (y, r) => { estelarCine(y, C_TIR); y.oculta = 2.2; y.hacer({
    fire-fx de MengTo/Skills (MIT). En celular o modo liviano todo cae a las partículas de Kenney de siempre.
    ===================================================================== */
 const FTICK = [];
-function fuegoIni() { const q = new URLSearchParams(location.search).get('fuego'); if (FUEGO || q === '0' || ((LIV || TOQUE) && q !== '1')) return;
+function fuegoIni() { const q = new URLSearchParams(location.search).get('fuego'); if (FUEGO || q === '0' || (!Q.fuego && q !== '1')) return;
   try { FUEGO = createFireFX(THREE, { renderer: R, scene: sc, camera: cam, seed: 23, msaa: MSAA }); FUEGO.options.shake = 0; FUEGO.options.fisheye = .2; FUEGO.options.flashes = 'safe';
-    FUEGO.bloomPre.uThreshold.value = 1.25; FUEGO.bloomPre.uKnee.value = .4; FUEGO.post.uBloom.value = .38;   /* g164 */ FUEGO.post.uVignette.value = .22; FUEGO.post.uGrain.value = .0012; FUEGO.post.uBloomTint.value.set(1, .9, .85);
-    const pr = R.getPixelRatio(); FUEGO.setSize(W.w * pr, W.h * pr, pr); FUEGO.warmup(); } catch (e) { console.warn('fuego real no disponible', e); FUEGO = null; } }
+    FUEGO.bloomPre.uThreshold.value = 1.25; FUEGO.bloomPre.uKnee.value = .4; FUEGO.post.uBloom.value = Q.bloomFuego;   /* g164 */ FUEGO.post.uVignette.value = .22; FUEGO.post.uGrain.value = .0012; FUEGO.post.uBloomTint.value.set(1, .9, .85);
+    const pr = R.getPixelRatio(); FUEGO.setSize(W.w * pr, W.h * pr, pr); FUEGO.warmup(); if (COMP) COMP.render(0);   /* g165 · deja compilado el compositor por si la calidad adaptativa apaga el fuego en plena pelea */ } catch (e) { console.warn('fuego real no disponible', e); FUEGO = null; } }
 function fuegoTick(dt) { for (let i = FTICK.length - 1; i >= 0; i--) { const o = FTICK[i]; o.t += dt; if (o.f(o.t, dt) === false) FTICK.splice(i, 1); } }
 /* estallido de fuego: bola que hierve y se enfría, anillo de llamas que se abre, chispas y destello */
 function fuegoEstalla(p, k = 1) { if (!FUEGO && k >= .9) ondaChoque(p, k); if (!FUEGO) VFX.impactoFlip(p, 0xff7a2a, 1 + k * .6, { anillo: k >= .9 }); sonido(k > 1.2 ? 'explosion_grave' : 'explosion', Math.min(1, .6 + k * .2)); if (!FUEGO) return false; const at = V3(p.x, .7 * k, p.z);
@@ -963,7 +966,7 @@ function bolaFuego(y, r) { const d = DIRA(y, r); y.cara = Math.atan2(d.x, d.z); 
     const B = bala(y, d, { c: C_FUE, vel: 15, dmg: 10, vida: .75, tam: 2.4, fin, cu: 'orbe', mt: 'roca', gira: 7 }); B.fuegoE = 1; if (FUEGO) { const fl = FUEGO.flame({ mode: 'ball', pos: B.g.position.clone(), radius: .32, height: .8, temp: 1.1, light: 3, smoke: 1.2, smokeKind: 'billow', embers: 2, lean: { x: -d.x * .5, y: -d.z * .5 } }); FTICK.push({ t: 0, f: () => { if (!ORBES.includes(B)) { fl.kill(.2); return false; } fl.pos.copy(B.g.position); } }); }
     else FTICK.push({ t: 0, f: () => { if (!ORBES.includes(B)) return false; if (Math.random() < .7) VFX.sale('llama', B.g.position, 0xffffff, { esc: .7, brillo: 1.3 }); } }); }]] }); }
 function ventisca(y, r) { const p = puntoEn(y, r, 9); VFX.escarcha(p, 2.8, 4.2);   /* g163 · escarcha que crece en el piso */ y.mirarA({ pos: p }); y.anim('Spell_Simple_Enter', { una: 1, vel: 1.6, fade: .05 }); y.hacer({ dur: .35 }); sonido('hechizo', .7); VFX.telegrafo(p, 2.6, 2.5, C_HIE); VFX.marca(p, 'runa', 3, C_HIE, 3, .25);
-  FTICK.push({ t: 0, tick: 0, f(t, dt) { this.tick -= dt; if (Math.random() < dt * (TOQUE ? 5 : 9)) carambano(p, 2.4);   /* g161 · carámbanos de hielo 3D */
+  FTICK.push({ t: 0, tick: 0, f(t, dt) { this.tick -= dt; if (Math.random() < dt * Q.caramb) carambano(p, 2.4);   /* g161 · carámbanos de hielo 3D */
     if (Math.random() < dt * 22) { const a = rnd(0, 6.283), dd = Math.sqrt(Math.random()) * 2.6; VFX.sale(Math.random() < .5 ? 'humo' : 'brillo', V3(p.x + Math.cos(a) * dd, rnd(.3, 1.8), p.z + Math.sin(a) * dd), Math.random() < .5 ? 0xeaf8ff : C_HIE, { esc: .6, alfa: .5, brillo: 1.4 }); }
     if (this.tick <= 0) { this.tick = .5; for (const o of RIVALES(y)) if (Math.hypot(o.pos.x - p.x, o.pos.z - p.z) < 2.6) { o.recibir(3, y, 'zona', { emp: 0, c: C_HIE }); o.buf.lento = 1; } }
     if (t >= 2.5) { VFX.onda(p, C_HIE, 3.2, .4, 2.6); VFX.sale('chispasArr', p.clone().setY(.3), C_HIE, { esc: 1.4, brillo: 2.4 }); VFX.escombros(p, 6, .7, .6); for (const o of RIVALES(y)) if (Math.hypot(o.pos.x - p.x, o.pos.z - p.z) < 2.6) congelar(o, 1, y); return false; } } }); }
@@ -1443,7 +1446,7 @@ function clima(dt) {
     if (lluvia) { const a = lluvia.geometry.attributes.position.array; for (let i = 0; i < a.length; i += 6) { const d = dt * 22; a[i + 1] -= d; a[i + 4] -= d; a[i] -= dt * 2.4; a[i + 3] -= dt * 2.4; if (a[i + 1] < 0) { const x = foco.x + rnd(-16, 16), y = rnd(10, 16), z = foco.z + rnd(-14, 10); a.set([x, y, z, x - .08, y + .7, z - .05], i); } } lluvia.geometry.attributes.position.needsUpdate = true; } }
   if (CLIMA.fase >= 2) { CLIMA.metT -= dt; if (CLIMA.metT <= 0) { CLIMA.metT = rnd(1.6, 2.6); const p = V3(rnd(-9, 9), 0, rnd(-9, 9)); aviso3d(p, 2.2, 1.3, 0xff5a3a, q => meteoroCae(q, null, 20, 2.2)); } }
 }
-function lluviaOn() { const n = TOQUE || LIV ? 350 : 800, pos = new Float32Array(n * 6); for (let i = 0; i < n; i++) { const x = rnd(-16, 16), y = rnd(0, 16), z = rnd(-14, 10); pos.set([x, y, z, x - .08, y + .7, z - .05], i * 6); }
+function lluviaOn() { const n = Q.lluvia, pos = new Float32Array(n * 6); for (let i = 0; i < n; i++) { const x = rnd(-16, 16), y = rnd(0, 16), z = rnd(-14, 10); pos.set([x, y, z, x - .08, y + .7, z - .05], i * 6); }
   const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(pos, 3)); lluvia = new THREE.LineSegments(g, new THREE.LineBasicMaterial({ color: 0xcfe2ff, transparent: true, opacity: .45, depthWrite: false })); sc.add(lluvia);
   sol.intensity = 1.1; sc.fog.color.set(0x161d2e); EXPO = .88; }
 let flashT = 0, EXPO = 1.18; function flashCielo() { flashT = .12; }
@@ -1874,6 +1877,15 @@ $('bSalir').onclick = () => { location.href = '../index.html?arenas'; };
 
 /* ---------- bucle ---------- */
 const MED = { t: 0, n: 0 };
+function sinSombras() { if (!R.shadowMap.enabled) return; R.shadowMap.enabled = false; sc.traverse(o => { if (o.material) o.material.needsUpdate = true; }); }
+/* g165 · la calidad adaptativa baja UN nivel de la tabla en vivo. Cambia lo que se puede sin rearmar nada (fuego, bloom, sombras, píxeles,
+   enjambre); piscinas y MSAA quedan como nacieron. No se guarda: la próxima visita arranca del nivel elegido. */
+function bajarNivel() { const n = MENOS[Q.nivel]; if (!n) return false; Q = fila(n, TOQUE); VFX.calidad(Q);
+  if (!Q.fuego) FUEGO = null;   /* las llamas vivas se apagan solas por su referencia; lo nuevo cae a las partículas de siempre */
+  if (!Q.bloom) BLOOM_ON = false; else if (BLOOM) { BLOOM_PICO = 0; BLOOM.strength = BLOOM_BASE = Q.bloom; }
+  if (!Q.sombra) sinSombras(); else if (sol.shadow.mapSize.x > Q.sombra) { sol.shadow.mapSize.set(Q.sombra, Q.sombra); if (sol.shadow.map) { sol.shadow.map.dispose(); sol.shadow.map = null; } }
+  PR0 = Math.min(PR0, Q.pr); PR_MIN = Q.prMin; PR = Math.min(PR, PR0); R.setPixelRatio(PR); tam(); return true; }
+window.__calidad = { CALIDAD, leer: () => ({ nivel: Q.nivel, elegida: ELEGIDA.nivel, por: ELEGIDA.por, LIV, PR0, PR: R.getPixelRatio(), PR_MIN, MSAA, sombras: R.shadowMap.enabled ? sol.shadow.mapSize.x : 0, bloom: BLOOM_ON && BLOOM ? BLOOM.strength : 0, fuego: !!FUEGO, part: Q.part, sub: Q.sub }) };   /* pruebas */
 function aviso(t) { if (document.querySelector('.aviso')) return; const d = document.createElement('div'); d.className = 'aviso'; d.title = t; d.innerHTML = '<span>⚠ Activa la aceleración por hardware de Chrome para jugar fluido</span><button type="button" aria-label="Cerrar aviso">✕</button>'; d.querySelector('button').onclick = () => d.remove(); $('app').appendChild(d); setTimeout(() => d.remove(), 15000); }   /* g149 · píldora compacta */
 const reloj = new THREE.Clock(); let T = 0; const foco = V3(0, 0, 0), camPos = V3(0, 14, 16);
 const BUF = { esq: 0, sup: 0, h0: 0, h1: 0, h2: 0, atk: 0 };
@@ -1886,11 +1898,13 @@ JUEGO.avanza = (n = 1, d = 1 / 60) => { for (let i = 0; i < n; i++) paso(d); };
 function paso(dReal) {
   let dt = Math.min(dReal, 1 / 20); if (JUEGO.lento && JUEGO.lento.t > 0) { JUEGO.lento.t -= dt; dt *= JUEGO.lento.k; } JUEGO.zoomP = 1 + ((JUEGO.zoomP || 1) - 1) * Math.max(0, 1 - dt * 2.2); T += dt; luciernagas(T);
   for (const p of ANTORCHAS) if (p.s) { p.s.scale.setScalar(1.35 + Math.random() * .45); if (Math.random() < dt * 12) particula({ p: p.clone().add(V3(rnd(-.08, .08), 0, rnd(-.08, .08))), v: V3(0, rnd(1, 1.8), 0), c: Math.random() < .5 ? 0xff8a2a : 0xffc04a, s0: rnd(.35, .5), s1: 0, d: .45 }); }
-  /* calidad automática: si va lento, baja la resolución y apaga las sombras (sin que se note el corte) */
+  /* calidad automática: si va lento baja la resolución y, si sigue (o va muy lento), un nivel de CALIDAD */
+  if (MED.on !== JUEGO.on) { MED.on = JUEGO.on; MED.malas = 0; MED.vent = Math.min(MED.vent || 0, 1); MED.t = MED.n = 0; }   /* g165 · al empezar la pelea, 3 s de gracia: los tirones de la carga no bajan el nivel */
   MED.t += dReal; MED.n++; if (MED.t > 1.5 && !FIJO) { const fps = MED.n / MED.t; MED.t = 0; MED.n = 0;
     MED.vent = (MED.vent || 0) + 1; const ar = MED.vent <= 3;   /* g159 · los primeros 4,5 s (compilar sombreadores, cargar) no cuentan */
-    if (ar) {} else if (fps < 38 && BLOOM_ON && COMP) { BLOOM_ON = false; MED.lento = 0; } else if (fps < 40 && PR > PR_MIN + .01) { PR = Math.max(PR_MIN, PR * .85); R.setPixelRatio(PR); tam(); MED.lento = 0; }
-    else if (fps < 30) { MED.lento = (MED.lento || 0) + 1; if (MED.lento >= 2 && R.shadowMap.enabled) { R.shadowMap.enabled = false; sc.traverse(o => { if (o.material) o.material.needsUpdate = true; }); } else if (MED.lento >= 3 && PR > .7) { PR = Math.max(.7, PR * .85); R.setPixelRatio(PR); tam(); } }
+    if (fps >= 38 || ar || !JUEGO.on) MED.malas = 0; else MED.malas = (MED.malas || 0) + (fps < 25 ? 2 : 1);
+    if (ar) {} else if (MED.malas >= 2 && bajarNivel()) { MED.malas = 0; MED.lento = 0; MED.vent = 2; } else if (fps < 40 && PR > PR_MIN + .01) { PR = Math.max(PR_MIN, PR * .85); R.setPixelRatio(PR); tam(); MED.lento = 0; }
+    else if (fps < 30) { MED.lento = (MED.lento || 0) + 1; if (MED.lento >= 2 && R.shadowMap.enabled) sinSombras(); else if (MED.lento >= 3 && PR > .7) { PR = Math.max(.7, PR * .85); R.setPixelRatio(PR); tam(); } }
     else if (fps > 56 && PR < PR0 - .01) { MED.rapido = (MED.rapido || 0) + 1; if (MED.rapido >= 2) { MED.rapido = 0; PR = Math.min(PR0, PR * 1.12); R.setPixelRatio(PR); tam(); } }   /* si se recupera, vuelve a subir la nitidez */
     if (fps < 20 && SOFT && !MED.aviso && JUEGO.on) { MED.aviso = 1; aviso('Chrome está dibujando sin la placa de video. Para que vaya fluido: Configuración › Sistema › activa «Usar aceleración de gráficos cuando esté disponible» y reinicia Chrome.'); } }
   if (freno > 0) { freno -= dt; dt *= .06; }
