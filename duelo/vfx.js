@@ -131,7 +131,7 @@ const V = (x, y, z) => new THREE.Vector3(x, y, z);
 /* ---------- estelas de cinta (espadas, puños, embestidas) ---------- */
 const CINTAS = [];
 const TEX_CINTA = (() => { const c = document.createElement('canvas'); c.width = 8; c.height = 64; const g = c.getContext('2d'), gr = g.createLinearGradient(0, 0, 0, 64);
-  gr.addColorStop(0, 'rgba(255,255,255,0)'); gr.addColorStop(.35, 'rgba(255,255,255,.55)'); gr.addColorStop(.85, 'rgba(255,255,255,1)'); gr.addColorStop(1, 'rgba(255,255,255,0)'); g.fillStyle = gr; g.fillRect(0, 0, 8, 64);
+  gr.addColorStop(0, 'rgba(255,255,255,0)'); gr.addColorStop(.5, 'rgba(255,255,255,.05)'); gr.addColorStop(.74, 'rgba(255,255,255,.35)'); gr.addColorStop(.84, 'rgba(255,255,255,1)'); gr.addColorStop(.92, 'rgba(255,255,255,1)');   /* g178 · hilo fino con cola tenue (antes franja de vidrio) */ gr.addColorStop(1, 'rgba(255,255,255,0)'); g.fillStyle = gr; g.fillRect(0, 0, 8, 64);
   const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t; })();
 export class Cinta {
   constructor(c, n = 14, vida = .16) {
@@ -210,11 +210,11 @@ function matOnda(tile, modo) {   /* modo 0 = anillo de piso, 1 = corte en arco, 
             float vida = cab * (1. - smoothstep(.55, 1., uT)); al = max(luz, hal) * vida; col = mix(uC * .9, mix(uC, vec3(1.), .55) * 1.25, luz); }
           gl_FragColor = vec4(col, al);` : ''}
         ${modo === 2 ? `if (r > 1.) discard;   /* g169 · área con contorno: línea oscura por fuera, borde grueso del color e interior oscuro con textura (no un disco liso) */
-          float ext = smoothstep(.835, .85, r) * (1. - smoothstep(.985, 1., r)); float rim = smoothstep(.87, .885, r) * (1. - smoothstep(.95, .965, r));
+          float ext = smoothstep(.875, .89, r) * (1. - smoothstep(.985, 1., r)); float rim = smoothstep(.905, .918, r) * (1. - smoothstep(.95, .963, r));   /* g178 · trazo más fino */
           float n = fbm(vec2(cos(a), sin(a)) * r * 5. + uTiempo * vec2(.35, -.5)); float vetas = smoothstep(.5, .56, n) * (1. - smoothstep(.62, .68, n));
-          float dentro = 1. - smoothstep(.83, .85, r), carga = 1. - smoothstep(uT - .02, uT, r); float frente = smoothstep(uT - .06, uT - .04, r) * (1. - smoothstep(uT - .01, uT, r)) * dentro;
+          float dentro = 1. - smoothstep(.87, .89, r), carga = 1. - smoothstep(uT - .02, uT, r); float frente = smoothstep(uT - .06, uT - .04, r) * (1. - smoothstep(uT - .01, uT, r)) * dentro;
           float rn = tile(uTile2, vec2(cos(uTiempo) * p.x - sin(uTiempo) * p.y, sin(uTiempo) * p.x + cos(uTiempo) * p.y) * .5 + .5).a * .18 * (1. - r);
-          float luz = max(max(rim, frente * .85), max(vetas * dentro * (.25 + .4 * carga), rn)); float al = max(max(ext * .85, rim), max(luz, dentro * (.14 + .2 * carga)));
+          float luz = max(max(rim, frente * .85), max(vetas * dentro * (.25 + .4 * carga), rn)); float al = max(max(ext * .85, rim), max(luz, dentro * (.24 + .2 * carga)));
           gl_FragColor = vec4(mix(uC * .08, uC * 1.15, luz), al * (.9 + .1 * sin(uTiempo * 12.)));` : ''}
         ${modo === 3 ? `float lado = 1. - smoothstep(.65, 1., abs(p.x)); float alto = smoothstep(-1., -.6, p.y) * (1. - smoothstep(.5, 1., p.y));
           float tx = tile(uTile, vec2(vUv.x * 1.4 + sin(uTiempo * 3.) * .1, vUv.y * 1.2 - uTiempo * 2.2)).a; float dis = smoothstep(.25, .55, fbm(vec2(vUv.x * 4., vUv.y * 3. - uTiempo * 3.)));
@@ -249,35 +249,35 @@ function matPared() {
    corona de hollín y brasas radiales) · 1 hielo (remolino) · 2 viento (espiral) · 3 luz (rayos) · 4 arcano y eléctrico (arcos que saltan) */
 function matSuelo() {
   return new THREE.ShaderMaterial({ transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -5,
-    uniforms: { uT: { value: 0 }, uTiempo: { value: 0 }, uF: { value: 0 }, uS: { value: 0 }, uC: { value: new THREE.Color(1, 1, 1) }, uN: { value: new THREE.Color(1, 1, 1) } },
+    uniforms: { uT: { value: 0 }, uTiempo: { value: 0 }, uF: { value: 0 }, uS: { value: 0 }, uG: { value: 0 }, uC: { value: new THREE.Color(1, 1, 1) }, uN: { value: new THREE.Color(1, 1, 1) } },
     vertexShader: 'varying vec2 vUv; void main(){ vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position,1.0); }',
-    fragmentShader: `uniform float uT, uTiempo, uF, uS; uniform vec3 uC, uN; varying vec2 vUv; ${RUIDO}
+    fragmentShader: `uniform float uT, uTiempo, uF, uS, uG; uniform vec3 uC, uN; varying vec2 vUv; ${RUIDO}
       float veta(vec2 q, float k){ return pow(clamp(1. - abs(2. * fbm(q) - 1.), 0., 1.), k); }
       void main(){ vec2 p = (vUv * 2. - 1.) * 1.5; float r = length(p); if (r > 1.5) discard; float a = atan(p.y, p.x); vec2 u = vec2(cos(a), sin(a)); float t = mod(uTiempo, 200.);
         float e = 1. - pow(1. - min(uT * 1.5, 1.), 4.), re = mix(.12, 1., e), fin = 1. - smoothstep(.55, 1., uT);
         float n = fbm(u * 4. + vec2(uS * 9., r * 5. - t * 2.)); float dr = abs(r - re + (n - .5) * .05);
-        float linea = 1. - smoothstep(.012, .035, dr), halo = exp(-dr * 13.) * .6, dentro = 1. - smoothstep(re - .06, re, r); vec3 col; float al;
+        float linea = 1. - smoothstep(.009, .026, dr), halo = exp(-dr * 16.) * .5, dentro = 1. - smoothstep(re - .06, re, r); vec3 col; float al;
+        float N = 8., gi = (a + uS) / (6.2832 / N), qx = r - re, qy = (fract(gi) - .5) * 6.2832 / N * re, s = (1. - .45 * step(.5, fract(floor(gi) * .5))) * mix(.45, .8, uG);   /* g178 · picos cortos sobre el borde, en todos los elementos; en los aros chicos casi no se ven */
+        float est = (exp(-abs(qx) * 7. / s) * exp(-abs(qy) * 55.) + exp(-abs(qy) * 8. / s) * exp(-abs(qx) * 55.)) * mix(.35, 1., uG);
         if (uF < .5 || (uF > 2.5 && uF < 3.5)) {
-          float N = 8., g = mod(a + uS, 6.2832 / N) - 3.1416 / N, qx = r - re, qy = g * re;                        /* destellos en estrella sobre el aro */
-          float s = 1. - .45 * step(.5, fract(floor((a + uS) / (6.2832 / N)) * .5)); float est = exp(-abs(qx) * 7. / s) * exp(-abs(qy) * 42.) + exp(-abs(qy) * 8. / s) * exp(-abs(qx) * 42.);
           float bra = smoothstep(.62, .8, fbm(u * 11. + vec2(uS * 5., r * 1.6 - t * 1.5))) * smoothstep(.15, .4, r / re) * dentro;        /* brasas que salen del centro */
           float luz = max(max(linea, est * 1.3), max(halo * .8, bra * .8));
           if (uF < .5) { float hol = smoothstep(.3, .62, r / re) * (1. - smoothstep(.8, 1.02, r / re)) * smoothstep(.28, .55, fbm(p * 3.2 + u * (-t * .5) + uS)); 
             float cen = (1. - smoothstep(0., .55, r / re)) * (.35 + .65 * veta(p * 4. + uS, 5.));
-            col = mix(vec3(.035, .022, .016), uC * 1.15, clamp(luz + cen, 0., 1.)); al = max(max(luz, hol * .82), max(cen * .8, dentro * .3)); }
-          else { float ray = smoothstep(.45, .75, fbm(u * 7. + uS)) * dentro * (1. - r / re * .5); col = uC * mix(.6, 1.15, clamp(luz + ray, 0., 1.)); al = max(luz, max(ray * .5, dentro * .14)); }
+            col = mix(vec3(.035, .022, .016), uC * 1.15, clamp(luz + cen, 0., 1.)); al = max(max(luz, hol * .88), max(cen * .8, dentro * .42)); }
+          else { float ray = smoothstep(.45, .75, fbm(u * 7. + uS)) * dentro * (1. - r / re * .5); col = uC * mix(.07, 1.1, clamp(luz + ray * .8, 0., 1.)); al = max(luz, max(ray * .6, dentro * .5)); }   /* g178 · la luz también va sobre fondo oscuro */
           col = mix(col, uN, clamp(linea * .45 + est * 1.2, 0., 1.));
         } else if (uF < 2.5) {
           float hie = uF < 1.5 ? 1. : 0.; float g = a * 3. + log(r + .06) * 4.6 + t * (hie > .5 ? 4.5 : 8.); vec2 w = vec2(cos(g), sin(g));
           float m = fbm(w * 1.5 + u * 2. + r * 3. + uS); float ban = smoothstep(.1, .95, .5 + .5 * sin(g + m * 5.)); float fil = smoothstep(.55, .72, fbm(w * 4. + r * 9.)) * ban;
           float borde = 1. - smoothstep(re - .22, re + .05, r + (m - .5) * .25); float luz = max(max(linea * .9, fil), pow(ban, 4.) * .55);
-          col = mix(uC * mix(.35, .16, hie), uC * 1.05, ban); col = mix(col, uN, clamp(fil * .9 + linea * .6, 0., 1.));
-          al = borde * mix(.12 + .55 * fil + .3 * ban, .34 + .6 * max(ban, fil), hie); al = max(al, max(linea, halo * .7));
+          col = mix(uC * mix(.1, .06, hie), uC * .95, ban * ban); col = mix(col, uN, clamp(fil * .7 + linea * .5 + est, 0., 1.));
+          al = borde * mix(.34 + .5 * max(fil, ban * .6), .5 + .45 * max(ban, fil), hie); al = max(al, max(max(linea, est), halo * .5));
         } else {
           float par = floor(t * 16.); vec2 sal = vec2(h(vec2(par, uS)), h(vec2(uS, par))) * 7.;                    /* los arcos cambian de lugar 16 veces por segundo */
           float arc = max(veta(u * 2.6 + r * .9 + sal, 22.), veta(p * 2.4 - sal, 26.) * .9) * smoothstep(re + .12, re - .05, r); float gor = max(veta(u * 2.6 + r * .9 + sal, 6.), veta(p * 2.4 - sal, 7.)) * dentro;
-          float luz = max(linea, arc); col = mix(uC * .1, uC * 1.1, clamp(luz + halo + gor * .55, 0., 1.)); col = mix(col, uN, clamp(arc * 1.2 + linea * .7, 0., 1.));
-          al = max(max(luz, halo), max(gor * .5, dentro * .42)); }
+          float luz = max(max(linea, est), arc); col = mix(uC * .1, uC * 1.1, clamp(luz + halo + gor * .55, 0., 1.)); col = mix(col, uN, clamp(arc * 1.1 + linea * .6 + est, 0., 1.));
+          al = max(max(luz, halo), max(gor * .5, dentro * .52)); }
         gl_FragColor = vec4(col, clamp(al, 0., 1.) * fin); }` });
 }
 const ONDAS = [], CORTES = [], TELES = [], LUCES = [];
@@ -300,7 +300,7 @@ export function onda(p, c, r = 3, d = .5, b = 2.2) { if (!ONDAS.length) return; 
   o.libre = false; o.blanco = blanco; o.r = Math.max(o.r, r); o.d = Math.max(o.d, .65, d * 1.6); const R = o.r;
   o.m.visible = true; o.m.position.set(p.x, .15, p.z); o.m.scale.setScalar(R * 1.5); o.w.position.set(p.x, .1, p.z); o.w.scale.set(R, Math.min(1.5, .45 + R * .28), R);
   const col = blanco ? new THREE.Color(.5, .55, .6) : saturado(c), F = blanco || (h.h > .28 && h.h < .47) ? 2 : h.h >= .47 && h.h < .58 ? 1 : esLuz(h.h) || h.h > .09 && h.h <= .28 ? 3 : h.h >= .58 && h.h < .9 ? 4 : 0;
-  const us = o.m.material.uniforms; us.uC.value.copy(col); us.uF.value = F; if (!junto) us.uS.value = Math.random(); o.d = Math.max(o.d, F === 1 ? 1.5 : F === 4 ? 1 : .8);
+  const us = o.m.material.uniforms; us.uC.value.copy(col); us.uF.value = F; us.uG.value = Math.min(1, Math.max(0, (R - 1.2) / 1.2)); if (!junto) us.uS.value = Math.random(); o.d = Math.max(o.d, F === 1 ? 1.5 : F === 4 ? 1 : .8);
   const u = o.w.material.uniforms; u.uC.value.copy(col); u.uP.value = Math.max(10, Math.round(R * 7)); u.uF.value = F > 3 ? 0 : F; col.getHSL(h); u.uN.value.setHSL(h.h, h.s, F === 4 ? .66 : .72).multiplyScalar(1.1); us.uN.value.setHSL(h.h + (F === 0 ? .055 : 0), h.s, F === 0 ? .62 : .8).multiplyScalar(F === 0 ? 1.3 : 1.1);
   o.w.visible = !(CAL.fuego && F === 0); }
 /* corte en arco (barrido con estela de energía), orientado hacia dir */
@@ -316,7 +316,7 @@ export function telegrafo(p, r, d, c) { if (!TELES.length) return null; const o 
 export function luz(p, c, I = 6, d = .22) { if (!LUCES.length) return; let s = LUCES[0]; for (const x of LUCES) if (x.t / x.d > s.t / s.d) s = x; s.t = 0; s.d = d; s.I = I * .7; s.l.color.set(c); s.l.position.set(p.x, Math.max(.8, p.y), p.z); }
 /* capas: núcleo HDR (blanco > 1) + energía de color saturada + contraste oscuro en el piso */
 export function capas(p, c, esc = 1, o = {}) {
-  const s = saturado(c); sale('fPuff', p, s, { esc: .55 * esc, brillo: 1.3 }); sale('destello', p, s, { esc: .7 * esc, brillo: 1.4 }); if (esc >= .5) sale('chispasArr', p, s, { esc: 1.1 * esc, brillo: 2.4 });   /* g168 · núcleo que hierve (flipbook) y chispas radiales, no un disco de luz */
+  const s = saturado(c); sale('fPuff', p, s, { esc: .55 * esc, brillo: 1.05 }); sale('destello', p, s, { esc: .5 * esc, brillo: 1 }); if (esc >= .5) sale('chispasArr', p, s, { esc: 1.1 * esc, brillo: 2.4 });   /* g168 · núcleo que hierve (flipbook) y chispas radiales, no un disco de luz */
   sale('chispas', p, c, { dir: o.dir || new THREE.Vector3(0, 1, 0), esc: esc, brillo: 2.4 }); sale('sombra', new THREE.Vector3(p.x, .06, p.z), 0x000000, { esc: 2.2 * esc, alfa: .9, brillo: 1 });
   if (o.onda !== false) onda(p, c, 1.6 * esc, .45); luz(p, c, 5 * esc, .2);
 }
@@ -350,14 +350,12 @@ function matMarca() {
         float bor = fbm(q * 2.6 + uSem * 13.) * .35;
         float quem = tile(uQ, q * .5 + .5).a; float mancha = (1. - smoothstep(.45, 1., r + bor)) * (.55 + .45 * quem);
         vec3 col = vec3(0.); float al = 0.;
-        if (uTipo < .5) {   /* grietas: líneas finas que salen del centro */
-          float g1 = abs(fbm(vec2(a * 3.1 + uSem * 7., r * 2.)) - .5), g2 = abs(fbm(q * 4.3 + 3.7) - .5);
-          float gr = (1. - smoothstep(.0, .035, g1)) * smoothstep(.08, .3, r) + (1. - smoothstep(.0, .03, g2)) * .8;
-          gr *= 1. - smoothstep(.65, .95, r + bor * .4);
-          col = mix(uC, uC * uC, .6) * 1.7 * (gr * (.25 + 1.1 * calor));   /* g167 · el calor sube el color, no lo lava a blanco */ al = max(mancha * .5, gr * (.4 + .6 * calor));
-        } else if (uTipo < 1.5) {   /* cráter: anillo hundido oscuro con brasas */
-          float ve = pow(clamp(1. - abs(2. * fbm(q * 3.4 + uSem * 5.) - 1.), 0., 1.), 9.) * (1. - smoothstep(.45, .85, r + bor * .4)); float cen = 1. - smoothstep(0., .4, r + bor * .5);   /* g171 · vetas de lava, no manchas planas */
-          float ll = clamp(ve + cen * .55, 0., 1.) * calor; col = mix(vec3(.03, .02, .016), mix(uC, uC * uC, .5) * 2., ll); al = max(mancha * .78, ll);
+        if (uTipo < 1.5) {   /* g178 · rajaduras radiales quebradas: negras hacia afuera, encendidas cerca del centro. Grieta = 7 ramas largas; cráter = 11 y pozo hundido */
+          float cr = step(.5, uTipo), N = mix(7., 11., cr), w = fbm(q * 3.2 + uSem * 9.) - .5, w2 = n2(q * 11. + uSem * 5.) - .5; float g = (atan(q.y, q.x) / 6.2832 + .5) * N + (w * 2.2 + w2 * .5) * smoothstep(.05, .5, r);
+          float largo = .55 + .42 * h(vec2(mod(floor(g), N), floor(uSem * 50.))), d = abs(fract(g) - .5) * 6.2832 / N * r, an = .016 * (1. - smoothstep(.1, largo, r)) * smoothstep(.02, .3, r); float raja = smoothstep(.06, .16, r) * (1. - smoothstep(an * .5, an + .01, d)) * (1. - smoothstep(largo - .1, largo, r)), sombra = (1. - smoothstep(an, an + .06, d)) * (1. - smoothstep(largo - .1, largo + .04, r));
+          float ram = (1. - smoothstep(.0, .02, abs(w * .6 + w2 * .4))) * (1. - smoothstep(.25, .7, r)); float cen = (1. - smoothstep(0., mix(.14, .26, cr), r + bor * .5)) * smoothstep(-.12, .2, w) * .8;
+          float brasa = clamp(max(raja, ram) * (1. - smoothstep(.15, .85, r)) + cen, 0., 1.) * (.1 + .9 * calor); float pozo = mancha * mix(.5, .85, cr);
+          col = mix(vec3(.03, .02, .016), mix(uC, uC * uC, .55) * 1.8, brasa); al = max(max(pozo, brasa), max(raja * .9, sombra * .55));
         } else {   /* círculo rúnico: se dibuja encendido y se apaga girando */
           float ru = tile(uR, vec2(cos(uTiempo * .4 + rot) * p.x - sin(uTiempo * .4 + rot) * p.y, sin(uTiempo * .4 + rot) * p.x + cos(uTiempo * .4 + rot) * p.y) * .5 + .5).a;
           float rim = smoothstep(.86, .92, r) * (1. - smoothstep(.95, 1., r)); float luz = (ru * .9 + rim) * (.35 + 1.4 * calor);
@@ -391,7 +389,7 @@ export function iniciarFenix() { for (let i = 0; i < 4; i++) { const g = new THR
 /* vuela desde «a» hasta «b» en «d» segundos; al llegar llama a fin(b) */
 export function fenix(a, b, c1 = 0xffc04a, c2 = 0xff3a1a, d = .95, fin, esc = 1) { const o = FENIX.find(x => x.libre) || FENIX[0]; if (!o) { if (fin) fin(b); return; }
   o.libre = false; o.t = 0; o.d = d; o.a = a.clone(); o.b = b.clone(); o.fin = fin; o.esc = esc; o.g.visible = true; o.g.scale.setScalar(.01); o.ch = 0;
-  if (!o.nu && CU.orbe) { o.nu = cuerpo('orbe', 0xff5a1a, 'roca', .8); o.nu.scale.z = 1.7; o.g.add(o.nu); }   /* magma alargado hacia donde va */
+  if (!o.nu && CU.orbe) { o.nu = nucleo(0xff5a1a, .8); if (o.nu.children[1]) o.nu.children[1].visible = false; o.nu.scale.z = 1.36;   /* g178 · costra oscura con grietas de lava (antes orbe rojo liso) */ o.g.add(o.nu); }   /* magma alargado hacia donde va */
   o.prev = a.clone();
   capas(a.clone().setY(1.4), c1, .45, { onda: false }); sale('chispasArr', a.clone().setY(.4), c1, { esc: 1.2, brillo: 2.4 }); marca(a, 'runa', 2.9, c1, 1.6, .5); luz(a.clone().setY(1.5), c1, 7, .35); return o; }   /* g161 · círculo rúnico amplio que ancla al Fénix */
 function fenixPaso(dt) { for (const o of FENIX) { if (o.libre) continue; o.t += dt; const k = Math.min(1, o.t / o.d), e = k * (.45 + .55 * k);   /* recto y acelerando */
@@ -485,7 +483,9 @@ export function cuerpo(nombre, c, tipo, esc = 1) { const C = CU[nombre]; if (!C)
   if (C.guarda) { const g = new THREE.Mesh(C.guarda, m.material); m.add(g); } return m; }
 /* g167 · NÚCLEO al estilo del meteoro: bola de magma del color dado + anillo sólido. Reemplaza a los orbes tipo vidrio */
 let G_ARO3 = null; const MAT_ARO = {};
-export function aro3d(c, esc = 1) { if (!G_ARO3) G_ARO3 = new THREE.TorusGeometry(.72, .045, 6, 28); const k = saturado(c), h = k.getHex(); const m = new THREE.Mesh(G_ARO3, MAT_ARO[h] || (MAT_ARO[h] = new THREE.MeshBasicMaterial({ color: k }))); m.renderOrder = 3; m.scale.setScalar(esc); return m; }
+export function aro3d(c, esc = 1) { if (!G_ARO3) G_ARO3 = new THREE.TorusGeometry(.72, .022, 6, 36); const k = saturado(c), h = k.getHex(); const m = new THREE.Mesh(G_ARO3, MAT_ARO[h] || (MAT_ARO[h] = new THREE.MeshBasicMaterial({ color: k }))); m.renderOrder = 3; m.scale.setScalar(esc); return m; }
+let G_FINO = null, G_FINO2 = null;   /* g178 · aro plano fino de radio 1 (alcance de la torreta, escudo y lentitud) */
+export function aroFino(c, esc = 1, op = .8) { const m = new THREE.Mesh(esc > 4 ? G_FINO2 || (G_FINO2 = new THREE.RingGeometry(.993, 1, 96)) : G_FINO || (G_FINO = new THREE.RingGeometry(.965, 1, 64)), new THREE.MeshBasicMaterial({ color: saturado(c), transparent: true, opacity: op, depthWrite: false, side: THREE.DoubleSide })); m.scale.setScalar(esc); m.renderOrder = 4; return m; }
 export function nucleo(c, esc = 1, forma = 'orbe') { const m = cuerpo(forma, saturado(c).getHex(), 'roca', .85); if (!m) return null; { const k = 'nucleo' + c; let mt = MAT_C[k]; if (!mt) { mt = m.material; if (mt.userData.csm) { const cc = saturado(c), b = new THREE.MeshStandardMaterial({ color: cc.clone().multiplyScalar(.18), emissive: cc, emissiveIntensity: .85, roughness: .9, flatShading: true }); mt = matElemento(b, 'roca', cc); mt.uniforms.uRuido.value = 2.7; mt.uniforms.uEsc.value = 6.5; mt.uniforms.uRim.value = .45; } MAT_C[k] = mt; } m.material = mt; m.traverse(x => { if (x.isMesh) x.material = mt; }); } if (forma !== 'orbe') { m.scale.setScalar(esc); return m; }   /* g172 · mismo acabado para semillas, cristales y lanzas: malla sola, sin anillo */   /* g171 · grietas de energía sobre un cuerpo oscuro: se lee como bola, no como disco */
   const g = new THREE.Group(), a = aro3d(c); a.rotation.x = Math.PI / 2.4; g.add(m, a); g.scale.setScalar(esc); return g; }
 /* g163 E · ESCARCHA RAMIFICADA de MengTo (fx/escarcha.mjs = frost-growth.mjs, MIT): el patrón crece en la CPU una vez (≈26 ms) y se
@@ -498,10 +498,10 @@ function escarchaIni() { if (ESC_GEO) return; ESC_GEO = new THREE.PlaneGeometry(
   for (let i = 0; i < 3; i++) { const g = ESC_GEO.clone(); const aT = new THREE.InstancedBufferAttribute(new Float32Array(MAXI * 3), 3); g.setAttribute('aT', aT);
     const mt = new THREE.ShaderMaterial({ transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, uniforms: { uT: { value: 0 }, uDur: { value: 1 }, uFin: { value: 0 }, uC: { value: new THREE.Color(0x9fe8ff) } },
       vertexShader: 'attribute vec3 aT; varying float vU; varying vec3 vT; void main(){ vU = position.x; vT = aT; gl_Position = projectionMatrix * modelViewMatrix * instanceMatrix * vec4(position, 1.); }',
-      fragmentShader: 'uniform float uT; uniform float uDur; uniform float uFin; uniform vec3 uC; varying float vU; varying vec3 vT; void main(){ float t = uT * uDur; float g = clamp((t - vT.x) / max(.001, vT.y - vT.x), 0., 1.); if (vU > g || g <= 0.) discard; float punta = smoothstep(.75, 1., vU / max(g, .001)) * (1. - step(.999, g)); float a = (1. - vT.z * .22) * (1. - uFin); gl_FragColor = vec4(uC * (1.1 + punta * 2.2) * a, a); }' });
+      fragmentShader: 'uniform float uT; uniform float uDur; uniform float uFin; uniform vec3 uC; varying float vU; varying vec3 vT; void main(){ float t = uT * uDur; float g = clamp((t - vT.x) / max(.001, vT.y - vT.x), 0., 1.); if (vU > g || g <= 0.) discard; float punta = smoothstep(.75, 1., vU / max(g, .001)) * (1. - step(.999, g)); float a = (1. - vT.z * .22) * (1. - uFin); gl_FragColor = vec4(uC * (.9 + punta * 1.3) * a, a); }' });
     const im = new THREE.InstancedMesh(g, mt, MAXI); im.count = 0; im.frustumCulled = false; im.renderOrder = 2; im.visible = false; sc.add(im); ESC_POOL.push({ im, mt, aT, libre: true, t: 0 }); } }
 export function escarchaDbg() { return ESC_POOL.map(o => ({ libre: o.libre, n: o.im.count, vis: o.im.visible, t: +o.t.toFixed(2), uT: o.mt.uniforms.uT.value })); }
-export function escarcha(p, r = 2.4, vida = 3, c = 0x9fe8ff) { try { escarchaIni(); } catch (e) { console.warn('escarcha', e); ESC_GEO = ESC_GEO || 1; return; } const o = ESC_POOL.find(x => x.libre) || ESC_POOL[0]; const F = ESC_PAT[Math.floor(Math.random() * ESC_PAT.length)];
+export function escarcha(p, r = 2.4, vida = 3, c = 0x3f9fe0) { try { escarchaIni(); } catch (e) { console.warn('escarcha', e); ESC_GEO = ESC_GEO || 1; return; } const o = ESC_POOL.find(x => x.libre) || ESC_POOL[0]; const F = ESC_PAT[Math.floor(Math.random() * ESC_PAT.length)];
   const rot = Math.random() * 6.283, cr = Math.cos(rot), sr = Math.sin(rot), m4 = new THREE.Matrix4(), q = new THREE.Quaternion(), e = new THREE.Euler(), v = new THREE.Vector3(), sv = new THREE.Vector3(); const S = F.seg;
   for (let i = 0; i < F.count; i++) { const b = i * 12; let x0 = S[b] * r, z0 = S[b + 1] * r, x1 = S[b + 2] * r, z1 = S[b + 3] * r; [x0, z0] = [x0 * cr - z0 * sr, x0 * sr + z0 * cr]; [x1, z1] = [x1 * cr - z1 * sr, x1 * sr + z1 * cr];
     const dx = x1 - x0, dz = z1 - z0, L = Math.hypot(dx, dz) || .001, w = Math.max(.04 - S[b + 8] * .01, (S[b + 6] + S[b + 7]) * r * 2.4);   /* g163 · ancho legible desde la cámara */
