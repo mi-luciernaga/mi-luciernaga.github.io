@@ -1,0 +1,6 @@
+flip.webp / flip_movil.webp (g163) · atlas 16×12 de cuadros de 128 px (64 px en el de celular), en luminancia para teñir por elemento.
+Filas 0-3  (cuadros 0-63):    «2D Explosion Animations #2 | Frame by frame» (hoja 2, mitad de tamaño) · CC0
+                               https://opengameart.org/content/2d-explosion-animations-2-frame-by-frame
+Filas 4-7  (cuadros 64-127):  «Explosion Sheet» (boom3) · CC0 · https://opengameart.org/content/explosion-sheet
+Filas 8-11 (cuadros 128-187): «Ring Explosion» (explosion2) · CC0 · https://opengameart.org/content/ring-explosion
+Cada cuadro tiene 4 px de margen para que no se mezcle con el vecino.

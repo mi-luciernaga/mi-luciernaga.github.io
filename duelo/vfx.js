@@ -12,11 +12,11 @@ import * as THREE from 'three';
 import { LightningStrike } from 'three/addons/geometries/LightningStrike.js';
 import CSM from '../vendor/csm/three-custom-shader-material.es.js';   /* g163 · THREE-CustomShaderMaterial 6.4 (MIT) */   /* g161 · rayos reales (three.js r150, MIT) */
 import { BatchedRenderer, ParticleSystem, RenderMode, ConstantValue, IntervalValue, ConstantColor, Vector4, Vector3 as QV3,
-  SphereEmitter, ConeEmitter, PointEmitter, CircleEmitter, ColorOverLife, SizeOverLife, SpeedOverLife, ApplyForce, RotationOverLife, Gradient, PiecewiseBezier, Bezier } from 'three.quarks';
+  SphereEmitter, ConeEmitter, PointEmitter, CircleEmitter, ColorOverLife, SizeOverLife, SpeedOverLife, ApplyForce, RotationOverLife, Gradient, PiecewiseBezier, Bezier, FrameOverLife } from 'three.quarks';
 
 /* casillas del atlas (4×4) */
 export const T = { traza: 0, estrella: 1, nucleo: 2, brillo: 3, aro: 4, humo: 5, humo2: 6, llama: 7, fuego: 8, magia: 9, giro: 10, quemado: 11, tierra: 12, corte: 13, rayo: 14, runa: 15 };
-let sc = null, BR = null, TEX = null, M_ADD = null, M_NOR = null, M_SUELO = null, CAM = null, MOVIL = false;
+let sc = null, BR = null, TEX = null, M_ADD = null, M_NOR = null, M_SUELO = null, CAM = null, MOVIL = false, M_FLIP_ADD = null, M_FLIP_NOR = null;
 const PISC = {};
 
 const iv = v => Array.isArray(v) ? new IntervalValue(v[0], v[1]) : new ConstantValue(v);
@@ -30,6 +30,10 @@ export function iniciar(escena, camara, movil) {
   TEX = new THREE.TextureLoader().load(new URL('vfx/atlas.webp', import.meta.url).href); TEX.generateMipmaps = true; TEX.minFilter = THREE.LinearMipmapLinearFilter;
   M_ADD = new THREE.MeshBasicMaterial({ map: TEX, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide });
   M_NOR = new THREE.MeshBasicMaterial({ map: TEX, transparent: true, blending: THREE.NormalBlending, depthWrite: false, side: THREE.DoubleSide });
+  /* g163 · atlas de flipbooks CC0 (16×12, en luminancia para teñir por elemento; sin mipmaps para que los cuadros no se mezclen) */
+  { const ft = new THREE.TextureLoader().load(MOVIL ? 'vfx/flip_movil.webp?v=g163' : 'vfx/flip.webp?v=g163'); ft.generateMipmaps = false; ft.minFilter = THREE.LinearFilter; ft.colorSpace = THREE.SRGBColorSpace;
+    M_FLIP_ADD = new THREE.MeshBasicMaterial({ map: ft, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide });
+    M_FLIP_NOR = new THREE.MeshBasicMaterial({ map: ft, transparent: true, blending: THREE.NormalBlending, depthWrite: false, side: THREE.DoubleSide }); }
   M_SUELO = new THREE.MeshBasicMaterial({ map: TEX, transparent: true, blending: THREE.NormalBlending, depthWrite: false, side: THREE.DoubleSide, polygonOffset: true, polygonOffsetFactor: -2 });
   BR = new BatchedRenderer(); BR.renderOrder = 6; sc.add(BR);
   const k = MOVIL ? .6 : 1, n = x => Math.max(1, Math.round(x * k));
@@ -47,6 +51,11 @@ export function iniciar(escena, camara, movil) {
   receta('chispasArr', 8, { tile: T.traza, n: n(10), vida: [.2, .4], vel: [4, 9], tam: [.35, .6], forma: () => new SphereEmitter({ radius: .15 }), estira: .07, beh: () => [new SpeedOverLife(curva(1, .5, .2, 0)), new ApplyForce(new QV3(0, -1, 0), new ConstantValue(8)), new ColorOverLife(RAPIDO)] });
   receta('humo', 4, { tile: [T.humo, T.humo2], n: n(9), vida: [.9, 1.6], vel: [.8, 2.4], tam: [1, 1.8], add: false, forma: () => new SphereEmitter({ radius: .5 }), beh: () => [new SizeOverLife(curva(.6, 1.3, 1.8, 2.1)), new ApplyForce(new QV3(0, 1, 0), new ConstantValue(1.2)), new SpeedOverLife(curva(1, .5, .2, .1)), new ColorOverLife(FADE_IN), new RotationOverLife(iv([-.6, .6]))] });
   receta('tierra', 4, { tile: T.tierra, n: n(10), vida: [.5, .8], vel: [4, 8], tam: [.25, .5], add: false, forma: () => new ConeEmitter({ radius: .4, angle: .9 }), beh: () => [new ApplyForce(new QV3(0, -1, 0), new ConstantValue(18)), new ColorOverLife(FADE), new RotationOverLife(iv([-6, 6]))] });
+  /* g163 · impacto en 3 capas con flipbook: núcleo (puff), estrías y chispas (explosión), anillo de choque y humo oscuro */
+  receta('fPuff', n(8), { flip: [66, 120], n: 1, vida: .42, vel: 0, tam: [1.5, 1.9], rot: [0, 6.283] });
+  receta('fEstria', n(8), { flip: [18, 58], n: 1, vida: .5, vel: 0, tam: [2, 2.6], rot: [0, 6.283] });
+  receta('fAnillo', n(5), { flip: [129, 168], n: 1, vida: .4, vel: 0, tam: [2.6, 3.2], rot: [0, 6.283], modo: RenderMode.HorizontalBillBoard });
+  receta('fHumo', n(8), { flip: [96, 127], n: n(3), vida: [.8, 1.2], vel: [.4, 1.2], tam: [1.3, 2], add: false, rot: [0, 6.283], forma: () => new SphereEmitter({ radius: .4, thickness: 1 }), beh: () => [new ApplyForce(new QV3(0, 1, 0), new ConstantValue(.8)), new SizeOverLife(new PiecewiseBezier([[new Bezier(.7, 1, 1.2, 1.35), 0]]))] });
   receta('quemado', 6, { tile: T.quemado, n: 1, vida: 3.2, vel: 0, tam: 1, add: false, suelo: 1, modo: RenderMode.HorizontalBillBoard, beh: () => [new ColorOverLife(grad([[.85, 0], [.85, .6], [0, 1]]))] });
   receta('magia', 5, { tile: T.magia, n: n(8), vida: [.3, .55], vel: [1.5, 4], tam: [.4, .8], forma: () => new SphereEmitter({ radius: .3 }), beh: () => [new SizeOverLife(curva(1, .8, .4, 0)), new ColorOverLife(FADE), new RotationOverLife(iv([-3, 3]))] });
   receta('runa', 4, { tile: T.runa, n: 1, vida: .5, vel: 0, tam: 2.2, beh: () => [new SizeOverLife(EXPLOTA(.3, 1.3)), new ColorOverLife(FADE), new RotationOverLife(new ConstantValue(2.5))] });
@@ -62,11 +71,11 @@ function receta(nombre, cuantos, o) {
       startLife: iv(o.vida), startSpeed: iv(o.vel), startSize: iv(o.tam), startRotation: iv(o.rot || [0, 6.283]),
       startColor: new ConstantColor(new Vector4(1, 1, 1, 1)), emissionOverTime: new ConstantValue(0),
       emissionBursts: [{ time: 0, count: new ConstantValue(o.n), cycle: 1, interval: .01, probability: 1 }],
-      shape: o.forma ? o.forma() : new PointEmitter(), material: o.suelo ? M_SUELO : o.add === false ? M_NOR : M_ADD,
+      shape: o.forma ? o.forma() : new PointEmitter(), material: o.flip ? (o.add === false ? M_FLIP_NOR : M_FLIP_ADD) : o.suelo ? M_SUELO : o.add === false ? M_NOR : M_ADD,
       renderMode: o.estira ? RenderMode.StretchedBillBoard : (o.modo ?? RenderMode.BillBoard),
       rendererEmitterSettings: o.estira ? { speedFactor: o.estira, lengthFactor: 1 } : {},
-      uTileCount: 4, vTileCount: 4, startTileIndex: tiles.length > 1 ? new IntervalValue(tiles[0], tiles[tiles.length - 1] + .99) : new ConstantValue(tiles[0]),
-      behaviors: o.beh ? o.beh() : [], renderOrder: o.suelo ? 1 : 6,
+      uTileCount: o.flip ? 16 : 4, vTileCount: o.flip ? 12 : 4, startTileIndex: o.flip ? new ConstantValue(o.flip[0]) : tiles.length > 1 ? new IntervalValue(tiles[0], tiles[tiles.length - 1] + .99) : new ConstantValue(tiles[0]),
+      behaviors: (o.beh ? o.beh() : []).concat(o.flip ? [new FrameOverLife(new PiecewiseBezier([[new Bezier(o.flip[0], o.flip[0] + (o.flip[1] - o.flip[0]) / 3, o.flip[0] + 2 * (o.flip[1] - o.flip[0]) / 3, o.flip[1]), 0]]))] : []), renderOrder: o.suelo ? 1 : o.add === false ? 5 : 6,
     });
     ps.emitter.name = 'vfx-' + nombre; sc.add(ps.emitter); BR.addSystem(ps); ps.pause();
     PISC[nombre].push({ ps, t: -1e9 });
@@ -328,6 +337,12 @@ export function rayoCielo(p, c = 0xc68cff, esc = 1) { const s = new THREE.Vector
   for (let i = 0; i < 3; i++) { const top = new THREE.Vector3(p.x + (Math.random() - .5) * 2.4 * esc, 9, p.z + (Math.random() - .5) * 2.4 * esc); const mid = top.clone().lerp(s, .55).add(new THREE.Vector3((Math.random() - .5) * 1.4, 0, (Math.random() - .5) * 1.4));
     rayo(top, mid, i ? c : 0xf4e8ff, (i ? .9 : 1.3) * esc, .26); rayo(mid, s, i ? c : 0xf4e8ff, (i ? .8 : 1.2) * esc, .26); }
   rayo(new THREE.Vector3(p.x, 11, p.z), s, c, 1.3 * esc, .1); capas(new THREE.Vector3(p.x, .8, p.z), c, .8 * esc, { onda: true }); sale('chispasArr', s, c, { esc: 1.6 * esc, brillo: 3 }); marca(s, 'grieta', 2.6 * esc, c, 5.5); escombros(s, 8, 1.1 * esc, 1); luz(new THREE.Vector3(p.x, 2, p.z), c, 6, .25); }
+/* g163 · impacto por capas (estándar Lost Ark): núcleo claro chico + estrías del color + anillo en los grandes + humo oscuro que ancla */
+export function impactoFlip(p, c, k = 1, o = {}) { const q = new THREE.Vector3(p.x, Math.max(.35, p.y), p.z);
+  sale('fPuff', q, c, { esc: .55 + k * .35, brillo: 1.25 }); sale('fPuff', q, 0xffffff, { esc: .2 + k * .1, brillo: .8 });
+  sale('fEstria', q, c, { esc: .45 + k * .4, brillo: 1.5 });
+  if (k >= 1.2 || o.anillo) sale('fAnillo', new THREE.Vector3(p.x, .12, p.z), c, { esc: .5 + k * .45, brillo: 1.3 });
+  if (o.humo !== false) sale('fHumo', new THREE.Vector3(p.x, .4, p.z), o.cHumo ?? 0x1a120c, { esc: .5 + k * .35, alfa: .8, brillo: 1 }); }
 export function textura() { return TEX; }
 /* plano con una casilla del atlas (escudos, marcas): devuelve una malla lista para ubicar */
 export function malla(tile, c = 0xffffff, add = true, tam = 1) { const g = new THREE.PlaneGeometry(tam, tam), uv = g.attributes.uv, u0 = (tile % 4) / 4, v0 = 1 - (Math.floor(tile / 4) + 1) / 4;
