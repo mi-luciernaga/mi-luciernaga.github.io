@@ -406,3 +406,17 @@ body.cine::before,body.cine::after{height:9vh}
 .hb small i.inm.p{background:rgba(255,200,80,.18);color:#ffd45c;border:1px solid rgba(255,200,80,.45)}
 .hb small i.inm.e{background:rgba(160,200,255,.14);color:#bcd8ff;border:1px solid rgba(160,200,255,.35)}
 .hb small i.inm.m{background:rgba(160,255,190,.12);color:#a8ffc4;border:1px solid rgba(160,255,190,.3)}
+
+/* g162 · MODO PC (ratón/teclado): barra compacta abajo al centro, estilo Lost Ark. Sin joystick ni botón de ataque (es el clic). */
+body.modoPC #joy{display:none}
+body.modoPC #btns{right:auto;left:50%;transform:translateX(-50%);bottom:max(44px,env(safe-area-inset-bottom));width:auto;height:auto;display:flex;align-items:flex-end;gap:7px;padding:7px 10px;border-radius:16px;background:linear-gradient(180deg,rgba(10,18,16,.35),rgba(10,18,16,.7));border:1px solid rgba(201,161,90,.3);box-shadow:0 6px 24px rgba(0,0,0,.45)}
+body.modoPC #btns .bt{position:relative!important;left:auto!important;right:auto!important;top:auto!important;bottom:auto!important;width:54px!important;height:54px!important;transform:none!important;margin:0}
+body.modoPC #btns .bt small{display:none}
+body.modoPC #btns .bt .ic{font-size:22px}
+body.modoPC #btns .bt.atk{display:none}
+body.modoPC #btns .bt.sup{width:62px!important;height:62px!important}
+body.modoPC #btns .bt.h0{order:1}body.modoPC #btns .bt.h1{order:2}body.modoPC #btns .bt.h2{order:3}body.modoPC #btns .bt.h3{order:4}
+body.modoPC #btns .bt.iden{order:6;margin-left:10px}body.modoPC #btns .bt.sup{order:7}
+body.modoPC #btns .bt.blq{order:8;margin-left:10px}body.modoPC #btns .bt.esq{order:9}
+body.modoPC #btns .bt kbd{top:-7px!important;left:50%!important;right:auto!important;transform:translateX(-50%)}
+body.modoPC .cartas{bottom:calc(max(44px,env(safe-area-inset-bottom)) + 84px)}

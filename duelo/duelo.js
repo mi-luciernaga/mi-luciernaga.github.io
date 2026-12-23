@@ -19,7 +19,7 @@ import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js'
 import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
 import { SMAAPass } from 'three/addons/postprocessing/SMAAPass.js';   /* g161 · antialias de respaldo cuando no hay MSAA */
 import { ShaderPass } from 'three/addons/postprocessing/ShaderPass.js';
-import * as VFX from './vfx.js?v=g161b';
+import * as VFX from './vfx.js?v=g162';
 import { createFireFX } from './fx/fuego.mjs?v=g159';   /* g156 · fuego real de volumen (MengTo/Skills, MIT) */
 
 const $ = id => document.getElementById(id);
@@ -998,9 +998,9 @@ const C_SAN = 0xfff2a0, C_VER = 0x9dffb0, SEMILLAS = [];
 function semillasLuz(y, r) { const p = puntoEn(y, r, 7); y.mirarA({ pos: p }); y.anim('Farm_PlantSeed', { una: 1, vel: 3, fade: .05, desde: .5 }); y.hacer({ dur: .3 }); sonido('hechizo', .6);
   const d = p.clone().sub(y.pos).setY(0); if (d.lengthSq() < .01) d.copy(frente(y)); d.normalize(); const lado = V3(-d.z, 0, d.x);
   for (const [a, b] of [[0, 0], [-1, 1.2], [-1, -1.2]]) { const q = p.clone().addScaledVector(d, a * 1.1).addScaledVector(lado, b); q.y = 0; const L = Math.hypot(q.x, q.z); if (L > ARENA - .4) q.multiplyScalar((ARENA - .4) / L);
-    VFX.sale('destello', q.clone().setY(.5), C_SAN, { esc: .6, brillo: 2 }); const sm = VFX.cuerpo('semilla', 0xffb030, 'energia', 1.25); if (sm) { sm.position.set(q.x, .6, q.z); sc.add(sm); } SEMILLAS.push({ p: q, de: y, t: 0, sm, mk: VFX.marca(q, 'runa', .55, C_SAN, 8, .35) }); } }   /* g161 · semilla 3D flotante; la runa queda chica, de guía */
+    VFX.sale('destello', q.clone().setY(.5), C_SAN, { esc: .6, brillo: 2 }); const sm = VFX.cuerpo('semilla', 0xffb030, 'energia', 1); if (sm) { sm.position.set(q.x, .6, q.z); sc.add(sm); } SEMILLAS.push({ p: q, de: y, t: 0, sm, mk: VFX.marca(q, 'runa', .55, C_SAN, 8, .35) }); } }   /* g161 · semilla 3D flotante; la runa queda chica, de guía */
 function semillas(dt) { for (let i = SEMILLAS.length - 1; i >= 0; i--) { const S = SEMILLAS[i]; S.t += dt; if (Math.random() < dt * 9) VFX.sale('brillo', S.p.clone().add(V3(rnd(-.25, .25), rnd(.3, .9), rnd(-.25, .25))), Math.random() < .6 ? C_SAN : C_VER, { esc: .35, brillo: 1.8 });
-    if (S.sm) { S.sm.position.y = .6 + Math.sin(S.t * 3 + S.p.x) * .12; S.sm.rotation.y += dt * 1.6; S.sm.scale.setScalar(1.25 * Math.min(1, S.t * 6)); }
+    if (S.sm) { S.sm.position.y = .6 + Math.sin(S.t * 3 + S.p.x) * .12; S.sm.rotation.y += dt * 1.6; S.sm.scale.setScalar(Math.min(1, S.t * 6)); }
     let fin = S.t >= 8; if (!fin) for (const f of [JUEGO.yo, JUEGO.el]) { if (!vivo(f) || Math.hypot(f.pos.x - S.p.x, f.pos.z - S.p.z) > .8) continue;
       if (f === S.de) { cura(f, 15); sonido('ding', .8); VFX.sale('chispasArr', S.p.clone().setY(.3), C_VER, { esc: .8, brillo: 2 }); VFX.magia(f.pecho(), C_VER, .7); }
       else { numero(S.p.clone().setY(1.2), 'Semilla rota', 'tx'); VFX.sale('humo', S.p.clone().setY(.4), 0x6a5a3a, { esc: .4, alfa: .6, brillo: 1 }); sonido('estalla', .35); }
@@ -1361,14 +1361,15 @@ function meteoroCae(p, de, dmg, r, col = 0xff7a2a) { const nar = col === 0xff7a2
 
 /* ---------- botín: jaulas que se abren con el tiempo y cajas que caen del cielo ---------- */
 const BOTIN = []; let jaulaT = 4, cajaT = 13;
+const BOTIN_KIT = {}, MAT_JAULA = new THREE.MeshStandardMaterial({ color: 0x4a5058, metalness: .85, roughness: .35 }), MAT_CAJA = new THREE.MeshStandardMaterial({ color: 0x6a5a48, metalness: .55, roughness: .5, emissive: 0x1a4a40, emissiveIntensity: .25 });
 function jaula() {
   let p; for (let i = 0; i < 20; i++) { const a = rnd(0, 6.283), d = rnd(0, 6.5); p = V3(Math.cos(a) * d, 0, Math.sin(a) * d); if (!ROCAS.some(r => Math.hypot(p.x - r.x, p.z - r.z) < r.r + 1.4) && !OBJS.some(o => o.p.distanceTo(p) < 2)) break; }
   const g = new THREE.Group(); g.position.copy(p);
   const cofre = new THREE.Mesh(new THREE.BoxGeometry(.8, .5, .55), new THREE.MeshStandardMaterial({ color: 0x7a4a22, roughness: .7 })); cofre.position.y = .25; cofre.castShadow = true; g.add(cofre);
   const tapa = new THREE.Mesh(new THREE.BoxGeometry(.84, .14, .6), new THREE.MeshStandardMaterial({ color: 0xe9c468, metalness: .6, roughness: .35, emissive: 0x6a4a10, emissiveIntensity: .4 })); tapa.position.y = .57; g.add(tapa);
   let kitTapa = null; if (KIT.chest_gold) { cofre.visible = tapa.visible = false; const ch = KIT.chest_gold.clone(true); ch.scale.setScalar(.5); ch.position.set(0, 0, 0); ch.traverse(m => { if (m.isMesh) m.castShadow = true; if (m.name === 'chest_gold_lid') kitTapa = m; }); g.add(ch); }   /* g145 · cofre de oro de KayKit */
-  const rejas = new THREE.Group(); for (let i = 0; i < 12; i++) { const a = i / 12 * 6.283, b = new THREE.Mesh(new THREE.CylinderGeometry(.04, .04, 1.5, 6), new THREE.MeshStandardMaterial({ color: 0x3a3f44, metalness: .8, roughness: .4 })); b.position.set(Math.cos(a) * .75, .75, Math.sin(a) * .75); b.castShadow = true; rejas.add(b); }
-  const aro = new THREE.Mesh(new THREE.TorusGeometry(.75, .05, 6, 24), new THREE.MeshStandardMaterial({ color: 0x3a3f44, metalness: .8 })); aro.rotation.x = Math.PI / 2; aro.position.y = 1.5; rejas.add(aro); g.add(rejas);
+  const rejas = new THREE.Group(); if (BOTIN_KIT.jaula) { const jm = BOTIN_KIT.jaula.clone(true); jm.scale.setScalar(1.75); jm.traverse(m => { if (m.isMesh) { m.material = MAT_JAULA; m.castShadow = true; } }); rejas.add(jm); } else for (let i = 0; i < 12; i++) {   /* g162 · jaula real de Quaternius (CC0); los barrotes de cilindro quedan de respaldo */ const a = i / 12 * 6.283, b = new THREE.Mesh(new THREE.CylinderGeometry(.04, .04, 1.5, 6), new THREE.MeshStandardMaterial({ color: 0x3a3f44, metalness: .8, roughness: .4 })); b.position.set(Math.cos(a) * .75, .75, Math.sin(a) * .75); b.castShadow = true; rejas.add(b); }
+  if (!BOTIN_KIT.jaula) { const aro = new THREE.Mesh(new THREE.TorusGeometry(.75, .05, 6, 24), new THREE.MeshStandardMaterial({ color: 0x3a3f44, metalness: .8 })); aro.rotation.x = Math.PI / 2; aro.position.y = 1.5; rejas.add(aro); } g.add(rejas);
   const luz = new THREE.Sprite(new THREE.SpriteMaterial({ map: GLOW, color: 0xffd45c, transparent: true, opacity: .5, blending: THREE.AdditiveBlending, depthWrite: false })); luz.scale.setScalar(2.2); luz.position.y = .6; g.add(luz);
   sc.add(g); anillo(p, 0xffd45c, 2.2, .9, .6); polvo(p, 8, 1.2);
   const tag = document.createElement('div'); tag.className = 'jtag'; $('tags').appendChild(tag);
@@ -1377,8 +1378,9 @@ function jaula() {
 function caja() {
   const a = rnd(0, 6.283), d = rnd(1, 8), p = V3(Math.cos(a) * d, 0, Math.sin(a) * d), g = new THREE.Group();
   const b = new THREE.Mesh(new THREE.BoxGeometry(.75, .75, .75), new THREE.MeshStandardMaterial({ color: 0x9a6a3a, roughness: .8 })); b.castShadow = true; b.position.y = .375; g.add(b);
+  if (BOTIN_KIT.caja) { b.visible = false; const cm = BOTIN_KIT.caja.clone(true); cm.scale.setScalar(.95); cm.traverse(m => { if (m.isMesh) { m.material = MAT_CAJA; m.castShadow = true; } }); g.add(cm); }   /* g162 · caja de metal de Quaternius (CC0) */
   const cinta = new THREE.Mesh(new THREE.BoxGeometry(.78, .78, .16), new THREE.MeshStandardMaterial({ color: 0x5ef0d0, emissive: 0x2a9a80, emissiveIntensity: .6 })); cinta.position.y = .375; g.add(cinta);
-  const cinta2 = cinta.clone(); cinta2.rotation.y = Math.PI / 2; g.add(cinta2);
+  const cinta2 = cinta.clone(); cinta2.rotation.y = Math.PI / 2; g.add(cinta2); if (BOTIN_KIT.caja) { cinta.scale.set(1.02, .14, 1.02); cinta.position.y = .45; cinta2.visible = false; }   /* la cinta queda como franja brillante sobre la caja real */
   g.position.set(p.x, 13, p.z); sc.add(g); const som = new THREE.Mesh(new THREE.CircleGeometry(.6, 24), new THREE.MeshBasicMaterial({ color: 0x000000, transparent: true, opacity: .2, depthWrite: false })); som.rotation.x = -Math.PI / 2; som.position.set(p.x, .04, p.z); sc.add(som);
   BOTIN.push({ tipo: 'caja', g, p, t: 0, cae: 1.8, som, b });
 }
@@ -1521,7 +1523,11 @@ const joy = $('joy'), jb = joy.querySelector('i'); let jId = null, j0 = null;
 cv.addEventListener('pointerdown', e => { if (!JUEGO.on) return;
   if (e.pointerType === 'mouse') { RATON.x = e.clientX; RATON.y = e.clientY; RATON.ok = 1; if (e.button === 2) { IN.bloqR = 1; return; } if (e.button === 0) { RATON.abajo = 1; IN.atk = 1; IN.atkH = 1; } return; }
   if (jId !== null) return; jId = e.pointerId; j0 = [e.clientX, e.clientY]; joy.style.left = e.clientX + 'px'; joy.style.top = e.clientY + 'px'; joy.classList.add('on'); jb.style.transform = ''; });
-addEventListener('pointermove', e => { if (e.pointerType === 'mouse') { RATON.x = e.clientX; RATON.y = e.clientY; RATON.ok = 1; }
+/* g162 · modo PC: con ratón o teclado, los botones táctiles se vuelven una barra compacta estilo Lost Ark; un toque los devuelve */
+const modoPC = on => { if (document.body.classList.contains('modoPC') !== on) document.body.classList.toggle('modoPC', on); };
+addEventListener('keydown', e => { if (!e.repeat && /^(Key[QERFZVWASD]|Space|Digit[1-5])$/.test(e.code)) modoPC(true); }, { passive: true });
+addEventListener('touchstart', () => modoPC(false), { passive: true });
+addEventListener('pointermove', e => { if (e.pointerType === 'mouse') { RATON.x = e.clientX; RATON.y = e.clientY; RATON.ok = 1; if (!TOQUE || Math.abs(e.movementX) + Math.abs(e.movementY) > 2) modoPC(true); }
   if (e.pointerId !== jId) return; let dx = e.clientX - j0[0], dy = e.clientY - j0[1]; const L = Math.hypot(dx, dy), M = 54; if (L > M) { dx *= M / L; dy *= M / L; } jb.style.transform = `translate(${dx}px,${dy}px)`; IN.jx = dx / M; IN.jy = dy / M; });
 const sueltaJ = e => { if (e.pointerType === 'mouse') { if (e.button === 2) IN.bloqR = 0; else { RATON.abajo = 0; IN.atkH = 0; } } if (e.pointerId !== jId) return; jId = null; IN.jx = IN.jy = 0; joy.classList.remove('on'); };
 addEventListener('pointerup', sueltaJ); addEventListener('pointercancel', sueltaJ);
@@ -1763,7 +1769,7 @@ async function armarArena() {
   for (const n of G.scene.children) KIT[n.name] = n;
   { let m0 = null; KIT.rock_single_A && KIT.rock_single_A.traverse(m => { if (!m0 && m.isMesh) m0 = m; }); if (m0) VFX.ponerEscombro(m0.geometry, m0.material); }
   { let m1 = null, mejor = 0; for (const k of ['rock_single_A', 'rock_single_B', 'rock_single_C', 'rock_single_D', 'rock_single_E']) KIT[k] && KIT[k].traverse(m => { if (!m.isMesh) return; m.geometry.computeBoundingBox(); const b = m.geometry.boundingBox, q = (b.max.y - b.min.y) / Math.max(.01, b.max.x - b.min.x, b.max.z - b.min.z); if (q > mejor) { mejor = q; m1 = m; } }); if (m1) pinchosIni(m1.geometry, m1.material); }
-  GL.loadAsync('escenario/espada.glb?v=g156').then(g => { ESPADA = g.scene; }).catch(() => {}); fuegoIni(); GL.loadAsync('escenario/cuerpos.glb?v=g161b').then(g => VFX.ponerCuerpos(g)).catch(() => {}); GL.loadAsync('escenario/fenix.glb?v=g161').then(g => VFX.fenixModelo(g, cloneSk)).catch(() => {});   /* g161 · Fénix 3D con aleteo */   /* la roca más alta y fina del kit */   /* g155 · púas de roca del Tanque */   /* g152 · escombros = rocas del kit */
+  GL.loadAsync('escenario/espada.glb?v=g156').then(g => { ESPADA = g.scene; }).catch(() => {}); fuegoIni(); GL.loadAsync('escenario/botin.glb?v=g162').then(g => { g.scene.traverse(n => { if (n.name === 'Cage_Small' && !BOTIN_KIT.jaula) BOTIN_KIT.jaula = n; if (n.name === 'Crate_Metal' && !BOTIN_KIT.caja) BOTIN_KIT.caja = n; }); for (const k in BOTIN_KIT) { BOTIN_KIT[k] = BOTIN_KIT[k].clone(true); BOTIN_KIT[k].position.set(0, 0, 0); } }).catch(() => {}); GL.loadAsync('escenario/cuerpos.glb?v=g162').then(g => VFX.ponerCuerpos(g)).catch(() => {}); GL.loadAsync('escenario/fenix.glb?v=g162').then(g => VFX.fenixModelo(g, cloneSk)).catch(() => {});   /* g161 · Fénix 3D con aleteo */   /* la roca más alta y fina del kit */   /* g155 · púas de roca del Tanque */   /* g152 · escombros = rocas del kit */
   const grupos = new Map(), sombra = new Set();
   const pon = (nom, x, z, o = {}) => { const src = KIT[nom]; if (!src) return; const m4 = new THREE.Matrix4().compose(V3(x, o.y || 0, z), new THREE.Quaternion().setFromEuler(new THREE.Euler(0, o.ry || 0, 0)), V3(o.s || 1, (o.s || 1) * (o.sy || 1), o.s || 1));
     src.updateMatrixWorld(true); src.traverse(m => { if (!m.isMesh) return; const key = m.material.uuid + (o.sombra ? 's' : 'n'); if (!grupos.has(key)) grupos.set(key, { mat: m.material, gs: [], s: !!o.sombra });

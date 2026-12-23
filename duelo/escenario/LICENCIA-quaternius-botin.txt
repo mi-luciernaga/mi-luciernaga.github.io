@@ -1,0 +1,2 @@
+botin.glb = «Cage_Small» y «Crate_Metal» del Fantasy Props MegaKit de Quaternius (CC0, dominio público).
+Fuente: https://opengameart.org/content/fantasy-props-megakit · Exportado con Blender 4.0 sin texturas (el juego les pone material).

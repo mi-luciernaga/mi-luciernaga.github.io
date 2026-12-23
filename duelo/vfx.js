@@ -316,9 +316,10 @@ function fenixPaso(dt) { for (const o of FENIX) { if (o.libre) continue; o.t += 
     const dir = p.clone().sub(o.prev); if (dir.lengthSq() > 1e-5) { o.g.lookAt(o.g.position.clone().add(dir)); } o.g.position.copy(p); o.prev.copy(p);
     const nace = Math.min(1, o.t / .18); o.g.scale.setScalar(o.esc * (1 - Math.pow(1 - nace, 3)) * (k > .62 ? 1 + (k - .62) * .9 : 1));
     o.ma.uniforms.uT.value = reloj; o.ma.uniforms.uA.value = k < .62 ? .55 : .2 + (1 - k) * .4; o.ma.uniforms.uB.value = 1;
-    if (o.mix) { o.mix.timeScale = k < .62 ? 1 : 1.9; o.mix.update(dt); const fl = .85 + .3 * Math.sin(reloj * 31 + o.t * 7) * Math.sin(reloj * 13); for (const mt of o.mats) mt.emissiveIntensity = mt.userData.base * fl * (k > .62 ? 1.25 : 1); }   /* g161 · aletea y titila; en la picada pliega más rápido */
+    if (o.mix) { o.mod.scale.setScalar(.3 * Math.min(1, 1.5 / Math.max(1, o.esc * (k > .62 ? 1 + (k - .62) * .9 : 1)))); o.mix.timeScale = k < .62 ? 1 : 1.9; o.mix.update(dt);   /* g162 · el cuerpo no crece más de ~1,5 veces aunque el Fénix grande escale el grupo */ const fl = .85 + .3 * Math.sin(reloj * 31 + o.t * 7) * Math.sin(reloj * 13); for (const mt of o.mats) mt.emissiveIntensity = mt.userData.base * fl * (k > .62 ? 1.25 : 1); }   /* g161 · aletea y titila; en la picada pliega más rápido */
     const atras = new THREE.Vector3(0, 0, -.7 * o.esc).applyQuaternion(o.g.quaternion).add(p), lado = new THREE.Vector3(.22 * o.esc, 0, 0).applyQuaternion(o.g.quaternion);
     o.colas.forEach((c, i) => { const off = lado.clone().multiplyScalar(i - 1); c.agrega(atras.clone().add(off), atras.clone().add(off).add(new THREE.Vector3(0, .32 * o.esc, 0))); });
+    if (o.mod) { o.chA = (o.chA || 0) - dt; if (o.chA <= 0) { o.chA = o.movil ? .05 : .03; const sc2 = o.g.scale.x; for (const sx of [-1, 1]) { const pt = new THREE.Vector3(sx * 1.55, .05, -.15).multiplyScalar(sc2 * Math.min(1, 1.5 / Math.max(1, o.esc))).applyQuaternion(o.g.quaternion).add(p); sale('llama', pt, 0xffb040, { esc: .45 * o.esc, brillo: 1.5 }); if (Math.random() < .5) sale('chispas', pt, 0xffd45c, { esc: .3, brillo: 2 }); } } }   /* g162 · llamas en la punta de las alas (también sin el fuego de MengTo) */
     o.ch -= dt; if (o.ch <= 0) { o.ch = o.movil ? .06 : .035; sale('chispas', atras, 0xffc04a, { esc: .45, brillo: 2.2 }); sale('llama', atras, 0xff9a3a, { esc: .55 * o.esc, brillo: 1.4 }); sale('humo', atras, 0x2a1208, { esc: .35 * o.esc, alfa: .55, brillo: 1 }); sale('sombra', new THREE.Vector3(p.x, .06, p.z), 0x000000, { esc: .6 * o.esc, alfa: .45 }); if (Math.random() < .35) luz(p, 0xff8a2a, 3.5, .12); }
     if (k >= 1) { o.libre = true; o.g.visible = false; const q = new THREE.Vector3(o.b.x, 0, o.b.z); if (o.fin) o.fin(q); } } }
 /* rayo del cielo: 3 descargas que se ramifican + columna de luz */
@@ -336,10 +337,10 @@ export function calentar() { for (const k in PISC) sale(k, new THREE.Vector3(40,
 /* g161 · Fénix con CUERPO 3D real: el águila de Quaternius (CC0) con su aleteo, teñida de fuego. Las alas planas de antes quedan
    escondidas en el mismo grupo (no se borran). clonar = SkeletonUtils.clone (lo pasa duelo.js). */
 export function fenixModelo(gltf, clonar) { const clip = gltf.animations.find(a => a.name === 'Flying') || gltf.animations[0];
-  const M = { Wings: [0x3a0c02, 0xff5a12, 2.4], Head: [0x5a1a04, 0xffa63a, 2.8], Beak: [0x7a4a10, 0xffe0a0, 1.6], Claws: [0x1a0602, 0xff3a00, .9] };
+  const M = { Wings: [0xff7a24, 0xff3a00, .75], Head: [0xffb040, 0xff7a10, .9], Beak: [0xffe090, 0xffb040, .7], Claws: [0x6a2a10, 0xff3a00, .5] };   /* g162 · color de fuego con luz propia moderada: las facetas y el grosor se leen */
   for (const o of FENIX) { if (o.mod) continue; o.g.children.forEach(c => { c.visible = false; }); o.viejas = o.g.children.slice();
     const m = clonar(gltf.scene); m.scale.setScalar(.3); o.mats = [];
-    m.traverse(x => { if (!x.isMesh) return; const v = M[x.material.name] || M.Wings; x.material = new THREE.MeshStandardMaterial({ color: v[0], emissive: v[1], emissiveIntensity: v[2], roughness: .55, metalness: .1, flatShading: true }); x.material.userData.base = v[2]; o.mats.push(x.material); x.frustumCulled = false; x.castShadow = false; });
+    m.traverse(x => { if (!x.isMesh) return; const v = M[x.material.name] || M.Wings; x.material = new THREE.MeshStandardMaterial({ color: v[0], emissive: v[1], emissiveIntensity: v[2], roughness: .45, metalness: .2, flatShading: true, side: THREE.DoubleSide }); x.material.userData.base = v[2]; o.mats.push(x.material); x.frustumCulled = false; x.castShadow = false; });
     o.g.add(m); o.mod = m; o.mix = new THREE.AnimationMixer(m); if (clip) { const ac = o.mix.clipAction(clip); ac.play(); ac.timeScale = 1.8; } } }
 /* =====================================================================
    g161 · CUERPOS 3D de las habilidades (cuerpos.glb). Regla de Pablo: proyectiles, armas, invocaciones y pickups con
