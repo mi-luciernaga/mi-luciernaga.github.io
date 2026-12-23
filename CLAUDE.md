@@ -17,6 +17,13 @@
 - Claude sube cada entrega directo a `main`. Si el push da 503: `git -c push.negotiate=true push origin main` y reintentar a los 20 s.
 - Estado al 23/12: versión **g183** (el Tanque es la clase modelo: cuerpo, impactos, habilidades y ultimate propios; base g182: los modelos ya no se duplican entre peleas; base g181: una silueta por ataque, avisos finos y Ventisca como ráfaga; base g180: Espadón como tajo direccional y morado en un trazo; base g179: ulti de la Maga con un solo foco; base g178: ronda de pulido final; base g177: Tiradora de viento verde; base g176: Elementalista de magma, hielo y luz; base g175: Asesina: R que vuelve, dash que levanta y filos finos; base g174: Asesina de sombra violeta y tormenta eléctrica; base g173: Tanque de brasa y roca; base g172: Sanadora con luz dorada y vida verde; base g171: cada elemento dibuja su propio suelo dentro del aro; base g170: aro con forma propia por elemento, núcleos sin blanco y humo corto; base g169: áreas con contorno y arcos sin recorte; base g168: aro de fuego animado con el color de cada elemento en las skills; base g167: cortes de arco corto, golpe de fuego sin ave y orbes con núcleo y anillo; base g166: Duelo: **tabla única de calidad** `duelo/calidad.js` con low / medium / high; la imagen es la de g164, con más partículas en high: **sin efecto vidrio** —hielo sólido saturado, Fresnel fino, cúpulas que se leen por el borde, cortes opacos con ruido del color de la clase—, **rayo del cielo en 3 capas** azul saturado que cae vertical con ramas, **bloom contenido** que conserva el color en el pico, meteoro como bola de magma, **sello de cristales dorados** en lugar de la jaula del botín y runas de la arena tenues; base g163: material de elemento, flipbooks, enjambre de esquirlas, escarcha de MengTo).
 
+## Visión del Duelo (Pablo, 23/12/2026; vale para todas las próximas etapas)
+**Un Lost Ark mini, con la diversión y accesibilidad de Brawl Stars y el caos de ARAM Caos.** Personajes pequeños, simpáticos y carismáticos, pero visualmente poderosísimos: la fuerza de sus ataques es enorme en relación con su tamaño. La meta: que den ganas de empezar otra pelea apenas termina la anterior.
+- **Se busca:** animaciones espectaculares y fluidas; golpes contundentes con reacción e impacto; ultimates memorables; combates rápidos, intensos y divertidos; habilidades que se combinen de maneras interesantes; mucha personalidad y diferencias reales entre clases; equilibrio entre espectáculo, legibilidad y rendimiento.
+- **Cada habilidad tiene una animación, una intención y un impacto reconocibles.** No llenar la pantalla de partículas ni sacrificar rendimiento por efectos innecesarios.
+- **Referencia de calidad visual y de combate:** el Tanque g183. Se iguala su nivel, no se copian sus movimientos ni sus efectos.
+- **Mecánicas, daños y balance no se cambian sin consultar a Pablo.** Las ideas de combos o de ritmo se proponen primero.
+
 ## Reglas de trabajo (siguen vigentes)
 1. Trabajar por etapas. Cada entrega va con capturas de celular (390 px de ancho) y de PC, los resultados de las pruebas y una **lista honesta de lo que NO se probó**.
 2. No romper ni recortar código que ya existe.
@@ -401,6 +408,7 @@
 - 2026-12-23 · g177 · Duelo: Tiradora de viento verde con el estándar de g171 (ráfagas, filos finos y remolinos).
 - 2026-12-23 · g178 · Duelo: pulido final (picos en los aros, cráteres con rajaduras, fondos oscuros y trazos finos).
 - 2026-12-23 · g179 · Duelo: ulti de la Maga con un solo foco y aros secundarios más finos.
+- 2026-12-23 · nota · Visión general del Duelo en CLAUDE.md (sin cambios en el juego).
 - 2026-12-23 · g183 · Duelo: el Tanque como clase modelo (cuerpo con peso, rivales que acusan el golpe, habilidades distintas entre sí y Espadón de roca).
 - 2026-12-23 · g182 · Duelo: los modelos y efectos ya no se duplican ni pasan de una pelea a la siguiente.
 - 2026-12-23 · g181 · Duelo: una silueta por ataque, avisos de piso finos y Ventisca como ráfaga direccional.
