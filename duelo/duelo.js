@@ -19,7 +19,7 @@ import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js'
 import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
 import { SMAAPass } from 'three/addons/postprocessing/SMAAPass.js';   /* g161 · antialias de respaldo cuando no hay MSAA */
 import { ShaderPass } from 'three/addons/postprocessing/ShaderPass.js';
-import * as VFX from './vfx.js?v=g169';
+import * as VFX from './vfx.js?v=g170';
 import { CALIDAD, MENOS, fila, elegirCalidad } from './calidad.js?v=g166';   /* g165 · tabla única de calidad */
 import { createFireFX } from './fx/fuego.mjs?v=g159';   /* g156 · fuego real de volumen (MengTo/Skills, MIT) */
 
@@ -681,7 +681,7 @@ ESTRELLA.tiradora = (y, r) => { estelarCine(y, C_TIR); y.oculta = 2.2; y.hacer({
    ===================================================================== */
 const FTICK = [];
 function fuegoIni() { const q = new URLSearchParams(location.search).get('fuego'); if (FUEGO || q === '0' || (!Q.fuego && q !== '1')) return;
-  try { FUEGO = createFireFX(THREE, { renderer: R, scene: sc, camera: cam, seed: 23, msaa: MSAA }); FUEGO.options.shake = 0; FUEGO.options.fisheye = .2; FUEGO.options.flashes = 'safe';
+  try { FUEGO = createFireFX(THREE, { renderer: R, scene: sc, camera: cam, seed: 23, msaa: MSAA }); VFX.acotarHumo(FUEGO); FUEGO.options.shake = 0; FUEGO.options.fisheye = .2; FUEGO.options.flashes = 'safe';
     FUEGO.bloomPre.uThreshold.value = 1.25; FUEGO.bloomPre.uKnee.value = .4; FUEGO.post.uBloom.value = Q.bloomFuego;   /* g164 */ FUEGO.post.uVignette.value = .22; FUEGO.post.uGrain.value = .0012; FUEGO.post.uBloomTint.value.set(1, .9, .85);
     const pr = R.getPixelRatio(); FUEGO.setSize(W.w * pr, W.h * pr, pr); FUEGO.warmup(); if (COMP) COMP.render(0);   /* g165 · deja compilado el compositor por si la calidad adaptativa apaga el fuego en plena pelea */ } catch (e) { console.warn('fuego real no disponible', e); FUEGO = null; } }
 function fuegoTick(dt) { for (let i = FTICK.length - 1; i >= 0; i--) { const o = FTICK[i]; o.t += dt; if (o.f(o.t, dt) === false) FTICK.splice(i, 1); } }
