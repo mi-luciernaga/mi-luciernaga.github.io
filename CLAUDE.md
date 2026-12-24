@@ -14,8 +14,8 @@
 ## Dónde vive
 - Repo público: `https://github.com/mi-luciernaga/mi-luciernaga.github.io` (rama `main`). Se publica solo en GitHub Pages: `https://mi-luciernaga.github.io/`.
 - Sitio estático + Firebase plan **Spark** (gratis): cuidar las lecturas y escrituras de Firestore.
-- Claude sube cada entrega directo a `main`. Si el push da 503: `git -c push.negotiate=true push origin main` y reintentar a los 20 s.
-- Estado al 24/12: versión **g185** (Despertar del Tanque «Guerrero de Furia»; base g184: el Tanque mantiene el frente hacia la rival; base g183: el Tanque es la clase modelo: cuerpo, impactos, habilidades y ultimate propios; base g182: los modelos ya no se duplican entre peleas; base g181: una silueta por ataque, avisos finos y Ventisca como ráfaga; base g180: Espadón como tajo direccional y morado en un trazo; base g179: ulti de la Maga con un solo foco; base g178: ronda de pulido final; base g177: Tiradora de viento verde; base g176: Elementalista de magma, hielo y luz; base g175: Asesina: R que vuelve, dash que levanta y filos finos; base g174: Asesina de sombra violeta y tormenta eléctrica; base g173: Tanque de brasa y roca; base g172: Sanadora con luz dorada y vida verde; base g171: cada elemento dibuja su propio suelo dentro del aro; base g170: aro con forma propia por elemento, núcleos sin blanco y humo corto; base g169: áreas con contorno y arcos sin recorte; base g168: aro de fuego animado con el color de cada elemento en las skills; base g167: cortes de arco corto, golpe de fuego sin ave y orbes con núcleo y anillo; base g166: Duelo: **tabla única de calidad** `duelo/calidad.js` con low / medium / high; la imagen es la de g164, con más partículas en high: **sin efecto vidrio** —hielo sólido saturado, Fresnel fino, cúpulas que se leen por el borde, cortes opacos con ruido del color de la clase—, **rayo del cielo en 3 capas** azul saturado que cae vertical con ramas, **bloom contenido** que conserva el color en el pico, meteoro como bola de magma, **sello de cristales dorados** en lugar de la jaula del botín y runas de la arena tenues; base g163: material de elemento, flipbooks, enjambre de esquirlas, escarcha de MengTo).
+- Claude sube cada entrega directo a `main` (**en el Duelo, solo con autorización expresa de Pablo**). Si el push da 503: `git -c push.negotiate=true push origin main` y reintentar a los 20 s.
+- Estado al 24/12: versión **g185** (Despertar del Tanque «Guerrero de Furia», **todavía en desarrollo: ver su sección más abajo**; base g184: el Tanque mantiene el frente hacia la rival; base g183: el Tanque es la clase modelo: cuerpo, impactos, habilidades y ultimate propios; base g182: los modelos ya no se duplican entre peleas; base g181: una silueta por ataque, avisos finos y Ventisca como ráfaga; base g180: Espadón como tajo direccional y morado en un trazo; base g179: ulti de la Maga con un solo foco; base g178: ronda de pulido final; base g177: Tiradora de viento verde; base g176: Elementalista de magma, hielo y luz; base g175: Asesina: R que vuelve, dash que levanta y filos finos; base g174: Asesina de sombra violeta y tormenta eléctrica; base g173: Tanque de brasa y roca; base g172: Sanadora con luz dorada y vida verde; base g171: cada elemento dibuja su propio suelo dentro del aro; base g170: aro con forma propia por elemento, núcleos sin blanco y humo corto; base g169: áreas con contorno y arcos sin recorte; base g168: aro de fuego animado con el color de cada elemento en las skills; base g167: cortes de arco corto, golpe de fuego sin ave y orbes con núcleo y anillo; base g166: Duelo: **tabla única de calidad** `duelo/calidad.js` con low / medium / high; la imagen es la de g164, con más partículas en high: **sin efecto vidrio** —hielo sólido saturado, Fresnel fino, cúpulas que se leen por el borde, cortes opacos con ruido del color de la clase—, **rayo del cielo en 3 capas** azul saturado que cae vertical con ramas, **bloom contenido** que conserva el color en el pico, meteoro como bola de magma, **sello de cristales dorados** en lugar de la jaula del botín y runas de la arena tenues; base g163: material de elemento, flipbooks, enjambre de esquirlas, escarcha de MengTo).
 
 ## Visión del Duelo (Pablo, 23/12/2026; vale para todas las próximas etapas)
 **Un Lost Ark mini, con la diversión y accesibilidad de Brawl Stars y el caos de ARAM Caos.** Personajes pequeños, simpáticos y carismáticos, pero visualmente poderosísimos: la fuerza de sus ataques es enorme en relación con su tamaño. La meta: que den ganas de empezar otra pelea apenas termina la anterior.
@@ -23,6 +23,117 @@
 - **Cada habilidad tiene una animación, una intención y un impacto reconocibles.** No llenar la pantalla de partículas ni sacrificar rendimiento por efectos innecesarios.
 - **Referencia de calidad visual y de combate:** el Tanque g183. Se iguala su nivel, no se copian sus movimientos ni sus efectos.
 - **Mecánicas, daños y balance no se cambian sin consultar a Pablo.** Las ideas de combos o de ritmo se proponen primero.
+
+## Despertar del Tanque «Guerrero de Furia»: EN DESARROLLO (leer entero antes de tocar el Duelo)
+> **g185 está publicada, pero el Guerrero de Furia NO está terminado.** Faltan E, R, F, ultimate, segunda Z, sonidos y pies. Todo lo de abajo que diga «propuesta» no está aprobado para programar.
+> Prioridad: si algo de esta sección choca con otra parte de este archivo («te doy libertad», «Claude sube directo a `main`»), para el Duelo manda esta sección.
+
+### Cómo se trabaja con Pablo en el Despertar
+1. **Primero propuesta, sin código.** Se programa solo lo que Pablo autoriza, y nada más: autorizar una etapa no autoriza la siguiente.
+2. Cada etapa: rama y commits locales, referencia guardada del estado anterior, pruebas contra esa referencia y contra g184, videos de antes y ahora (velocidad real y cámara lenta). Después se frena y se espera su revisión.
+3. **No subir ramas, publicar ni desplegar sin autorización expresa.** La que dio para g185 (24/12) valió solo para esa versión.
+4. **Ningún archivo ni asset nuevo en el repo sin preguntar.**
+5. No perder lo ya logrado: ante una mejora, comprobar que no empeore otra cosa y contarlo aunque las pruebas pasen. No volver a g184.
+6. No decir que es compatible con GTX 1050 Ti ni con celulares: nunca se comprobó.
+
+### Decisiones de Pablo (no cambiarlas sin preguntar)
+- **La Z del Tanque es el activador.** Sin botones nuevos. 30 s de juego, **una vez por ronda**; en la ronda siguiente la barra carga de cero. Termina antes solo si muere o acaba la ronda.
+- **Protección del 40 % solo los primeros 6 s, con reloj propio** (`protT`, separado de `idenT`).
+- **Una segunda Z no termina la transformación.** Se usa una sola vez por Despertar.
+- Las habilidades transformadas **conservan función y recarga**; cambian forma, animación y efectos. Cada ataque con identidad propia: no repetir una animación cambiando el efecto.
+- **Alcance y velocidad actuales.** No aprobó subir el básico de 2,2 a 2,8 m ni correr un 15 % más: se vuelve a hablar solo si jugando hace falta. «No quiero que intentemos hacerlo más fuerte por todos lados».
+- **Básicos con el ritmo actual.** La versión un 25 % más lenta y más fuerte (11, 14 y 23) quedó como idea a comparar, sin aprobar.
+- **Espadón: diseño C, vena de lava.** Roca oscura con lava que recorre la hoja y luz que avanza hacia la punta al preparar golpes, sin que la hoja quede cubierta de fuego.
+- **La R normal queda exactamente como está.** La Guardiana normal y las otras cinco clases no se tocan. Tampoco HUD, modelos base, huesos, cofres, pilares, celdas ni runas.
+- Referencia: el Berserker de Lost Ark, por su sensación de fuerza, sin copiar animaciones. «La Guardiana protege; el Guerrero de Furia destruye». Personaje pequeño, poder destructivo gigante.
+- Etapa 2 (activación, espadón, carrera, reposo, guardia y esquiva): **aprobada**, y es el estándar artístico para los próximos Despertares. Sus roces leves están aceptados: no corregirlos si perjudica las animaciones.
+
+**Reglas visuales y técnicas** (las que propuso Claude y Pablo aceptó al autorizar cada etapa): un solo protagonista visual por ataque; rayos solo en los impactos (y en la carga de la segunda Z); en el Despertar todo es fuego, lava y metal, las rocas son de la forma normal; tope de 20 dibujos extra por Tanque en media; en baja, solo la forma principal y las chispas importantes; el corrimiento visual del cuerpo no pasa de 15 cm y nunca toca posición, hitbox ni alcance.
+
+### Valores de combate vigentes (código de g185)
+| Acción | Valores |
+|---|---|
+| Activar (Z) | 12 de daño y levanta a menos de 3,4 m; 30 s; 40 % menos daño 6 s |
+| Básicos | 9 / 11 / 18 (el tercero empuja); impactan a los 0,20 / 0,26 / 0,15 s |
+| Q | 15, aturde 0,9 s, recarga 6 s, carga de 4,8 m |
+| E · Pisotón sísmico | 14, levanta, frena 2,5 s, avanza en línea unos 5 m, recarga 7 s |
+| R · Fortaleza | escudo de 45 por 4 s; 8 y empuje a menos de 3,2 m; recarga 12 s |
+| F · Gancho de cadena | 10, atrae y aturde 0,7 s, línea de unos 8 m, recarga 9 s |
+| V · Espadón celestial | 34 a los 0,87 s, radio 2,6 m, levanta, lava 10 s; sin recarga, se carga peleando |
+
+### Estado por parte
+| Parte | Estado |
+|---|---|
+| Activación, relojes, cierre | Hecho y probado |
+| Espadón, carrera, reposo, guardia, esquiva | Hecho, aprobado |
+| Tres básicos, sus estelas y el agarre; Q «Desgarro» | Hechos y publicados con un «apruebo todo» general; Pablo los probó y dijo «muy lindo». Sin aprobación punto por punto |
+| **E, R, F y ultimate** | **Sin transformar** |
+| **Segunda Z** | **Diseñada, sin programar ni autorizar.** Hoy una segunda Z no hace nada |
+| Sonidos y pies del Despertar | Sin hacer; Pablo los dejó para un bloque posterior |
+
+### E, R, F y ultimate: pendientes de transformar
+**Hoy, despierto,** usan los gestos y efectos de la forma normal: la hoja va a la espalda y E, R, F y V siguen levantando rocas. La ultimate saca además su propio espadón, distinto del de lava. Se nota al jugar.
+**Diseño original (propuesta; a Pablo le gustó la dirección, falta autorizar programarlo). Función, daño y recarga no cambian:**
+
+| Tecla | Preparación | Impacto | Recuperación |
+|---|---|---|---|
+| E | Gira el cuerpo entero | Corte horizontal; medialuna de fuego que avanza | La hoja queda al rojo |
+| R | Clava el espadón delante | Se cubre tras la hoja; el calor empuja | La arranca del suelo |
+| F | Revolea la cadena | El espadón vuela con la cadena, engancha y atrae | Lo ataja con una mano |
+| V | Salta con las dos manos | Cae con la misma espada, ahora gigante, y deja lava | Se levanta entre brasas |
+
+- **A resolver en la E:** la medialuna que avanza se parece demasiado a la onda de la segunda Z. Claude propuso cambiarla por un estallido cercano y ancho. Pablo no lo decidió, y ojo: la E real avanza en línea unos 5 m, así que el dibujo tiene que seguir mostrando dónde pega.
+- **La ultimate y la segunda Z bajan la hoja desde arriba:** se distinguen porque la ultimate salta y cae en un punto, y la segunda Z se hace con los pies plantados y viaja en línea. Repetir la ultimate no reinicia los 30 s.
+- **Hueco del diseño:** el poder estelar («Furia de la montaña», ola de púas de roca) tampoco está transformado y ninguna propuesta lo contempló. Preguntarle a Pablo.
+
+### Segunda Z «Tajo del volcán» (propuesta, sin programar ni autorizar)
+**Lo que pidió Pablo**, inspirado en Berserk Fury del Berserker: el espadón concentra energía roja y lava, aparecen rayos y acumulación de poder, corte frontal brutal, una onda enorme avanza en línea recta y el terreno se abre visualmente a su paso. «Uno de los momentos visuales más impresionantes del juego». Fijado por él: **12 de daño como hipótesis, una sola vez por Despertar, no termina la transformación.**
+**Diseño presentado por Claude:**
+1. Planta los pies y alza la hoja, vertical sobre la cabeza; la lava sube a la punta y los rayos suben del piso formando una columna carmesí (0,45 s).
+2. Todo queda quieto y casi en silencio (0,10 s).
+3. Tajo frontal; el cuerpo se descarga entero y termina con una rodilla casi en el piso (0,07 s).
+4. Una sola onda alta recorre la línea y el suelo se abre detrás; la grieta es solo visual (0,30 s).
+5. Exhala humo mientras la grieta se enfría (0,58 s).
+
+Es la única con carga, silencio y ataque a distancia. Lleva la pausa de impacto más larga; la cámara se acerca apenas en la carga y se abre en el tajo.
+**Valores propuestos que faltan aprobar:** 9 m de largo por 1,6 m de ancho; los pilares la frenan; levanta a la rival; bloqueada el primer segundo para no gastarla con un doble toque.
+Reemplazó a dos ideas anteriores que ya no valen: el «golpe de cierre», que terminaba la transformación, y el «Remolino de furia», un giro de 3,4 m alrededor.
+
+### Lo que Pablo todavía no decidió
+- **Los 12 de daño al activar.** El número lo eligió Claude en g147 para la Z vieja. No confundirlo con los 12 de la segunda Z. Lo revisa aparte.
+- Daño, alcance y funcionamiento finales de la segunda Z; la forma de la E; los sonidos; la propuesta de pies; la comparación del 25 %.
+- Si las estelas nuevas ocupan lo suficiente: son más definidas que las anteriores, pero más angostas y breves. El Revés es el que menos se lee en la cámara del juego.
+
+### Problemas conocidos
+- **Sonido:** los básicos son mudos si no conectan; la activación usa un sonido genérico de hechizo.
+- **Pies, fuera de los básicos:** al caminar, el pie de apoyo resbala 94 cm en 71 de avance; al trotar, 29–42 %; correr casi no apoya y flota; en guardia, 117 cm en 125; gira en el lugar sin dar pasos. Causa principal: el código supone que `Walk_Loop` avanza 1,5 m/s y sus pies avanzan unos 0,6. Propuesta: ajustar el ritmo a la zancada, plantar el pie de apoyo, girar con pasos, pasar el peso al arrancar y frenar, y dar un paso de recuperación tras cada golpe. Solo en el Despertar y sin congelar los pies.
+- **Hoja y cuerpo:** roza al esquivar en combo (2,4 % de la hoja) y al ser derribado en pleno ataque (1,6 %); atraviesa los pilares.
+- **Brazos contra el pecho:** Revés en el aire 17,0 %; Martillo con la Q en el combo 12,9 %.
+- **Patinaje en los básicos:** hasta 4 cm tras esquivar y 6 cm con la carta «chico».
+- **Alcance visual:** la Barrida pega hasta unos 3 m, más que la hoja; a los costados el fuego se ve más ancho que la zona que daña. Corregirlo cambia la mecánica: consultar.
+- **Botón Z** en 0 % después de usarse: parece un error (HUD, consultar). **El bot** no aprovecha el Despertar.
+- **Muchas rondas terminan antes:** en 21 rondas entre bots, la mediana despierto fue 12 s y solo 6 llegaron a los 30.
+- **Del diseño y nunca hechos:** calor que sube por los cuernos al activar; video de los básicos un 25 % más lentos.
+
+### Pruebas pendientes
+GTX 1050 Ti, celulares y cuadros por segundo reales (Pablo probó g185 y le gustó, sin decir en qué equipo); pelea entre dos personas; rondas contra las seis clases para medir cuánto ayuda el Despertar; silueta en negro, quieto y corriendo.
+
+### Orden sugerido por Claude (Pablo elige)
+1. Sonidos. 2. Pies. 3. E, R y F. 4. Ultimate. 5. Segunda Z junto con los 12 de daño. 6. Bot, botón Z y ajustes jugando. Recién después, otra clase.
+
+### Los otros cinco Despertares (solo ideas; nada autorizado)
+A Pablo le gustó la dirección. Misma regla: función, daño y recarga iguales, silueta y movimiento propios, sin espadones repetidos.
+| Clase | Nombre | Idea | Se mueve | Silueta |
+|---|---|---|---|---|
+| Asesina | Luna Rota | Ella y su sombra pelean juntas, dos dagas | Casi horizontal, en zigzag | Baja, dos medialunas |
+| Maga | Corona Astral | Dirige las estrellas con cristales | Flota sin mover las piernas | Vertical, con corona |
+| Sanadora | Aurora Viva | Guardiana de un farol sagrado | Paso sereno; florece el suelo | Halo y bastón |
+| Elementalista | Puños del Mundo | Dos manos gigantes, de fuego y de hielo | Patina sobre hielo | Dos manos enormes |
+| Tiradora | Cazadora del Vendaval | Mantis que caza desde el aire | Saltos largos | Gran arco vertical |
+
+### Dónde está en el código (`duelo/duelo.js`)
+`IDEN.tanque`, `usarIden`, `auraIden`, `cierraDesp` (mecánica; `idenT`, `protT`, `despU`, `despC`) · `furia(y)`: único lugar que responde «¿normal o despierto?» · `GESTOS.tanque`: un gesto con `F` al final reemplaza al normal al estar despierto (`jabF`) · `furiaFuego` (activación) · `hojaLava`, `tomaEspadon`, `espadonLava` (espadón) · `HOJA` (recorrido de la hoja) · `TAJOS`, `estelaTajo`, `tajoPaso`, `tajoFuria` (estelas e impactos).
+Commits: `836b988` etapa 1 · `7c3d114` etapa 2 · `7eed2ac` básicos, versión rígida · `f54c7b1` Q · `4c56559`, `aef10e5`, `356db17` pulida corporal de los tres básicos · `3c195a3` estelas y agarre · `432b5f8` publicación g185.
 
 ## Reglas de trabajo (siguen vigentes)
 1. Trabajar por etapas. Cada entrega va con capturas de celular (390 px de ancho) y de PC, los resultados de las pruebas y una **lista honesta de lo que NO se probó**.
@@ -234,8 +345,8 @@
     **Estelas:** `TAJOS` + `estelaTajo()` + `tajoPaso()`: una sola malla por Tanque (cinta y brasas juntas), sale del recorrido real de la hoja y vive en tiempo real, para que el freno del golpe no la congele. `tj` y `luz` en `HOJA` dicen cuándo emite y cuándo la luz corre hacia la punta. La Q usa otra estela (`est`).
     **Reglas para los próximos Despertares:** un protagonista visual por ataque; rayos solo en los impactos; tope de 20 dibujos extra por Tanque en media; en baja queda solo la forma principal; el corrimiento visual no pasa de 15 cm y nunca toca la mecánica.
     Comprobado: 33 de 33 pruebas del Despertar; vida, estado, posición y enfriamientos iguales cuadro a cuadro entre etapas; las seis clases en forma normal iguales a g184 con azar fijo; peleas de bots sin errores.
-    **SIN comprobar:** GTX 1050 Ti, celulares reales, cuadros por segundo reales, la página publicada y una pelea contra otra persona.
-    **Pendiente (consultar antes):** (a) los 12 de daño al activar: el número lo eligió Claude en g147 y Pablo todavía no lo decidió. (b) Segunda Z (12 de daño es solo una hipótesis). (c) Pies y sonidos. (d) E, R, F y ultimate todavía usan los gestos normales, con la hoja a la espalda. (e) Roces leves de la hoja al esquivar (2,4 %) y al caer (1,6 %); el Revés en el aire cruza un poco el pecho. (f) La hoja atraviesa los pilares.
+    **SIN comprobar:** GTX 1050 Ti, celulares reales, cuadros por segundo reales y una pelea contra otra persona. La página publicada la probó Pablo el 24/12, sin detallar en qué equipo.
+    **Pendiente:** lista completa en la sección «Despertar del Tanque», más arriba.
   - Prueba: `docs/herramientas/duelo1.py PUERTO pab|cel|pc [campeón]` y `duelo_raton.py PUERTO` (pelea con teclado simulado + video) y `duelo_cerca.py` (primer plano). `window.__duelo` expone la partida (`zoom`, `yo`, `el`).
 - **g135 · MODELOS 3D (Pablo: «estilo Brawl Stars», «necesito verlo en batalla», «que corra, camine, vuele usando todo el cuerpo»):**
   - Los 6 campeones tienen modelo 3D propio con esqueleto (Tripo API, cuenta de Pablo; ~USD 0,70 cada uno): `modelos/3d/<k>.glb` (comprimidos con meshopt + texturas webp, ~3 MB). Las animaciones NO son de Tripo: son nuestras, programadas en `docs/herramientas/3d/anims.py` (poses en el espacio del personaje, sirven para cualquier modelo con este esqueleto de 78 huesos; Tripo pone «L_» del lado izquierdo del personaje, +X cuando mira a +Z; los modelos de Tripo vienen mirando a +X → se giran −90°).
@@ -347,7 +458,7 @@
 1. `git clone https://github.com/mi-luciernaga/mi-luciernaga.github.io` y `git log --oneline | head -20`.
 2. Leer esta guía; después las secciones de `docs/MAPA_PROYECTO.md` que hagan falta (el MAPA llega con detalle hasta g53, sección 69).
 3. Servir con `python3 -m http.server` y abrir `index.html?arenas` con Playwright (celular 390 px y PC) para ver el estado actual **antes** de cambiar nada.
-4. Hacer lo que pida Pablo, probar, subir (gNN+1) **actualizando este archivo en el mismo commit**, y entregar con capturas + lista honesta de lo no probado.
+4. Hacer lo que pida Pablo, probar, subir (gNN+1; **en el Duelo, primero propuesta y nunca subir sin su autorización expresa**) **actualizando este archivo en el mismo commit**, y entregar con capturas + lista honesta de lo no probado.
 
 ## Historial desde g103 (agregar una línea por cada commit)
 - 2026-12-20 · g103 · Campeones: cada tipo pelea con su insecto (6 personajes de 16 poses con arte de GPT), también en la portada, los retratos, el perfil, la pantalla final y al elegir tipo; disparos desde la mano de cada uno; el jefe sale con su dibujo en la pantalla final; arreglo de estilos de g101 que no llegaban al celular; cuando tiembla la cámara el borde se rellena con el escenario (en los temblores fuertes todavía se nota la unión)
@@ -426,6 +537,7 @@
 - 2026-12-23 · g177 · Duelo: Tiradora de viento verde con el estándar de g171 (ráfagas, filos finos y remolinos).
 - 2026-12-23 · g178 · Duelo: pulido final (picos en los aros, cráteres con rajaduras, fondos oscuros y trazos finos).
 - 2026-12-23 · g179 · Duelo: ulti de la Maga con un solo foco y aros secundarios más finos.
+- 2026-12-24 · g185 (solo notas) · CLAUDE.md: decisiones, diseños y pendientes del Despertar del Tanque, que sigue en desarrollo.
 - 2026-12-24 · g185 · Duelo: Despertar del Tanque «Guerrero de Furia» (espadón de lava, tres básicos y Q propios, estelas que siguen la hoja).
 - 2026-12-23 · g184 · Duelo: el Tanque mantiene el frente hacia la rival y camina de costado y hacia atrás.
 - 2026-12-23 · nota · Visión general del Duelo en CLAUDE.md (sin cambios en el juego).
