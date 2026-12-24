@@ -215,7 +215,8 @@ function clips(J) { const o = {}; for (const c of J) { const tm = Array.from({ l
 
 /* ---------- luchador ---------- */
 const qa = new THREE.Quaternion(), qb = new THREE.Quaternion(), va = V3();
-function giraHueso(b, eje, ang) { if (!b || !ang) return; b.parent.getWorldQuaternion(qb); qa.setFromAxisAngle(eje, ang); const pi = qb.clone().invert(); b.quaternion.premultiply(pi.multiply(qa).multiply(qb)); }
+let CIZ = 0;   /* 1 = el cuerpo está aplastado o estirado: los giros que se leen de la matriz hay que normalizarlos */
+function giraHueso(b, eje, ang) { if (!b || !ang) return; b.parent.getWorldQuaternion(qb); if (CIZ) qb.normalize(); qa.setFromAxisAngle(eje, ang); const pi = qb.clone().invert(); b.quaternion.premultiply(pi.multiply(qa).multiply(qb)); }
 /* g182 · RECURSOS ENTRE PELEAS. Lo que cada luchadora cuelga de la escena (escudo, estados, aura, estelas) se guarda al irse y lo usa la
    siguiente: nada se crea dos veces. Lo que una habilidad pone en la escena entra con enPelea() y se va, como mucho, al empezar otra pelea. */
 const RECICLA = {};
@@ -232,21 +233,51 @@ function enPelea(m) { PELEA.add(m); m.addEventListener('removed', alSalir); sc.a
    - Un GESTO es una lista [u, postura, curva]. u 0→1 va del inicio al GOLPE, 1→2 del golpe al final de la acción y 2→3 es la cola:
      recuperación que se ve pero ya no compromete (caminar o pegar la corta). El instante del golpe lo sigue mandando la mecánica.
    - `null` como postura = volver a la de base (quieta, corriendo o en guardia).
+   - Un gesto FLUIDO (con la ficha `fl`) no frena en cada postura: pasa por ellas con velocidad continua y arranca con la que traía el cuerpo.
+     fl = cuánto se adelantan cadera, torso y cabeza a los brazos (en partes del tiempo hasta el golpe); el tercer dato de cada postura
+     multiplica la velocidad con la que la atraviesa. pies = pasos de cada pie [desde, hasta, x, z, altura, giro]: entre paso y paso el pie
+     queda clavado en el piso aunque el cuerpo avance. cl = hombros [izq sube, izq adelanta, der sube, der adelanta], z = aplasta (+) o estira (−).
+     Todo es dibujo: `pos`, tiempos, alcance y daño no lo leen.
    ===================================================================== */
-const NV = 33, rayaV = new THREE.Vector3(1, 1, 1);
-function POS(o = {}) { const v = new Float32Array(NV), m = (i, a) => { if (a) for (let k = 0; k < a.length; k++) v[i + k] = a[k]; }; m(0, o.h); m(3, o.hr); m(6, o.t); m(9, o.c); if (o.L) { m(12, o.L); v[15] = o.lw ?? 1; } if (o.R) { m(16, o.R); v[19] = o.rw ?? 1; } m(20, o.pL); m(23, o.pR); m(26, o.g); m(29, o.gp); v[32] = o.w ?? 1; return v; }
-const CURVA = { in: k => k * k * k, out: k => 1 - Math.pow(1 - k, 3), io: k => k * k * (3 - 2 * k), lin: k => k, seco: k => k < .55 ? .12 * k / .55 : .12 + .88 * Math.pow((k - .55) / .45, 1.6), pasa: k => 1 + 2.2 * Math.pow(k - 1, 3) + 1.2 * Math.pow(k - 1, 2) };
+const NV = 38, rayaV = new THREE.Vector3(1, 1, 1);
+function POS(o = {}) { const v = new Float32Array(NV), m = (i, a) => { if (a) for (let k = 0; k < a.length; k++) v[i + k] = a[k]; }; m(0, o.h); m(3, o.hr); m(6, o.t); m(9, o.c); if (o.L) { m(12, o.L); v[15] = o.lw ?? 1; } if (o.R) { m(16, o.R); v[19] = o.rw ?? 1; } m(20, o.pL); m(23, o.pR); m(26, o.g); m(29, o.gp); v[32] = o.w ?? 1; m(33, o.cl); v[37] = o.z || 0; return v; }
+const CURVA = { in: k => k * k * k, out: k => 1 - Math.pow(1 - k, 3), io: k => k * k * (3 - 2 * k), lin: k => k, seco: k => k < .55 ? .12 * k / .55 : .12 + .88 * Math.pow((k - .55) / .45, 1.6), ac: k => k * k, de: k => k * (2 - k), pasa: k => 1 + 2.2 * Math.pow(k - 1, 3) + 1.2 * Math.pow(k - 1, 2) };
 function mezclaV(d, a, b, k) { for (let i = 0; i < NV; i++) d[i] = a[i] + (b[i] - a[i]) * k; for (const i of [12, 16]) { const wa = a[i + 3], wb = b[i + 3]; if (wa < .01 || wb < .01) { const f = wa < .01 ? b : a; d[i] = f[i]; d[i + 1] = f[i + 1]; d[i + 2] = f[i + 2]; } } return d; }
 function gesto(y, n, tm = {}) { const L = GESTOS[y.def.kit], K = L && (furia(y) ? n === 'esquiva' ? ruedaF(y) : L[n + 'F'] || L[n] : L[n]); if (!K) return; cuerpoIni(y); const a = tm.golpe || .15, b = Math.max(a + .01, tm.dur || a + .3), c = tm.cola ?? .4, at = u => u <= 1 ? u * a : u <= 2 ? a + (u - 1) * (b - a) : b + (u - 2) * c;
-  const C = y.cg; for (const i of [26, 27, 28]) C.v[i] = angDif(0, C.v[i]); C.ini.set(C.v); C.G = { n, k: K.map(e => ({ t: at(e[0]), p: e[1], c: CURVA[e[2] || 'io'] })), t: 0, fin: b, real: tm.real, at }; }
-function cuerpoIni(y) { if (!y.cg) y.cg = { v: new Float32Array(NV), B: new Float32Array(NV), ini: new Float32Array(NV), t1: new Float32Array(NV), G: null, r: { a: 0, va: 0, x: 0, z: 1, c: 0, vc: 0, t: 0, k: 0 }, fase: 0, act: 0, arr: null }; }
+  const C = y.cg; for (const i of [26, 27, 28]) C.v[i] = angDif(0, C.v[i]); C.ini.set(C.v); C.G = { n, k: K.map(e => ({ t: at(e[0]), p: e[1], c: CURVA[e[2] || 'io'] })), t: 0, fin: b, real: tm.real, at }; if (K.fl) iniFluido(y, C, K, a); }
+/* gesto fluido: cada grupo del cuerpo recorre las mismas posturas con su propio adelanto */
+const GRUPO = Uint8Array.from({ length: NV }, (_, i) => i < 6 || (i > 19 && i < 33) ? 0 : i < 9 ? 1 : i < 12 ? 2 : 3);
+function iniFluido(y, C, K, a) { const G = C.G; G.fl = K.map(e => typeof e[2] === 'number' ? e[2] : 1); G.T = [...K.fl, 0].map(ad => { let u = 0; return K.map((e, i) => u = Math.max(u + .012, G.k[i].t - ad * a * clamp(2.3 - e[0], 0, 1))); });
+  C.iv.set(C.dv); for (const i of [12, 16]) if (C.ini[i + 3] < .01) for (let k = 0; k < 3; k++) { C.ini[i + k] = K[0][1][i + k]; C.iv[i + k] = 0; }
+  G.pies = K.pies; pieIni(y, C); }
+function fluye(C, G) { const n = G.k.length, val = (k, c) => k < 0 ? C.ini[c] : (G.k[k].p || C.B)[c], I = [0, 0, 0, 0]; for (let g = 0; g < 4; g++) { const T = G.T[g]; while (I[g] < n && G.t >= T[I[g]]) I[g]++; }
+  for (let c = 0; c < NV; c++) { const g = GRUPO[c], T = G.T[g], i = I[g]; if (i >= n) { C.v[c] = C.B[c]; continue; } const tk = k => k < 0 ? 0 : T[k], p1 = val(i - 1, c), p2 = val(i, c), h = T[i] - tk(i - 1), k = clamp((G.t - tk(i - 1)) / h, 0, 1);
+    const vel = j => { if (j < 0) return C.iv[c]; if (j >= n - 1) return 0; const h0 = T[j] - tk(j - 1), h1 = T[j + 1] - T[j], a = (val(j, c) - val(j - 1, c)) / h0, b = (val(j + 1, c) - val(j, c)) / h1; if (a * b <= 0) return 0; const m = 3 * (h0 + h1) / ((2 * h1 + h0) / a + (h1 + 2 * h0) / b) * G.fl[j], x = 3 * Math.min(Math.abs(a), Math.abs(b)); return clamp(m, -x, x); };
+    const k2 = k * k, k3 = k2 * k; C.v[c] = p1 * (2 * k3 - 3 * k2 + 1) + vel(i - 1) * h * (k3 - 2 * k2 + k) + p2 * (3 * k2 - 2 * k3) + vel(i) * h * (k3 - k2); } }
+/* pies clavados: PIE = orientación y rumbo del pie apoyado, medidos en el modelo. El pie apoyado no se mueve; si la pierna no llega, levanta el talón y empuja con la punta */
+const PIE = [{ s: 'L', q: new THREE.Quaternion(.1426, .4778, .8573, .1281), r: -.092, y: .056, d: .076, g: -.05 }, { s: 'R', q: new THREE.Quaternion(-.1468, .4111, .8563, .276), r: -.757, y: .052, d: .077, g: -.55 }], f_a = V3(), f_b = V3(), f_c = V3(1, 1, 1), f_m = new THREE.Matrix4(), f_q = new THREE.Quaternion(), f_r = new THREE.Quaternion(), EJE_Y = V3(0, 1, 0), EJE_X = V3(1, 0, 0);
+function pieIni(y, C) { if (!C.pie) C.pie = [0, 1].map(() => ({ p: V3(), a: 0, q0: new THREE.Quaternion(), m: 0, n: -1, d: V3(), a0: 0, al: 0, q: new THREE.Quaternion() })); const e = y.esc || 1;
+  C.pie.forEach((o, i) => { const F = PIE[i], b = y.B[F.s + '_Foot']; o.n = -1; o.x = 0; if (C.pw > .9) return; b.getWorldPosition(o.p); y.B[F.s + '_ToeBase'].getWorldPosition(f_a).sub(o.p); o.a = Math.atan2(f_a.x, f_a.z); b.getWorldQuaternion(o.q0); o.m = 1; o.p.y = Math.max(o.p.y, F.y * e); }); C.pw = 1; }
+function pisa(y, C, G, dt, pos, qu) { const e = y.esc || 1, c = Math.cos(y.caraV), s = Math.sin(y.caraV), R0 = y.root.position; if (!G || !G.pies) C.pw *= Math.exp(-dt * 16); if (C.pw < .02) { C.pw = 0; return; }
+  if (!C.va) C.va = { p: V3(), v: V3(), G: null }; const A = C.va; if (A.G !== G) { A.G = G; A.v.set(0, 0, 0); if (y.acc && y.acc.mov && y.st === 'accion') { const m = y.acc.mov(0); if (m) A.v.copy(m); } } else if (dt > .004) A.v.copy(R0).sub(A.p).setY(0).multiplyScalar(1 / dt).clampLength(0, 12); A.p.copy(R0);   /* a qué velocidad avanza el cuerpo: el paso apunta a donde va a caer, no a donde está */
+  C.pie.forEach((o, i) => { const F = PIE[i], P = G && G.pies ? G.pies[i] : null, piso = R0.y + F.y * e; let k = -1, S = null; if (P) for (let j = 0; j < P.length; j++) if (G.t >= G.at(P[j][0])) { k = j; S = P[j]; }
+    if (S && o.n !== k) { o.n = k; o.d.copy(o.p); o.a0 = o.a; o.x = 1; }
+    let pit = 0; if (S && o.x) { const u = clamp((G.t - G.at(S[0])) / Math.max(1e-3, G.at(S[1]) - G.at(S[0])), 0, 1), w = clamp((u - .04) / .74, 0, 1), m = w * w * (3 - 2 * w); if (S[2] === null) { f_a.copy(pos[i]); f_a.y = piso; } else { const f = Math.max(0, Math.min(G.at(S[1]), G.at(1)) - G.t); f_a.set(R0.x + (S[2] * c + S[3] * s) * e + A.v.x * f, piso, R0.z + (-S[2] * s + S[3] * c) * e + A.v.z * f); }
+      if (w >= 1 && S[2] !== null && o.f) f_a.set(o.p.x, piso, o.p.z); o.f = w >= 1; o.p.lerpVectors(o.d, f_a, m); o.p.y += Math.sin(u * Math.PI) * S[4] * e; o.a = o.a0 + angDif(o.a0, y.caraV + (S[5] ?? F.g)) * m; pit = Math.sin(u * 6.2832) * (u < .5 ? .7 : .3) * Math.min(1, S[4] * 8); if (u >= 1) o.x = 0; }
+    else o.p.y += (piso - o.p.y) * (1 - Math.exp(-dt * 30));
+    o.m *= Math.exp(-dt * 26); o.pit = pit; }); }
+/* talón: gira el pie sobre la punta hasta que la pierna alcance */
+function apoya(y, o, F, muslo, largo, sal) { const e = y.esc || 1, tr = al => { f_q.setFromAxisAngle(EJE_Y, o.a); f_b.set(0, (F.y - .01) * e, -F.d * e).applyAxisAngle(EJE_X, al).applyQuaternion(f_q); sal.set(Math.sin(o.a) * F.d * e, -(F.y - .01) * e, Math.cos(o.a) * F.d * e).add(o.p).add(f_b); if (y.cg.ap) sal.applyMatrix4(f_m).divide(f_c).applyMatrix4(y.body.matrixWorld); return sal.distanceTo(muslo); };
+  let al = o.pit || 0; if (!o.x && tr(0) > largo) { let a = 0, b = 1.15; if (tr(b) > largo) a = b; else for (let i = 0; i < 6; i++) { const m = (a + b) / 2; if (tr(m) > largo) a = m; else b = m; } al = a; } o.al = al; tr(al);
+  o.q.setFromAxisAngle(EJE_Y, o.a).multiply(f_q.setFromAxisAngle(EJE_X, al)).multiply(f_r.setFromAxisAngle(EJE_Y, -F.r)).multiply(F.q); }
+function cuerpoIni(y) { if (!y.cg) y.cg = { v: new Float32Array(NV), B: new Float32Array(NV), ini: new Float32Array(NV), t1: new Float32Array(NV), dv: new Float32Array(NV), iv: new Float32Array(NV), pw: 0, G: null, r: { a: 0, va: 0, x: 0, z: 1, c: 0, vc: 0, t: 0, k: 0 }, fase: 0, act: 0, arr: null }; }
 /* el mezclador no reescribe un hueso si el clip no lo movió: hay que devolverle la pose limpia antes de cada cuadro o los giros se acumulan */
 function huesos(y, vuelve) { const C = y.cg, B = y.sk.bones, h = y.B.Hip; if (vuelve) { if (C.sq) { for (let i = 0; i < B.length; i++) B[i].quaternion.fromArray(C.sq, i * 4); h.position.fromArray(C.sp); } return; }
   if (!C.sq) { C.sq = new Float32Array(B.length * 4); C.sp = [0, 0, 0]; } for (let i = 0; i < B.length; i++) B[i].quaternion.toArray(C.sq, i * 4); h.position.toArray(C.sp); }
 /* la rival acusa el golpe: el torso se dobla hacia donde la empujan, la cabeza llega tarde y el cuerpo vibra un instante (solo se ve; no mueve su posición) */
 function acusa(o, dir, k) { cuerpoIni(o); const R0 = o.cg.r; R0.x = dir.x; R0.z = dir.z; R0.va += 7.5 * k; R0.vc -= 6 * k; R0.t = .1 + .07 * k; R0.k = k; }
 const c_p = [0, 1, 2, 3, 4, 5, 6, 7, 8].map(() => new THREE.Vector3()), c_q = [0, 1, 2, 3].map(() => new THREE.Quaternion()), c_e = new THREE.Euler();
-function giraQ(b, q) { b.parent.getWorldQuaternion(c_q[0]); c_q[1].copy(c_q[0]).invert(); b.quaternion.premultiply(c_q[1].multiply(q).multiply(c_q[0])); b.updateWorldMatrix(false, true); }
+function giraQ(b, q) { b.parent.getWorldQuaternion(c_q[0]); if (CIZ) c_q[0].normalize(); c_q[1].copy(c_q[0]).invert(); b.quaternion.premultiply(c_q[1].multiply(q).multiply(c_q[0])); b.updateWorldMatrix(false, true); }
 function ik2(A, B, C, T, polo, w) { if (!A || !B || !C || w < .01) return; const a0 = A.getWorldPosition(c_p[0]), b0 = B.getWorldPosition(c_p[1]), c0 = C.getWorldPosition(c_p[2]), la = a0.distanceTo(b0), lb = b0.distanceTo(c0);
   const t = c_p[3].copy(c0).lerp(T, w), d = c_p[4].copy(t).sub(a0), L = clamp(d.length(), Math.abs(la - lb) + .01, (la + lb) * .995); d.normalize();
   const n = c_p[5].copy(b0).sub(a0).normalize().lerp(polo, w); n.addScaledVector(d, -n.dot(d)); if (n.lengthSq() < 1e-5) n.set(0, -1, 0).addScaledVector(d, d.y); n.normalize();
@@ -270,8 +301,11 @@ function cuerpoBase(y, dt, C, sp) { const B = C.B, F = POSTURA[y.def.kit]; if (!
 function cuerpoTick(y, dt) { const C = y.cg; if (!C) return; const sp = y.vel.length(), b = y.B, R0 = C.r; cuerpoBase(y, dt, C, sp); let G = C.G;
   if (G) { G.t += G.real ? DREAL : dt; const mal = y.st === 'golpe' || y.st === 'caido' || y.st === 'muerto' || (y.st === 'guardia' && !/bloqueo|parada/.test(G.n)) || y.enAire; if (mal || (G.t > G.fin && y.st === 'libre' && sp > 1.4)) { C.G = G = null; for (const i of [26, 27, 28]) C.v[i] = angDif(0, C.v[i]); } }
   if (G) { let i = 0; while (i < G.k.length && G.t >= G.k[i].t) i++; const b1 = G.k[i], a1 = i ? G.k[i - 1] : null;
-    if (!b1) { C.G = null; C.v.set(C.B); } else { const t0 = a1 ? a1.t : 0; mezclaV(C.v, a1 ? a1.p || C.B : C.ini, b1.p || C.B, b1.c(clamp((G.t - t0) / Math.max(1e-3, b1.t - t0), 0, 1))); } }
+    if (!b1) { C.G = null; C.v.set(C.B); } else if (G.T) { C.t1.set(C.v); fluye(C, G); if (dt > 1e-5) for (let j = 0; j < NV; j++) C.dv[j] = clamp((C.v[j] - C.t1[j]) / dt, -40, 40); } else { const t0 = a1 ? a1.t : 0; mezclaV(C.v, a1 ? a1.p || C.B : C.ini, b1.p || C.B, b1.c(clamp((G.t - t0) / Math.max(1e-3, b1.t - t0), 0, 1))); } }
   else { C.t1.set(C.v); mezclaV(C.v, C.t1, C.B, 1 - Math.exp(-dt * (y.st === 'guardia' ? 26 : 13))); }
+  if (!G || !G.T) { if (C.dv[0] || C.dv[7]) C.dv.fill(0); }
+  /* rebote del propio golpe: corre en tiempo real, así el cuerpo acusa el choque aun durante el freno */
+  const Z = C.z; if (Z) { Z.v += (-Z.a * 520 - Z.v * 21) * DREAL; Z.a += Z.v * DREAL; Z.t += DREAL; if (Z.t > .5) C.z = null; }
   /* resorte de la reacción */
   R0.va += (-R0.a * 210 - R0.va * 15) * dt; R0.a += R0.va * dt; R0.vc += (-R0.c * 150 - R0.vc * 11) * dt; R0.c += R0.vc * dt; R0.t = Math.max(0, R0.t - DREAL);
   if (C.arr) { const A = C.arr; A.t += DREAL;   /* tiempo real: el freno del golpe no la deja colgada a mitad de camino */ if (A.t >= A.d) { C.arr = null; if (A.fin) A.fin(); } else { const k = 1 - A.t / A.d; A.k = k * k * (3 - 2 * k); } }
@@ -281,17 +315,21 @@ function cuerpoTick(y, dt) { const C = y.cg; if (!C) return; const sp = y.vel.le
   if (C.rd != null) { const a = angDif(y.caraV, C.rd); _g.setFromAxisAngle(_T.set(Math.cos(a), 0, -Math.sin(a)), v[26]); } else { c_e.set(v[26], v[27], v[28], 'YXZ'); _g.setFromEuler(c_e); } y.body.quaternion.premultiply(_g); y.body.position.copy(_P).sub(_s.copy(_P).applyQuaternion(_g)); y.body.position.x += v[29]; y.body.position.y += v[30]; y.body.position.z += v[31];
   if (R0.t > 0) { const s = Math.sin(performance.now() * .19) * .05 * R0.k * Math.min(1, R0.t * 9), c = Math.cos(y.caraV), n = Math.sin(y.caraV); y.body.position.x += (R0.x * c - R0.z * n) * s; y.body.position.z += (R0.x * n + R0.z * c) * s; }
   if (C.arr) { const k = C.arr.k / (y.esc || 1), c = Math.cos(y.caraV), n = Math.sin(y.caraV), dx = C.arr.x * k, dz = C.arr.z * k; y.body.position.x += dx * c - dz * n; y.body.position.z += dx * n + dz * c; }
+  /* aplastar y estirar se aplica al final, con el cuerpo ya resuelto: deformar antes tuerce los giros de los huesos */
+  C.ap = v[37] || Z ? 1 : 0; if (C.ap) { const q = clamp(v[37] + (Z ? Z.a : 0), -.17, .2); f_c.set(1 + q * .55, 1 - q, 1 + q * .55); if (Z && Z.k) y.body.position.x += Math.sin(Z.t * 95) * .035 * Z.k * Math.max(0, 1 - Z.t * 5.5); }
   y.root.updateMatrixWorld(true); const M = y.body.matrixWorld; _X.setFromMatrixColumn(M, 0).normalize(); _Y.setFromMatrixColumn(M, 1).normalize(); _Z.setFromMatrixColumn(M, 2).normalize();
   const esc = y.esc || 1, pies = (Math.abs(v[0]) + Math.abs(v[1]) + Math.abs(v[2]) + Math.abs(v[3]) + Math.abs(v[4]) + Math.abs(v[5]) + Math.abs(v[20]) + Math.abs(v[21]) + Math.abs(v[22]) + Math.abs(v[23]) + Math.abs(v[24]) + Math.abs(v[25])) > .004;
   const paso = y.st === 'libre' || y.st === 'guardia' ? 1 - (y.av ?? 1) : 0;
-  if ((pies || paso > .02) && b.Hip) { b.L_Foot.getWorldPosition(_pi); b.R_Foot.getWorldPosition(_pd); b.L_Foot.getWorldQuaternion(c_q[3]); const qi = c_q[3].clone(), qd = b.R_Foot.getWorldQuaternion(new THREE.Quaternion());
+  if ((pies || paso > .02 || C.pw) && b.Hip) { b.L_Foot.getWorldPosition(_pi); b.R_Foot.getWorldPosition(_pd); b.L_Foot.getWorldQuaternion(c_q[3]); const qi = c_q[3].clone(), qd = b.R_Foot.getWorldQuaternion(new THREE.Quaternion());
     _H.set(0, 0, 0).addScaledVector(_X, v[0]).addScaledVector(_Y, v[1]).addScaledVector(_Z, v[2]).multiplyScalar(esc); b.Hip.getWorldPosition(_T).add(_H); b.Hip.parent.worldToLocal(_T); b.Hip.position.copy(_T); b.Hip.updateWorldMatrix(false, true);
     giraHueso(b.Hip, _Y, v[4]); giraHueso(b.Hip, _X, v[3]); giraHueso(b.Hip, _Z, v[5]); b.Hip.updateWorldMatrix(false, true);
     _pi.addScaledVector(_X, v[20] * esc).addScaledVector(_Y, v[21] * esc).addScaledVector(_Z, v[22] * esc); _pd.addScaledVector(_X, v[23] * esc).addScaledVector(_Y, v[24] * esc).addScaledVector(_Z, v[25] * esc);
     if (paso > .02) for (const [p, q, l] of [[_pi, qi, .1], [_pd, qd, -.1]]) { b.Hip.getWorldPosition(_T); _H.copy(p).sub(_T); const z = _H.dot(_Z), x = _H.dot(_X), h = p.y - y.root.position.y; p.addScaledVector(_Z, z * (y.av - 1)).addScaledVector(_X, z * y.lat * .8 + (l * esc - x) * Math.min(1, Math.abs(y.lat)) * .5);
       if (h > .1) p.y -= (h - .1) * .45 * Math.min(1, paso); }   /* g184 · camina de costado y hacia atrás de verdad */
+    const fijo = C.pw > 0; if (fijo) { pisa(y, C, G, dt, [_pi, _pd]); if (C.ap) f_m.copy(M).invert(); if (C.pw) C.pie.forEach((o, i) => { const F = PIE[i], A = b[F.s + '_Thigh'].getWorldPosition(c_p[0]), K = b[F.s + '_Calf'].getWorldPosition(c_p[1]), L = (A.distanceTo(K) + K.distanceTo(b[F.s + '_Foot'].getWorldPosition(c_p[2]))) * .985; apoya(y, o, F, A.clone(), L, f_a); const q = i ? qd : qi; (i ? _pd : _pi).lerp(f_a, C.pw); q.slerp(f_q.copy(o.q).slerp(o.q0, o.m), C.pw); }); }
     _T.copy(_Z).addScaledVector(_X, .35).normalize(); ik2(b.L_Thigh, b.L_Calf, b.L_Foot, _pi, _T, 1); _T.copy(_Z).addScaledVector(_X, -.35).normalize(); ik2(b.R_Thigh, b.R_Calf, b.R_Foot, _pd, _T, 1);
-    for (const [f, q] of [[b.L_Foot, qi], [b.R_Foot, qd]]) { f.parent.getWorldQuaternion(c_q[0]); f.quaternion.copy(c_q[0].invert().multiply(q)); f.updateWorldMatrix(false, true); } }
+    for (const [f, q] of [[b.L_Foot, qi], [b.R_Foot, qd]]) { f.parent.getWorldQuaternion(c_q[0]); f.quaternion.copy(c_q[0].invert().multiply(q)); f.updateWorldMatrix(false, true); }
+    if (fijo && C.pw) C.pie.forEach((o, i) => { if (o.al > .02) giraHueso(b[PIE[i].s + '_ToeBase'], f_a.set(Math.cos(o.a), 0, -Math.sin(o.a)), -o.al * C.pw); }); }
   /* torso: el giro es absoluto (0 = hombros de frente) según el peso w; así un gesto se ve igual venga del clip que venga */
   { const l = b.L_Upperarm.getWorldPosition(c_p[0]), d = b.R_Upperarm.getWorldPosition(c_p[1]); l.sub(d); const act = Math.atan2(-l.dot(_Z), l.dot(_X)), gy = W > .01 ? angDif(act, v[7]) * W : v[7];
     for (const [n, k] of [['Waist', .34], ['Spine01', .33], ['Spine02', .33]]) { giraHueso(b[n], _Y, gy * k); giraHueso(b[n], _X, v[6] * k); giraHueso(b[n], _Z, v[8] * k); }
@@ -299,8 +337,10 @@ function cuerpoTick(y, dt) { const C = y.cg; if (!C) return; const sp = y.vel.le
     b.Waist.updateWorldMatrix(false, true);
     if (b.FacialBone && W > .01) { const f = b.FacialBone.getWorldPosition(c_p[0]).sub(b.Head.getWorldPosition(c_p[1])); const ac = Math.atan2(f.dot(_X), f.dot(_Z)); giraHueso(b.Head, _Y, clamp(angDif(ac, v[10]), -1.6, 1.6) * W); } else giraHueso(b.Head, _Y, v[10]);
     giraHueso(b.Head, _X, v[9]); giraHueso(b.Head, _Z, v[11]); b.Head.updateWorldMatrix(false, true); }
+  if (v[33] || v[34] || v[35] || v[36]) { giraHueso(b.L_Clavicle, _Z, v[33]); giraHueso(b.L_Clavicle, _Y, -v[34]); giraHueso(b.R_Clavicle, _Z, -v[35]); giraHueso(b.R_Clavicle, _Y, v[36]); b.L_Clavicle.updateWorldMatrix(false, true); b.R_Clavicle.updateWorldMatrix(false, true); }
   if (v[15] > .01) { _T.set(v[12], v[13], v[14]).applyMatrix4(M); _H.set(0, 0, 0).addScaledVector(_X, .75).addScaledVector(_Y, -.6).addScaledVector(_Z, -.45).normalize(); ik2(b.L_Upperarm, b.L_Forearm, b.L_Hand, _T, _H, v[15]); }
   if (v[19] > .01) { _T.set(v[16], v[17], v[18]); if (G && G.n === 'esquiva' && y.espL && y.espL.ruta && furia(y)) { const e = ejeRueda(y, y.espL), k = 1 - clamp((G.t / G.fin - .62) * 6, 0, 1); _T.lerp(_s.set(e[2] * .56, .62, e[3] * .62), k * Math.min(1, G.t * 14)); } _T.applyMatrix4(M); _H.set(0, 0, 0).addScaledVector(_X, -.75).addScaledVector(_Y, -.6).addScaledVector(_Z, -.45).normalize(); ik2(b.R_Upperarm, b.R_Forearm, b.R_Hand, _T, _H, v[19]); }
+  if (C.ap) y.body.scale.multiply(f_c);
 }
 let DREAL = 1 / 60;
 class Luchador {
@@ -488,7 +528,7 @@ class Luchador {
     if (rival && rival.st !== 'muerto' && this.st !== 'caido' && this.st !== 'muerto') {   /* torso y cabeza miran a la rival */
       const d = va.subVectors(rival.pos, this.pos), ap = this.apuntaT > 0, quieto = ap || (tq0 && this.enLid) ? 1 : this.st === 'libre' ? clamp(1 - sp / 1.5, 0, 1) : 1; const ob = clamp(angDif(this.caraV, ap ? this.apunta : Math.atan2(d.x, d.z)), ap ? -1.5 : -.9, ap ? 1.5 : .9) * quieto;   /* g142 · al disparar caminando, el torso gira hacia el tiro */ this.mira += (ob - this.mira) * Math.min(1, dt * (this.apuntaT > 0 ? 18 : 6));
       giraHueso(this.B.Waist, up, this.mira * .3); giraHueso(this.B.Spine02, up, this.mira * .3); if (this.retro > 0) { this.retro -= dt; giraHueso(this.B.Spine02, izq, -this.retro * 1.6); } giraHueso(this.B.Head, up, this.mira * .3); }
-    if (POSTURA[this.def.kit]) cuerpoIni(this); cuerpoTick(this, dt); if (this.espL) espadonLava(this, dt);
+    if (POSTURA[this.def.kit]) cuerpoIni(this); cuerpoTick(this, dt); if (this.espL) { CIZ = this.cg && this.cg.ap ? 1 : 0; espadonLava(this, dt); CIZ = 0; }
     this.flash = Math.max(0, this.flash - dt * 7); const fe = this.flash * this.flash;
     { const A = this.acc, inm = A && A.inm && this.st === 'accion', pr = A && A.prep && this.st === 'accion', pu = .5 + .5 * Math.sin(T * 22);   /* g160 · dorado = súper armadura, color de la clase = preparando */
       let cr = inm ? .32 + .18 * pu : pr ? this.cPrep.r * (.2 + .25 * pu) : 0, cg = inm ? .24 + .12 * pu : pr ? this.cPrep.g * (.2 + .25 * pu) : 0, cb = inm ? .04 : pr ? this.cPrep.b * (.2 + .25 * pu) : 0;
@@ -1290,14 +1330,15 @@ const GESTOS = { tanque: (() => { const P = POS;
   /* GUARDIA: el golpe la hunde y vuelve; la parada perfecta aparta el arma con los antebrazos */
   bloqueo: [[1, P({ h: [0, -.2, -.12], t: [.08, .12, 0], c: [.42, 0, 0], L: [-.07, .86, .26], R: [.08, .76, .3], pL: [.06, 0, .16], pR: [-.09, 0, -.18], g: [-.1, 0, 0], gp: [0, 0, -.1] }), 'out'], [2, null, 'pasa']],
   parada: [[1, P({ h: [0, -.12, .12], t: [-.1, .6, 0], c: [0, 0, 0], L: [.5, .98, .22], R: [-.38, .96, .24], pL: [.06, 0, .2], pR: [-.09, 0, -.1], gp: [0, 0, .08] }), 'out'], [2, P({ h: [0, -.12, .08], t: [0, .4, 0], L: [.46, .8, .24], R: [-.38, .8, .26], pL: [.06, 0, .16], pR: [-.09, 0, -.1] })], [3, null]],
-  /* BÁSICOS con el espadón (etapa 3): el cuerpo lanza la hoja y la hoja lo arrastra. Cada golpe termina donde empieza el siguiente.
-     1 · barrida: la carrera ya es la carga; pisa, gira la cadera y la hoja llega última. La izquierda hace de contrapeso */
-  jabF: [[.42, P({ h: [-.03, -.17, -.07], hr: [0, -.4, 0], t: [.2, -1.0, -.08], c: [.05, .3, 0], L: [.28, .74, .36], R: [-.52, .6, -.26], pL: [.04, .05, .12], pR: [-.1, 0, -.1], g: [0, -.12, 0], gp: [0, 0, -.06] }), 'out'],
-    [.75, P({ h: [0, -.18, .04], hr: [0, 0, 0], t: [.14, -.5, 0], c: [-.08, .2, 0], L: [.44, .74, .16], R: [-.56, .56, .06], pL: [.06, 0, .26], pR: [-.1, 0, -.16], gp: [0, 0, .02] }), 'in'],
-    [1, P({ h: [.03, -.18, .13], hr: [0, .42, 0], t: [.08, .5, .06], c: [-.12, .05, 0], L: [.46, .7, -.12], R: [-.2, .55, .56], pL: [.06, 0, .28], pR: [-.1, 0, -.18], gp: [0, 0, .08] }), 'lin'],
-    [1.45, P({ h: [.05, -.19, .12], hr: [0, .55, .04], t: [.14, 1.15, .12], c: [-.08, -.15, .05], L: [.42, .6, -.3], R: [.24, .54, .52], pL: [.06, 0, .28], pR: [-.1, .02, -.14], g: [0, .22, .04], gp: [.02, 0, .1] }), 'out'],
-    [2, P({ h: [.05, -.2, .08], hr: [0, .45, 0], t: [.2, 1.05, .1], c: [-.05, -.1, 0], L: [.4, .58, -.2], R: [.24, .5, .48], pL: [.06, 0, .24], pR: [-.09, 0, -.12], g: [0, .14, 0], gp: [0, 0, .06] })],
-    [2.5, P({ h: [.02, -.15, .04], t: [.14, .2, 0], c: [-.04, 0, 0], L: [.38, .58, .1], R: [-.34, .5, .46], pL: [.06, 0, .16], pR: [-.09, 0, -.1] }), 'io'], [3, null]],
+  /* BÁSICOS con el espadón: gestos fluidos. Cadera → hombros → brazos → hoja, y cada golpe hereda el impulso del anterior.
+     1 · barrida: se enrosca sin detenerse, pisa, la cadera tira y la hoja sale como un látigo; el giro sigue de largo y ya carga el revés */
+  jabF: Object.assign([[.3, P({ h: [-.03, -.13, -.07], hr: [0, -.34, 0], t: [.2, -.95, -.1], c: [.03, .16, 0], L: [.2, .76, .42], R: [-.46, .58, -.3], g: [0, -.12, 0], gp: [0, 0, -.05], cl: [0, .12, .1, -.15] })],
+    [.58, P({ h: [-.05, -.2, -.1], hr: [0, -.6, 0], t: [.3, -1.42, -.16], c: [.02, .22, .04], L: [.08, .74, .46], R: [-.46, .55, -.36], g: [0, -.2, 0], gp: [0, 0, -.09], cl: [.05, .28, .2, -.32], z: .07 })],
+    [1, P({ h: [.04, -.15, .14], hr: [0, .5, 0], t: [.14, .56, .1], c: [-.04, -.1, 0], L: [.46, .74, -.14], R: [-.14, .58, .58], g: [0, .1, 0], cl: [.05, -.2, 0, .3], z: -.05 }), 2],
+    [1.34, P({ h: [.09, -.2, .1], hr: [0, .78, .05], t: [.26, 1.42, .2], c: [0, -.4, .05], L: [.36, .62, -.36], R: [.32, .54, .4], g: [0, .3, .06], gp: [.03, 0, .04], cl: [.1, -.3, 0, .35], z: .03 })],
+    [1.9, P({ h: [.07, -.24, .04], hr: [0, .6, 0], t: [.34, 1.2, .16], c: [-.06, -.35, 0], L: [.36, .5, -.16], R: [.28, .46, .42], g: [0, .18, .03], cl: [0, -.15, 0, .2], z: .05 })],
+    [2.45, P({ h: [.02, -.14, .03], t: [.14, .1, 0], c: [-.03, 0, 0], L: [.38, .6, .12], R: [-.36, .52, .42] })], [3, null]],
+    { fl: [.16, .08, 0], pies: [[[.02, .7, .13, .32, .11], [2.45, 2.85, null, 0, .06]], [[.44, 1.16, -.16, -.12, .1, -.2], [2, 2.45, null, 0, .06]]] }),
   /* 2 · revés de caldera: se agacha con la hoja a ras del piso y se estira entero; termina con el espadón al hombro */
   cruzadoF: [[.4, P({ h: [.06, -.29, .02], hr: [0, .4, 0], t: [.4, .95, .14], c: [-.16, -.45, 0], L: [.34, .34, .24], R: [.2, .36, .42], pL: [.07, 0, .16], pR: [-.09, 0, -.12], gp: [0, 0, -.02] }), 'out'],
     [1, P({ h: [-.02, -.07, .13], hr: [0, -.15, 0], t: [-.02, -.05, -.04], c: [-.08, 0, 0], L: [-.02, .72, .42], R: [-.12, .82, .56], pL: [.07, 0, .16], pR: [-.07, 0, .06], gp: [0, .02, .1] }), 'seco'],
@@ -1371,7 +1412,7 @@ function hojaLava() { if (!G_LAVA) { espadaTierra(); const E = G_ESP; G_LAVA = m
    la izquierda también sostiene el mango · es = estela [desde u, hasta u, ancho, llama, color 1, color 2] */
 const C_CAR = 0xff1a2e, _hj = (...d) => V3(...d).normalize();
 const HOJA = {
-  jab: { via: _hj(-1, .1, .35), corto: _hj(-1, .02, -.2), k: [[.42, _hj(-.62, -.02, -.8), 'out'], [.75, _hj(-1, 0, -.05), 'in'], [1, _hj(-.06, .04, 1), 'lin'], [1.45, _hj(.98, .04, .16), 'out'], [2, _hj(.97, -.12, .24), 'io'], [2.5, _hj(-.2, -.24, 1), 'io'], [2.85, _hj(-1, -.26, -.15), 'io']], es: [.45, 1.6, .6, 1.15, [.85, .035, .01], [1.7, .42, .03]] },
+  jab: { via: _hj(-1, .1, .35), corto: _hj(-1, .02, -.2), k: [[.62, _hj(-.6, -.08, -.8), 'io'], [1, _hj(-.06, .04, 1), 'ac'], [1.3, _hj(.93, .04, -.36), 'de'], [1.95, _hj(.95, -.16, .2), 'io'], [2.5, _hj(-.2, -.24, 1), 'io'], [2.85, _hj(-1, -.26, -.15), 'io']], es: [.45, 1.6, .6, 1.15, [.85, .035, .01], [1.7, .42, .03]] },
   cruzado: { via: _hj(.15, -.2, 1), dos: 1.12, k: [[.4, _hj(.93, -.2, .36), 'out'], [1, _hj(.02, .34, 1), 'seco'], [1.32, _hj(-.3, 1, .22), 'out'], [2, _hj(-.5, .7, -.55), 'io'], [2.5, _hj(-.55, .6, -.6), 'io'], [2.85, _hj(-.95, .1, -.5), 'io']], es: [.42, 1.62, .3, .5, [1, .008, .03], [1.7, .1, .06]] },
   'prep Embestida': { via: _hj(-1, -.05, .3), k: [[1, _hj(-.34, -.36, -.93), 'out']] },
   embestida: { via: _hj(-1, -.05, .3), k: [[.4, _hj(-.32, -.34, -.93), 'out'], [1.64, _hj(-.26, -.34, -.93), 'lin'], [1.76, _hj(-1, -.12, .1), 'in'], [1.9, _hj(-.06, -.36, .93), 'out'], [2.35, _hj(-.06, -.36, .93), 'lin'], [2.65, _hj(-.8, -.1, .6), 'io'], [2.9, _hj(-.95, -.26, -.25), 'io']], en: [1.88, desgarroFrena], surco: [.8, 1.66] },
@@ -1403,7 +1444,8 @@ function rutaHoja(S, H, G, t, o) { if (S.HG !== G) { S.HG = G; S.D0 = (S.D0 || V
   let i = 0; while (i < H.k.length && t >= G.at(H.k[i][0])) i++; if (i >= H.k.length) return null; const d1 = !i && S.cto ? H.corto : H.k[i][1], d0 = !i ? S.D0 : i === 1 && S.cto ? H.corto : H.k[i - 1][1], t0 = i ? G.at(H.k[i - 1][0]) : 0, k = CURVA[H.k[i][2]](clamp((t - t0) / Math.max(1e-3, G.at(H.k[i][0]) - t0), 0, 1));
   if (!i && S.dob) return k < .5 ? giraDir(o, d0, H.via, k * 2) : giraDir(o, H.via, d1, k * 2 - 1); return giraDir(o, d0, d1, k); }
 /* lo que se ve en el golpe, conecte o no. El daño, el freno y el empuje los sigue poniendo golpe() */
-function tajoFuria(y, r, n, dio) { const f = frente(y), l = V3(f.z, 0, -f.x), q = dio ? r.pechoV() : null, poco = Q.nivel === 'low';
+function tajoFuria(y, r, n, dio) { if (dio && n === 'jab' && y.cg) y.cg.z = { a: 0, v: 1.8, t: 0, k: .55 };   /* el cuerpo acusa su propio golpe */
+  const f = frente(y), l = V3(f.z, 0, -f.x), q = dio ? r.pechoV() : null, poco = Q.nivel === 'low';
   if (n === 'jab') { if (dio) VFX.rayo(q.clone().addScaledVector(l, -.55).setY(q.y - .1), q.clone().addScaledVector(l, .5).setY(q.y + .25), C_CAR, .55, .13); }
   else if (n === 'cruzado') { if (dio) { sacudeDir(V3(0, 1, 0), .3); for (let i = 0; i < (poco ? 4 : 9); i++) particula({ p: q.clone().add(V3(rnd(-.3, .3), rnd(-.5, .2), rnd(-.3, .3))), v: V3(f.x * .8 + rnd(-.7, .7), rnd(3, 6.5), f.z * .8 + rnd(-.7, .7)), g: -9, c: i % 3 ? C_CAR : 0xff8a3a, s0: rnd(.12, .22), s1: 0, d: rnd(.35, .6) }); } }
   else { const p = y.pos.clone().addScaledVector(f, 1.6).setY(0), g = V3(p.x, .16, p.z);   /* parte el piso: aro corto, grieta al rojo y rayos que salen de la punta */
